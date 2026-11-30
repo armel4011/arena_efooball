@@ -46,6 +46,9 @@ class SplashPage extends ConsumerWidget {
   final bool isAdmin;
   final String nextRoute;
 
+  /// Route du splash, commune aux routeurs joueur et admin.
+  static const _introRoute = '/intro';
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final firstLaunchAsync = ref.watch(firstLaunchProvider);
@@ -81,6 +84,12 @@ class SplashPage extends ConsumerWidget {
 
   void _navigate(BuildContext context) {
     if (!context.mounted) return;
+    // La pile a changé entre-temps (réveil de match, appel, notification) : le
+    // splash reste monté le temps de sa transition de sortie, son `go` effacerait
+    // l'écran qui vient de s'ouvrir.
+    final current =
+        GoRouter.of(context).routerDelegate.currentConfiguration.uri.path;
+    if (current != _introRoute) return;
     context.go(nextRoute);
   }
 }

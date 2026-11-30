@@ -495,6 +495,7 @@
   "scoreFlowErrorTieBeforePens": "El marcador reglamentario debe estar empatado antes de los penales.",
   "scoreFlowErrorPensRange": "Los penales deben estar entre 0 y 30.",
   "scoreFlowErrorPensTie": "Los penales no pueden terminar empatados.",
+  "scoreKnockoutDrawError": "Partido de eliminación directa: en caso de empate, activa los penaltis e introduce su resultado.",
   "scoreFlowSubmitError": "No se pudo enviar: ",
   "scoreFlowProofUploadError": "No se pudo subir: ",
   "scoreFlowResolutionError": "Error de resolución: ",

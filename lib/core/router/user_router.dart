@@ -332,6 +332,13 @@ final userRouterProvider = Provider<GoRouter>((ref) {
           competitionId: state.pathParameters['id'] ?? '',
         ),
       ),
+      // Anciennes notifications de rappel (déjà reçues ou stockées) : elles
+      // pointaient vers `/matches/<id>`, qui n'existe pas côté joueur.
+      GoRoute(
+        path: '/matches/:id',
+        redirect: (context, state) =>
+            UserRoutes.matchPath(state.pathParameters['id']!),
+      ),
       GoRoute(
         path: UserRoutes.matchRoom,
         name: 'user.matchRoom',

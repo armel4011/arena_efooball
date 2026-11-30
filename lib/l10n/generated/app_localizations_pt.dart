@@ -1587,6 +1587,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Os pénaltis não podem terminar empatados.';
 
   @override
+  String get scoreKnockoutDrawError =>
+      'Jogo a eliminar: em caso de empate, ativa os penáltis e indica o resultado.';
+
+  @override
   String get scoreFlowSubmitError => 'Não foi possível submeter: ';
 
   @override

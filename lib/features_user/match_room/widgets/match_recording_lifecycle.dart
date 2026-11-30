@@ -15,6 +15,7 @@ import 'package:arena/data/models/match_status.dart';
 import 'package:arena/data/models/match_stream.dart';
 import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/data/repositories/match_stream_repository.dart';
+import 'package:arena/features_user/match_room/score_submit_error.dart';
 import 'package:arena/features_user/match_room/widgets/match_recording_actions_sheet.dart';
 import 'package:arena/features_user/match_room/widgets/recording_countdown_card.dart';
 import 'package:arena/features_user/recording/overlay/overlay_restricted_guide.dart';
@@ -456,7 +457,7 @@ class _MatchRecordingLifecycleState
     } catch (e) {
       // Échec réseau : garder la capture pour un nouvel essai.
       messenger?.showSnackBar(
-        SnackBar(content: Text('${l10n.scoreFlowSubmitError}$e')),
+        SnackBar(content: Text(scoreSubmitErrorText(l10n, e))),
       );
       return;
     }

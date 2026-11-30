@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:arena/core/flavors/flavor_config.dart';
 import 'package:arena/core/i18n/i18n_service.dart';
 import 'package:arena/core/i18n/supported_locale.dart';
+import 'package:arena/core/router/cold_start_navigation.dart';
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/bootstrap.dart';
 import 'package:arena/core/services/callkit_service.dart';
@@ -142,7 +143,7 @@ class _ArenaUserAppState extends ConsumerState<ArenaUserApp> {
     if (ref.read(currentSessionProvider) == null) return;
     final matchId = await MatchAlarmService.consumePending();
     if (matchId == null || matchId.isEmpty || !mounted) return;
-    unawaited(router.push(UserRoutes.matchAlarmPath(matchId)));
+    pushAboveHome(router, UserRoutes.matchAlarmPath(matchId));
   }
 
   @override
@@ -402,9 +403,12 @@ class _ArenaUserAppState extends ConsumerState<ArenaUserApp> {
     required String callerId,
     required String peerName,
   }) {
-    final nav =
-        ref.read(userRouterProvider).routerDelegate.navigatorKey.currentState;
-    if (nav == null) {
+    final router = ref.read(userRouterProvider);
+    final nav = router.routerDelegate.navigatorKey.currentState;
+    // Démarrage à froid : quitter le splash d'abord, sinon son `go('/')`
+    // différé emporterait l'écran d'appel.
+    final leftIntro = leaveIntroIfNeeded(router);
+    if (nav == null || leftIntro) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _openCallScreen(
           callId: callId,

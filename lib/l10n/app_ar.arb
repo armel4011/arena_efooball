@@ -515,6 +515,7 @@
   "scoreFlowErrorTieBeforePens": "يجب أن تكون نتيجة الوقت الأصلي متعادلة قبل ركلات الترجيح.",
   "scoreFlowErrorPensRange": "يجب أن تكون ركلات الترجيح بين 0 و30.",
   "scoreFlowErrorPensTie": "لا يمكن أن تنتهي ركلات الترجيح بالتعادل.",
+  "scoreKnockoutDrawError": "مباراة إقصائية: عند التعادل، فعّل ركلات الترجيح وأدخل نتيجتها.",
   "scoreFlowSubmitError": "تعذّر الإرسال: ",
   "scoreFlowProofUploadError": "تعذّر الرفع: ",
   "scoreFlowResolutionError": "خطأ في الحسم: ",

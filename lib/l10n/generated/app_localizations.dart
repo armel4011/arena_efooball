@@ -3074,6 +3074,12 @@ abstract class AppLocalizations {
   /// **'Les tirs au but ne peuvent pas finir à égalité.'**
   String get scoreFlowErrorPensTie;
 
+  /// No description provided for @scoreKnockoutDrawError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Match à élimination directe : en cas d\'égalité, active les tirs au but et renseigne leur score.'**
+  String get scoreKnockoutDrawError;
+
   /// No description provided for @scoreFlowSubmitError.
   ///
   /// In fr, this message translates to:

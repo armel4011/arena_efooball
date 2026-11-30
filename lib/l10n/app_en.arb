@@ -515,6 +515,7 @@
   "scoreFlowErrorTieBeforePens": "The regulation score must be tied before the penalty shootout.",
   "scoreFlowErrorPensRange": "Penalties must be between 0 and 30.",
   "scoreFlowErrorPensTie": "The penalty shootout cannot end in a tie.",
+  "scoreKnockoutDrawError": "Knockout match: if the score is level, turn on penalties and enter the shootout score.",
   "scoreFlowSubmitError": "Unable to submit: ",
   "scoreFlowProofUploadError": "Upload failed: ",
   "scoreFlowResolutionError": "Resolution error: ",

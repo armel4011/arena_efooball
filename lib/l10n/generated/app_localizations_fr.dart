@@ -1588,6 +1588,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les tirs au but ne peuvent pas finir à égalité.';
 
   @override
+  String get scoreKnockoutDrawError =>
+      'Match à élimination directe : en cas d\'égalité, active les tirs au but et renseigne leur score.';
+
+  @override
   String get scoreFlowSubmitError => 'Impossible de soumettre : ';
 
   @override
