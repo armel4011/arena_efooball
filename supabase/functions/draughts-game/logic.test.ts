@@ -8,6 +8,7 @@ import {
   chargeClock,
   colorOf,
   hashFen,
+  matchRefusal,
   matchResult,
   needsSuddenDeath,
   selectMove,
@@ -90,4 +91,18 @@ Deno.test("selectMove : from/to + désambiguïsation par captures", () => {
   assertEquals(selectMove([a], 27, 5, null), a);
   // Ambigu → désambiguïsé par l'ensemble capturé.
   assertEquals(selectMove([a, b], 27, 5, [22, 11]), b);
+});
+
+Deno.test("matchRefusal : dames en cours uniquement", () => {
+  assertEquals(matchRefusal("draughts", "in_progress"), null);
+  assertEquals(
+    matchRefusal("efootball", "in_progress"),
+    "not_a_draughts_match",
+  );
+  assertEquals(matchRefusal(null, "in_progress"), "not_a_draughts_match");
+  for (
+    const s of ["scheduled", "completed", "forfeited", "cancelled", "disputed"]
+  ) {
+    assertEquals(matchRefusal("draughts", s), "match_not_in_progress");
+  }
 });

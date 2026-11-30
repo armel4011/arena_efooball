@@ -40,6 +40,7 @@ import {
   colorOf,
   DEFAULT_CLOCK_MS,
   hashFen,
+  matchRefusal,
   matchResult,
   needsSuddenDeath,
   selectMove,
@@ -91,10 +92,15 @@ async function finishMatch(
     : winnerSide === Side.White
     ? "white_won"
     : "black_won";
-  await service
+  // Compare-and-swap : un seul appel clôt la partie (timeout, coup décisif et
+  // cron peuvent se croiser).
+  const { data: closed } = await service
     .from("draughts_games")
     .update({ status: gameStatus, updated_at: new Date().toISOString() })
-    .eq("id", game.id);
+    .eq("id", game.id)
+    .eq("status", "active")
+    .select("id");
+  if (!closed || closed.length === 0) return;
 
   const res = matchResult(
     winnerSide,
@@ -103,7 +109,7 @@ async function finishMatch(
     match.player1_id,
     match.player2_id,
   );
-  await service
+  const { data: finished } = await service
     .from("matches")
     .update({
       score1: res.score1,
@@ -112,7 +118,10 @@ async function finishMatch(
       status: "completed",
       finished_at: new Date().toISOString(),
     })
-    .eq("id", match.id);
+    .eq("id", match.id)
+    .eq("status", "in_progress")
+    .select("id");
+  if (!finished || finished.length === 0) return;
 
   await service.from("match_events").insert({
     match_id: match.id,
@@ -173,7 +182,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const { data: match, error: matchErr } = await service
     .from("matches")
     .select(
-      "id, player1_id, player2_id, home_player_id, group_id, status, scheduled_at",
+      "id, player1_id, player2_id, home_player_id, group_id, status, scheduled_at, competitions!inner(game)",
     )
     .eq("id", matchId)
     .maybeSingle();
@@ -184,6 +193,12 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (uid !== match.player1_id && uid !== match.player2_id) {
     return jsonResponse({ error: "not_a_player" }, 403);
   }
+  // `competitions` est un embed to-one : objet (ou tableau selon le typage).
+  const comp = Array.isArray(match.competitions)
+    ? match.competitions[0]
+    : match.competitions;
+  const refusal = matchRefusal(comp?.game ?? null, match.status);
+  if (refusal !== null) return jsonResponse({ error: refusal }, 409);
 
   // ─────────────────────────────── start ────────────────────────────────
   if (action === "start") {
@@ -198,17 +213,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (existing) {
       return jsonResponse({ game: existing, created: false });
     }
-    // Le match doit être réellement EN COURS (le lobby a basculé `in_progress`
-    // via markInProgress une fois les deux joueurs présents) ET sa fenêtre
-    // planifiée ouverte. Sans ce gate, un joueur pouvait flipper le statut en
-    // avance (la RLS `matches_update` autorise un joueur du match à écrire
-    // `in_progress` — seuls score/winner/completed sont verrouillés par
-    // `guard_matches_protected_columns`), créer la partie, puis réclamer un
-    // `timeout` hors fenêtre → victoire par walkover prématuré et avancement
-    // du bracket (impact cagnotte). Cf. audit 2026-07-13 (P2).
-    if (match.status !== "in_progress") {
-      return jsonResponse({ error: "match_not_in_progress" }, 409);
-    }
+    // Fenêtre planifiée ouverte (jeu et statut sont vérifiés plus haut, pour
+    // toutes les actions).
     if (
       match.scheduled_at &&
       new Date(match.scheduled_at).getTime() > Date.now()
