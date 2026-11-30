@@ -1586,6 +1586,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Los penales no pueden terminar empatados.';
 
   @override
+  String get scoreKnockoutDrawError =>
+      'Partido de eliminación directa: en caso de empate, activa los penaltis e introduce su resultado.';
+
+  @override
   String get scoreFlowSubmitError => 'No se pudo enviar: ';
 
   @override

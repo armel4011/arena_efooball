@@ -11,6 +11,7 @@ import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/match_room/match_room_page.dart'
     show MatchRole;
 import 'package:arena/features_user/match_room/match_room_providers.dart';
+import 'package:arena/features_user/match_room/score_submit_error.dart';
 import 'package:arena/features_user/match_room/widgets/match_room_internals.dart';
 import 'package:arena/features_user/match_room/widgets/open_chat_link.dart';
 import 'package:arena/features_user/match_room/widgets/score_edit_dialog.dart';
@@ -179,7 +180,7 @@ class _ScoreFlowViewState extends ConsumerState<ScoreFlowView> {
       if (!mounted) return;
       setState(() {
         _submitting = false;
-        _error = '${l10n.scoreFlowSubmitError}$e';
+        _error = scoreSubmitErrorText(l10n, e);
       });
       return;
     }

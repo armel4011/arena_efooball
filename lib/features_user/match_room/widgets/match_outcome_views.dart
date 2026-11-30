@@ -2,6 +2,7 @@ import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_user/match_room/score_submit_error.dart';
 import 'package:arena/features_user/match_room/widgets/manual_upload_button.dart';
 import 'package:arena/features_user/match_room/widgets/match_room_internals.dart';
 import 'package:arena/features_user/match_room/widgets/score_edit_dialog.dart';
@@ -286,7 +287,13 @@ class _DisputedViewState extends ConsumerState<DisputedView> {
       if (!mounted) return;
       final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.outcomeResubmitError(e))),
+        SnackBar(
+          content: Text(
+            isKnockoutDrawRefusal(e)
+                ? l10n.scoreKnockoutDrawError
+                : l10n.outcomeResubmitError(e),
+          ),
+        ),
       );
       return;
     }

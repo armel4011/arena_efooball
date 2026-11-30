@@ -1574,6 +1574,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يمكن أن تنتهي ركلات الترجيح بالتعادل.';
 
   @override
+  String get scoreKnockoutDrawError =>
+      'مباراة إقصائية: عند التعادل، فعّل ركلات الترجيح وأدخل نتيجتها.';
+
+  @override
   String get scoreFlowSubmitError => 'تعذّر الإرسال: ';
 
   @override

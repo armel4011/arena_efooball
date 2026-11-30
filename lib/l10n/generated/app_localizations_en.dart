@@ -1577,6 +1577,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The penalty shootout cannot end in a tie.';
 
   @override
+  String get scoreKnockoutDrawError =>
+      'Knockout match: if the score is level, turn on penalties and enter the shootout score.';
+
+  @override
   String get scoreFlowSubmitError => 'Unable to submit: ';
 
   @override

@@ -130,6 +130,9 @@ class ArenaBracketTree extends StatelessWidget {
     double colX(int col) => col * (_columnWidth + _columnGap);
 
     return InteractiveViewer(
+      // Sans ça l'arbre est contraint à la largeur de l'écran et tout ce qui
+      // dépasse (dès 8 joueurs sur téléphone) est coupé, donc injoignable.
+      constrained: false,
       minScale: 0.5,
       maxScale: maxScale,
       boundaryMargin: const EdgeInsets.all(200),

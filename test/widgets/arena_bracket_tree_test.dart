@@ -76,6 +76,41 @@ void main() {
       expect(find.byType(CustomPaint), findsWidgets);
     });
 
+    testWidgets('8 joueurs sur téléphone : la colonne de droite est joignable',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(360, 640));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      String? tapped;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('fr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SizedBox(
+              height: 400,
+              child: ArenaBracketTree(
+                matches: _synthBracket(3),
+                usernamesByPlayerId: {_pid(6): 'Zidane'},
+                onTapMatch: (m) => tapped = m.id,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Hors écran au départ, accessible après glissement horizontal.
+      await tester.drag(
+        find.byType(InteractiveViewer),
+        const Offset(-300, 0),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Zidane'));
+      expect(tapped, 'm-r1-3');
+    });
+
     testWidgets('renders a 16-player bracket and resolves usernames',
         (tester) async {
       final matches = _synthBracket(4);

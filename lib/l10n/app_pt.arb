@@ -495,6 +495,7 @@
   "scoreFlowErrorTieBeforePens": "O resultado regulamentar tem de estar empatado antes dos pénaltis.",
   "scoreFlowErrorPensRange": "Pénaltis esperados entre 0 e 30.",
   "scoreFlowErrorPensTie": "Os pénaltis não podem terminar empatados.",
+  "scoreKnockoutDrawError": "Jogo a eliminar: em caso de empate, ativa os penáltis e indica o resultado.",
   "scoreFlowSubmitError": "Não foi possível submeter: ",
   "scoreFlowProofUploadError": "Upload impossível: ",
   "scoreFlowResolutionError": "Erro de resolução: ",

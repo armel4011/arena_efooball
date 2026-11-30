@@ -231,6 +231,25 @@ void main() {
       expect(find.text('Profil'), findsOneWidget);
     });
 
+    testWidgets('ancien lien de rappel /matches/:id → salle de match',
+        (tester) async {
+      await _bumpViewport(tester);
+      await tester.pumpWidget(await _buildApp(profile: _player()));
+      await _pumpAuthed(tester);
+
+      final router = ProviderScope.containerOf(
+        tester.element(find.byType(MainLayout)),
+      ).read(userRouterProvider);
+      // Pas de pump ensuite : on ne monte pas la salle (elle lirait Supabase),
+      // seule la résolution de la route nous intéresse.
+      router.go('/matches/m1');
+      await tester.idle();
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        UserRoutes.matchPath('m1'),
+      );
+    });
+
     testWidgets('authed without CGU is gated on /cgu-acceptance',
         (tester) async {
       await _bumpViewport(tester);

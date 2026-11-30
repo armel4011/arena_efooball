@@ -535,6 +535,7 @@
   "scoreFlowErrorTieBeforePens": "Le score réglementaire doit être à égalité avant les tirs au but.",
   "scoreFlowErrorPensRange": "Tirs au but attendus entre 0 et 30.",
   "scoreFlowErrorPensTie": "Les tirs au but ne peuvent pas finir à égalité.",
+  "scoreKnockoutDrawError": "Match à élimination directe : en cas d'égalité, active les tirs au but et renseigne leur score.",
   "scoreFlowSubmitError": "Impossible de soumettre : ",
   "scoreFlowProofUploadError": "Upload impossible : ",
   "scoreFlowResolutionError": "Erreur de résolution : ",
