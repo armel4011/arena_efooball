@@ -214,12 +214,32 @@ Deno.serve(async (req: Request): Promise<Response> => {
       .in("match_id", candidateMatchIds)
       .in("status", OPEN_DISPUTE_STATUS);
     if (dispErr) {
+      // Litiges illisibles → on ne purge RIEN : mieux vaut garder une preuve de
+      // trop qu'en perdre une. Rejoué au prochain passage.
       console.error("open_disputes query failed:", dispErr.message);
+      recordingMatchIds = [];
     } else {
       const blocked = new Set(
         (openDisputes ?? []).map((d) => d.match_id as string),
       );
       recordingMatchIds = candidateMatchIds.filter((id) => !blocked.has(id));
+    }
+  }
+  // La purge vide TOUT le dossier du match : on l'ajourne tant qu'un joueur y a
+  // une preuve réclamée encore dans sa rétention (purgée ensuite en 2b).
+  if (recordingMatchIds.length > 0) {
+    const { data: retained, error: retErr } = await sb
+      .from("streams")
+      .select("match_id")
+      .in("match_id", recordingMatchIds)
+      .not("storage_path", "is", null)
+      .gt("expires_at", new Date().toISOString());
+    if (retErr) {
+      console.error("retained_proofs query failed:", retErr.message);
+      recordingMatchIds = [];
+    } else {
+      const keep = new Set((retained ?? []).map((r) => r.match_id as string));
+      recordingMatchIds = recordingMatchIds.filter((id) => !keep.has(id));
     }
   }
   recordingMatchIds = recordingMatchIds.slice(0, 50); // batch horaire
@@ -281,8 +301,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
       (expDisputes ?? []).map((d) => d.match_id as string),
     );
     for (const row of expiredRows.slice(0, 50)) {
-      if (expBlocked.has(row.match_id as string)) continue;
+      // Litiges illisibles → aucune purge ce passage-ci.
+      if (expDispErr || expBlocked.has(row.match_id as string)) continue;
       const path = row.storage_path as string;
+      // Le fichier doit appartenir au dossier de CE match.
+      if (!path.startsWith(`${row.match_id}/`)) {
+        console.error("expired_proofs: path outside match folder", row.id);
+        continue;
+      }
       const { error: rmErr } = await sb.storage
         .from("match-recordings")
         .remove([path]);
