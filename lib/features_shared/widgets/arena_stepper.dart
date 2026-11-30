@@ -45,14 +45,14 @@ class ArenaStepper extends StatelessWidget {
   Widget _bar(_StepStatus status) {
     return AnimatedContainer(
       duration: ArenaDurations.short,
-      height: 4,
+      height: 6,
       decoration: BoxDecoration(
         color: switch (status) {
           _StepStatus.todo => ArenaColors.carbon2,
           _StepStatus.active => ArenaColors.signalBlue,
           _StepStatus.done => ArenaColors.statusOk,
         },
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(3),
         boxShadow: status == _StepStatus.active
             ? [
                 BoxShadow(

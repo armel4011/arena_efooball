@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
 
 /// Fond atmosphérique premium des écrans Arena.
@@ -19,6 +20,7 @@ class ArenaScreenBackground extends StatelessWidget {
     this.intensity = 0.10,
     this.center = const Alignment(0, -0.4),
     this.radius = 0.9,
+    this.image,
     super.key,
   });
 
@@ -27,6 +29,9 @@ class ArenaScreenBackground extends StatelessWidget {
   final double intensity;
   final Alignment center;
   final double radius;
+
+  /// Visuel ULTRA+ affiché en haut de l'écran, fondu vers le noir.
+  final String? image;
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +47,25 @@ class ArenaScreenBackground extends StatelessWidget {
           stops: const [0, 0.7],
         ),
       ),
-      child: child,
+      child: image == null
+          ? child
+          : Stack(
+              fit: StackFit.passthrough,
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: MediaQuery.sizeOf(context).height * 0.5,
+                  child: ArenaVisual(
+                    asset: image!,
+                    veil: ArenaVeil.bottom,
+                    alignment: Alignment.topCenter,
+                  ),
+                ),
+                child,
+              ],
+            ),
     );
   }
 }

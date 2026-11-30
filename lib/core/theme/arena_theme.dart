@@ -33,8 +33,8 @@ class ArenaColors {
 
   // ─── Text ─────────────────────────────────────────────────────────────────
   static const Color bone = Color(0xFFF5F5F0);           // --bone (texte principal)
-  static const Color silver = Color(0xFF8B8B95);         // --silver (texte secondaire)
-  static const Color silverDim = Color(0xFF5A5A65);      // --silver-dim (texte tertiaire)
+  static const Color silver = Color(0xFFA0A0AC);         // --silver (texte secondaire)
+  static const Color silverDim = Color(0xFF7D7D8A);      // --silver-dim (texte tertiaire)
 
   // ─── Brand ────────────────────────────────────────────────────────────────
   static const Color signalBlue = Color(0xFF4C7AFF);     // --signal-blue (USER primary)
@@ -276,13 +276,30 @@ class ArenaText {
     fontSize: 60, letterSpacing: 8, color: ArenaColors.bone, height: 1,
   );
   static TextStyle h1 = GoogleFonts.bebasNeue(
-    fontSize: 26, letterSpacing: 2, height: 1.1, color: ArenaColors.bone,
+    fontSize: 30, letterSpacing: 1, height: 1.1, color: ArenaColors.bone,
   );
   static TextStyle h2 = GoogleFonts.bebasNeue(
-    fontSize: 18, letterSpacing: 1.5, color: ArenaColors.bone,
+    fontSize: 21, letterSpacing: 1, color: ArenaColors.bone,
   );
   static TextStyle appBarTitle = GoogleFonts.bebasNeue(
-    fontSize: 14, letterSpacing: 2, color: ArenaColors.bone,
+    fontSize: 28, letterSpacing: 1, height: 1.1, color: ArenaColors.bone,
+  );
+  // ─── ULTRA+ ────────────────────────────────────
+  static TextStyle cta = GoogleFonts.bebasNeue(
+    fontSize: 18, letterSpacing: 0.8, height: 1.15,
+  );
+  static TextStyle ctaLarge = GoogleFonts.bebasNeue(
+    fontSize: 22, letterSpacing: 0.9, height: 1.15,
+  );
+
+  /// Titre de section (précédé des chevrons).
+  static TextStyle section = GoogleFonts.bebasNeue(
+    fontSize: 19, letterSpacing: 0.9, height: 1.15, color: ArenaColors.bone,
+  );
+
+  /// Grand titre d'écran recomposé.
+  static TextStyle display = GoogleFonts.bebasNeue(
+    fontSize: 64, height: 0.92, color: ArenaColors.bone,
   );
   // Styles cinématiques du splash (couleur appliquée par l'appelant via
   // copyWith — ces glyphes sont sur dégradé). Centralisés ici pour qu'aucun
@@ -297,7 +314,7 @@ class ArenaText {
     fontSize: 12, letterSpacing: 1,
   );
   static TextStyle bigNumber = GoogleFonts.bebasNeue(
-    fontSize: 30, letterSpacing: 2, color: ArenaColors.bone,
+    fontSize: 36, letterSpacing: 1, color: ArenaColors.bone,
   );
   static TextStyle statValue = GoogleFonts.bebasNeue(
     fontSize: 20, color: ArenaColors.signalBlue,
@@ -375,19 +392,19 @@ class ArenaTypography {
 
   // ─── Display / Headlines (Bebas Neue replaces Orbitron) ────────────────
   static TextStyle get displayLarge => GoogleFonts.bebasNeue(
-        fontSize: 36, fontWeight: FontWeight.w700, letterSpacing: 4,
+        fontSize: 46, letterSpacing: 1.5, height: 0.95,
         color: ArenaColors.bone,
       );
   static TextStyle get displayMedium => GoogleFonts.bebasNeue(
-        fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: 3,
+        fontSize: 38, letterSpacing: 1, height: 0.95,
         color: ArenaColors.bone,
       );
   static TextStyle get headlineLarge => GoogleFonts.bebasNeue(
-        fontSize: 24, fontWeight: FontWeight.w700, letterSpacing: 2,
+        fontSize: 28, letterSpacing: 1,
         color: ArenaColors.bone,
       );
   static TextStyle get headlineMedium => GoogleFonts.bebasNeue(
-        fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: 1.5,
+        fontSize: 24, letterSpacing: 1,
         color: ArenaColors.bone,
       );
 
@@ -495,15 +512,16 @@ final ThemeData arenaUserTheme = buildArenaTheme();
 
 /// Same alias, admin entry point. Wave 3 will diverge the admin theme to
 /// swap `signalBlue` → `neonRed` as the primary brand colour.
-final ThemeData arenaAdminTheme = buildArenaTheme();
+final ThemeData arenaAdminTheme =
+    buildArenaTheme(primary: ArenaColors.neonRed);
 
-ThemeData buildArenaTheme() {
+ThemeData buildArenaTheme({Color primary = ArenaColors.signalBlue}) {
   return ThemeData(
     brightness: Brightness.dark,
     scaffoldBackgroundColor: ArenaColors.void_,
-    primaryColor: ArenaColors.signalBlue,
-    colorScheme: const ColorScheme.dark(
-      primary: ArenaColors.signalBlue,
+    primaryColor: primary,
+    colorScheme: ColorScheme.dark(
+      primary: primary,
       secondary: ArenaColors.neonRed,
       surface: ArenaColors.carbon,
       error: ArenaColors.neonRed,
@@ -521,9 +539,9 @@ ThemeData buildArenaTheme() {
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
-        backgroundColor: ArenaColors.signalBlue,
+        backgroundColor: primary,
         foregroundColor: ArenaColors.bone,
-        textStyle: ArenaText.button,
+        textStyle: ArenaText.cta,
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(ArenaRadius.md),
@@ -534,21 +552,21 @@ ThemeData buildArenaTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: ArenaColors.carbon,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+      fillColor: ArenaColors.blackPure,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       hintStyle: ArenaText.body.copyWith(color: ArenaColors.silver),
       labelStyle: ArenaText.inputLabel,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
+        borderRadius: BorderRadius.circular(ArenaRadius.lg),
         borderSide: const BorderSide(color: ArenaColors.borderHi),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
+        borderRadius: BorderRadius.circular(ArenaRadius.lg),
         borderSide: const BorderSide(color: ArenaColors.borderHi),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        borderSide: const BorderSide(color: ArenaColors.signalBlue, width: 1.5),
+        borderRadius: BorderRadius.circular(ArenaRadius.lg),
+        borderSide: BorderSide(color: primary, width: 1.5),
       ),
     ),
     cardTheme: CardThemeData(
@@ -560,9 +578,9 @@ ThemeData buildArenaTheme() {
       ),
       margin: const EdgeInsets.only(bottom: 10),
     ),
-    bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+    bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: ArenaColors.carbon,
-      selectedItemColor: ArenaColors.signalBlue,
+      selectedItemColor: primary,
       unselectedItemColor: ArenaColors.silverDim,
       selectedLabelStyle: TextStyle(fontSize: 9, fontWeight: FontWeight.w600),
       unselectedLabelStyle: TextStyle(fontSize: 9, fontWeight: FontWeight.w600),
@@ -578,15 +596,15 @@ ThemeData buildArenaTheme() {
 
 /// Card glow signature (USER) — bordure bleue + ombre bleue diffuse
 BoxDecoration arenaGlowCardDecoration() => BoxDecoration(
-  borderRadius: BorderRadius.circular(ArenaRadius.lg),
+  borderRadius: BorderRadius.circular(ArenaRadius.xl),
   gradient: LinearGradient(
     colors: [
-      ArenaColors.signalBlue.withValues(alpha: 0.08),
+      ArenaColors.signalBlue.withValues(alpha: 0.20),
       ArenaColors.carbon.withValues(alpha: 0.95),
     ],
     begin: Alignment.topLeft, end: Alignment.bottomRight,
   ),
-  border: Border.all(color: ArenaColors.signalBlue.withValues(alpha: 0.3)),
+  border: Border.all(color: ArenaColors.signalBlue.withValues(alpha: 0.5)),
   boxShadow: [
     BoxShadow(
       color: ArenaColors.signalBlue.withValues(alpha: 0.12),
@@ -597,41 +615,41 @@ BoxDecoration arenaGlowCardDecoration() => BoxDecoration(
 
 /// Card danger (ADMIN/LIVE) — bordure rouge
 BoxDecoration arenaDangerCardDecoration() => BoxDecoration(
-  borderRadius: BorderRadius.circular(ArenaRadius.lg),
+  borderRadius: BorderRadius.circular(ArenaRadius.xl),
   gradient: LinearGradient(
     colors: [
-      ArenaColors.neonRed.withValues(alpha: 0.08),
+      ArenaColors.neonRed.withValues(alpha: 0.20),
       ArenaColors.carbon.withValues(alpha: 0.95),
     ],
     begin: Alignment.topLeft, end: Alignment.bottomRight,
   ),
-  border: Border.all(color: ArenaColors.neonRed.withValues(alpha: 0.3)),
+  border: Border.all(color: ArenaColors.neonRed.withValues(alpha: 0.5)),
 );
 
 /// Card success — bordure verte
 BoxDecoration arenaSuccessCardDecoration() => BoxDecoration(
-  borderRadius: BorderRadius.circular(ArenaRadius.lg),
+  borderRadius: BorderRadius.circular(ArenaRadius.xl),
   gradient: LinearGradient(
     colors: [
-      ArenaColors.statusOk.withValues(alpha: 0.08),
+      ArenaColors.statusOk.withValues(alpha: 0.20),
       ArenaColors.carbon.withValues(alpha: 0.95),
     ],
     begin: Alignment.topLeft, end: Alignment.bottomRight,
   ),
-  border: Border.all(color: ArenaColors.statusOk.withValues(alpha: 0.3)),
+  border: Border.all(color: ArenaColors.statusOk.withValues(alpha: 0.5)),
 );
 
 /// Card warning — bordure orange
 BoxDecoration arenaWarningCardDecoration() => BoxDecoration(
-  borderRadius: BorderRadius.circular(ArenaRadius.lg),
+  borderRadius: BorderRadius.circular(ArenaRadius.xl),
   gradient: LinearGradient(
     colors: [
-      ArenaColors.statusWarn.withValues(alpha: 0.08),
+      ArenaColors.statusWarn.withValues(alpha: 0.20),
       ArenaColors.carbon.withValues(alpha: 0.95),
     ],
     begin: Alignment.topLeft, end: Alignment.bottomRight,
   ),
-  border: Border.all(color: ArenaColors.statusWarn.withValues(alpha: 0.3)),
+  border: Border.all(color: ArenaColors.statusWarn.withValues(alpha: 0.5)),
 );
 
 /// Bouton avec glow bleu (CTA primaire signature)

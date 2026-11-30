@@ -24,10 +24,11 @@ class ArenaBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final spec = _spec(variant);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: spec.background,
         borderRadius: BorderRadius.circular(ArenaRadius.round),
+        border: Border.all(color: spec.foreground.withValues(alpha: 0.45)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
