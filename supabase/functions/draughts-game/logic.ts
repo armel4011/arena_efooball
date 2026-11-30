@@ -43,6 +43,17 @@ export function chargeClock(
   return { remaining, flagged: false };
 }
 
+/// Motif de refus d'une action sur ce match, ou null si elle est permise : le
+/// match doit relever d'une compétition de dames ET être en cours.
+export function matchRefusal(
+  game: string | null,
+  status: string,
+): string | null {
+  if (game !== "draughts") return "not_a_draughts_match";
+  if (status !== "in_progress") return "match_not_in_progress";
+  return null;
+}
+
 /// Traduit l'issue d'une partie + l'identité des camps en résultat de MATCH
 /// (winner_id + score1/score2 selon player1/player2). winnerSide null = nulle.
 export function matchResult(
