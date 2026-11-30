@@ -21,7 +21,7 @@ String _countryLabel(String code) {
 
 /// Écran super-admin — gestion des COLLECTEURS de paiement (par pays) :
 /// affecter un pays + un quota, activer/désactiver, et valider les versements
-/// (qui remettent l'encours à zéro et rouvrent le collecteur).
+/// (déduits de l'encours ; le collecteur rouvre s'il repasse sous son quota).
 class SuperAdminCollectorsPage extends ConsumerStatefulWidget {
   const SuperAdminCollectorsPage({super.key});
 
@@ -288,8 +288,8 @@ class _SuperAdminCollectorsPageState
     final ok = await _confirm(
       'Valider le versement',
       'Confirmes-tu avoir bien REÇU ${_money.format(r.amountLocal)} de '
-          '${r.username ?? 'ce collecteur'} ? Son encours sera remis à zéro et '
-          'son compte réactivé.',
+          '${r.username ?? 'ce collecteur'} ? Ce montant sera déduit de son '
+          'encours.',
     );
     if (!ok) return;
     try {
