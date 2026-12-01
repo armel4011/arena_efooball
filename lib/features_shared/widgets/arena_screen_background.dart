@@ -1,5 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_stage.dart';
 import 'package:flutter/material.dart';
 
 /// Fond atmosphérique premium des écrans Arena.
@@ -35,6 +36,8 @@ class ArenaScreenBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Un décor plein écran est déjà peint derrière cet onglet.
+    if (image == null && ArenaStage.covers(context)) return child;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(

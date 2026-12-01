@@ -1,5 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_stage.dart';
 import 'package:flutter/material.dart';
 
 /// Branded top bar (height 56, transparent void background, optional 1px
@@ -43,7 +44,7 @@ class ArenaAppBar extends StatelessWidget implements PreferredSizeWidget {
         right: ArenaSpacing.lg,
       ),
       decoration: BoxDecoration(
-        color: ArenaColors.void_,
+        color: ArenaStage.covers(context) ? null : ArenaColors.void_,
         border: bordered
             ? const Border(bottom: BorderSide(color: ArenaColors.border))
             : null,

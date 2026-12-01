@@ -5,6 +5,7 @@ import 'package:arena/core/services/realtime_resume_service.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_stage.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/app_update_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
@@ -138,7 +139,13 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
       //  - sur Home             -> double-tap dans <2s pour quitter
       canPop: false,
       onPopInvokedWithResult: _handleSystemBack,
-      child: Scaffold(
+      child: ArenaStage(
+        asset: _stages[_currentIndex].$1,
+        accent: _stages[_currentIndex].$2,
+        imageHeight: _stages[_currentIndex].$3,
+        alignment: _stages[_currentIndex].$4,
+        child: Scaffold(
+        backgroundColor: ArenaColors.void_.withValues(alpha: 0),
         appBar: ArenaAppBar(
           title: _titleForIndex(context, _currentIndex),
           actions: [
@@ -160,8 +167,17 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
           onChanged: (i) => setState(() => _currentIndex = i),
         ),
       ),
+      ),
     );
   }
+
+  /// Décor de chaque onglet : visuel, teinte, hauteur, cadrage.
+  static const _stages = [
+    (ArenaVisuals.hero, ArenaColors.signalBlue, 0.56, Alignment(0, -0.2)),
+    (ArenaVisuals.live, ArenaColors.neonRed, 0.42, Alignment.center),
+    (ArenaVisuals.duel, kStageViolet, 0.32, Alignment.center),
+    (ArenaVisuals.podium, ArenaColors.tierGoldWarm, 0.6, Alignment.center),
+  ];
 
   void _handleSystemBack(bool didPop, Object? _) {
     if (didPop) return;
