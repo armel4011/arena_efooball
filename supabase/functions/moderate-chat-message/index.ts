@@ -180,7 +180,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         original_excerpt: msg.content.slice(0, 200),
       },
     });
-    if (aceErr && Deno.env.get("ARENA_DEBUG") === "1") {
+    if (aceErr) {
       console.error("anti_cheat_events insert failed:", aceErr.message);
     }
   }

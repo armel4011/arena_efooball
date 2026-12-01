@@ -33,7 +33,9 @@ export function stripSensitiveProfileFields<T extends Record<string, unknown>>(
   profile: T,
 ): T {
   delete (profile as Record<string, unknown>).totp_secret;
-  delete (profile as Record<string, unknown>).backup_codes;
+  for (
+    const k of ["backup_codes", "last_totp_step", "fcm_token", "voip_token"]
+  ) delete (profile as Record<string, unknown>)[k];
   return profile;
 }
 
@@ -53,6 +55,8 @@ export interface ExportParts {
   chatMessages?: unknown[] | null;
   antiCheatEvents?: unknown[] | null;
   reintegrationRequests?: unknown[] | null;
+  /** Collections supplémentaires, recopiées telles quelles. */
+  extra?: Record<string, unknown[]>;
 }
 
 /** Assemble le bundle d'export final. Chaque collection retombe sur `[]` si
@@ -79,5 +83,6 @@ export function buildExportBundle(
     chatMessages: parts.chatMessages ?? [],
     antiCheatEvents: parts.antiCheatEvents ?? [],
     reintegrationRequests: parts.reintegrationRequests ?? [],
+    ...(parts.extra ?? {}),
   };
 }

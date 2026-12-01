@@ -94,56 +94,107 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
   stripSensitiveProfileFields(profile as Record<string, unknown>);
 
-  // Pour les matchs, le user peut être player1, player2, home, ou winner.
-  // On utilise `or` Supabase pour récupérer en une requête.
-  const matchesQ = service
-    .from("matches")
-    .select("*")
-    .or(matchesOrFilter(userId));
-
-  const disputesQ = service
-    .from("disputes")
-    .select("*")
-    .or(disputesOrFilter(userId));
-
-  // Requêtes parallèles (latence cumulée vs séquentielle).
-  const [
-    registrations,
-    matches,
-    payments,
-    payouts,
-    notifications,
-    disputes,
-    streams,
-    chatMessages,
-    antiCheatEvents,
-    reintegrationRequests,
-  ] = await Promise.all([
-    service.from("competition_registrations").select("*").eq("player_id", userId),
-    matchesQ,
-    service.from("payments").select("*").eq("user_id", userId),
-    service.from("payouts").select("*").eq("user_id", userId),
-    service.from("notifications").select("*").eq("user_id", userId),
-    disputesQ,
-    service.from("streams").select("*").eq("player_id", userId),
-    service.from("chat_messages").select("*").eq("sender_id", userId),
-    service.from("anti_cheat_events").select("*").eq("profile_id", userId),
-    service.from("reintegration_requests").select("*").eq("user_id", userId),
-  ]);
+  // Lecture complète, par pages : une erreur fait échouer l'export plutôt que de
+  // livrer un fichier incomplet présenté comme complet.
+  const all = async (
+    table: string,
+    filter: { eq?: string; or?: string },
+    columns = "*",
+  ): Promise<unknown[]> => {
+    const rows: unknown[] = [];
+    for (let from = 0; from < 50_000; from += 1000) {
+      const q = service.from(table).select(columns);
+      const { data, error } = await (filter.eq
+        ? q.eq(filter.eq, userId)
+        : q.or(filter.or as string)).range(from, from + 999);
+      if (error) throw new Error(`${table}: ${error.message}`);
+      rows.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+    return rows;
+  };
 
   const nowIso = new Date().toISOString();
-  const bundle = buildExportBundle(userId, nowIso, profile, {
-    registrations: registrations.data,
-    matches: matches.data,
-    payments: payments.data,
-    payouts: payouts.data,
-    notifications: notifications.data,
-    disputes: disputes.data,
-    streams: streams.data,
-    chatMessages: chatMessages.data,
-    antiCheatEvents: antiCheatEvents.data,
-    reintegrationRequests: reintegrationRequests.data,
-  });
+  let bundle: Record<string, unknown>;
+  try {
+    const [
+      registrations,
+      matches,
+      payments,
+      payouts,
+      notifications,
+      disputes,
+      streams,
+      chatMessages,
+      antiCheatEvents,
+      reintegrationRequests,
+      friendships,
+      calls,
+      draughtsGames,
+      draughtsMoves,
+      matchEvents,
+      streamComments,
+      adminMessages,
+      onboarding,
+      tutorialViews,
+      files,
+    ] = await Promise.all([
+      all("competition_registrations", { eq: "player_id" }),
+      all("matches", { or: matchesOrFilter(userId) }),
+      all("payments", { eq: "user_id" }),
+      all("payouts", { eq: "user_id" }),
+      all("notifications", { eq: "user_id" }),
+      all("disputes", { or: disputesOrFilter(userId) }),
+      all("streams", { eq: "player_id" }),
+      all("chat_messages", { eq: "sender_id" }),
+      all("anti_cheat_events", { eq: "profile_id" }),
+      all("reintegration_requests", { eq: "user_id" }),
+      all("friendships", {
+        or: `requester_id.eq.${userId},addressee_id.eq.${userId}`,
+      }),
+      all("calls", { or: `caller_id.eq.${userId},callee_id.eq.${userId}` }),
+      all("draughts_games", { or: `white_id.eq.${userId},black_id.eq.${userId}` }),
+      all("draughts_moves", { eq: "player_id" }),
+      all("match_events", { eq: "created_by" }),
+      all("stream_comments", { eq: "author_id" }),
+      all("admin_chat_messages", { eq: "recipient_id" }),
+      all("user_onboarding_seen", { eq: "user_id" }),
+      all("tutorial_video_views", { eq: "user_id" }),
+      service.rpc("personal_storage_objects", { p_user_id: userId }).then(
+        ({ data, error }) => {
+          if (error) throw new Error(`files: ${error.message}`);
+          return (data ?? []) as unknown[];
+        },
+      ),
+    ]);
+    bundle = buildExportBundle(userId, nowIso, profile, {
+      registrations,
+      matches,
+      payments,
+      payouts,
+      notifications,
+      disputes,
+      streams,
+      chatMessages,
+      antiCheatEvents,
+      reintegrationRequests,
+      extra: {
+        friendships,
+        calls,
+        draughtsGames,
+        draughtsMoves,
+        matchEvents,
+        streamComments,
+        adminMessages,
+        onboarding,
+        tutorialViews,
+        files,
+      },
+    });
+  } catch (e) {
+    console.error("[export-user-data]", e instanceof Error ? e.message : e);
+    return jsonResponse({ error: "export_failed" }, 500);
+  }
 
   const filename = exportFilename(userId, nowIso);
   return new Response(JSON.stringify(bundle, null, 2), {

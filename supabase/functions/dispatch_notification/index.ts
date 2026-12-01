@@ -73,11 +73,14 @@ async function clearDeadToken(
   sb: ServiceClient,
   userId: string,
   column: 'fcm_token' | 'voip_token',
+  token: string,
 ): Promise<void> {
   const { error } = await sb
     .from('profiles')
     .update({ [column]: null })
-    .eq('id', userId);
+    .eq('id', userId)
+    // Un jeton renouvelé entre-temps est conservé.
+    .eq(column, token);
   if (error && Deno.env.get('ARENA_DEBUG') === '1') {
     console.error(`clear ${column} failed:`, error.message);
   }
@@ -152,7 +155,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   // Relecture autoritaire de la ligne réellement insérée (jamais le payload).
   const { data: r, error: notifErr } = await sb
     .from('notifications')
-    .select('id, user_id, type, title, body, data, image_url')
+    .select('id, user_id, type, title, body, data, image_url, sent_at')
     .eq('id', recordId)
     .maybeSingle();
   if (notifErr) {
@@ -165,6 +168,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     // Ligne absente (supprimée entre-temps, ou id forgé) : rien à envoyer.
     return jsonResponse({ ignored: 'notification_not_found' });
   }
+  if (r.sent_at) return jsonResponse({ ignored: 'already_sent' });
   if (!r.user_id) {
     return jsonResponse({ error: 'missing_user_id' }, 400);
   }
@@ -220,7 +224,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         // pour ne pas resoumettre indéfiniment. Si l'utilisateur a aussi
         // un fcm_token (rare mais possible), on fallback dessous.
         if (e instanceof ApnsTokenInvalidError) {
-          await clearDeadToken(sb, r.user_id, 'voip_token');
+          await clearDeadToken(sb, r.user_id, 'voip_token', profile.voip_token);
           if (Deno.env.get('ARENA_DEBUG') === '1') {
             console.warn(
               `voip_token cleared (${e.reason}) for user ${r.user_id}`,
@@ -307,7 +311,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     // : clear côté DB et retourne 200 pour ne pas que le webhook DB
     // retry indéfiniment sur un token qui ne reviendra jamais.
     if (e instanceof FcmTokenInvalidError) {
-      await clearDeadToken(sb, r.user_id, 'fcm_token');
+      await clearDeadToken(sb, r.user_id, 'fcm_token', profile.fcm_token);
       if (Deno.env.get('ARENA_DEBUG') === '1') {
         console.warn(
           `fcm_token cleared (${e.errorCode}) for user ${r.user_id}`,
