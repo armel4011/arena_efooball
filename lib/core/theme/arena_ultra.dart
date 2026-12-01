@@ -335,8 +335,10 @@ class ArenaChromeText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = color;
+    // `modulate` sur texte blanc = le dégradé, tout en laissant aux emoji
+    // leurs couleurs (`srcIn` les réduirait à une silhouette grise).
     final label = ShaderMask(
-      blendMode: BlendMode.srcIn,
+      blendMode: BlendMode.modulate,
       shaderCallback: (r) =>
           (c == null ? ArenaUltra.chrome : ArenaUltra.text(c)).createShader(r),
       child: Text(

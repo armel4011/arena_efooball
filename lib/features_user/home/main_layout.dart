@@ -227,13 +227,12 @@ class _GlowingNavBar extends StatelessWidget {
 
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.only(bottom: ArenaSpacing.sm),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           ArenaSpacing.lg,
           ArenaSpacing.xs,
           ArenaSpacing.lg,
-          0,
+          ArenaSpacing.sm,
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
