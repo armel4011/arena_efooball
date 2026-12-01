@@ -284,9 +284,24 @@ $b$  if v_p1 is null or v_p2 is null then
       using errcode = '22023';
   end if;
   v_opponent := case when v_uid = v_p1$b$);
-select pg_temp._patch('public.flag_score_dispute(uuid)',
-$a$  update public.matches set status = 'disputed'$a$,
-$b$  if v_p1 is null or v_p2 is null
+create or replace function public.flag_score_dispute(p_match_id uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_uid    uuid := auth.uid();
+  v_p1     uuid;
+  v_p2     uuid;
+  v_status public.match_status;
+begin
+  select player1_id, player2_id, status into v_p1, v_p2, v_status
+    from public.matches where id = p_match_id for update;
+  if not found then raise exception 'Match introuvable' using errcode = 'P0002'; end if;
+  if v_uid is null or (v_uid is distinct from v_p1 and v_uid is distinct from v_p2) then
+    raise exception 'Seul un joueur du match peut ouvrir un litige' using errcode = '42501';
+  end if;
+  if v_status in ('completed', 'cancelled', 'forfeited') then
+    raise exception 'Match deja finalise (statut %)', v_status using errcode = '42501';
+  end if;
+  if v_p1 is null or v_p2 is null
      or exists (select 1 from public.matches m
                  where m.id = p_match_id
                    and m.status::text <> 'in_progress'
@@ -297,7 +312,17 @@ $b$  if v_p1 is null or v_p2 is null
   then
     raise exception 'Litige de score impossible sur ce match' using errcode = '22023';
   end if;
-  update public.matches set status = 'disputed'$b$);
+  update public.matches set status = 'disputed'
+   where id = p_match_id and status is distinct from 'disputed';
+  if not exists (
+    select 1 from public.disputes d
+    where d.match_id = p_match_id and d.status in ('open', 'bot_review', 'admin_review')
+  ) then
+    insert into public.disputes (match_id, opened_by, status, reason, escalation_level)
+    values (p_match_id, v_uid, 'open', 'Désaccord sur le score', 0);
+  end if;
+end;
+$$;
 
 -- d) Horloge des dames : seule une partie réellement en cours se perd au temps.
 do $do$
