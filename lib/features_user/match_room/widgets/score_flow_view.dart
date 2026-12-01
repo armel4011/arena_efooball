@@ -649,11 +649,7 @@ class _ScoreLockedCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Column(
         children: [
           const Icon(Icons.timer_outlined,

@@ -440,11 +440,7 @@ class _ChartFrame extends StatelessWidget {
     return Container(
       height: height,
       padding: const EdgeInsets.all(ArenaSpacing.sm),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: child,
     );
   }
@@ -475,11 +471,7 @@ class _TopPlayers extends StatelessWidget {
         if (players.isEmpty) {
           return Container(
             padding: const EdgeInsets.all(ArenaSpacing.md),
-            decoration: BoxDecoration(
-              color: ArenaColors.carbon,
-              borderRadius: BorderRadius.circular(ArenaRadius.lg),
-              border: Border.all(color: ArenaColors.border),
-            ),
+            decoration: arenaGlassDecoration(),
             child: Text(
               "Aucun joueur classé pour l'instant.",
               style: ArenaText.bodyMuted,
@@ -487,11 +479,7 @@ class _TopPlayers extends StatelessWidget {
           );
         }
         return Container(
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.lg),
-            border: Border.all(color: ArenaColors.border),
-          ),
+          decoration: arenaGlassDecoration(),
           child: Column(
             children: [
               for (var i = 0; i < players.length; i++) ...[
@@ -589,11 +577,7 @@ class _CountryBreakdown extends StatelessWidget {
         ];
         return Container(
           padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.lg),
-            border: Border.all(color: ArenaColors.border),
-          ),
+          decoration: arenaGlassDecoration(),
           child: Column(
             children: [
               for (var i = 0; i < rows.length; i++)
@@ -671,11 +655,7 @@ class _GameInterestBreakdown extends StatelessWidget {
           ..sort((a, b) => stats.countFor(b).compareTo(stats.countFor(a)));
         return Container(
           padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.lg),
-            border: Border.all(color: ArenaColors.border),
-          ),
+          decoration: arenaGlassDecoration(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -736,11 +716,7 @@ class _LoadingTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Row(
         children: [
           const SizedBox(

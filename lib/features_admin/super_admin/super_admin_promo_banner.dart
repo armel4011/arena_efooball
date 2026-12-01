@@ -336,11 +336,7 @@ class _CurrentBannerCard extends StatelessWidget {
     if (banner == null || !banner!.isActive) {
       return Container(
         padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(color: ArenaColors.border),
-        ),
+        decoration: arenaGlassDecoration(),
         child: Text(
           'Aucune bannière active — la section pub est masquée sur la home.',
           style: ArenaText.bodyMuted,
@@ -471,11 +467,7 @@ class _DropdownFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: child,
     );
   }

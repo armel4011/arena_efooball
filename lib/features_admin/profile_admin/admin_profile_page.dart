@@ -259,11 +259,7 @@ class _ProfileForm extends StatelessWidget {
                   horizontal: ArenaSpacing.md,
                   vertical: 14,
                 ),
-                decoration: BoxDecoration(
-                  color: ArenaColors.carbon,
-                  borderRadius: BorderRadius.circular(ArenaRadius.md),
-                  border: Border.all(color: ArenaColors.borderHi),
-                ),
+                decoration: arenaGlassDecoration(),
                 child: Text(dialCode, style: ArenaText.mono),
               ),
               const SizedBox(width: ArenaSpacing.sm),
@@ -450,11 +446,7 @@ class _CountryDropdown extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.borderHi),
-      ),
+      decoration: arenaGlassDecoration(),
       child: DropdownButton<String>(
         value: value,
         isExpanded: true,

@@ -509,11 +509,7 @@ class _AlertCards extends StatelessWidget {
     if (disputes == 0 && pendingPayouts == 0) {
       return Container(
         padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(color: ArenaColors.border),
-        ),
+        decoration: arenaGlassDecoration(),
         child: Text(
           '✅ Aucune alerte — bonne journée.',
           style: ArenaText.bodyMuted,
@@ -638,11 +634,7 @@ class _ActivityRow extends StatelessWidget {
     final visual = _visualFor(entry.action);
     return Container(
       padding: const EdgeInsets.all(ArenaSpacing.sm),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Row(
         children: [
           ArenaAvatar(

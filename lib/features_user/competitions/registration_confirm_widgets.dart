@@ -157,11 +157,7 @@ class _PaymentBreakdown extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Container(
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Column(
         children: [
           _Row(
@@ -275,11 +271,7 @@ class _PrizeDistribution extends StatelessWidget {
         : distribution.length;
     return Container(
       padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -1,5 +1,6 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/competition_repository.dart';
@@ -93,11 +94,7 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       padding: const EdgeInsets.all(ArenaSpacing.md),
       child: Column(
         children: [
@@ -133,9 +130,6 @@ class _EmptyState extends StatelessWidget {
 ///  - Payant         → OR (`tierGoldWarm`) + badge `★`
 ///  - Gratuit + gain → TURQUOISE (`iceCyan`) + badge `🎁`
 ///  - Gratuit pur    → VERT (`statusOk`) + badge ASCII libre
-///
-/// Le gradient game-themed (eFoot/Dames/FC) reste en arriere-plan pour
-/// conserver l'identite jeu (bleu/vert/orange).
 class _CompetitionBanner extends StatelessWidget {
   const _CompetitionBanner({required this.competition});
   final Competition competition;
@@ -150,13 +144,6 @@ class _CompetitionBanner extends StatelessWidget {
     return ArenaColors.statusOk;
   }
 
-  /// Glow assorti a l'accent (jamais sur le gradient game).
-  Color get _glow {
-    if (_isPaid) return ArenaColors.tierGoldWarm.withValues(alpha: 0.32);
-    if (_hasPrize) return ArenaColors.iceCyanGlow;
-    return ArenaColors.statusOk.withValues(alpha: 0.22);
-  }
-
   /// Mini badge tier en haut-gauche (compact pour la home).
   (String, Color) get _tierBadge {
     if (_isPaid) return ('★ PREMIUM', ArenaColors.tierGoldWarm);
@@ -164,19 +151,9 @@ class _CompetitionBanner extends StatelessWidget {
     return ('GRATUIT', ArenaColors.statusOk);
   }
 
-  /// Gradient de fond par tier — remplace l'ancien gradient game-themed
-  /// (eFoot bleu/Dames rouge/FC orange) pour que le tarif soit immediatement
-  /// lisible au scroll.
-  LinearGradient get _tierGradient {
-    if (_isPaid) return ArenaColors.compTierPaid;
-    if (_hasPrize) return ArenaColors.compTierFreePrize;
-    return ArenaColors.compTierFreePure;
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = competition;
-    final gradient = _tierGradient;
     final statusLabel = _statusLabel(c.status);
     final daysToStart = c.startDate.difference(DateTime.now()).inDays;
     final startLabel = daysToStart > 0
@@ -190,70 +167,55 @@ class _CompetitionBanner extends StatelessWidget {
     final accent = _accent;
     final (tierLabel, tierColor) = _tierBadge;
 
-    return InkWell(
+    return ArenaSurface(
+      accent: accent,
+      padding: const EdgeInsets.all(ArenaSpacing.md),
       onTap: () => context.push(UserRoutes.competitionPath(c.id)),
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          gradient: gradient,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(color: accent, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: _glow,
-              blurRadius: 18,
-              spreadRadius: -6,
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                _TierMiniBadge(label: tierLabel, color: tierColor),
-                if (c.isPinned) ...[
-                  const SizedBox(width: 6),
-                  const _TierMiniBadge(
-                    label: '📌 À LA UNE',
-                    color: ArenaColors.tierGoldWarm,
-                  ),
-                ],
-                const Spacer(),
-                _StatusPill(label: statusLabel),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(
-              c.name,
-              style: ArenaText.h3.copyWith(
-                color: ArenaColors.bone,
-                fontSize: 15,
-                letterSpacing: 0.5,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                _MetaText(text: '$players joueurs'),
-                const _MetaDot(),
-                _MetaText(text: startLabel),
-                const Spacer(),
-                Text(
-                  feeLabel,
-                  style: ArenaText.mono.copyWith(
-                    color: _isPaid ? accent : ArenaColors.bone,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                  ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              _TierMiniBadge(label: tierLabel, color: tierColor),
+              if (c.isPinned) ...[
+                const SizedBox(width: 6),
+                const _TierMiniBadge(
+                  label: '📌 À LA UNE',
+                  color: ArenaColors.tierGoldWarm,
                 ),
               ],
+              const Spacer(),
+              _StatusPill(label: statusLabel),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            c.name,
+            style: ArenaText.h3.copyWith(
+              color: ArenaColors.bone,
+              fontSize: 15,
+              letterSpacing: 0.5,
             ),
-          ],
-        ),
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              _MetaText(text: '$players joueurs'),
+              const _MetaDot(),
+              _MetaText(text: startLabel),
+              const Spacer(),
+              Text(
+                feeLabel,
+                style: ArenaText.mono.copyWith(
+                  color: _isPaid ? accent : ArenaColors.bone,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

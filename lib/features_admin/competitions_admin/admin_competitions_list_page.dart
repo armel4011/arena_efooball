@@ -249,11 +249,7 @@ class _CompCard extends ConsumerWidget {
           context.push(AdminRoutes.competitionDetailPath(competition.id)),
       borderRadius: BorderRadius.circular(ArenaRadius.lg),
       child: Container(
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(color: ArenaColors.border),
-        ),
+        decoration: arenaGlassDecoration(),
         clipBehavior: Clip.antiAlias,
         child: IntrinsicHeight(
           child: Row(

@@ -166,11 +166,7 @@ class _PaymentProcessingPageState extends ConsumerState<PaymentProcessingPage> {
                 const SizedBox(height: ArenaSpacing.lg),
                 Container(
                   padding: const EdgeInsets.all(ArenaSpacing.md),
-                  decoration: BoxDecoration(
-                    color: ArenaColors.carbon,
-                    borderRadius: BorderRadius.circular(ArenaRadius.md),
-                    border: Border.all(color: ArenaColors.border),
-                  ),
+                  decoration: arenaGlassDecoration(),
                   child: Text(
                     l10n.paymentProcessingInfoNote,
                     style: ArenaText.small,
@@ -257,11 +253,7 @@ class _PaymentRecap extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Column(
         children: [
           _Row(
@@ -376,11 +368,7 @@ class _PaymentProofSectionState extends ConsumerState<_PaymentProofSection> {
     final hasProof = rec.hasProof;
     return Container(
       padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

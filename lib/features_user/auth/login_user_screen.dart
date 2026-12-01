@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_shared/auth_common/auth_failure_message.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
@@ -67,6 +68,7 @@ class _LoginUserScreenState extends ConsumerState<LoginUserScreen> {
         onBack: isLoading ? null : () => context.goNamed('user.splash'),
       ),
       body: ArenaScreenBackground(
+        image: ArenaVisuals.hero,
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
@@ -75,7 +77,7 @@ class _LoginUserScreenState extends ConsumerState<LoginUserScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(l10n.loginTitle, style: ArenaTypography.displayMedium),
+                  ArenaChromeText(l10n.loginTitle, style: ArenaTypography.displayLarge),
                   const SizedBox(height: ArenaSpacing.sm),
                   Text(
                     l10n.loginSubtitle,
@@ -143,8 +145,8 @@ class _LoginUserScreenState extends ConsumerState<LoginUserScreen> {
                     onPressed: isLoading ? null : _submitGoogle,
                   ),
                   const SizedBox(height: ArenaSpacing.lg),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Wrap(
+                    alignment: WrapAlignment.center,
                     children: [
                       Text(
                         l10n.loginNoAccount,

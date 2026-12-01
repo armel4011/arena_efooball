@@ -4,6 +4,7 @@ import 'package:arena/core/services/network_status_service.dart';
 import 'package:arena/core/services/realtime_resume_service.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/app_update_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
@@ -213,76 +214,129 @@ class _GlowingNavBar extends StatelessWidget {
     final primary = Theme.of(context).colorScheme.primary;
     final l10n = AppLocalizations.of(context);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: primary.withValues(alpha: 0.22),
-            blurRadius: 36,
-            spreadRadius: -4,
-            offset: const Offset(0, -10),
-          ),
-        ],
+    final items = [
+      (Icons.home_outlined, Icons.home, l10n.mainLayoutNavHome),
+      (
+        Icons.sports_esports_outlined,
+        Icons.sports_esports,
+        l10n.mainLayoutNavCompetitions,
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: Colors.white.withValues(alpha: 0.06),
+      (Icons.chat_bubble_outline, Icons.chat_bubble, l10n.mainLayoutNavChat),
+      (Icons.person_outline, Icons.person, l10n.mainLayoutNavProfile),
+    ];
+
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: ArenaSpacing.sm),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          ArenaSpacing.lg,
+          ArenaSpacing.xs,
+          ArenaSpacing.lg,
+          0,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: ArenaUltra.glass,
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: ArenaUltra.relief,
+          ),
+          child: CustomPaint(
+            foregroundPainter: const ArenaEdgePainter(
+              gradient: ArenaUltra.glassEdge,
+              radius: 32,
+            ),
+            child: SizedBox(
+              height: 64,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Row(
+                  children: [
+                    for (var i = 0; i < items.length; i++)
+                      Expanded(
+                        child: _NavPill(
+                          icon: i == currentIndex ? items[i].$2 : items[i].$1,
+                          label: items[i].$3,
+                          selected: i == currentIndex,
+                          color: primary,
+                          onTap: () => onChanged(i),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-        child: NavigationBarTheme(
-          data: NavigationBarThemeData(
-            backgroundColor: ArenaColors.surface.withValues(alpha: 0.92),
-            surfaceTintColor: Colors.transparent,
-            indicatorColor: primary.withValues(alpha: 0.28),
-            indicatorShape: const StadiumBorder(),
-            iconTheme: WidgetStateProperty.resolveWith(
-              (states) => IconThemeData(
-                color: states.contains(WidgetState.selected)
-                    ? primary
-                    : ArenaColors.textMuted,
-                size: 24,
+      ),
+    );
+  }
+}
+
+/// Onglet de la barre flottante : icône et libellé, plein si actif.
+class _NavPill extends StatelessWidget {
+  const _NavPill({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: ExcludeSemantics(
+        child: Tooltip(
+          message: label,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(26),
+              gradient: selected ? ArenaUltra.button(color) : null,
+              boxShadow: selected ? ArenaUltra.glow(color) : null,
+            ),
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(26),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          icon,
+                          size: 22,
+                          color: selected
+                              ? ArenaColors.bone
+                              : ArenaColors.textMuted,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          label,
+                          style: ArenaText.navLabel.copyWith(
+                            color: selected
+                                ? ArenaColors.bone
+                                : ArenaColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-            labelTextStyle: WidgetStateProperty.resolveWith(
-              (states) => ArenaTypography.labelMedium.copyWith(
-                color: states.contains(WidgetState.selected)
-                    ? primary
-                    : ArenaColors.textMuted,
-                fontSize: 11,
-                fontWeight: states.contains(WidgetState.selected)
-                    ? FontWeight.w600
-                    : FontWeight.w500,
-              ),
-            ),
-          ),
-          child: NavigationBar(
-            selectedIndex: currentIndex,
-            onDestinationSelected: onChanged,
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
-                label: l10n.mainLayoutNavHome,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.sports_esports_outlined),
-                selectedIcon: const Icon(Icons.sports_esports),
-                label: l10n.mainLayoutNavCompetitions,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.chat_bubble_outline),
-                selectedIcon: const Icon(Icons.chat_bubble),
-                label: l10n.mainLayoutNavChat,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.person_outline),
-                selectedIcon: const Icon(Icons.person),
-                label: l10n.mainLayoutNavProfile,
-              ),
-            ],
           ),
         ),
       ),

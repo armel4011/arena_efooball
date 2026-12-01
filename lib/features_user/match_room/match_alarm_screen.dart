@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/match_alarm_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -68,7 +69,20 @@ class _MatchAlarmScreenState extends State<MatchAlarmScreen> {
       },
       child: Scaffold(
         backgroundColor: ArenaColors.void_,
-        body: SafeArea(
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            const Align(
+              alignment: Alignment.topCenter,
+              child: AspectRatio(
+                aspectRatio: 1.25,
+                child: ArenaVisual(
+                  asset: ArenaVisuals.duel,
+                  veil: ArenaVeil.bottom,
+                ),
+              ),
+            ),
+            SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(ArenaSpacing.xl),
             child: Column(
@@ -81,16 +95,17 @@ class _MatchAlarmScreenState extends State<MatchAlarmScreen> {
                   color: ArenaColors.signalBlue,
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
-                Text(
+                ArenaChromeText(
                   "C'EST L'HEURE !",
                   textAlign: TextAlign.center,
-                  style: ArenaText.h1.copyWith(color: ArenaColors.bone),
+                  style: ArenaText.display,
+                  fit: true,
                 ),
                 const SizedBox(height: ArenaSpacing.sm),
                 Text(
                   'Ton match va commencer — rejoins la salle.',
                   textAlign: TextAlign.center,
-                  style: ArenaText.body.copyWith(color: ArenaColors.silver),
+                  style: ArenaTypography.bodyLarge,
                 ),
                 const SizedBox(height: ArenaSpacing.xxl),
                 ArenaButton(
@@ -111,6 +126,8 @@ class _MatchAlarmScreenState extends State<MatchAlarmScreen> {
               ],
             ),
           ),
+            ),
+          ],
         ),
       ),
     );

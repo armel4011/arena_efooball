@@ -254,11 +254,7 @@ class _RankingRow extends ConsumerWidget {
         : '?';
     return Container(
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Row(
         children: [
           SizedBox(

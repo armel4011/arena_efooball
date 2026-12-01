@@ -418,11 +418,7 @@ class _MerchantCodeCard extends StatelessWidget {
               horizontal: ArenaSpacing.md,
               vertical: ArenaSpacing.md,
             ),
-            decoration: BoxDecoration(
-              color: ArenaColors.carbon,
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(color: ArenaColors.borderHi),
-            ),
+            decoration: arenaGlassDecoration(),
             child: SelectableText(
               code,
               textAlign: TextAlign.center,
@@ -499,11 +495,7 @@ class _DialBox extends StatelessWidget {
       width: 64,
       height: 44,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.borderHi),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Text(label, style: ArenaText.body),
     );
   }
@@ -603,11 +595,7 @@ class _PaymentNumberCard extends StatelessWidget {
               horizontal: ArenaSpacing.md,
               vertical: ArenaSpacing.md,
             ),
-            decoration: BoxDecoration(
-              color: ArenaColors.carbon,
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(color: ArenaColors.borderHi),
-            ),
+            decoration: arenaGlassDecoration(),
             child: SelectableText(
               number,
               textAlign: TextAlign.center,
@@ -653,11 +641,7 @@ class _CrossBorderStepsCard extends StatelessWidget {
     ];
     return Container(
       padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

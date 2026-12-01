@@ -77,11 +77,7 @@ class LinkExistingAccountPage extends StatelessWidget {
                 const SizedBox(height: ArenaSpacing.sm),
                 Container(
                   padding: const EdgeInsets.all(ArenaSpacing.md),
-                  decoration: BoxDecoration(
-                    color: ArenaColors.carbon,
-                    borderRadius: BorderRadius.circular(ArenaRadius.lg),
-                    border: Border.all(color: ArenaColors.border),
-                  ),
+                  decoration: arenaGlassDecoration(),
                   child: Row(
                     children: [
                       const Text('📧', style: TextStyle(fontSize: 18)),

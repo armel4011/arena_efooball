@@ -248,11 +248,7 @@ class _LockedVideoCard extends StatelessWidget {
       onTap: () => openFullscreenYoutube(context, video.videoUrl),
       child: Container(
         padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(color: ArenaColors.border),
-        ),
+        decoration: arenaGlassDecoration(),
         child: Row(
           children: [
             Container(
@@ -320,11 +316,7 @@ class _RulesBlock extends StatelessWidget {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: ArenaSpacing.xl),
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: items,

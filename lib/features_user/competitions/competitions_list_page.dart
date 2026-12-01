@@ -124,12 +124,15 @@ class _CompetitionsListPageState extends State<_GameTabs>
             tabs: [
               for (var i = 0; i < _games.length; i++)
                 Tab(
-                  child: Text(
-                    _tabLabel(_games[i]),
-                    style: ArenaText.button.copyWith(
-                      color: _tab.index == i
-                          ? accent
-                          : ArenaColors.textMuted,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _tabLabel(_games[i]),
+                      style: ArenaText.button.copyWith(
+                        color: _tab.index == i
+                            ? accent
+                            : ArenaColors.textMuted,
+                      ),
                     ),
                   ),
                 ),

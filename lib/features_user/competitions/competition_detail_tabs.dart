@@ -273,11 +273,7 @@ class _ParticipantRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(ArenaRadius.lg),
       child: Container(
         padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(color: ArenaColors.border),
-        ),
+        decoration: arenaGlassDecoration(),
         child: Row(
           children: [
             ArenaAvatar(
@@ -403,11 +399,7 @@ class _RankingEntryRow extends StatelessWidget {
       borderRadius: BorderRadius.circular(ArenaRadius.lg),
       child: Container(
         padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(color: ArenaColors.border),
-        ),
+        decoration: arenaGlassDecoration(),
         child: Row(
           children: [
             SizedBox(

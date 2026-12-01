@@ -587,12 +587,27 @@ ThemeData buildArenaTheme({Color primary = ArenaColors.signalBlue}) {
       type: BottomNavigationBarType.fixed,
     ),
     dividerColor: ArenaColors.border,
+    tabBarTheme: const TabBarThemeData(dividerColor: ArenaColors.border),
   );
 }
 
 // ============================================================================
 // HELPERS — DECORATIONS RÉUTILISABLES
 // ============================================================================
+
+/// Carte neutre « verre » ULTRA+ (remplace l'aplat carbone bordé).
+BoxDecoration arenaGlassDecoration() => BoxDecoration(
+  borderRadius: BorderRadius.circular(ArenaRadius.xl),
+  gradient: const LinearGradient(
+    begin: Alignment.topCenter, end: Alignment.bottomCenter,
+    colors: [Color(0xF01F1F2A), Color(0xE014141C), Color(0xD00D0D13)],
+    stops: [0, 0.55, 1],
+  ),
+  border: Border.all(color: ArenaColors.borderHi),
+  boxShadow: const [
+    BoxShadow(color: Color(0x66000000), blurRadius: 14, offset: Offset(0, 6)),
+  ],
+);
 
 /// Card glow signature (USER) — bordure bleue + ombre bleue diffuse
 BoxDecoration arenaGlowCardDecoration() => BoxDecoration(

@@ -1,5 +1,6 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/player_stats.dart';
 import 'package:arena/data/models/profile.dart';
@@ -104,14 +105,7 @@ class _ProfileBody extends ConsumerWidget {
           const SizedBox(height: ArenaSpacing.lg),
           const _AccountHealthCard(),
           const SizedBox(height: ArenaSpacing.lg),
-          Text(
-            l10n.playerProfileSuccessHeader,
-            style: ArenaText.monoSmall.copyWith(
-              color: ArenaColors.silver,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          ArenaSectionTitle(l10n.playerProfileSuccessHeader),
           const SizedBox(height: ArenaSpacing.sm),
           _AchievementsRow(stats: statsAsync),
           const SizedBox(height: ArenaSpacing.lg),
@@ -119,14 +113,7 @@ class _ProfileBody extends ConsumerWidget {
           const SizedBox(height: ArenaSpacing.lg),
           const _ReferralBadgeCard(),
           const SizedBox(height: ArenaSpacing.lg),
-          Text(
-            l10n.playerProfileRecentMatchesHeader,
-            style: ArenaText.monoSmall.copyWith(
-              color: ArenaColors.silver,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          ArenaSectionTitle(l10n.playerProfileRecentMatchesHeader),
           const SizedBox(height: ArenaSpacing.sm),
           _RecentMatches(playerId: profile.id, asyncMatches: recentAsync),
           const SizedBox(height: ArenaSpacing.xl),

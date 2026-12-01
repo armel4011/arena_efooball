@@ -168,11 +168,7 @@ class _LiveLoadingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         height: 110,
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(color: ArenaColors.border),
-        ),
+        decoration: arenaGlassDecoration(),
         alignment: Alignment.center,
         child: const SizedBox(
           width: 22,
@@ -191,11 +187,7 @@ class _LiveEmptyCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Container(
       height: 110,
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       alignment: Alignment.center,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,

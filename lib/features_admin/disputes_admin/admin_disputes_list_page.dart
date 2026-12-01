@@ -82,11 +82,7 @@ class _DisputeTile extends StatelessWidget {
       borderRadius: BorderRadius.circular(ArenaRadius.md),
       child: Container(
         padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(color: ArenaColors.borderHi),
-        ),
+        decoration: arenaGlassDecoration(),
         child: Row(
           children: [
             Expanded(

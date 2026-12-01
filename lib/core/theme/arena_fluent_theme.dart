@@ -29,16 +29,42 @@ abstract final class ArenaFluentTheme {
       brightness: Brightness.dark,
       accentColor: accent,
       scaffoldBackgroundColor: ArenaColors.void_,
-      cardColor: ArenaColors.carbon,
+      cardColor: ArenaColors.graphite,
       menuColor: ArenaColors.carbon2,
       shadowColor: Colors.black,
     );
 
     return base.copyWith(
+      buttonTheme: ButtonThemeData(
+        filledButtonStyle: ButtonStyle(
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+        defaultButtonStyle: ButtonStyle(
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          ),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: ArenaColors.borderHi),
+            ),
+          ),
+        ),
+      ),
       navigationPaneTheme: NavigationPaneThemeData(
-        backgroundColor: ArenaColors.carbon,
+        backgroundColor: ArenaColors.blackPure,
         highlightColor: ArenaColors.neonRed,
-        selectedIconColor: WidgetStateProperty.all(ArenaColors.neonRed),
+        tileColor: WidgetStateProperty.resolveWith(
+          (states) => states.isPressed || states.isHovered
+              ? ArenaColors.neonRed.withValues(alpha: 0.16)
+              : Colors.transparent,
+        ),
+        selectedIconColor: WidgetStateProperty.all(ArenaColors.bone),
         unselectedIconColor: WidgetStateProperty.all(ArenaColors.silver),
         selectedTextStyle: WidgetStateProperty.all(
           GoogleFonts.spaceGrotesk(
@@ -61,12 +87,12 @@ abstract final class ArenaFluentTheme {
         Typography.raw(
           // Titres de pages — Bebas Neue, l'identité Arena.
           title: GoogleFonts.bebasNeue(
-            fontSize: 28,
+            fontSize: 44,
             color: ArenaColors.bone,
-            letterSpacing: 1.2,
+            letterSpacing: 0.6,
           ),
           subtitle: GoogleFonts.bebasNeue(
-            fontSize: 20,
+            fontSize: 24,
             color: ArenaColors.bone,
             letterSpacing: 1,
           ),

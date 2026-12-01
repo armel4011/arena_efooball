@@ -131,7 +131,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
             center: const Alignment(0, -0.25),
             radius: 0.6,
             colors: [
-              ArenaColors.signalBlue.withValues(alpha: 0.10),
+              Color.alphaBlend(
+                ArenaColors.signalBlue.withValues(alpha: 0.10),
+                ArenaColors.void_,
+              ),
               ArenaColors.void_,
             ],
             stops: const [0, 0.5],

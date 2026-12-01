@@ -83,11 +83,7 @@ class _ProofTile extends StatelessWidget {
         child: Container(
           width: _size,
           height: _size,
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.md),
-            border: Border.all(color: ArenaColors.border),
-          ),
+          decoration: arenaGlassDecoration(),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -180,11 +176,7 @@ class _AnticheatPlanSection extends ConsumerWidget {
         final who = p.recordedPlayerId;
         return Container(
           padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.lg),
-            border: Border.all(color: ArenaColors.border),
-          ),
+          decoration: arenaGlassDecoration(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -292,11 +284,7 @@ class _RecordingTile extends StatelessWidget {
             width: _size,
             height: _size,
             padding: const EdgeInsets.all(ArenaSpacing.xs),
-            decoration: BoxDecoration(
-              color: ArenaColors.carbon,
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(color: ArenaColors.border),
-            ),
+            decoration: arenaGlassDecoration(),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [

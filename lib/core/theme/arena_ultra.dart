@@ -211,7 +211,8 @@ class ArenaSurface extends StatelessWidget {
 }
 
 /// Assombrissement appliqué sur un visuel pour la lisibilité.
-enum ArenaVeil { none, left, bottom, full }
+/// `screen` : visuel d'ambiance derrière des champs et du texte.
+enum ArenaVeil { none, left, bottom, screen, full }
 
 /// Visuel décoratif : ignoré par les lecteurs d'écran, décodé à la taille
 /// utile, silencieux si l'asset manque (tests, builds partiels).
@@ -239,6 +240,12 @@ class ArenaVisual extends StatelessWidget {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [v(0.15), v(0.35), v(1)],
+          stops: const [0, 0.45, 1],
+        ),
+      ArenaVeil.screen => LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [v(0.5), v(0.74), v(1)],
           stops: const [0, 0.45, 1],
         ),
       ArenaVeil.full => LinearGradient(
@@ -389,4 +396,34 @@ class _ChevronPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ChevronPainter old) => old.color != color;
+}
+
+/// Titre de section ULTRA+ : chevrons + Bebas Neue chromé.
+class ArenaSectionTitle extends StatelessWidget {
+  const ArenaSectionTitle(
+    this.label, {
+    this.color = ArenaColors.signalBlue,
+    this.leading,
+    this.trailing,
+    super.key,
+  });
+
+  final String label;
+  final Color color;
+
+  /// Remplace les chevrons (ex. point LIVE animé).
+  final Widget? leading;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          leading ?? ArenaChevrons(color: color),
+          const SizedBox(width: ArenaSpacing.sm),
+          Expanded(
+            child: ArenaChromeText(label, style: ArenaText.section, fit: true),
+          ),
+          if (trailing != null) trailing!,
+        ],
+      );
 }

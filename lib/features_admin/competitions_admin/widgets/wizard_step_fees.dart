@@ -121,11 +121,7 @@ class WizardStepFees extends StatelessWidget {
               child: Container(
                 alignment: Alignment.center,
                 padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: ArenaColors.carbon,
-                  borderRadius: BorderRadius.circular(ArenaRadius.md),
-                  border: Border.all(color: ArenaColors.border),
-                ),
+                decoration: arenaGlassDecoration(),
                 child: Text(currency, style: ArenaText.body),
               ),
             ),
@@ -177,11 +173,7 @@ class WizardStepFees extends StatelessWidget {
                       child: Container(
                         alignment: Alignment.center,
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          color: ArenaColors.carbon,
-                          borderRadius: BorderRadius.circular(ArenaRadius.md),
-                          border: Border.all(color: ArenaColors.border),
-                        ),
+                        decoration: arenaGlassDecoration(),
                         child: Text('amis', style: ArenaText.body),
                       ),
                     ),

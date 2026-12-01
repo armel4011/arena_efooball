@@ -1,5 +1,6 @@
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
 import 'package:arena/features_shared/auth_common/auth_failure_message.dart';
@@ -66,6 +67,7 @@ class _LoginAdminScreenState extends ConsumerState<LoginAdminScreen> {
       ),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
+        image: ArenaVisuals.shield,
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),

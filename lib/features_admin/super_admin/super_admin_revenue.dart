@@ -332,11 +332,7 @@ class _BreakdownCard extends StatelessWidget {
           ),
         ];
         return Container(
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.lg),
-            border: Border.all(color: ArenaColors.border),
-          ),
+          decoration: arenaGlassDecoration(),
           child: Column(
             children: [
               for (var i = 0; i < rows.length; i++) ...[
@@ -358,11 +354,7 @@ class _BreakdownCard extends StatelessWidget {
       },
       loading: () => Container(
         padding: const EdgeInsets.all(ArenaSpacing.lg),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(color: ArenaColors.border),
-        ),
+        decoration: arenaGlassDecoration(),
         child: const Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => Text(
@@ -436,11 +428,7 @@ class _CompetitionsTable extends StatelessWidget {
         if (rows.isEmpty) {
           return Container(
             padding: const EdgeInsets.all(ArenaSpacing.md),
-            decoration: BoxDecoration(
-              color: ArenaColors.carbon,
-              borderRadius: BorderRadius.circular(ArenaRadius.lg),
-              border: Border.all(color: ArenaColors.border),
-            ),
+            decoration: arenaGlassDecoration(),
             child: Text(
               'Aucune compétition active à afficher.',
               style: ArenaText.bodyMuted,
@@ -449,11 +437,7 @@ class _CompetitionsTable extends StatelessWidget {
         }
         return Container(
           padding: const EdgeInsets.all(ArenaSpacing.sm),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.lg),
-            border: Border.all(color: ArenaColors.border),
-          ),
+          decoration: arenaGlassDecoration(),
           child: Column(
             children: [
               Row(

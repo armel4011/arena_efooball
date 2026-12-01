@@ -24,7 +24,19 @@ class _PremiumBanner extends StatelessWidget {
         ArenaSpacing.lg,
         ArenaSpacing.md,
       ),
-      decoration: BoxDecoration(gradient: _gradientFor(c.game)),
+      decoration: BoxDecoration(
+        gradient: _gradientFor(c.game),
+        image: DecorationImage(
+          image: AssetImage(_visualFor(c.game)),
+          fit: BoxFit.cover,
+          alignment: Alignment.centerRight,
+          colorFilter: ColorFilter.mode(
+            ArenaColors.void_.withValues(alpha: 0.45),
+            BlendMode.srcOver,
+          ),
+          onError: (_, __) {},
+        ),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -53,6 +65,13 @@ class _PremiumBanner extends StatelessWidget {
       ),
     );
   }
+
+  static String _visualFor(GameType g) => switch (g) {
+        GameType.efootball => ArenaVisuals.football,
+        GameType.draughts => ArenaVisuals.draughts,
+        GameType.eaSportsFc => ArenaVisuals.mobileFc,
+        GameType.dreamLeague => ArenaVisuals.dreamLeague,
+      };
 
   static LinearGradient _gradientFor(GameType g) => switch (g) {
         GameType.efootball => ArenaColors.bannerEfoot,

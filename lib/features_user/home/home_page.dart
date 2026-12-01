@@ -1,5 +1,6 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/tutorial_video.dart';
 import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/data/repositories/match_stream_repository.dart';
@@ -125,22 +126,11 @@ class _SectionCaption extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
-      child: Row(
-        children: [
-          if (showDot) ...[
-            _PulsingDot(color: color),
-            const SizedBox(width: 6),
-          ],
-          Text(
-            label,
-            style: ArenaText.monoSmall.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.5,
-            ),
-          ),
-          if (trailing != null) ...[const Spacer(), trailing!],
-        ],
+      child: ArenaSectionTitle(
+        label,
+        color: color,
+        leading: showDot ? _PulsingDot(color: color) : null,
+        trailing: trailing,
       ),
     );
   }

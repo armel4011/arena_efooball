@@ -91,11 +91,7 @@ class WizardStepFormat extends StatelessWidget {
               horizontal: ArenaSpacing.md,
               vertical: ArenaSpacing.sm,
             ),
-            decoration: BoxDecoration(
-              color: ArenaColors.carbon,
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(color: ArenaColors.border),
-            ),
+            decoration: arenaGlassDecoration(),
             child: SwitchListTile.adaptive(
               value: thirdPlaceMatch,
               onChanged: onThirdPlaceChanged,
@@ -127,11 +123,7 @@ class WizardStepFormat extends StatelessWidget {
             horizontal: ArenaSpacing.md,
             vertical: ArenaSpacing.sm,
           ),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.md),
-            border: Border.all(color: ArenaColors.border),
-          ),
+          decoration: arenaGlassDecoration(),
           child: SwitchListTile.adaptive(
             value: autoGenerateBracket,
             onChanged: onAutoGenerateChanged,

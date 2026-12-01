@@ -1,5 +1,6 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_divider.dart';
 import 'package:arena/features_user/payments/payment_method.dart';
@@ -51,7 +52,10 @@ class PaymentSuccessPage extends StatelessWidget {
             center: const Alignment(0, -0.6),
             radius: 0.9,
             colors: [
-              ArenaColors.statusOk.withValues(alpha: 0.15),
+              Color.alphaBlend(
+                ArenaColors.statusOk.withValues(alpha: 0.15),
+                ArenaColors.void_,
+              ),
               ArenaColors.void_,
             ],
             stops: const [0, 0.6],
@@ -69,10 +73,12 @@ class PaymentSuccessPage extends StatelessWidget {
                     curve: Curves.elasticOut,
                   ),
               const SizedBox(height: ArenaSpacing.lg),
-              Text(
+              ArenaChromeText(
                 l10n.paymentSuccessTitle,
                 textAlign: TextAlign.center,
-                style: ArenaText.h1.copyWith(color: ArenaColors.statusOk),
+                style: ArenaText.display,
+                color: ArenaColors.statusOk,
+                fit: true,
               ),
               const SizedBox(height: ArenaSpacing.sm),
               Text(

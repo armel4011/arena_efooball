@@ -41,7 +41,11 @@ class ArenaScreenBackground extends StatelessWidget {
           center: center,
           radius: radius,
           colors: [
-            accent.withValues(alpha: intensity),
+            // Teinte opaque : un dégradé d'alpha vers `void_` crée un anneau.
+            Color.alphaBlend(
+              accent.withValues(alpha: intensity),
+              ArenaColors.void_,
+            ),
             ArenaColors.void_,
           ],
           stops: const [0, 0.7],
@@ -59,7 +63,7 @@ class ArenaScreenBackground extends StatelessWidget {
                   height: MediaQuery.sizeOf(context).height * 0.5,
                   child: ArenaVisual(
                     asset: image!,
-                    veil: ArenaVeil.bottom,
+                    veil: ArenaVeil.screen,
                     alignment: Alignment.topCenter,
                   ),
                 ),

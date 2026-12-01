@@ -148,11 +148,7 @@ class WizardStepInfos extends StatelessWidget {
               horizontal: ArenaSpacing.md,
               vertical: 12,
             ),
-            decoration: BoxDecoration(
-              color: ArenaColors.carbon,
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(color: ArenaColors.border),
-            ),
+            decoration: arenaGlassDecoration(),
             child: Text(
               startDate == null
                   ? 'Choisir une date'
