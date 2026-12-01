@@ -60,6 +60,17 @@ void main() {
       expect(byeNodes.single.roundNumber, 1);
     });
 
+    test('aucun match du 1er tour sans joueur, quel que soit le nombre', () {
+      for (var n = 2; n <= 64; n++) {
+        final plan = generateSingleElimination(playerIds: players(n));
+        final empty = plan.matches.where(
+          (m) =>
+              m.roundNumber == 1 && m.player1Id == null && m.player2Id == null,
+        );
+        expect(empty, isEmpty, reason: '$n joueurs');
+      }
+    });
+
     test('round 1 seats every player exactly once (no loss, no dup)', () {
       final input = players(6);
       final plan =
