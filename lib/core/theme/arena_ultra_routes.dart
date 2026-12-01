@@ -1,3 +1,4 @@
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_stage.dart';
@@ -119,7 +120,7 @@ class ArenaStagePageTransitionsBuilder extends PageTransitionsBuilder {
               imageHeight: spec.$3,
               alignment: spec.$4,
               quiet: true,
-              child: child,
+              child: _PageEntrance(animation: animation, child: child),
             ),
     );
   }
@@ -133,3 +134,31 @@ PageTransitionsTheme arenaStageTransitions({required bool admin}) =>
           e.key: ArenaStagePageTransitionsBuilder(e.value, admin: admin),
       },
     );
+
+/// Contenu qui monte et apparaît par-dessus le décor, déjà en place.
+class _PageEntrance extends StatelessWidget {
+  const _PageEntrance({required this.animation, required this.child});
+  final Animation<double> animation;
+  final Widget child;
+
+  static final _curve = CurveTween(
+    curve: const Interval(0.15, 1, curve: Curves.easeOutCubic),
+  );
+  static final _rise = Tween<Offset>(
+    begin: const Offset(0, 0.045),
+    end: Offset.zero,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    // Même arbre avec ou sans animation : l'état de la page est préservé.
+    final still = ArenaMotion.of(context) == null;
+    final a = still
+        ? const AlwaysStoppedAnimation<double>(1)
+        : animation.drive(_curve);
+    return FadeTransition(
+      opacity: a,
+      child: SlideTransition(position: a.drive(_rise), child: child),
+    );
+  }
+}

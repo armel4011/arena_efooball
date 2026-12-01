@@ -1,4 +1,5 @@
 import 'package:arena/core/router/user_router.dart';
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
@@ -53,7 +54,10 @@ class PaymentSuccessPage extends StatelessWidget {
         accent: ArenaColors.statusOk,
         intensity: 0.2,
         child: SafeArea(
-          child: ListView(
+          child: Stack(
+            children: [
+              const Positioned.fill(child: ArenaConfetti()),
+              ListView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             children: [
               const PaymentRings(
@@ -117,6 +121,8 @@ class PaymentSuccessPage extends StatelessWidget {
                 fullWidth: true,
                 onPressed: onBackHome ?? () => context.go(UserRoutes.home),
               ),
+            ],
+          ),
             ],
           ),
         ),

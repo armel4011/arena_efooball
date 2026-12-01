@@ -1,3 +1,4 @@
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
@@ -99,7 +100,16 @@ class CompletedView extends StatelessWidget {
         // Trophée pour le vainqueur ; sinon l'icône du résultat, teintée
         // (rouge perdu / neutre) comme le texte et l'historique.
         if (_didWin ?? false)
-          const Center(child: ArenaOrb(asset: ArenaVisuals.trophy, size: 230))
+          const SizedBox(
+            height: 244,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                ArenaOrb(asset: ArenaVisuals.trophy, size: 230),
+                Positioned.fill(child: ArenaConfetti()),
+              ],
+            ),
+          )
         else
           MatchRingIcon(icon: _outcomeIcon, color: color),
         const SizedBox(height: ArenaSpacing.sm),

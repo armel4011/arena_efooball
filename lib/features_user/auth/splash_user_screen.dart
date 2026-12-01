@@ -1,3 +1,4 @@
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
@@ -18,7 +19,8 @@ class SplashUserScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Scaffold(
+    return ArenaMotion(
+      child: Scaffold(
       backgroundColor: ArenaColors.void_,
       body: Stack(
         fit: StackFit.expand,
@@ -96,6 +98,7 @@ class SplashUserScreen extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }

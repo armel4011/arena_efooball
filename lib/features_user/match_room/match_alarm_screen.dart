@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/match_alarm_service.dart';
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
@@ -61,7 +62,8 @@ class _MatchAlarmScreenState extends State<MatchAlarmScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
+    return ArenaMotion(
+      child: PopScope(
       // Le back matériel doit AUSSI couper la sonnerie.
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -89,10 +91,14 @@ class _MatchAlarmScreenState extends State<MatchAlarmScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Icon(
+                const ArenaBeat(
+                  amount: 0.16,
+                  tilt: 0.2,
+                  child: Icon(
                   Icons.alarm,
                   size: 88,
                   color: ArenaColors.signalBlue,
+                ),
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
                 ArenaChromeText(
@@ -130,6 +136,7 @@ class _MatchAlarmScreenState extends State<MatchAlarmScreen> {
           ],
         ),
       ),
+    ),
     );
   }
 }

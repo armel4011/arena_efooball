@@ -1,4 +1,5 @@
 import 'package:arena/core/router/user_router.dart';
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
@@ -85,10 +86,13 @@ class PlayersHeader extends StatelessWidget {
                         ArenaSpacing.sm,
                         56,
                       ),
-                      child: ArenaChromeText(
+                      child: ArenaBeat(
+                        amount: 0.14,
+                        child: ArenaChromeText(
                         'VS',
                         style:
                             ArenaText.display.copyWith(fontSize: 54, height: 1),
+                      ),
                       ),
                     ),
                     Expanded(

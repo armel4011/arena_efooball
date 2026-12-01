@@ -1,3 +1,4 @@
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
@@ -33,7 +34,11 @@ class ArenaCard extends StatelessWidget {
     final bg = color ?? (elevated ? ArenaColors.surfaceLight : null);
     final accent = borderColor;
 
-    return DecoratedBox(
+    return ArenaReveal(
+      child: ArenaPress(
+        enabled: onTap != null,
+        scale: 0.975,
+        child: DecoratedBox(
       decoration: BoxDecoration(
         color: bg,
         gradient: bg == null ? ArenaUltra.glass : null,
@@ -59,6 +64,8 @@ class ArenaCard extends StatelessWidget {
                   child: Padding(padding: padding, child: child),
                 ),
         ),
+      ),
+    ),
       ),
     );
   }

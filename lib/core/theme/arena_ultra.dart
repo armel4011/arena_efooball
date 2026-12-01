@@ -8,6 +8,9 @@
 // Les `ShaderMask` sont réservés aux titres et aux visuels fixes.
 // ============================================================================
 
+import 'dart:math' as math;
+
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra_stage.dart';
 import 'package:flutter/material.dart';
@@ -176,7 +179,8 @@ class ArenaSurface extends StatelessWidget {
     final c = accent;
     final br = BorderRadius.circular(radius);
     final content = Padding(padding: padding, child: child);
-    return DecoratedBox(
+    final clock = glow && c != null ? ArenaMotion.of(context) : null;
+    final card = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: br,
         gradient:
@@ -206,6 +210,22 @@ class ArenaSurface extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+    return ArenaReveal(
+      child: ArenaPress(
+        enabled: onTap != null,
+        scale: 0.975,
+        child: clock == null
+            ? card
+            : CustomPaint(
+                foregroundPainter: ArenaRunnerPainter(
+                  clock,
+                  color: c!,
+                  radius: radius,
+                ),
+                child: RepaintBoundary(child: card),
+              ),
       ),
     );
   }
@@ -314,7 +334,8 @@ class ArenaOrb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
+    return ArenaFloat(
+      child: RepaintBoundary(
       child: ExcludeSemantics(
         child: ShaderMask(
           blendMode: BlendMode.dstIn,
@@ -343,6 +364,7 @@ class ArenaOrb extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -373,6 +395,9 @@ class ArenaChromeText extends StatelessWidget {
     final c = color;
     // `modulate` sur texte blanc = le dégradé, tout en laissant aux emoji
     // leurs couleurs (`srcIn` les réduirait à une silhouette grise).
+    // Seuls les grands titres brillent : un masque de plus par image.
+    final clock =
+        (style.fontSize ?? 0) >= 40 ? ArenaMotion.of(context) : null;
     final label = ShaderMask(
       blendMode: BlendMode.modulate,
       shaderCallback: (r) =>
@@ -385,13 +410,15 @@ class ArenaChromeText extends StatelessWidget {
         overflow: maxLines == null || fit ? null : TextOverflow.ellipsis,
       ),
     );
-    if (!fit) return label;
+    final shown =
+        clock == null ? label : ArenaGlint(clock: clock, child: label);
+    if (!fit) return shown;
     return FittedBox(
       fit: BoxFit.scaleDown,
       alignment: textAlign == TextAlign.center
           ? Alignment.center
           : Alignment.centerLeft,
-      child: label,
+      child: shown,
     );
   }
 }
@@ -404,9 +431,15 @@ class ArenaChevrons extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
+  Widget build(BuildContext context) => ArenaLoop(
+        builder: (_, t, child) => Transform.translate(
+          offset: Offset(math.max<double>(0, math.sin(t * 3.2)) * 3, 0),
+          child: child,
+        ),
+        child: CustomPaint(
         size: Size(size * 1.15, size),
         painter: _ChevronPainter(color),
+      ),
       );
 }
 

@@ -1,3 +1,4 @@
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
@@ -113,10 +114,23 @@ class ArenaButton extends StatelessWidget {
       ),
     );
 
+    final clock = solid == null ? null : ArenaMotion.of(context);
+    final pressable = ArenaPress(
+      enabled: !_disabled,
+      child: clock == null
+          ? wrapped
+          : CustomPaint(
+              foregroundPainter: ArenaShinePainter(
+                clock,
+                radius: ArenaUltra.buttonRadius,
+              ),
+              child: RepaintBoundary(child: wrapped),
+            ),
+    );
     if (fullWidth) {
-      return SizedBox(width: double.infinity, child: wrapped);
+      return SizedBox(width: double.infinity, child: pressable);
     }
-    return wrapped;
+    return pressable;
   }
 
   /// Couleur pleine du bouton ; `null` si désactivé ou sans remplissage.

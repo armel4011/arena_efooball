@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_stage.dart';
@@ -92,7 +95,15 @@ class _AccentBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final (w, a) in const [(26.0, 1.0), (8.0, 0.6), (3.0, 0.35)])
-            Container(
+            ArenaLoop(
+              builder: (_, t, child) => Transform.translate(
+                offset: Offset(
+                  w > 20 ? 0 : 5 * math.max<double>(0, math.sin(t * 2.4 - 1 / w)),
+                  0,
+                ),
+                child: child,
+              ),
+              child: Container(
               width: w,
               height: 3,
               margin: const EdgeInsets.only(right: 3),
@@ -100,6 +111,7 @@ class _AccentBar extends StatelessWidget {
                 color: color.withValues(alpha: a),
                 borderRadius: BorderRadius.circular(2),
               ),
+            ),
             ),
         ],
       );

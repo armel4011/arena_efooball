@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:arena/core/services/network_status_service.dart';
 import 'package:arena/core/services/realtime_resume_service.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_stage.dart';
@@ -158,7 +159,10 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
           children: [
             const OfflineBanner(),
             Expanded(
-              child: IndexedStack(index: _currentIndex, children: _pages),
+              child: ArenaSwitchIn(
+                value: _currentIndex,
+                child: IndexedStack(index: _currentIndex, children: _pages),
+              ),
             ),
           ],
         ),
@@ -265,7 +269,29 @@ class _GlowingNavBar extends StatelessWidget {
               height: 64,
               child: Padding(
                 padding: const EdgeInsets.all(6),
-                child: Row(
+                child: Stack(
+                  children: [
+                    // Pilule active qui glisse d'un onglet à l'autre.
+                    AnimatedAlign(
+                      duration: const Duration(milliseconds: 420),
+                      curve: Curves.easeOutBack,
+                      alignment: Alignment(
+                        -1 + 2 * currentIndex / (items.length - 1),
+                        0,
+                      ),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / items.length,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(26),
+                            gradient: ArenaUltra.button(primary),
+                            boxShadow: ArenaUltra.glow(primary),
+                          ),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                    ),
+                    Row(
                   children: [
                     for (var i = 0; i < items.length; i++)
                       Expanded(
@@ -273,10 +299,11 @@ class _GlowingNavBar extends StatelessWidget {
                           icon: i == currentIndex ? items[i].$2 : items[i].$1,
                           label: items[i].$3,
                           selected: i == currentIndex,
-                          color: primary,
                           onTap: () => onChanged(i),
                         ),
                       ),
+                  ],
+                ),
                   ],
                 ),
               ),
@@ -294,14 +321,12 @@ class _NavPill extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.selected,
-    required this.color,
     required this.onTap,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
-  final Color color;
   final VoidCallback onTap;
 
   @override
@@ -313,12 +338,8 @@ class _NavPill extends StatelessWidget {
       child: ExcludeSemantics(
         child: Tooltip(
           message: label,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              gradient: selected ? ArenaUltra.button(color) : null,
-              boxShadow: selected ? ArenaUltra.glow(color) : null,
-            ),
+          child: ArenaPress(
+            scale: 0.9,
             child: Material(
               type: MaterialType.transparency,
               child: InkWell(
@@ -330,12 +351,17 @@ class _NavPill extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        AnimatedScale(
+                          scale: selected ? 1.14 : 1,
+                          duration: const Duration(milliseconds: 420),
+                          curve: Curves.easeOutBack,
+                          child: Icon(
                           icon,
                           size: 22,
                           color: selected
                               ? ArenaColors.bone
                               : ArenaColors.textMuted,
+                        ),
                         ),
                         const SizedBox(height: 2),
                         Text(

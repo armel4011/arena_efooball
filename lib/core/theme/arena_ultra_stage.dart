@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -9,8 +11,8 @@ const Color kStageViolet = Color(0xFF8B5CFF);
 /// Décor plein écran des onglets joueur : visuel d'arène en haut, faisceaux de
 /// projecteurs, halos bleu et rouge, sol en perspective lumineux en bas.
 ///
-/// Statique et isolé dans un `RepaintBoundary` : peint une fois, il ne coûte
-/// rien au défilement. Les `ArenaScreenBackground` et `ArenaAppBar` placés
+/// Animé par l'horloge de la page ([ArenaMotion]) et isolé dans des
+/// `RepaintBoundary` : le contenu au-dessus n'est jamais repeint. Les `ArenaScreenBackground` et `ArenaAppBar` placés
 /// dessous s'effacent d'eux-mêmes (voir [ArenaStage.covers]).
 class ArenaStage extends StatelessWidget {
   const ArenaStage({
@@ -40,29 +42,31 @@ class ArenaStage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: ArenaColors.void_,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          ExcludeSemantics(
-            child: IgnorePointer(
-              // Fondu enchaîné d'un onglet à l'autre.
-              child: AnimatedSwitcher(
-                duration: ArenaDurations.medium,
-                child: _Backdrop(
-                  key: ValueKey(asset),
-                  asset: asset,
-                  accent: accent,
-                  alignment: alignment,
-                  imageHeight: imageHeight,
-                  quiet: quiet,
+    return ArenaMotion(
+      child: ColoredBox(
+        color: ArenaColors.void_,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ExcludeSemantics(
+              child: IgnorePointer(
+                // Fondu enchaîné d'un onglet à l'autre.
+                child: AnimatedSwitcher(
+                  duration: ArenaDurations.medium,
+                  child: _Backdrop(
+                    key: ValueKey(asset),
+                    asset: asset,
+                    accent: accent,
+                    alignment: alignment,
+                    imageHeight: imageHeight,
+                    quiet: quiet,
+                  ),
                 ),
               ),
             ),
-          ),
-          _StageScope(child: child),
-        ],
+            _StageScope(child: child),
+          ],
+        ),
       ),
     );
   }
@@ -98,37 +102,56 @@ class _Backdrop extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           const ColoredBox(color: ArenaColors.void_),
-          if (imageHeight > 0) Align(
-            alignment: Alignment.topCenter,
-            child: FractionallySizedBox(
-              heightFactor: imageHeight,
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: quiet
-                        ? [v(0.62), v(0.62), v(0.80), v(1)]
-                        : [v(0.55), v(0.40), v(0.66), v(1)],
-                    stops: const [0, 0.22, 0.6, 1],
+          if (imageHeight > 0)
+            Align(
+              alignment: Alignment.topCenter,
+              child: FractionallySizedBox(
+                heightFactor: imageHeight,
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: quiet
+                          ? [v(0.62), v(0.62), v(0.80), v(1)]
+                          : [v(0.55), v(0.40), v(0.66), v(1)],
+                      stops: const [0, 0.22, 0.6, 1],
+                    ),
                   ),
-                ),
-                child: Image.asset(
-                  asset,
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: double.infinity,
-                  alignment: alignment,
-                  cacheWidth: 840,
-                  excludeFromSemantics: true,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  child: ClipRect(
+                    child: ArenaLoop(
+                      builder: (_, t, child) => Transform.translate(
+                        offset: Offset(
+                            math.sin(t * 0.21) * 9, math.cos(t * 0.17) * 6),
+                        child: Transform.scale(
+                          scale: 1.09 + math.sin(t * 0.25) * 0.04,
+                          child: child,
+                        ),
+                      ),
+                      child: Image.asset(
+                        asset,
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        height: double.infinity,
+                        alignment: alignment,
+                        cacheWidth: 840,
+                        excludeFromSemantics: true,
+                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-          CustomPaint(
-            painter: ArenaStagePainter(accent, strength: quiet ? 0.7 : 1),
+          RepaintBoundary(
+            child: CustomPaint(
+              painter: ArenaStagePainter(
+                accent,
+                strength: quiet ? 0.7 : 1,
+                clock: ArenaMotion.of(context),
+              ),
+            ),
           ),
         ],
       ),
@@ -137,17 +160,24 @@ class _Backdrop extends StatelessWidget {
 }
 
 /// Lumières du décor, sans visuel (utilisable seul, ex. console Windows).
+///
+/// Aucun flou : les bords fondus des faisceaux viennent de sommets à opacité
+/// nulle, ce qui reste bon marché à repeindre en continu.
 class ArenaStagePainter extends CustomPainter {
-  const ArenaStagePainter(this.accent, {this.strength = 1});
+  ArenaStagePainter(this.accent, {this.strength = 1, this.clock})
+      : super(repaint: clock);
   final Color accent;
   final double strength;
+  final ArenaClock? clock;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
+    final t = clock?.value ?? 0;
     final w = size.width;
     final h = size.height;
     final full = Offset.zero & size;
+    double wave(double speed, double phase) => math.sin(t * speed + phase);
 
     void halo(Offset c, double r, Color color, double alpha) {
       canvas.drawRect(
@@ -162,44 +192,89 @@ class ArenaStagePainter extends CustomPainter {
       );
     }
 
-    halo(Offset(w * 1.02, h * 0.30), w * 0.95, accent, 0.30);
-    halo(Offset(-w * 0.05, h * 0.62), w * 0.85, ArenaColors.signalBlue, 0.20);
-    halo(Offset(w * 1.05, h * 0.86), w * 0.80, ArenaColors.neonRed, 0.20);
+    halo(
+      Offset(
+        w * (1.02 + 0.06 * wave(0.4, 0)),
+        h * (0.30 + 0.03 * wave(0.5, 1)),
+      ),
+      w * 0.95,
+      accent,
+      0.30 + 0.06 * wave(0.9, 0),
+    );
+    halo(
+      Offset(-w * 0.05, h * (0.62 + 0.05 * wave(0.35, 2))),
+      w * 0.85,
+      ArenaColors.signalBlue,
+      0.20 + 0.05 * wave(0.7, 1.3),
+    );
+    halo(
+      Offset(w * 1.05, h * (0.86 + 0.03 * wave(0.45, 3))),
+      w * 0.80,
+      ArenaColors.neonRed,
+      0.20 + 0.05 * wave(0.8, 2.4),
+    );
 
-    // Faisceaux de projecteurs tombant des coins.
+    // Faisceaux : intensité décroissante en longueur, nulle sur les bords.
     void beam(double x, double angle, double spread, Color c, double alpha) {
-      final len = h * 0.8;
-      Offset end(double a) =>
-          Offset(x + math.sin(a) * len, math.cos(a) * len);
-      final l = end(angle - spread);
-      final r = end(angle + spread);
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, -12)
-          ..lineTo(l.dx, l.dy)
-          ..lineTo(r.dx, r.dy)
-          ..close(),
-        Paint()
-          ..blendMode = BlendMode.plus
-          // Bords fondus : de la lumière, pas un triangle.
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 22)
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              c.withValues(alpha: alpha * strength),
-              c.withValues(alpha: 0),
-            ],
-          ).createShader(Rect.fromLTWH(0, 0, w, len)),
+      final len = h * 0.85;
+      final apex = Offset(x, -14);
+      Offset at(double a, double k) =>
+          apex + Offset(math.sin(a), math.cos(a)) * (len * k);
+      final core = (alpha * strength).clamp(0.0, 1.0);
+      final clear = c.withValues(alpha: 0);
+      const n = 5;
+      final pts = <Offset>[];
+      final cols = <Color>[];
+      for (var i = 0; i < n; i++) {
+        final k0 = i / n;
+        final k1 = (i + 1) / n;
+        final c0 = c.withValues(alpha: core * (1 - k0));
+        final c1 = c.withValues(alpha: core * (1 - k1));
+        for (final side in [-spread, spread]) {
+          pts.addAll([
+            at(angle, k0), at(angle, k1), at(angle + side, k1), //
+            at(angle, k0), at(angle + side, k1), at(angle + side, k0),
+          ]);
+          cols.addAll([c0, c1, clear, c0, clear, clear]);
+        }
+      }
+      canvas.drawVertices(
+        ui.Vertices(ui.VertexMode.triangles, pts, colors: cols),
+        BlendMode.dst,
+        Paint()..blendMode = BlendMode.plus,
       );
     }
 
-    beam(w * 0.02, 0.48, 0.09, ArenaColors.signalBlue, 0.30);
-    beam(w * 0.10, 0.20, 0.05, ArenaColors.signalBlue, 0.20);
-    beam(w * 0.98, -0.44, 0.09, accent, 0.30);
-    beam(w * 0.88, -0.18, 0.05, accent, 0.18);
+    beam(
+      w * 0.02,
+      0.42 + 0.16 * wave(0.55, 0),
+      0.15,
+      ArenaColors.signalBlue,
+      0.36 + 0.10 * wave(1.3, 0),
+    );
+    beam(
+      w * 0.10,
+      0.18 + 0.13 * wave(0.73, 1.1),
+      0.09,
+      ArenaColors.signalBlue,
+      0.26 + 0.08 * wave(1.7, 1),
+    );
+    beam(
+      w * 0.98,
+      -0.40 + 0.16 * wave(0.6, 2.2),
+      0.15,
+      accent,
+      0.36 + 0.10 * wave(1.2, 2),
+    );
+    beam(
+      w * 0.88,
+      -0.16 + 0.13 * wave(0.8, 0.6),
+      0.09,
+      accent,
+      0.26 + 0.08 * wave(1.6, 3),
+    );
 
-    // Sol en perspective.
+    // Sol en perspective qui avance vers le joueur.
     final top = h * 0.70;
     final vp = Offset(w / 2, top - h * 0.06);
     final floor = Rect.fromLTRB(0, top, w, h);
@@ -212,55 +287,85 @@ class ArenaStagePainter extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [accent.withValues(alpha: 0), accent.withValues(alpha: 0.34)],
+        colors: [accent.withValues(alpha: 0), accent.withValues(alpha: 0.40)],
       ).createShader(floor);
     for (var i = -9; i <= 9; i++) {
       canvas.drawLine(vp, Offset(w / 2 + i * w * 0.24, h), line);
     }
-    for (var i = 1; i <= 8; i++) {
-      final y = top + (h - top) * math.pow(i / 8, 2.1);
+    final shift = (t * 0.45) % 1;
+    for (var i = 0; i <= 8; i++) {
+      final y = top + (h - top) * math.pow((i + shift) / 8, 2.1);
       canvas.drawLine(Offset(0, y), Offset(w, y), line);
     }
-    canvas.restore();
+    // Onde de lumière qui parcourt le sol.
+    final py = top + (h - top) * math.pow((t * 0.22) % 1, 2.1);
+    final band = Rect.fromLTWH(0, py - 14, w, 28);
+    canvas
+      ..drawRect(
+        band,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              accent.withValues(alpha: 0),
+              accent.withValues(alpha: 0.28 * strength),
+              accent.withValues(alpha: 0),
+            ],
+          ).createShader(band),
+      )
+      ..restore();
 
-    // Traits de vitesse en haut à droite, signature du logo.
-    final speed = Paint()
-      ..strokeWidth = 1.4
-      ..shader = LinearGradient(
-        colors: [
-          ArenaColors.bone.withValues(alpha: 0),
-          accent.withValues(alpha: 0.65 * strength),
-        ],
-      ).createShader(full);
-    for (final (x, y, l) in const [
-      (0.70, 0.13, 0.42),
-      (0.82, 0.16, 0.30),
-      (0.58, 0.30, 0.55),
-      (0.05, 0.50, 0.26),
-      (0.74, 0.56, 0.34),
+    // Traits de vitesse : ils filent en diagonale, chacun à son rythme.
+    for (final (x, y, l, speed) in const [
+      (0.20, 0.30, 0.42, 0.23),
+      (0.55, 0.24, 0.30, 0.31),
+      (0.30, 0.48, 0.55, 0.19),
+      (-0.10, 0.66, 0.26, 0.27),
+      (0.50, 0.74, 0.34, 0.21),
     ]) {
+      final p = (t * speed + x + y) % 1;
+      final from = Offset(
+        w * (x - 0.35 + p * 0.9),
+        h * y - w * (p * 0.9 - 0.35) * 0.62,
+      );
+      final to = from + Offset(w * l, -w * l * 0.62);
       canvas.drawLine(
-        Offset(w * x, h * y),
-        Offset(w * (x + l), h * y - w * l * 0.62),
-        speed,
+        from,
+        to,
+        Paint()
+          ..strokeWidth = 1.5
+          ..shader = ui.Gradient.linear(from, to, [
+            accent.withValues(alpha: 0),
+            Color.lerp(accent, ArenaColors.bone, 0.4)!
+                .withValues(alpha: 0.75 * strength * math.sin(p * math.pi)),
+          ]),
       );
     }
 
-    // Particules (tirage fixe : même décor à chaque peinture).
+    // Étincelles qui montent et scintillent.
     final rnd = math.Random(7);
-    for (var i = 0; i < 46; i++) {
-      final c = i.isEven ? accent : ArenaColors.signalBlue;
+    final dot = Paint();
+    for (var i = 0; i < 54; i++) {
+      final x0 = rnd.nextDouble();
+      final y0 = rnd.nextDouble();
+      final v = 0.012 + rnd.nextDouble() * 0.04;
+      final r = 0.6 + rnd.nextDouble() * 1.7;
+      final ph = rnd.nextDouble() * 6.28;
+      final y = 1 - (y0 + t * v) % 1;
+      final tw = 0.55 + 0.45 * math.sin(t * 2.2 + ph);
+      final a = (0.2 + r * 0.22) * tw * strength * math.sin(y * math.pi);
       canvas.drawCircle(
-        Offset(rnd.nextDouble() * w, rnd.nextDouble() * h * 0.9),
-        0.6 + rnd.nextDouble() * 1.5,
-        Paint()..color = c.withValues(
-            alpha: (0.18 + rnd.nextDouble() * 0.4) * strength,
-          ),
+        Offset(w * x0 + math.sin(t * 0.8 + ph) * 12, h * y),
+        r,
+        dot
+          ..color = (i.isEven ? accent : ArenaColors.signalBlue)
+              .withValues(alpha: a.clamp(0.0, 1.0)),
       );
     }
   }
 
   @override
   bool shouldRepaint(ArenaStagePainter old) =>
-      old.accent != accent || old.strength != strength;
+      old.accent != accent || old.strength != strength || old.clock != clock;
 }

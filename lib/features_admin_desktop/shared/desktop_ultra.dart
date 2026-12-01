@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_fluent_theme.dart';
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_stage.dart';
@@ -144,7 +145,10 @@ class DesktopUltraBackground extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
+  Widget build(BuildContext context) =>
+      ArenaMotion(child: Builder(builder: _paint));
+
+  Widget _paint(BuildContext context) => DecoratedBox(
         decoration: const BoxDecoration(color: ArenaColors.blackPure),
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -166,6 +170,7 @@ class DesktopUltraBackground extends StatelessWidget {
               painter: ArenaStagePainter(
                 FluentTheme.of(context).accentColor.normal,
                 strength: 0.32,
+                clock: ArenaMotion.of(context),
               ),
               child: RepaintBoundary(child: child),
             ),
