@@ -400,7 +400,11 @@ class _CodeCard extends ConsumerWidget {
             children: [
               _kv(
                 'Rôle',
-                superAdmin ? 'Super-admin' : 'Admin',
+                switch (code.role) {
+                  UserRole.superAdmin => 'Super-admin',
+                  UserRole.collector => 'Collecteur',
+                  _ => 'Admin',
+                },
                 valueColor: superAdmin ? _accent : null,
               ),
               if (code.targetEmail != null) _kv('Cible', code.targetEmail!),
@@ -446,6 +450,27 @@ class _CodeCard extends ConsumerWidget {
   }
 
   Future<void> _revoke(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => ContentDialog(
+        style: deskDialogStyle,
+        title: const Text('Révoquer ce code ?'),
+        content: Text(
+          'Le code ARENA-${code.code} ne pourra plus être utilisé.',
+        ),
+        actions: [
+          Button(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Retour'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Révoquer'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
     try {
       await ref.read(adminInvitationsRepositoryProvider).revoke(code.id);
       ref.invalidate(adminInvitationsProvider);

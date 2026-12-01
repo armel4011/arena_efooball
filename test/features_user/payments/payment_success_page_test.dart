@@ -46,6 +46,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('COUPE TEST'), findsOneWidget);
+    // Date inconnue : rien ne doit être inventé.
+    expect(find.textContaining('Démarre'), findsNothing);
   });
 
   testWidgets('sans competitionId → un seul bouton (retour) → onBackHome',

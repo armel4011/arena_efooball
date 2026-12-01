@@ -145,7 +145,9 @@ class _Summary extends StatelessWidget {
         Text('À verser', style: ArenaText.h3),
         ArenaBigValue(
           adminMoney(total),
-          unit: 'XAF',
+          unit: payouts.isEmpty
+              ? 'XAF'
+              : ({for (final p in payouts) p.currency}.toList()..sort()).join(' + '),
           color: ArenaColors.tierGoldWarm,
           size: 92,
         ),
@@ -493,7 +495,8 @@ class _BatchCard extends ConsumerWidget {
           ),
           const SizedBox(height: ArenaSpacing.sm),
           Text(
-            'Total attendu : ${adminMoney(expectedTotal)} XAF',
+            'Total attendu : ${adminMoney(expectedTotal)} '
+            '${({for (final p in eligible) p.currency}.toList()..sort()).join(" + ")}',
             style: ArenaText.section,
           ),
           const SizedBox(height: ArenaSpacing.xs),

@@ -139,11 +139,7 @@ class _InvitationRedeemScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _InvitationPreviewCard(
-                    role: 'Modérateur',
-                    sender: 'super@arena.app',
-                    expiresOn: '16/05/2026',
-                  ),
+                  const _InvitationPreviewCard(),
                   const SizedBox(height: ArenaSpacing.lg),
                   Text(
                     "SAISIS LE CODE D'INVITATION REÇU PAR EMAIL",
@@ -315,15 +311,7 @@ AuthFailure _asFailure(Object? error) {
 }
 
 class _InvitationPreviewCard extends StatelessWidget {
-  const _InvitationPreviewCard({
-    required this.role,
-    required this.sender,
-    required this.expiresOn,
-  });
-
-  final String role;
-  final String sender;
-  final String expiresOn;
+  const _InvitationPreviewCard();
 
   @override
   Widget build(BuildContext context) {
@@ -341,14 +329,6 @@ class _InvitationPreviewCard extends StatelessWidget {
               'DEVENIR ADMIN',
               style: ArenaText.display.copyWith(fontSize: 48),
               fit: true,
-            ),
-            const SizedBox(height: ArenaSpacing.md),
-            Text('📧 Tu as reçu', style: ArenaText.body),
-            Text('Invitation $role', style: ArenaText.h3),
-            const SizedBox(height: 4),
-            Text(
-              'De : $sender · Expire le $expiresOn',
-              style: ArenaText.body,
             ),
           ],
         ),

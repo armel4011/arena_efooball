@@ -402,6 +402,9 @@ class _PaymentList extends StatelessWidget {
         .format(netSucceeded)
         .replaceAll(',', ' ');
 
+    final currencies =
+        ({for (final p in items) p.currency}.toList()..sort()).join(' + ');
+
     return Column(
       children: [
         Expanded(
@@ -435,7 +438,7 @@ class _PaymentList extends StatelessWidget {
             },
           ),
         ),
-        _NetBalanceFooter(label: netLabel),
+        _NetBalanceFooter(label: '$netLabel $currencies'),
       ],
     );
   }
@@ -480,7 +483,7 @@ class _NetBalanceFooter extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
                 child: ArenaChromeText(
-                  '$label XAF',
+                  label,
                   style: ArenaText.bigNumber,
                   color: kMoneyGold,
                 ),

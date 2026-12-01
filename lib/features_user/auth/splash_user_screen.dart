@@ -55,11 +55,6 @@ class SplashUserScreen extends StatelessWidget {
                             .animate(delay: 200.ms)
                             .fadeIn(duration: ArenaDurations.long),
                         const SizedBox(height: ArenaSpacing.lg),
-                        const _StatGrid()
-                            .animate(delay: 350.ms)
-                            .fadeIn(duration: ArenaDurations.medium)
-                            .slideY(
-                                begin: 0.1, end: 0, curve: Curves.easeOutCubic),
                         const Spacer(),
                         ArenaButton(
                           label: l10n.splashLoginButton,
@@ -101,69 +96,6 @@ class SplashUserScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _StatGrid extends StatelessWidget {
-  const _StatGrid();
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: ArenaSpacing.md,
-        horizontal: ArenaSpacing.sm,
-      ),
-      decoration: arenaGlassDecoration(),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _StatCol(
-            value: '12 048',
-            label: l10n.splashStatPlayers,
-            color: ArenaColors.signalBlue,
-          ),
-          _StatCol(
-            value: '342',
-            label: l10n.splashStatTournaments,
-            color: ArenaColors.statusOk,
-          ),
-          _StatCol(
-            value: '1.2M',
-            label: l10n.splashStatXaf,
-            color: ArenaColors.neonRed,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatCol extends StatelessWidget {
-  const _StatCol({
-    required this.value,
-    required this.label,
-    required this.color,
-  });
-
-  final String value;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          value,
-          style: ArenaText.h2.copyWith(color: color, fontSize: 18),
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: ArenaText.small),
-      ],
     );
   }
 }

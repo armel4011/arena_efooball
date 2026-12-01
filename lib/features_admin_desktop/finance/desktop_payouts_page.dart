@@ -98,7 +98,8 @@ class _SummaryCard extends StatelessWidget {
       children: [
         Text('À verser', style: deskMuted),
         DeskAmount(
-          '${adminMoney(total)} XAF',
+          '${adminMoney(total)} '
+          '${payouts.isEmpty ? 'XAF' : ({for (final p in payouts) p.currency}.toList()..sort()).join(' + ')}',
           color: ArenaColors.tierGoldWarm,
           size: 92,
         ),

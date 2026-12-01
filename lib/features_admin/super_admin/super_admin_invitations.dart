@@ -239,9 +239,11 @@ class _CodeCard extends ConsumerWidget {
                     children: [
                       Text('Rôle', style: ArenaText.bodyMuted),
                       Text(
-                        code.role == UserRole.superAdmin
-                            ? 'Super-admin'
-                            : 'Admin',
+                        switch (code.role) {
+                          UserRole.superAdmin => 'Super-admin',
+                          UserRole.collector => 'Collecteur',
+                          _ => 'Admin',
+                        },
                         style: ArenaText.h1.copyWith(
                           fontSize: 24,
                           color: code.role == UserRole.superAdmin
@@ -298,6 +300,29 @@ class _CodeCard extends ConsumerWidget {
                       variant: ArenaButtonVariant.danger,
                       fullWidth: true,
                       onPressed: () async {
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Révoquer ce code ?'),
+                            content: Text(
+                              'Le code ARENA-${code.code} ne pourra plus être utilisé.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: const Text('RETOUR'),
+                              ),
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Theme.of(ctx).colorScheme.error,
+                                ),
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: const Text('RÉVOQUER'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (ok != true) return;
                         try {
                           await ref
                               .read(adminInvitationsRepositoryProvider)

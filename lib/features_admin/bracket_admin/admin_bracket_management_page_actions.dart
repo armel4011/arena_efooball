@@ -132,8 +132,8 @@ class _AdminMatchActions extends ConsumerWidget {
                 fullWidth: true,
                 variant: ArenaButtonVariant.danger,
                 onPressed: () async {
-                  await _cancel(context, ref);
-                  if (context.mounted) Navigator.of(context).pop();
+                  final done = await _cancel(context, ref);
+                  if (done && context.mounted) Navigator.of(context).pop();
                 },
               ),
             ),
@@ -431,23 +431,30 @@ class _AdminMatchActions extends ConsumerWidget {
     }
   }
 
-  Future<void> _cancel(BuildContext context, WidgetRef ref) async {
+  /// `false` si l'admin renonce à la confirmation.
+  Future<bool> _cancel(BuildContext context, WidgetRef ref) async {
     final adminId = ref.read(currentSessionProvider)?.user.id;
-    if (adminId == null) return;
+    if (adminId == null) return false;
+    // Lus AVANT le dialogue : une mise à jour temps réel peut retirer ce
+    // widget pendant que l'admin confirme.
+    final matches = ref.read(adminMatchesRepositoryProvider);
+    final audit = ref.read(adminAuditLogRepositoryProvider);
+    if (!await _confirmCancelMatch(context)) return false;
     try {
-      await ref.read(adminMatchesRepositoryProvider).cancel(match.id);
-      await ref.read(adminAuditLogRepositoryProvider).record(
+      await matches.cancel(match.id);
+      await audit.record(
             adminId: adminId,
             action: 'match_cancelled',
             targetType: 'match',
             targetId: match.id,
           );
     } catch (e) {
-      if (!context.mounted) return;
+      if (!context.mounted) return true;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Échec : ${arenaErrorMessage(e)}')),
       );
     }
+    return true;
   }
 }
 
@@ -637,9 +644,14 @@ class _MatchRow extends ConsumerWidget {
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
     final adminId = ref.read(currentSessionProvider)?.user.id;
     if (adminId == null) return;
+    // Lus AVANT le dialogue : une mise à jour temps réel peut retirer ce
+    // widget pendant que l'admin confirme.
+    final matches = ref.read(adminMatchesRepositoryProvider);
+    final audit = ref.read(adminAuditLogRepositoryProvider);
+    if (!await _confirmCancelMatch(context)) return;
     try {
-      await ref.read(adminMatchesRepositoryProvider).cancel(match.id);
-      await ref.read(adminAuditLogRepositoryProvider).record(
+      await matches.cancel(match.id);
+      await audit.record(
             adminId: adminId,
             action: 'match_cancelled',
             targetType: 'match',
@@ -690,4 +702,30 @@ class _PlayerRow extends StatelessWidget {
       ],
     );
   }
+}
+
+Future<bool> _confirmCancelMatch(BuildContext context) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Annuler ce match ?'),
+      content: const Text(
+        'Le match sera marqué annulé pour les deux joueurs.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('RETOUR'),
+        ),
+        TextButton(
+          style: TextButton.styleFrom(
+            foregroundColor: Theme.of(ctx).colorScheme.error,
+          ),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('ANNULER LE MATCH'),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
 }

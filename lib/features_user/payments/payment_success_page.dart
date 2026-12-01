@@ -25,8 +25,8 @@ class PaymentSuccessPage extends StatelessWidget {
     required this.operator,
     required this.transactionId,
     required this.dateLabel,
-    this.tournamentName = 'DAMES WEEKEND CUP',
-    this.tournamentStartLabel = 'Démarre le 11 mai à 14h',
+    this.tournamentName,
+    this.tournamentStartLabel,
     this.competitionId,
     this.onSeeMyEntries,
     this.onBackHome,
@@ -37,8 +37,10 @@ class PaymentSuccessPage extends StatelessWidget {
   final PaymentOperator operator;
   final String transactionId;
   final String dateLabel;
-  final String tournamentName;
-  final String tournamentStartLabel;
+  final String? tournamentName;
+
+  /// Masqué si inconnu : ne jamais afficher de date par défaut.
+  final String? tournamentStartLabel;
   final String? competitionId;
   final VoidCallback? onSeeMyEntries;
   final VoidCallback? onBackHome;
@@ -91,8 +93,8 @@ class PaymentSuccessPage extends StatelessWidget {
                     duration: ArenaDurations.medium,
                   ),
               const SizedBox(height: ArenaSpacing.md),
-              _TournamentCard(
-                name: tournamentName,
+              if (tournamentName != null) _TournamentCard(
+                name: tournamentName!,
                 startLabel: tournamentStartLabel,
               ).animate(delay: 300.ms).fadeIn(
                     duration: ArenaDurations.medium,
@@ -167,7 +169,7 @@ class _TournamentCard extends StatelessWidget {
   const _TournamentCard({required this.name, required this.startLabel});
 
   final String name;
-  final String startLabel;
+  final String? startLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -182,8 +184,10 @@ class _TournamentCard extends StatelessWidget {
             Text(l10n.paymentSuccessRegisteredLabel, style: ArenaText.h3),
             const SizedBox(height: ArenaSpacing.xs),
             ArenaChromeText(name.toUpperCase(), style: ArenaText.h1),
-            const SizedBox(height: 2),
-            Text(startLabel, style: ArenaText.body),
+            if (startLabel != null) ...[
+              const SizedBox(height: 2),
+              Text(startLabel!, style: ArenaText.body),
+            ],
           ],
         ),
       ),

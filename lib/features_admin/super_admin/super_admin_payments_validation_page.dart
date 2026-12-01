@@ -80,7 +80,8 @@ class _SuperAdminPaymentsValidationPageState
         title: const Text('Valider le paiement ?'),
         content: Text(
           'Vérifie sur ton compte ${paymentMethodLabel(row.payment.payerMethod)} '
-          'que tu as bien reçu ${adminMoney(row.payment.amountLocal)} XAF depuis '
+          'que tu as bien reçu ${adminMoney(row.payment.amountLocal)} '
+          '${row.payment.currency} depuis '
           'le numéro ${row.payment.payerPhone ?? "—"}.',
         ),
         actions: [
@@ -601,7 +602,7 @@ class _HistoryCard extends StatelessWidget {
             ],
           ),
           Text(
-            '${row.competitionName} · ${adminMoney(p.amountLocal)} XAF · '
+            '${row.competitionName} · ${adminMoney(p.amountLocal)} ${p.currency} · '
             '${paymentMethodLabel(p.payerMethod)}',
             style: ArenaText.body,
           ),

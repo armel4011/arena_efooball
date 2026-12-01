@@ -280,6 +280,14 @@ class _SuperAdminCollectorsPageState
   }
 
   Future<void> _toggleActive(PaymentCollector c) async {
+    if (c.isActive) {
+      final ok = await _confirm(
+        'Désactiver ce collecteur',
+        "${c.username ?? 'Ce collecteur'} ne pourra plus encaisser de "
+            'paiements tant qu’il ne sera pas réactivé.',
+      );
+      if (!ok) return;
+    }
     try {
       await ref.read(paymentCollectorsRepositoryProvider).setCollectorActive(
             collectorId: c.id,

@@ -201,6 +201,27 @@ class _MatchVerdictDialog {
 
     try {
       if (action.isCancel) {
+        if (!context.mounted) return;
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => ContentDialog(
+            title: const Text('Annuler ce match ?'),
+            content: const Text(
+              'Le match sera marqué annulé pour les deux joueurs.',
+            ),
+            actions: [
+              Button(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Retour'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('Annuler le match'),
+              ),
+            ],
+          ),
+        );
+        if (ok != true || !context.mounted) return;
         await ref.read(adminMatchesRepositoryProvider).cancel(match.id);
         await ref.read(adminAuditLogRepositoryProvider).record(
               adminId: adminId,
