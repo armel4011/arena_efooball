@@ -8,6 +8,7 @@ import 'package:arena/data/models/tutorial_video.dart';
 import 'package:arena/data/repositories/competition_repository.dart';
 import 'package:arena/data/repositories/game_settings_repository.dart';
 import 'package:arena/data/repositories/payment_repository.dart';
+import 'package:arena/features_shared/widgets/arena_perspective_gallery.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/features_shared/widgets/error_state.dart';
@@ -320,11 +321,10 @@ class _CompetitionTabState extends ConsumerState<_CompetitionTab>
                   ref.invalidate(competitionsListProvider(widget.game));
                   await ref.read(competitionsListProvider(widget.game).future);
                 },
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(ArenaSpacing.lg),
-                  itemCount: filtered.length,
-                  separatorBuilder: (_, __) =>
-                      const SizedBox(height: ArenaSpacing.md),
+                child: ArenaPerspectiveGallery(
+                  // Changer de filtre repart de la première carte.
+                  key: ValueKey((_bucket, _pricing)),
+                  ids: [for (final c in filtered) c.id],
                   itemBuilder: (context, i) {
                     final c = filtered[i];
                     final isReg = registeredIds.contains(c.id);
