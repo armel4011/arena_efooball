@@ -43,12 +43,14 @@ BracketPlan generateSingleElimination({
 
   final size = _nextPowerOfTwo(players.length);
   final totalRounds = (log(size) / log(2)).round();
-  final byes = size - players.length;
-
-  // Slots in round 1 — last `byes` slots are nulls (auto-advance).
+  // Exemptions réparties : chaque match du 1er tour a au moins un joueur (un
+  // match sans personne figerait le tableau). Parité avec le générateur SQL.
+  final half = size ~/ 2;
   final round1Players = <String?>[
-    ...players,
-    for (var i = 0; i < byes; i++) null,
+    for (var i = 0; i < half; i++) ...[
+      players[i],
+      if (half + i < players.length) players[half + i] else null,
+    ],
   ];
 
   final matches = <PlannedMatch>[];
