@@ -161,7 +161,14 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
             Expanded(
               child: ArenaSwitchIn(
                 value: _currentIndex,
-                child: IndexedStack(index: _currentIndex, children: _pages),
+                child: IndexedStack(index: _currentIndex, children: [
+                  for (var i = 0; i < _pages.length; i++)
+                    // Un onglet caché ne s'anime pas.
+                    TickerMode(
+                      enabled: i == _currentIndex,
+                      child: _pages[i],
+                    ),
+                ]),
               ),
             ),
           ],

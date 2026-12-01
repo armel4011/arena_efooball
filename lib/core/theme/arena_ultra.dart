@@ -179,7 +179,7 @@ class ArenaSurface extends StatelessWidget {
     final c = accent;
     final br = BorderRadius.circular(radius);
     final content = Padding(padding: padding, child: child);
-    final clock = glow && c != null ? ArenaMotion.of(context) : null;
+    final clock = glow && c != null ? ArenaMotion.visibleOf(context) : null;
     final card = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: br,
@@ -216,16 +216,12 @@ class ArenaSurface extends StatelessWidget {
       child: ArenaPress(
         enabled: onTap != null,
         scale: 0.975,
-        child: clock == null
-            ? card
-            : CustomPaint(
-                foregroundPainter: ArenaRunnerPainter(
-                  clock,
-                  color: c!,
-                  radius: radius,
-                ),
-                child: RepaintBoundary(child: card),
-              ),
+        child: CustomPaint(
+          foregroundPainter: clock == null
+              ? null
+              : ArenaRunnerPainter(clock, color: c!, radius: radius),
+          child: RepaintBoundary(child: card),
+        ),
       ),
     );
   }
@@ -396,8 +392,8 @@ class ArenaChromeText extends StatelessWidget {
     // `modulate` sur texte blanc = le dégradé, tout en laissant aux emoji
     // leurs couleurs (`srcIn` les réduirait à une silhouette grise).
     // Seuls les grands titres brillent : un masque de plus par image.
-    final clock =
-        (style.fontSize ?? 0) >= 40 ? ArenaMotion.of(context) : null;
+    final big = (style.fontSize ?? 0) >= 40;
+    final clock = big ? ArenaMotion.visibleOf(context) : null;
     final label = ShaderMask(
       blendMode: BlendMode.modulate,
       shaderCallback: (r) =>
@@ -411,7 +407,7 @@ class ArenaChromeText extends StatelessWidget {
       ),
     );
     final shown =
-        clock == null ? label : ArenaGlint(clock: clock, child: label);
+        big ? ArenaGlint(clock: clock, child: label) : label;
     if (!fit) return shown;
     return FittedBox(
       fit: BoxFit.scaleDown,

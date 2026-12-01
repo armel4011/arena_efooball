@@ -8,7 +8,7 @@ import 'package:flutter/material.dart';
 // ARENA — Mouvement
 // ============================================================================
 // Une SEULE horloge par page ([ArenaMotion]) cadence toutes les animations
-// d'ambiance, à ~30 images/s : les peintres l'écoutent directement (`repaint:`)
+// d'ambiance, à ~24 images/s : les peintres l'écoutent directement (`repaint:`)
 // sans reconstruire de widget. Elle s'arrête seule quand la page est couverte
 // (TickerMode) ou l'app en arrière-plan, et n'existe pas si l'utilisateur a
 // demandé à réduire les animations.
@@ -27,13 +27,21 @@ class ArenaMotion extends StatefulWidget {
   static ArenaClock? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_MotionScope>()?.clock;
 
+  /// Comme [of], mais `null` dans une sous-partie masquée (onglet caché).
+  static ArenaClock? visibleOf(BuildContext context) =>
+      TickerMode.valuesOf(context).enabled ? of(context) : null;
+
   @override
   State<ArenaMotion> createState() => _ArenaMotionState();
 }
 
 class _ArenaMotionState extends State<ArenaMotion> {
   // Minuteur plutôt que Ticker : un Ticker réclamerait 60 à 120 images/s.
-  static const _period = Duration(milliseconds: 33);
+  static const _period = Duration(milliseconds: 42);
+
+  /// Sans contact depuis ~12 s, une mise à jour sur trois suffit.
+  static const _idleTicks = 285;
+  int _idle = 0;
   final _clock = ArenaClock();
   late final AppLifecycleListener _life;
   Timer? _timer;
@@ -54,10 +62,19 @@ class _ArenaMotionState extends State<ArenaMotion> {
     );
   }
 
+  void _tick() {
+    _idle++;
+    if (_idle < _idleTicks) {
+      _clock.value += 0.042;
+    } else if (_idle % 3 == 0) {
+      _clock.value += 0.126;
+    }
+  }
+
   void _sync() {
     final run = _on && _visible && _foreground;
     if (run && _timer == null) {
-      _timer = Timer.periodic(_period, (_) => _clock.value += 0.033);
+      _timer = Timer.periodic(_period, (_) => _tick());
     } else if (!run) {
       _timer?.cancel();
       _timer = null;
@@ -82,7 +99,15 @@ class _ArenaMotionState extends State<ArenaMotion> {
 
   @override
   Widget build(BuildContext context) =>
-      _MotionScope(clock: _on ? _clock : null, child: widget.child);
+      _MotionScope(
+        clock: _on ? _clock : null,
+        child: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (_) => _idle = 0,
+          onPointerMove: (_) => _idle = 0,
+          child: widget.child,
+        ),
+      );
 }
 
 class _MotionScope extends InheritedWidget {
@@ -100,12 +125,12 @@ class ArenaLoop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final clock = ArenaMotion.of(context);
-    if (clock == null) return builder(context, 0, child);
+    // Même arbre avec ou sans horloge : l'état des enfants est préservé.
+    final clock = ArenaMotion.visibleOf(context);
     return RepaintBoundary(
-      child: ValueListenableBuilder<double>(
-        valueListenable: clock,
-        builder: builder,
+      child: AnimatedBuilder(
+        animation: clock ?? const AlwaysStoppedAnimation<double>(0),
+        builder: (c, child) => builder(c, clock?.value ?? 0, child),
         child: child,
       ),
     );
@@ -411,15 +436,15 @@ class ArenaRunnerPainter extends CustomPainter {
 /// Éclat métallique qui traverse un grand titre toutes les ~5 s.
 class ArenaGlint extends StatelessWidget {
   const ArenaGlint({required this.clock, required this.child, super.key});
-  final ArenaClock clock;
+  final ArenaClock? clock;
   final Widget child;
 
   @override
   Widget build(BuildContext context) => RepaintBoundary(
-        child: ValueListenableBuilder<double>(
-          valueListenable: clock,
-          builder: (_, t, child) {
-            final p = (t % 5) / 1.3;
+        child: AnimatedBuilder(
+          animation: clock ?? const AlwaysStoppedAnimation<double>(0),
+          builder: (_, child) {
+            final p = clock == null ? 2.0 : (clock!.value % 5) / 1.3;
             final x = p > 1 ? -2.0 : -1.6 + p * 3.2;
             const c = ArenaColors.bone;
             return ShaderMask(

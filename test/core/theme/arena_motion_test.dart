@@ -86,4 +86,27 @@ void main() {
     await tester.tap(find.byType(ArenaPress));
     expect(taps, 1);
   });
+
+  testWidgets('sans contact, le rythme est divisé par trois ; un toucher le rétablit',
+      (tester) async {
+    await tester.pumpWidget(
+      probe(child: const SizedBox.expand(child: ColoredBox(color: Color(0xFF000000)))),
+    );
+    var beats = 0;
+    void count() => beats++;
+    seen!.addListener(count);
+    Future<int> during(Duration d) async {
+      beats = 0;
+      await tester.pump(d);
+      return beats;
+    }
+
+    final awake = await during(const Duration(seconds: 2));
+    await tester.pump(const Duration(seconds: 12));
+    final idle = await during(const Duration(seconds: 2));
+    expect(idle, lessThanOrEqualTo(awake ~/ 3 + 1));
+    await tester.tapAt(const Offset(10, 10));
+    expect(await during(const Duration(seconds: 2)), greaterThan(idle * 2));
+    seen!.removeListener(count);
+  });
 }

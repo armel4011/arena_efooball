@@ -114,18 +114,15 @@ class ArenaButton extends StatelessWidget {
       ),
     );
 
-    final clock = solid == null ? null : ArenaMotion.of(context);
+    final clock = solid == null ? null : ArenaMotion.visibleOf(context);
     final pressable = ArenaPress(
       enabled: !_disabled,
-      child: clock == null
-          ? wrapped
-          : CustomPaint(
-              foregroundPainter: ArenaShinePainter(
-                clock,
-                radius: ArenaUltra.buttonRadius,
-              ),
-              child: RepaintBoundary(child: wrapped),
-            ),
+      child: CustomPaint(
+        foregroundPainter: clock == null
+            ? null
+            : ArenaShinePainter(clock, radius: ArenaUltra.buttonRadius),
+        child: RepaintBoundary(child: wrapped),
+      ),
     );
     if (fullWidth) {
       return SizedBox(width: double.infinity, child: pressable);

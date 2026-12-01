@@ -16,6 +16,7 @@
 // ajoute-la ici avec un commentaire de référence.
 // ============================================================================
 
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_ultra_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -780,7 +781,7 @@ class ArenaLogo extends StatelessWidget {
 // ============================================================================
 // PULSE ANIMATION (#17 floating button + LIVE badge)
 // ============================================================================
-class ArenaPulseDot extends StatefulWidget {
+class ArenaPulseDot extends StatelessWidget {
   const ArenaPulseDot({
     super.key,
     this.color = ArenaColors.neonRed,
@@ -790,56 +791,27 @@ class ArenaPulseDot extends StatefulWidget {
   final double size;
 
   @override
-  State<ArenaPulseDot> createState() => _ArenaPulseDotState();
-}
-
-class _ArenaPulseDotState extends State<ArenaPulseDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: ArenaDurations.pulse,
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (_, __) {
-        final t = _ctrl.value;
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              width: widget.size + (t * 12),
-              height: widget.size + (t * 12),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: widget.color.withValues(alpha: (1 - t) * 0.6),
+  Widget build(BuildContext context) => ArenaLoop(
+        builder: (_, time, __) {
+          final t = (time / 1.5) % 1;
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              Container(
+                width: size + (t * 12),
+                height: size + (t * 12),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: color.withValues(alpha: (1 - t) * 0.6),
+                ),
               ),
-            ),
-            Container(
-              width: widget.size,
-              height: widget.size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: widget.color,
+              Container(
+                width: size,
+                height: size,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: color),
               ),
-            ),
-          ],
-        );
-      },
-    );
-  }
+            ],
+          );
+        },
+      );
 }

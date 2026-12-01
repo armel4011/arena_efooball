@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:arena/core/router/user_router.dart';
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/tutorial_video.dart';
@@ -138,54 +141,24 @@ class _SectionCaption extends StatelessWidget {
 
 /// Point pulsant 1.5s — opacity 0.5→1.0 avec glow proportionnel. Sert
 /// d'indicateur LIVE animé en tête de la caption "LIVE NOW".
-class _PulsingDot extends StatefulWidget {
+class _PulsingDot extends StatelessWidget {
   const _PulsingDot({required this.color});
   final Color color;
-  @override
-  State<_PulsingDot> createState() => _PulsingDotState();
-}
-
-class _PulsingDotState extends State<_PulsingDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _ctrl;
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
-  }
 
   @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _ctrl,
-      builder: (_, __) {
-        final t = 0.5 + 0.5 * _ctrl.value;
-        return Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: widget.color.withValues(alpha: t),
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: widget.color.withValues(alpha: t * 0.6),
-                blurRadius: 8,
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) => ArenaLoop(
+        builder: (_, time, __) {
+          final t = 0.75 + 0.25 * math.sin(time * 2.1);
+          return Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: t),
+              shape: BoxShape.circle,
+            ),
+          );
+        },
+      );
 }
 
 /// Lien "View all →" en fin de caption — mono small silver pour rester
