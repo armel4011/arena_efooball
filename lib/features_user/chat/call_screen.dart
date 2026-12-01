@@ -190,7 +190,6 @@ class _CallScreenState extends ConsumerState<CallScreen> {
     }
 
     return Scaffold(
-      backgroundColor: ArenaColors.void_,
       body: ArenaScreenBackground(
         intensity: 0.28,
         child: SafeArea(

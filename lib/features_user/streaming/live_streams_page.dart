@@ -28,7 +28,6 @@ class LiveStreamsPage extends ConsumerWidget {
     final streamsAsync = ref.watch(activePublicStreamsProvider);
 
     return Scaffold(
-      backgroundColor: ArenaColors.void_,
       appBar: ArenaAppBar(title: l10n.liveStreamsAppBarTitle),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,

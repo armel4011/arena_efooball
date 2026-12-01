@@ -75,7 +75,7 @@ class _Ticket extends StatelessWidget {
               Positioned.fill(
                 child: ArenaVisual(
                   asset: _visual,
-                  veil: ArenaVeil.bottom,
+                  veil: ArenaVeil.bottom, opaque: true,
                   alignment: Alignment.centerRight,
                 ),
               ),

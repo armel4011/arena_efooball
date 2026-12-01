@@ -200,7 +200,7 @@ class _GameTile extends StatelessWidget {
                   opacity: active ? 1 : 0.5,
                   child: ArenaVisual(
                     asset: _visual(game),
-                    veil: ArenaVeil.bottom,
+                    veil: ArenaVeil.bottom, opaque: true,
                   ),
                 ),
               ),

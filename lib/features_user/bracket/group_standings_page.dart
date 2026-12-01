@@ -251,7 +251,7 @@ class _Podium extends StatelessWidget {
           const Positioned.fill(
             child: ArenaVisual(
               asset: ArenaVisuals.podium,
-              veil: ArenaVeil.screen,
+              veil: ArenaVeil.screen, opaque: true,
             ),
           ),
           Padding(

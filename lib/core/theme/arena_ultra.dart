@@ -9,6 +9,7 @@
 // ============================================================================
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra_stage.dart';
 import 'package:flutter/material.dart';
 
 /// Visuels embarqués (voir `assets/images/ultra/`).
@@ -221,11 +222,15 @@ class ArenaVisual extends StatelessWidget {
     required this.asset,
     this.veil = ArenaVeil.none,
     this.alignment = Alignment.center,
+    this.opaque = false,
     super.key,
   });
 
   final String asset;
   final ArenaVeil veil;
+
+  /// Garde le fondu au noir même sur un décor (vignette dans une carte).
+  final bool opaque;
   final Alignment alignment;
 
   static Gradient? _veilGradient(ArenaVeil veil) {
@@ -258,22 +263,43 @@ class ArenaVisual extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Sur un décor, un visuel « bas » s'efface au lieu de finir en noir.
+    final melt =
+        (veil == ArenaVeil.bottom || veil == ArenaVeil.screen) && !opaque &&
+            ArenaStage.covers(context);
+    final image = Image.asset(
+      asset,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      alignment: alignment,
+      cacheWidth: 720,
+      excludeFromSemantics: true,
+      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    );
     return RepaintBoundary(
       child: ExcludeSemantics(
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(gradient: _veilGradient(veil)),
-          child: Image.asset(
-            asset,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-            alignment: alignment,
-            cacheWidth: 720,
-            excludeFromSemantics: true,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-          ),
-        ),
+        child: melt
+            ? ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (r) => LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    for (final a in veil == ArenaVeil.bottom
+                        ? const [0.0, 0.85, 0.65, 0.0]
+                        : const [0.0, 0.5, 0.26, 0.0])
+                      ArenaColors.void_.withValues(alpha: a),
+                  ],
+                  stops: const [0, 0.14, 0.5, 1],
+                ).createShader(r),
+                child: image,
+              )
+            : DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(gradient: _veilGradient(veil)),
+                child: image,
+              ),
       ),
     );
   }
@@ -296,14 +322,24 @@ class ArenaOrb extends StatelessWidget {
             colors: [Colors.white, Colors.white, Colors.transparent],
             stops: [0, 0.68, 1],
           ).createShader(r),
-          child: Image.asset(
-            asset,
-            width: size,
-            height: size,
-            fit: BoxFit.cover,
-            cacheWidth: 560,
-            excludeFromSemantics: true,
-            errorBuilder: (_, __, ___) => SizedBox.square(dimension: size),
+          // La luminosité devient l'opacité : le noir du visuel s'efface sur
+          // le décor au lieu de former un disque.
+          child: ColorFiltered(
+            colorFilter: const ColorFilter.matrix([
+              1, 0, 0, 0, 0, //
+              0, 1, 0, 0, 0, //
+              0, 0, 1, 0, 0, //
+              2.2, 2.2, 2.2, 0, -14,
+            ]),
+            child: Image.asset(
+              asset,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              cacheWidth: 560,
+              excludeFromSemantics: true,
+              errorBuilder: (_, __, ___) => SizedBox.square(dimension: size),
+            ),
           ),
         ),
       ),

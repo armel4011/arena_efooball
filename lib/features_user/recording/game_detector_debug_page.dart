@@ -57,7 +57,6 @@ class _GameDetectorDebugPageState extends State<GameDetectorDebugPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ArenaColors.bg,
       appBar: const ArenaAppBar(title: 'Game detector — DEBUG'),
       body: SafeArea(
         child: ListView(

@@ -1,6 +1,7 @@
 import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_stage.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 
 // Briques ULTRA+ propres à la console Windows (Fluent UI).
@@ -160,7 +161,15 @@ class DesktopUltraBackground extends StatelessWidget {
               ],
             ),
           ),
-          child: child,
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: ArenaStagePainter(
+                FluentTheme.of(context).accentColor.normal,
+                strength: 0.32,
+              ),
+              child: RepaintBoundary(child: child),
+            ),
+          ),
         ),
       );
 }

@@ -16,6 +16,7 @@
 // ajoute-la ici avec un commentaire de référence.
 // ============================================================================
 
+import 'package:arena/core/theme/arena_ultra_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -518,7 +519,11 @@ final ThemeData arenaAdminTheme =
 ThemeData buildArenaTheme({Color primary = ArenaColors.signalBlue}) {
   return ThemeData(
     brightness: Brightness.dark,
-    scaffoldBackgroundColor: ArenaColors.void_,
+    // Le décor est peint derrière chaque page par les transitions.
+    scaffoldBackgroundColor: ArenaColors.void_.withValues(alpha: 0),
+    pageTransitionsTheme: arenaStageTransitions(
+      admin: primary == ArenaColors.neonRed,
+    ),
     primaryColor: primary,
     colorScheme: ColorScheme.dark(
       primary: primary,

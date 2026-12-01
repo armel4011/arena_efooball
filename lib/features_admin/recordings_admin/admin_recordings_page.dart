@@ -175,7 +175,7 @@ class _RecordingTile extends StatelessWidget {
             const Positioned.fill(
               child: ArenaVisual(
                 asset: ArenaVisuals.duel,
-                veil: ArenaVeil.bottom,
+                veil: ArenaVeil.bottom, opaque: true,
               ),
             ),
             Padding(

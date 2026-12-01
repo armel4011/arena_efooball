@@ -55,7 +55,6 @@ class _FriendsPageState extends ConsumerState<FriendsPage>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: ArenaColors.void_,
       appBar: ArenaAppBar(
         title: l10n.friendsAppBarTitle,
         actions: [

@@ -110,7 +110,6 @@ class _PaymentProcessingPageState extends ConsumerState<PaymentProcessingPage> {
         if (!didPop) _leaveScreen(context);
       },
       child: Scaffold(
-        backgroundColor: ArenaColors.void_,
         appBar: ArenaAppBar(
           title: l10n.paymentProcessingAppBarTitle,
           onBack: () => _leaveScreen(context),

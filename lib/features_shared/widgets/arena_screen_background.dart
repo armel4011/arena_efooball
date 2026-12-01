@@ -37,7 +37,7 @@ class ArenaScreenBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Un décor plein écran est déjà peint derrière cet onglet.
-    if (image == null && ArenaStage.covers(context)) return child;
+    if (ArenaStage.covers(context)) return child;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(

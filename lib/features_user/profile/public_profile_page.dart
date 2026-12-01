@@ -36,7 +36,6 @@ class PublicProfilePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final profileAsync = ref.watch(publicProfileByUsernameProvider(username));
     return Scaffold(
-      backgroundColor: ArenaColors.void_,
       appBar: ArenaAppBar(title: l10n.publicProfileAppBarTitle),
       body: ArenaScreenBackground(
         child: profileAsync.when(

@@ -89,7 +89,6 @@ class PaymentFailedPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: ArenaColors.void_,
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
         intensity: 0.2,

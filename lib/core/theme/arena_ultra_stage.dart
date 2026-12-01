@@ -19,6 +19,7 @@ class ArenaStage extends StatelessWidget {
     required this.child,
     this.alignment = Alignment.topCenter,
     this.imageHeight = 0.56,
+    this.quiet = false,
     super.key,
   });
 
@@ -28,6 +29,9 @@ class ArenaStage extends StatelessWidget {
 
   /// Part de la hauteur occupée par le visuel (réduire pour un paysage).
   final double imageHeight;
+
+  /// Décor plus sombre, pour les pages denses en texte.
+  final bool quiet;
   final Widget child;
 
   /// `true` si un décor est déjà peint derrière [context].
@@ -52,6 +56,7 @@ class ArenaStage extends StatelessWidget {
                   accent: accent,
                   alignment: alignment,
                   imageHeight: imageHeight,
+                  quiet: quiet,
                 ),
               ),
             ),
@@ -75,6 +80,7 @@ class _Backdrop extends StatelessWidget {
     required this.accent,
     required this.alignment,
     required this.imageHeight,
+    required this.quiet,
     super.key,
   });
 
@@ -82,6 +88,7 @@ class _Backdrop extends StatelessWidget {
   final Color accent;
   final Alignment alignment;
   final double imageHeight;
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +98,7 @@ class _Backdrop extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           const ColoredBox(color: ArenaColors.void_),
-          Align(
+          if (imageHeight > 0) Align(
             alignment: Alignment.topCenter,
             child: FractionallySizedBox(
               heightFactor: imageHeight,
@@ -101,7 +108,9 @@ class _Backdrop extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [v(0.55), v(0.40), v(0.66), v(1)],
+                    colors: quiet
+                        ? [v(0.62), v(0.62), v(0.80), v(1)]
+                        : [v(0.55), v(0.40), v(0.66), v(1)],
                     stops: const [0, 0.22, 0.6, 1],
                   ),
                 ),
@@ -118,16 +127,20 @@ class _Backdrop extends StatelessWidget {
               ),
             ),
           ),
-          CustomPaint(painter: _StagePainter(accent)),
+          CustomPaint(
+            painter: ArenaStagePainter(accent, strength: quiet ? 0.7 : 1),
+          ),
         ],
       ),
     );
   }
 }
 
-class _StagePainter extends CustomPainter {
-  const _StagePainter(this.accent);
+/// Lumières du décor, sans visuel (utilisable seul, ex. console Windows).
+class ArenaStagePainter extends CustomPainter {
+  const ArenaStagePainter(this.accent, {this.strength = 1});
   final Color accent;
+  final double strength;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -141,7 +154,10 @@ class _StagePainter extends CustomPainter {
         full,
         Paint()
           ..shader = RadialGradient(
-            colors: [color.withValues(alpha: alpha), color.withValues(alpha: 0)],
+            colors: [
+              color.withValues(alpha: alpha * strength),
+              color.withValues(alpha: 0),
+            ],
           ).createShader(Rect.fromCircle(center: c, radius: r)),
       );
     }
@@ -170,7 +186,10 @@ class _StagePainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [c.withValues(alpha: alpha), c.withValues(alpha: 0)],
+            colors: [
+              c.withValues(alpha: alpha * strength),
+              c.withValues(alpha: 0),
+            ],
           ).createShader(Rect.fromLTWH(0, 0, w, len)),
       );
     }
@@ -210,7 +229,7 @@ class _StagePainter extends CustomPainter {
       ..shader = LinearGradient(
         colors: [
           ArenaColors.bone.withValues(alpha: 0),
-          accent.withValues(alpha: 0.65),
+          accent.withValues(alpha: 0.65 * strength),
         ],
       ).createShader(full);
     for (final (x, y, l) in const [
@@ -234,11 +253,14 @@ class _StagePainter extends CustomPainter {
       canvas.drawCircle(
         Offset(rnd.nextDouble() * w, rnd.nextDouble() * h * 0.9),
         0.6 + rnd.nextDouble() * 1.5,
-        Paint()..color = c.withValues(alpha: 0.18 + rnd.nextDouble() * 0.4),
+        Paint()..color = c.withValues(
+            alpha: (0.18 + rnd.nextDouble() * 0.4) * strength,
+          ),
       );
     }
   }
 
   @override
-  bool shouldRepaint(_StagePainter old) => old.accent != accent;
+  bool shouldRepaint(ArenaStagePainter old) =>
+      old.accent != accent || old.strength != strength;
 }

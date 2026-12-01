@@ -74,7 +74,6 @@ class _FriendsSearchPageState extends ConsumerState<FriendsSearchPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: ArenaColors.void_,
       appBar: ArenaAppBar(title: l10n.friendsSearchAppBarTitle),
       body: ArenaScreenBackground(
         child: SafeArea(

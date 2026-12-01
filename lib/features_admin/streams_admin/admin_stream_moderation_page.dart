@@ -361,7 +361,7 @@ class _TileMedia extends ConsumerWidget {
       fit: StackFit.expand,
       children: [
         DecoratedBox(decoration: BoxDecoration(gradient: gradient)),
-        const ArenaVisual(asset: ArenaVisuals.live, veil: ArenaVeil.bottom),
+        const ArenaVisual(asset: ArenaVisuals.live, veil: ArenaVeil.bottom, opaque: true),
         Center(
           child: switch (s) {
             MultiTileFailed() => Icon(
