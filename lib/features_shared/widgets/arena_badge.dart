@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
 
 /// Pill-shaped status badge.
@@ -26,7 +27,10 @@ class ArenaBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
-        color: spec.background,
+        gradient: variant == ArenaBadgeVariant.live
+            ? ArenaUltra.button(spec.background)
+            : null,
+        color: variant == ArenaBadgeVariant.live ? null : spec.background,
         borderRadius: BorderRadius.circular(ArenaRadius.round),
         border: Border.all(color: spec.foreground.withValues(alpha: 0.45)),
       ),

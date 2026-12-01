@@ -33,7 +33,7 @@ class ArenaUltra {
   ArenaUltra._();
 
   static const double cardRadius = 20;
-  static const double buttonRadius = 16;
+  static const double buttonRadius = 24;
 
   static Color _light(Color c) => Color.lerp(c, Colors.white, 0.35)!;
   static Color _dark(Color c) => Color.lerp(c, Colors.black, 0.32)!;

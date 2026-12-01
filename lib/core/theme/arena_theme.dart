@@ -587,7 +587,65 @@ ThemeData buildArenaTheme({Color primary = ArenaColors.signalBlue}) {
       type: BottomNavigationBarType.fixed,
     ),
     dividerColor: ArenaColors.border,
-    tabBarTheme: const TabBarThemeData(dividerColor: ArenaColors.border),
+    tabBarTheme: TabBarThemeData(
+      dividerColor: ArenaColors.border.withValues(alpha: 0),
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicator: BoxDecoration(
+        borderRadius: BorderRadius.circular(ArenaRadius.lg),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color.lerp(primary, Colors.white, 0.35)!,
+            primary,
+            Color.lerp(primary, Colors.black, 0.32)!,
+          ],
+          stops: const [0, 0.28, 1],
+        ),
+      ),
+      labelColor: ArenaColors.bone,
+      unselectedLabelColor: ArenaColors.silver,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: ArenaColors.carbon,
+      surfaceTintColor: Colors.transparent,
+      titleTextStyle: ArenaText.h1,
+      contentTextStyle: ArenaText.body.copyWith(fontSize: 13),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ArenaRadius.xl),
+        side: const BorderSide(color: ArenaColors.borderHi),
+      ),
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: ArenaColors.carbon,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(ArenaRadius.xl),
+        ),
+        side: BorderSide(color: ArenaColors.borderHi),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: ArenaColors.carbon2,
+      contentTextStyle: ArenaText.body.copyWith(fontSize: 13),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ArenaRadius.lg),
+        side: const BorderSide(color: ArenaColors.borderHi),
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected)
+            ? ArenaColors.bone
+            : ArenaColors.silverDim,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? primary : ArenaColors.carbon2,
+      ),
+      trackOutlineColor: const WidgetStatePropertyAll(ArenaColors.borderHi),
+    ),
   );
 }
 
