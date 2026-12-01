@@ -41,7 +41,6 @@ import {
   DEFAULT_CLOCK_MS,
   hashFen,
   matchRefusal,
-  matchResult,
   needsSuddenDeath,
   selectMove,
   winnerSideOf,
@@ -69,71 +68,25 @@ const INITIAL_FEN = encodeFen(initialBoard(), Side.White);
 
 // deno-lint-ignore no-explicit-any
 type ServiceClient = any;
-// deno-lint-ignore no-explicit-any
-type GameRow = Record<string, any>;
-// deno-lint-ignore no-explicit-any
-type MatchRow = Record<string, any>;
 
 function sideToTurn(s: Side): string {
   return s === Side.White ? "white" : "black";
 }
 
-/// Écrit le résultat du match (service_role → contourne le guard) et clôt la
-/// partie. winnerSide null = nulle.
-async function finishMatch(
+/// Clôt partie et match en une transaction. `false` : déjà réglé entre-temps.
+async function finishGame(
   service: ServiceClient,
-  match: MatchRow,
-  game: GameRow,
+  gameId: string,
   winnerSide: Side | null,
-  moverUid: string,
-): Promise<void> {
-  const gameStatus = winnerSide === null
-    ? "draw"
-    : winnerSide === Side.White
-    ? "white_won"
-    : "black_won";
-  // Compare-and-swap : un seul appel clôt la partie (timeout, coup décisif et
-  // cron peuvent se croiser).
-  const { data: closed } = await service
-    .from("draughts_games")
-    .update({ status: gameStatus, updated_at: new Date().toISOString() })
-    .eq("id", game.id)
-    .eq("status", "active")
-    .select("id");
-  if (!closed || closed.length === 0) return;
-
-  const res = matchResult(
-    winnerSide,
-    game.white_id,
-    game.black_id,
-    match.player1_id,
-    match.player2_id,
-  );
-  const { data: finished } = await service
-    .from("matches")
-    .update({
-      score1: res.score1,
-      score2: res.score2,
-      winner_id: res.winnerId,
-      status: "completed",
-      finished_at: new Date().toISOString(),
-    })
-    .eq("id", match.id)
-    .eq("status", "in_progress")
-    .select("id");
-  if (!finished || finished.length === 0) return;
-
-  await service.from("match_events").insert({
-    match_id: match.id,
-    type: "score_validated",
-    created_by: moverUid,
-    payload: {
-      via: "draughts",
-      winner_id: res.winnerId,
-      score1: res.score1,
-      score2: res.score2,
-    },
+  byUid: string,
+): Promise<boolean> {
+  const { data, error } = await service.rpc("draughts_finish", {
+    p_game_id: gameId,
+    p_winner: winnerSide === null ? "draw" : sideToTurn(winnerSide),
+    p_by: byUid,
   });
+  if (error) throw new Error(`draughts_finish: ${error.message}`);
+  return data === true;
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
@@ -226,11 +179,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
       match.player1_id,
       match.player2_id,
     );
+    // Un match rejoué a déjà eu des parties : on prend le numéro suivant.
+    const { data: last } = await service
+      .from("draughts_games")
+      .select("game_number")
+      .eq("match_id", matchId)
+      .order("game_number", { ascending: false })
+      .limit(1)
+      .maybeSingle();
     const { data: created, error: createErr } = await service
       .from("draughts_games")
       .insert({
         match_id: matchId,
-        game_number: 1,
+        game_number: Math.max(0, last?.game_number ?? 0) + 1,
         white_id: colors.whiteId,
         black_id: colors.blackId,
         current_turn: "white",
@@ -247,6 +208,14 @@ Deno.serve(async (req: Request): Promise<Response> => {
       .select("*")
       .single();
     if (createErr || !created) {
+      // Les deux joueurs ont démarré en même temps : la partie existe déjà.
+      const { data: raced } = await service
+        .from("draughts_games")
+        .select("*")
+        .eq("match_id", matchId)
+        .eq("status", "active")
+        .maybeSingle();
+      if (raced) return jsonResponse({ game: raced, created: false });
       return jsonResponse({ error: "start_failed" }, 500);
     }
     return jsonResponse({ game: created, created: true });
@@ -289,7 +258,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
     // Le joueur au trait a épuisé son temps → l'adversaire gagne.
     const winnerSide = turnSide === Side.White ? Side.Black : Side.White;
-    await finishMatch(service, match, game, winnerSide, uid);
+    if (!await finishGame(service, game.id, winnerSide, uid)) {
+      return jsonResponse({ error: "move_conflict" }, 409);
+    }
     return jsonResponse({ status: "finished", reason: "timeout", winnerSide });
   }
 
@@ -317,7 +288,9 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const charged = chargeClock(callerClock, elapsedMs);
   if (charged.flagged) {
     const winnerSide = callerSide === Side.White ? Side.Black : Side.White;
-    await finishMatch(service, match, game, winnerSide, uid);
+    if (!await finishGame(service, game.id, winnerSide, uid)) {
+      return jsonResponse({ error: "move_conflict" }, 409);
+    }
     return jsonResponse({ status: "finished", reason: "timeout", winnerSide });
   }
 
@@ -338,48 +311,57 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const newFen = toFen(next);
   const newPly = game.ply + 1;
 
-  const { error: moveErr } = await service.from("draughts_moves").insert({
-    game_id: game.id,
-    ply: newPly,
-    player_id: uid,
-    move_json: {
-      from: chosen.from,
-      to: chosen.to,
-      captured: chosen.captured,
-      path: chosen.path,
+  const whiteMs = callerSide === Side.White
+    ? charged.remaining
+    : game.white_clock_ms;
+  const blackMs = callerSide === Side.Black
+    ? charged.remaining
+    : game.black_clock_ms;
+  const result = outcome(next);
+  const winnerSide = winnerSideOf(result);
+  const issue = result === Outcome.Ongoing
+    ? "ongoing"
+    : winnerSide !== null
+    ? sideToTurn(winnerSide)
+    : needsSuddenDeath(match.group_id ?? null)
+    ? "sudden_death"
+    : "draw";
+
+  // Coup, horloge et issue en UNE transaction : un échec ne laisse rien derrière.
+  const { data: committed, error: commitErr } = await service.rpc(
+    "draughts_commit",
+    {
+      p: {
+        game_id: game.id,
+        ply: newPly,
+        player_id: uid,
+        move: {
+          from: chosen.from,
+          to: chosen.to,
+          captured: chosen.captured,
+          path: chosen.path,
+        },
+        fen: newFen,
+        parent_hash: hashFen(game.board_fen),
+        turn: sideToTurn(next.turn),
+        sterile: next.sterilePlies,
+        endgame: next.endgamePlies,
+        positions: next.positionCounts,
+        white_ms: whiteMs,
+        black_ms: blackMs,
+        result: issue,
+        initial_fen: INITIAL_FEN,
+        clock_ms: DEFAULT_CLOCK_MS,
+      },
     },
-    board_after_fen: newFen,
-    parent_fen_hash: hashFen(game.board_fen),
-  });
-  if (moveErr) {
-    // Conflit d'unicité (game_id, ply) = coup concurrent / rejeu.
+  );
+  if (commitErr) return jsonResponse({ error: "move_failed" }, 500);
+  if (committed?.ok !== true) {
+    // Coup concurrent, rejoué, ou partie close entre-temps.
     return jsonResponse({ error: "move_conflict" }, 409);
   }
 
-  const remaining = charged.remaining;
-  const clockPatch = callerSide === Side.White
-    ? { white_clock_ms: remaining }
-    : { black_clock_ms: remaining };
-
-  const result = outcome(next);
-  const winnerSide = winnerSideOf(result);
-
-  // Partie en cours → on met simplement à jour l'état.
-  if (result === Outcome.Ongoing) {
-    await service
-      .from("draughts_games")
-      .update({
-        board_fen: newFen,
-        current_turn: sideToTurn(next.turn),
-        ply: newPly,
-        sterile_plies: next.sterilePlies,
-        endgame_plies: next.endgamePlies,
-        position_counts: next.positionCounts,
-        last_move_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        ...clockPatch,
-      })
-      .eq("id", game.id);
+  if (issue === "ongoing") {
     return jsonResponse({
       status: "ongoing",
       board_fen: newFen,
@@ -387,62 +369,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
       ply: newPly,
     });
   }
-
-  // Issue décisive → résultat de match.
-  if (winnerSide !== null) {
-    await service
-      .from("draughts_games")
-      .update({ board_fen: newFen, ply: newPly, ...clockPatch })
-      .eq("id", game.id);
-    await finishMatch(service, match, game, winnerSide, uid);
-    return jsonResponse({ status: "finished", reason: "decisive", winnerSide });
-  }
-
-  // Nulle.
-  if (needsSuddenDeath(match.group_id ?? null)) {
-    // Élimination directe : on rejoue (couleurs inversées, horloges neuves).
-    await service
-      .from("draughts_games")
-      .update({
-        board_fen: newFen,
-        ply: newPly,
-        status: "draw",
-        updated_at: new Date().toISOString(),
-        ...clockPatch,
-      })
-      .eq("id", game.id);
-    const { data: newGame } = await service
-      .from("draughts_games")
-      .insert({
-        match_id: matchId,
-        game_number: game.game_number + 1,
-        white_id: game.black_id,
-        black_id: game.white_id,
-        current_turn: "white",
-        board_fen: INITIAL_FEN,
-        ply: 0,
-        sterile_plies: 0,
-        endgame_plies: 0,
-        position_counts: { [INITIAL_FEN]: 1 },
-        status: "active",
-        white_clock_ms: DEFAULT_CLOCK_MS,
-        black_clock_ms: DEFAULT_CLOCK_MS,
-        last_move_at: new Date().toISOString(),
-      })
-      .select("*")
-      .single();
+  if (issue === "sudden_death") {
     return jsonResponse({
       status: "sudden_death",
-      game: newGame,
+      game: committed.game,
       gameNumber: game.game_number + 1,
     });
   }
-
-  // Poule : nulle acceptée.
-  await service
-    .from("draughts_games")
-    .update({ board_fen: newFen, ply: newPly, ...clockPatch })
-    .eq("id", game.id);
-  await finishMatch(service, match, game, null, uid);
-  return jsonResponse({ status: "finished", reason: "draw", winnerSide: null });
+  return jsonResponse({
+    status: "finished",
+    reason: issue === "draw" ? "draw" : "decisive",
+    winnerSide,
+  });
 });

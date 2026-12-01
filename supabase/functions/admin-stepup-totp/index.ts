@@ -23,17 +23,11 @@
 // =============================================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
-import { consumeBackupCodeHashed, verifyTotpStep } from "../_shared/totp.ts";
-import { safeDetail } from "../_shared/errors.ts";
-import {
-  checkTotpLock,
-  lockedBody,
-  recordTotpFailure,
-  recordTotpSuccess,
-} from "../_shared/totp_rate_limit.ts";
+import { verifySecondFactor } from "../_shared/totp_verify.ts";
 import {
   hasBearer,
   isAdminRole,
+  isUsableAccount,
   isBackupCodeFormat,
   isSixDigitCode,
 } from "../_shared/auth_guards.ts";
@@ -81,9 +75,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
   const code = typeof body.code === "string" ? body.code.trim() : "";
   // Accepte 6 chiffres (TOTP) OU un backup code "XXXX-XXXX".
-  const isTotp = isSixDigitCode(code);
-  const isBackup = isBackupCodeFormat(code);
-  if (!isTotp && !isBackup) {
+  if (!isSixDigitCode(code) && !isBackupCodeFormat(code)) {
     return jsonResponse({ error: "bad_code_format" }, 400);
   }
 
@@ -103,90 +95,29 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const { data: profile, error: profileErr } = await service
     .from("profiles")
-    .select("id, role, totp_secret, totp_enabled, backup_codes, last_totp_step")
+    .select(
+      "id, role, totp_secret, totp_enabled, backup_codes, last_totp_step, is_active, permanent_ban, deleted_at",
+    )
     .eq("id", user.id)
     .maybeSingle();
   if (profileErr || !profile) {
     return jsonResponse({ error: "profile_not_found" }, 404);
   }
-  if (!isAdminRole(profile.role)) {
+  if (!isAdminRole(profile.role) || !isUsableAccount(profile)) {
     return jsonResponse({ error: "forbidden_role" }, 403);
   }
   if (!profile.totp_enabled || !profile.totp_secret) {
     return jsonResponse({ error: "totp_not_configured" }, 412);
   }
 
-  // Rate-limit : verrou actif → 429 sans vérifier le code (pas d'oracle).
-  // Compteur partagé avec admin-verify-totp (même surface d'attaque).
-  const lock = await checkTotpLock(service, user.id);
-  if (lock.locked) {
-    return jsonResponse(lockedBody(lock), 429);
-  }
+  const factor = await verifySecondFactor(service, profile, code, hmacKey);
+  if (!factor.ok) return jsonResponse(factor.body, factor.status);
 
-  if (isTotp) {
-    const step = await verifyTotpStep({
-      secretBase32: profile.totp_secret,
-      code,
-    });
-    // Anti-rejeu (audit 2026-07-07) : step déjà consommé (<= dernier accepté)
-    // refusé comme invalide. Compteur last_totp_step partagé avec
-    // admin-verify-totp → un code utilisé au login ne peut pas être rejoué ici.
-    const lastStep = profile.last_totp_step != null
-      ? BigInt(profile.last_totp_step)
-      : -1n;
-    if (step === null || step <= lastStep) {
-      const failure = await recordTotpFailure(service, user.id);
-      if (failure.locked) {
-        return jsonResponse(lockedBody(failure), 429);
-      }
-      return jsonResponse({
-        error: "invalid_code",
-        attempts_remaining: failure.attemptsRemaining,
-      }, 401);
-    }
-    const { error: stepErr } = await service
-      .from("profiles")
-      .update({ last_totp_step: Number(step) })
-      .eq("id", user.id);
-    if (stepErr) {
-      return jsonResponse(
-        { error: "totp_step_persist_failed", detail: safeDetail(stepErr.message, "admin-stepup-totp") },
-        500,
-      );
-    }
-    await recordTotpSuccess(service, user.id);
-    return jsonResponse({ ok: true, method: "totp" });
-  }
-
-  // Backup code : hashé puis comparé en constant-time, single-use.
-  const stored = Array.isArray(profile.backup_codes)
-    ? profile.backup_codes as string[]
-    : [];
-  const result = await consumeBackupCodeHashed(stored, code, hmacKey);
-  if (!result.matched) {
-    const failure = await recordTotpFailure(service, user.id);
-    if (failure.locked) {
-      return jsonResponse(lockedBody(failure), 429);
-    }
-    return jsonResponse({
-      error: "invalid_code",
-      attempts_remaining: failure.attemptsRemaining,
-    }, 401);
-  }
-  const { error: updateErr } = await service
-    .from("profiles")
-    .update({ backup_codes: result.remaining })
-    .eq("id", user.id);
-  if (updateErr) {
-    return jsonResponse(
-      { error: "backup_consume_failed", detail: safeDetail(updateErr.message, "admin-stepup-totp") },
-      500,
-    );
-  }
-  await recordTotpSuccess(service, user.id);
-  return jsonResponse({
-    ok: true,
-    method: "backup",
-    remainingBackupCodes: result.remaining.length,
-  });
+  return jsonResponse(
+    factor.method === "totp" ? { ok: true, method: "totp" } : {
+      ok: true,
+      method: "backup",
+      remainingBackupCodes: factor.remaining?.length ?? 0,
+    },
+  );
 });

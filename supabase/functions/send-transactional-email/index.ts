@@ -167,12 +167,21 @@ async function sendViaResend(opts: {
   html: string;
   text: string;
 }): Promise<{ ok: true; id: string } | { ok: false; status: number; body: string }> {
+  // Même message rejoué → Resend n'envoie qu'une fois (fenêtre de 24 h).
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`${opts.to}|${opts.subject}|${opts.text}`),
+  );
+  const key = [...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       Authorization: `Bearer ${opts.apiKey}`,
       "Content-Type": "application/json",
+      "Idempotency-Key": key,
     },
+    signal: AbortSignal.timeout(10_000),
     body: JSON.stringify({
       from: opts.from,
       to: opts.to,

@@ -15,7 +15,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import { generateSecretBase32, otpauthUri } from "../_shared/totp.ts";
-import { hasBearer, isAdminRole } from "../_shared/auth_guards.ts";
+import { canUseTotp, hasBearer, isUsableAccount } from "../_shared/auth_guards.ts";
 import { safeDetail } from "../_shared/errors.ts";
 
 const corsHeaders = {
@@ -72,13 +72,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const { data: profile, error: profileErr } = await service
     .from("profiles")
-    .select("id, role, email, username, totp_enabled")
+    .select("id, role, email, username, totp_enabled, is_active, permanent_ban, deleted_at")
     .eq("id", user.id)
     .maybeSingle();
   if (profileErr || !profile) {
     return jsonResponse({ error: "profile_not_found" }, 404);
   }
-  if (!isAdminRole(profile.role)) {
+  if (!canUseTotp(profile.role) || !isUsableAccount(profile)) {
     return jsonResponse({ error: "forbidden_role" }, 403);
   }
   if (profile.totp_enabled) {
