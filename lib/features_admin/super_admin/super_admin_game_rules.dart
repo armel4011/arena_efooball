@@ -1,11 +1,12 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/game_rules_repository.dart';
 import 'package:arena/features_admin/auth_admin/widgets/totp_gate.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:flutter/material.dart';
@@ -156,15 +157,17 @@ class _GameRulesCardState extends ConsumerState<_GameRulesCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    final color = superGameColor(widget.game);
+    return ArenaSurface(
+      accent: color,
+      image: superGameVisual(widget.game),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
+          ArenaChromeText(
             '🎮 ${widget.game.label}',
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+            style: ArenaText.h1.copyWith(fontSize: 34),
+            fit: true,
           ),
           const SizedBox(height: ArenaSpacing.sm),
           ArenaTextField(
@@ -175,9 +178,9 @@ class _GameRulesCardState extends ConsumerState<_GameRulesCard> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: ArenaSpacing.sm),
-          ArenaButton(
+          SuperSolidButton(
             label: _saving ? 'ENREGISTREMENT…' : '💾 ENREGISTRER',
-            fullWidth: true,
+            color: color,
             isLoading: _saving,
             onPressed: _canSave ? _save : null,
           ),

@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:arena/core/theme/arena_colors.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/features_user/recording/overlay/recording_overlay_messages.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -258,7 +259,7 @@ class _RoomCodeFieldState extends State<RoomCodeField> {
           margin: EdgeInsets.all(compact ? 6 : 8),
           padding: EdgeInsets.all(compact ? 10 : 14),
           decoration: BoxDecoration(
-            color: ArenaColors.void_.withValues(alpha: 0.94),
+            gradient: ArenaUltra.tint(ArenaColors.gameEfoot),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: ArenaColors.gameEfoot, width: 1.5),
           ),
@@ -399,7 +400,7 @@ class _RoomCodeFieldState extends State<RoomCodeField> {
                     Expanded(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: ArenaColors.gameEfoot,
+                          gradient: ArenaUltra.button(ArenaColors.gameEfoot),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Material(
@@ -690,7 +691,7 @@ class _RecordingOverlayButtonState extends State<RecordingOverlayButton> {
               width: _mainSize,
               height: _mainSize,
               decoration: BoxDecoration(
-                color: _mainColor,
+                gradient: ArenaUltra.button(_mainColor),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
@@ -873,7 +874,7 @@ class _ScoreEntryFieldState extends State<ScoreEntryField> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: ArenaColors.void_.withValues(alpha: 0.92),
+          gradient: ArenaUltra.tint(ArenaColors.danger),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: ArenaColors.danger, width: 1.5),
         ),
@@ -949,7 +950,7 @@ class _ScoreEntryFieldState extends State<ScoreEntryField> {
         child: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: ArenaColors.void_.withValues(alpha: 0.92),
+            gradient: ArenaUltra.tint(ArenaColors.danger),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: ArenaColors.danger, width: 1.5),
           ),
@@ -1035,8 +1036,11 @@ class _ScoreEntryFieldState extends State<ScoreEntryField> {
                         height: 36,
                         decoration: BoxDecoration(
                           color: _isValid
-                              ? ArenaColors.signalBlue
+                              ? null
                               : ArenaColors.signalBlue.withValues(alpha: 0.35),
+                          gradient: _isValid
+                              ? ArenaUltra.button(ArenaColors.signalBlue)
+                              : null,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Center(
@@ -1120,7 +1124,7 @@ class _MiniButton extends StatelessWidget {
               width: size,
               height: size,
               decoration: BoxDecoration(
-                color: color,
+                gradient: ArenaUltra.button(color),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(

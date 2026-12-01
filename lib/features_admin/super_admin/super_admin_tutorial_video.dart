@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/core/utils/youtube_url.dart';
 import 'package:arena/data/models/competition_enums.dart';
@@ -6,6 +7,7 @@ import 'package:arena/data/models/tutorial_video.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/tutorial_video_repository.dart';
 import 'package:arena/features_admin/auth_admin/widgets/totp_gate.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/payment_operator_slug.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
@@ -33,11 +35,16 @@ class SuperAdminTutorialVideo extends ConsumerWidget {
 
     return Scaffold(
       appBar: const ArenaAppBar(title: '🎬 VIDÉOS TUTORIEL'),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: ArenaColors.signalBlue,
-        onPressed: () => _openForm(context, ref, existing: null),
-        icon: const Icon(Icons.add),
-        label: const Text('Ajouter une bannière'),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
+        child: SuperSolidButton(
+          label: 'Ajouter une bannière',
+          icon: Icons.add,
+          color: ArenaColors.neonRed,
+          large: true,
+          onPressed: () => _openForm(context, ref, existing: null),
+        ),
       ),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
@@ -56,16 +63,10 @@ class SuperAdminTutorialVideo extends ConsumerWidget {
             ),
             data: (list) {
               if (list.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(ArenaSpacing.lg),
-                    child: Text(
-                      'Aucune bannière. Touchez « Ajouter une bannière » '
+                return const SuperEmpty(
+                  emoji: '🎬',
+                  label: 'Aucune bannière. Touchez « Ajouter une bannière » '
                       'pour en créer une.',
-                      textAlign: TextAlign.center,
-                      style: ArenaText.bodyMuted,
-                    ),
-                  ),
                 );
               }
               return ListView.separated(
@@ -73,8 +74,8 @@ class SuperAdminTutorialVideo extends ConsumerWidget {
                   ArenaSpacing.lg,
                   ArenaSpacing.lg,
                   ArenaSpacing.lg,
-                  // Espace pour le FAB.
-                  ArenaSpacing.xl * 2,
+                  // Espace pour le bouton flottant.
+                  112,
                 ),
                 itemCount: list.length,
                 separatorBuilder: (_, __) =>
@@ -154,11 +155,9 @@ class SuperAdminTutorialVideo extends ConsumerWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Supprimer la bannière ?', style: ArenaText.h3),
+        title: const Text('Supprimer la bannière ?'),
         content: Text(
           'La bannière « ${banner.title} » sera supprimée définitivement.',
-          style: ArenaText.bodyMuted,
         ),
         actions: [
           TextButton(
@@ -261,38 +260,50 @@ class _BannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = banner.isActive;
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(
-          color: active ? ArenaColors.statusOk : ArenaColors.border,
-        ),
-      ),
+    final game = banner.gameType;
+    return ArenaSurface(
+      accent: active ? ArenaColors.statusOk : null,
+      image: banner.targetPage.needsCountry
+          ? ArenaVisuals.winnings
+          : game != null
+              ? superGameVisual(game)
+              : ArenaVisuals.live,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  banner.title,
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
+              SuperTag(
+                active ? 'ACTIVE' : 'INACTIVE',
+                color: active ? ArenaColors.statusOk : ArenaColors.silver,
               ),
-              _StatusBadge(active: active),
+              const Spacer(),
+              const Icon(
+                Icons.play_circle_fill,
+                size: 36,
+                color: ArenaColors.bone,
+              ),
             ],
           ),
-          const SizedBox(height: ArenaSpacing.xs),
-          Text(banner.videoUrl, style: ArenaText.bodyMuted, maxLines: 1),
+          const SizedBox(height: ArenaSpacing.lg),
+          ArenaChromeText(
+            banner.title,
+            style: ArenaText.h1,
+            maxLines: 2,
+          ),
           const SizedBox(height: ArenaSpacing.xs),
           Text(
             '🎯 ${banner.targetPage.labelFr}  ·  ${_bannerContextLabel(banner)}',
-            style: ArenaText.bodyMuted,
+            style: ArenaText.h3,
           ),
+          const SizedBox(height: 2),
+          Text(
+            banner.videoUrl,
+            style: ArenaText.monoSmall.copyWith(color: ArenaColors.bone),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: ArenaSpacing.sm),
           const SizedBox(height: ArenaSpacing.sm),
           Row(
             children: [
@@ -307,7 +318,9 @@ class _BannerCard extends StatelessWidget {
               Expanded(
                 child: ArenaButton(
                   label: active ? 'DÉSACTIVER' : 'ACTIVER',
-                  variant: ArenaButtonVariant.secondary,
+                  variant: active
+                      ? ArenaButtonVariant.secondary
+                      : ArenaButtonVariant.success,
                   onPressed: onToggle,
                 ),
               ),
@@ -321,28 +334,6 @@ class _BannerCard extends StatelessWidget {
             onPressed: onDelete,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.active});
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = active ? ArenaColors.statusOk : ArenaColors.silver;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(ArenaRadius.sm),
-        border: Border.all(color: color),
-      ),
-      child: Text(
-        active ? 'ACTIVE' : 'INACTIVE',
-        style: ArenaText.monoSmall.copyWith(color: color, letterSpacing: 1),
       ),
     );
   }
@@ -595,9 +586,10 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
       padding: EdgeInsets.only(bottom: bottomInset),
       child: Container(
         decoration: const BoxDecoration(
-          color: ArenaColors.carbon2,
+          color: ArenaColors.carbon,
+          border: Border(top: BorderSide(color: ArenaColors.steel)),
           borderRadius:
-              BorderRadius.vertical(top: Radius.circular(ArenaRadius.lg)),
+              BorderRadius.vertical(top: Radius.circular(ArenaRadius.xl)),
         ),
         child: SafeArea(
           top: false,
@@ -607,9 +599,9 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
+                ArenaChromeText(
                   _isEdit ? 'MODIFIER LA BANNIÈRE' : 'NOUVELLE BANNIÈRE',
-                  style: ArenaText.h3,
+                  style: ArenaText.h1,
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
 
@@ -627,9 +619,6 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
                 ArenaTextField(
                   controller: _urlCtrl,
                   hint: 'https://youtu.be/…',
-                  helper: _page.isInApp
-                      ? "Lien YouTube lu DANS l'app (youtu.be / watch?v=…)."
-                      : 'Lien http/https ouvert dans le navigateur externe.',
                   errorText: showUrlError
                       ? (_page.isInApp
                           ? 'Lien YouTube invalide — la vidéo ne se lira pas '
@@ -637,6 +626,11 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
                           : 'Lien invalide — utilisez une URL http(s) complète.')
                       : null,
                   onChanged: (_) => setState(() {}),
+                ),
+                SuperHelp(
+                  _page.isInApp
+                      ? "Lien YouTube lu DANS l'app (youtu.be / watch?v=…)."
+                      : 'Lien http/https ouvert dans le navigateur externe.',
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
 
@@ -672,10 +666,12 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
                     ArenaTextField(
                       controller: _operatorCtrl,
                       hint: 'Orange Money, MTN MoMo, Wave…',
-                      helper: 'Laisse vide pour une vidéo valable pour TOUS les '
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SuperHelp(
+                      'Laisse vide pour une vidéo valable pour TOUS les '
                           'opérateurs du pays. Renseigne un opérateur pour une '
                           'vidéo qui ne concerne que lui.',
-                      onChanged: (_) => setState(() {}),
                     ),
                   ],
                   const SizedBox(height: ArenaSpacing.lg),
@@ -693,13 +689,15 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(3),
                     ],
-                    helper: "La bannière s'affiche à chaque nouvel utilisateur "
-                        'pendant ce nombre de jours après sa 1re impression '
-                        '(1 à 365), puis disparaît.',
                     errorText: showDaysError
                         ? 'Entrez un nombre entre 1 et 365.'
                         : null,
                     onChanged: (_) => setState(() {}),
+                  ),
+                  const SuperHelp(
+                    "La bannière s'affiche à chaque nouvel utilisateur "
+                        'pendant ce nombre de jours après sa 1re impression '
+                        '(1 à 365), puis disparaît.',
                   ),
                   const SizedBox(height: ArenaSpacing.lg),
                 ],
@@ -729,12 +727,12 @@ class _BannerFormSheetState extends ConsumerState<_BannerFormSheet> {
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
 
-                ArenaButton(
+                SuperSolidButton(
                   label: _saving
                       ? 'ENREGISTREMENT…'
                       : (_isEdit ? '💾 ENREGISTRER' : '🚀 CRÉER LA BANNIÈRE'),
-                  fullWidth: true,
-                  size: ArenaButtonSize.large,
+                  color: ArenaColors.neonRed,
+                  large: true,
                   isLoading: _saving,
                   onPressed: _canSave ? _save : null,
                 ),
@@ -754,15 +752,17 @@ class _PageDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.lg,
+        vertical: ArenaSpacing.xs,
+      ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<TutorialPage>(
           value: value,
           isExpanded: true,
           dropdownColor: ArenaColors.carbon,
-          style: ArenaText.body,
+          style: ArenaText.body.copyWith(fontSize: 14),
           items: [
             for (final p in TutorialPage.values)
               DropdownMenuItem(value: p, child: Text(p.labelFr)),
@@ -790,15 +790,17 @@ class _GameDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.lg,
+        vertical: ArenaSpacing.xs,
+      ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<GameType>(
           value: value,
           isExpanded: true,
           dropdownColor: ArenaColors.carbon,
-          style: ArenaText.body,
+          style: ArenaText.body.copyWith(fontSize: 14),
           hint: Text('Choisir un jeu', style: ArenaText.bodyMuted),
           items: [
             for (final g in gamesForTutorialPage(page))
@@ -822,15 +824,17 @@ class _CountryDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.lg,
+        vertical: ArenaSpacing.xs,
+      ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
           dropdownColor: ArenaColors.carbon,
-          style: ArenaText.body,
+          style: ArenaText.body.copyWith(fontSize: 14),
           hint: Text('Choisir un pays', style: ArenaText.bodyMuted),
           items: [
             for (final c in kSupportedCountries)
@@ -864,15 +868,17 @@ class _LocaleDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.lg,
+        vertical: ArenaSpacing.xs,
+      ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String?>(
           value: value,
           isExpanded: true,
           dropdownColor: ArenaColors.carbon,
-          style: ArenaText.body,
+          style: ArenaText.body.copyWith(fontSize: 14),
           items: [
             const DropdownMenuItem(child: Text('🌐 Toutes langues')),
             for (final e in _kVideoLocales.entries)
@@ -892,15 +898,17 @@ class _RoleSideDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.lg,
+        vertical: ArenaSpacing.xs,
+      ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<MatchRoleSide>(
           value: value,
           isExpanded: true,
           dropdownColor: ArenaColors.carbon,
-          style: ArenaText.body,
+          style: ArenaText.body.copyWith(fontSize: 14),
           hint: Text('Choisir un côté', style: ArenaText.bodyMuted),
           items: [
             for (final s in MatchRoleSide.values)

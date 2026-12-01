@@ -1,13 +1,14 @@
 import 'package:arena/core/router/admin_desktop_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
 import 'package:arena/features_admin_desktop/auth/desktop_auth_scaffold.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 /// Enrôlement TOTP au premier login admin sur desktop.
@@ -64,113 +65,127 @@ class _DesktopTotpSetupScreenState
 
           // ─── Étape 3 : codes de secours ────────────────────────────
           if (backupCodes != null) ...[
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: ArenaColors.carbon2,
-                borderRadius: BorderRadius.circular(8),
-              ),
+            DesktopUltraCard(
+              accent: ArenaColors.statusWarn,
               child: Wrap(
-                spacing: 16,
-                runSpacing: 8,
+                spacing: 24,
+                runSpacing: 10,
                 children: [
                   for (final code in backupCodes)
-                    Text(
-                      code,
-                      style: GoogleFonts.spaceMono(
-                        color: ArenaColors.bone,
-                        fontSize: 15,
-                      ),
-                    ),
+                    Text(code, style: ArenaText.monoLg),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            Button(
-              onPressed: () async {
-                await Clipboard.setData(
-                  ClipboardData(text: backupCodes.join('\n')),
-                );
-              },
-              child: const Text('Copier les codes'),
-            ),
-            const SizedBox(height: 12),
-            FilledButton(
-              // La session TOTP est déjà marquée vérifiée par verify() —
-              // on rejoint simplement le dashboard.
-              onPressed: () => context.go(AdminDesktopRoutes.dashboard),
-              child: const Text("J'AI SAUVEGARDÉ MES CODES"),
+            Row(
+              children: [
+                Expanded(
+                  child: DesktopGhostButton(
+                    label: 'Copier les codes',
+                    icon: FluentIcons.copy,
+                    onPressed: () async {
+                      await Clipboard.setData(
+                        ClipboardData(text: backupCodes.join('\n')),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: DesktopCta(
+                    label: "J'AI SAUVEGARDÉ MES CODES",
+                    color: ArenaColors.statusOk,
+                    // La session TOTP est déjà marquée vérifiée par verify() —
+                    // on rejoint simplement le dashboard.
+                    onPressed: () => context.go(AdminDesktopRoutes.dashboard),
+                  ),
+                ),
+              ],
             ),
           ]
 
           // ─── Étape 2 : QR + vérification ──────────────────────────
           else if (challenge != null) ...[
-            Center(
-              child: Container(
-                padding: const EdgeInsets.all(12),
-                color: Colors.white,
-                child: QrImageView(
-                  data: challenge.otpauthUri,
-                  size: 200,
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(ArenaUltra.cardRadius),
+                    boxShadow: ArenaUltra.glow(
+                      FluentTheme.of(context).accentColor.normal,
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: QrImageView(
+                      data: challenge.otpauthUri,
+                      size: 200,
+                      padding: EdgeInsets.zero,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            InfoLabel(
-              label: 'Secret (saisie manuelle)',
-              child: TextBox(
-                readOnly: true,
-                controller: TextEditingController(text: challenge.secret),
-              ),
-            ),
-            const SizedBox(height: 16),
-            InfoLabel(
-              label: 'Premier code à 6 chiffres',
-              child: TextBox(
-                controller: _codeController,
-                placeholder: '123456',
-                enabled: !isLoading,
-                onSubmitted: (_) => ref
-                    .read(adminTotpSetupControllerProvider.notifier)
-                    .verify(_codeController.text.trim()),
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: isLoading
-                  ? null
-                  : () => ref
-                      .read(adminTotpSetupControllerProvider.notifier)
-                      .verify(_codeController.text.trim()),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        child: ProgressRing(strokeWidth: 2.5),
-                      )
-                    : const Text('ACTIVER LE 2FA'),
-              ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      InfoLabel(
+                        label: 'Secret (saisie manuelle)',
+                        child: TextBox(
+                          readOnly: true,
+                          padding: kDesktopFieldPadding,
+                          decoration: kDesktopFieldDecoration,
+                          foregroundDecoration: kDesktopFieldBorder,
+                          controller:
+                              TextEditingController(text: challenge.secret),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      InfoLabel(
+                        label: 'Premier code à 6 chiffres',
+                        child: TextBox(
+                          controller: _codeController,
+                          placeholder: '123456',
+                          enabled: !isLoading,
+                          padding: kDesktopFieldPadding,
+                          decoration: kDesktopFieldDecoration,
+                          foregroundDecoration: kDesktopFieldBorder,
+                          onSubmitted: (_) => ref
+                              .read(adminTotpSetupControllerProvider.notifier)
+                              .verify(_codeController.text.trim()),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      DesktopCta(
+                        label: 'ACTIVER LE 2FA',
+                        large: true,
+                        busy: isLoading,
+                        onPressed: isLoading
+                            ? null
+                            : () => ref
+                                .read(adminTotpSetupControllerProvider.notifier)
+                                .verify(_codeController.text.trim()),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ]
 
           // ─── Étape 1 : demander le challenge ───────────────────────
           else
-            FilledButton(
+            DesktopCta(
+              label: 'GÉNÉRER LE QR CODE',
+              large: true,
+              busy: isLoading,
               onPressed: isLoading
                   ? null
                   : () => ref
                       .read(adminTotpSetupControllerProvider.notifier)
                       .requestChallenge(),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        child: ProgressRing(strokeWidth: 2.5),
-                      )
-                    : const Text('GÉNÉRER LE QR CODE'),
-              ),
             ),
         ],
       ),

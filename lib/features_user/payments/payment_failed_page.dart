@@ -1,7 +1,11 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_user/payments/payment_method.dart';
+import 'package:arena/features_user/payments/payment_ultra_widgets.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -86,27 +90,20 @@ class PaymentFailedPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: ArenaColors.void_,
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0, -0.6),
-            radius: 0.9,
-            colors: [
-              Color.alphaBlend(
-                ArenaColors.neonRed.withValues(alpha: 0.15),
-                ArenaColors.void_,
-              ),
-              ArenaColors.void_,
-            ],
-            stops: const [0, 0.6],
-          ),
-        ),
+      body: ArenaScreenBackground(
+        accent: ArenaColors.neonRed,
+        intensity: 0.2,
         child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             children: [
-              const SizedBox(height: ArenaSpacing.xxl),
-              const _FailureHero()
+              const PaymentRings(
+                color: ArenaColors.neonRed,
+                child: PaymentStatusOrb(
+                  icon: Icons.close,
+                  color: ArenaColors.neonRed,
+                ),
+              )
                   .animate()
                   .scale(
                     begin: const Offset(0.6, 0.6),
@@ -120,16 +117,18 @@ class PaymentFailedPage extends StatelessWidget {
                     delay: 100.ms,
                   ),
               const SizedBox(height: ArenaSpacing.lg),
-              Text(
+              ArenaChromeText(
                 _title(l10n),
                 textAlign: TextAlign.center,
-                style: ArenaText.h1.copyWith(color: ArenaColors.neonRed),
+                style: ArenaText.display,
+                color: ArenaColors.neonRed,
+                fit: true,
               ),
               const SizedBox(height: ArenaSpacing.sm),
               Text(
                 l10n.paymentFailedAccountNotRegistered,
                 textAlign: TextAlign.center,
-                style: ArenaText.body,
+                style: ArenaText.body.copyWith(fontSize: 14),
               ),
               const SizedBox(height: ArenaSpacing.lg),
               _CauseCard(message: _causeMessage(l10n), code: _errorCode)
@@ -176,36 +175,6 @@ class PaymentFailedPage extends StatelessWidget {
   }
 }
 
-class _FailureHero extends StatelessWidget {
-  const _FailureHero();
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Container(
-        width: 100,
-        height: 100,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: const LinearGradient(
-            colors: [ArenaColors.neonRed, ArenaColors.statusDangerDeep],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: ArenaColors.neonRed.withValues(alpha: 0.45),
-              blurRadius: 40,
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: const Icon(Icons.close, size: 50, color: Colors.white),
-      ),
-    );
-  }
-}
-
 class _CauseCard extends StatelessWidget {
   const _CauseCard({required this.message, required this.code});
   final String message;
@@ -214,25 +183,20 @@ class _CauseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaDangerCardDecoration(),
+    return ArenaNotice(
+      color: ArenaColors.neonRed,
+      title: l10n.paymentFailedCauseTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.paymentFailedCauseTitle, style: ArenaText.h3),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(message, style: ArenaText.body),
-          const SizedBox(height: ArenaSpacing.sm),
-          RichText(
-            text: TextSpan(
-              style: ArenaText.bodyMuted,
+          Text(message, style: ArenaText.body.copyWith(fontSize: 13)),
+          const SizedBox(height: ArenaSpacing.md),
+          Text.rich(
+            TextSpan(
+              style: ArenaText.body,
               children: [
                 TextSpan(text: l10n.paymentFailedErrorCodeLabel),
-                TextSpan(
-                  text: code,
-                  style: ArenaText.mono.copyWith(color: ArenaColors.neonRed),
-                ),
+                TextSpan(text: code, style: ArenaText.mono),
               ],
             ),
           ),
@@ -249,27 +213,22 @@ class _SolutionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaGlassDecoration(),
+    return ArenaNotice(
+      color: ArenaColors.signalBlue,
+      title: l10n.paymentFailedSolutionsTitle,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.paymentFailedSolutionsTitle, style: ArenaText.h3),
-          const SizedBox(height: ArenaSpacing.sm),
           for (final s in items)
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    '→  ',
-                    style: ArenaText.body.copyWith(
-                      color: ArenaColors.signalBlue,
-                    ),
+                  Text('→  ', style: ArenaText.body),
+                  Expanded(
+                    child:
+                        Text(s, style: ArenaText.body.copyWith(fontSize: 13)),
                   ),
-                  Expanded(child: Text(s, style: ArenaText.body)),
                 ],
               ),
             ),

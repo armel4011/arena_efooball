@@ -13,11 +13,6 @@ class _AdminMatchActionsSheet extends StatelessWidget {
   static Future<void> show(BuildContext context, ArenaMatch match) {
     return showModalBottomSheet<void>(
       context: context,
-      backgroundColor: ArenaColors.carbon,
-      shape: const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(top: Radius.circular(ArenaRadius.lg)),
-      ),
       builder: (_) => _AdminMatchActionsSheet(match: match),
     );
   }
@@ -26,7 +21,7 @@ class _AdminMatchActionsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final isCompleted = match.status == MatchStatus.completed;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(ArenaSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -51,7 +46,7 @@ class _AdminMatchActionsSheet extends StatelessWidget {
               score: match.score1,
               color: ArenaAvatarColor.blue,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: ArenaSpacing.sm),
             _PlayerRow(
               playerId: match.player2Id,
               score: match.score2,
@@ -64,7 +59,7 @@ class _AdminMatchActionsSheet extends StatelessWidget {
               const SizedBox(height: ArenaSpacing.md),
               Text(
                 'Match validé — actions clôturées.',
-                style: ArenaText.small.copyWith(color: ArenaColors.silver),
+                style: ArenaTypography.bodySmall,
               ),
             ],
           ],
@@ -124,6 +119,7 @@ class _AdminMatchActions extends ConsumerWidget {
             Expanded(
               child: ArenaButton(
                 label: '✅ VALIDER SCORE',
+                variant: ArenaButtonVariant.success,
                 fullWidth: true,
                 onPressed:
                     verdictLocked ? null : () => _openVerdictDialog(context, ref),
@@ -353,8 +349,7 @@ class _AdminMatchActions extends ConsumerWidget {
     final result = await showDialog<(int, int)?>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Valider le score', style: ArenaText.h3),
+        title: const Text('Valider le score'),
         content: Row(
           children: [
             Expanded(
@@ -466,27 +461,15 @@ class _MatchRow extends ConsumerWidget {
     final isCompleted = match.status == MatchStatus.completed;
     final isDisputed = match.status == MatchStatus.disputed;
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: isLive
-              ? ArenaColors.neonRed
-              : isDisputed
-                  ? ArenaColors.statusWarn
-                  : ArenaColors.border,
-        ),
-        boxShadow: isLive
-            ? [
-                BoxShadow(
-                  color: ArenaColors.neonRed.withValues(alpha: 0.25),
-                  blurRadius: 12,
-                ),
-              ]
-            : null,
-      ),
+    return ArenaSurface(
+      accent: isLive
+          ? ArenaColors.neonRed
+          : isDisputed
+              ? ArenaColors.statusWarn
+              : isCompleted
+                  ? ArenaColors.statusOk
+                  : null,
+      glow: isLive,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -509,7 +492,7 @@ class _MatchRow extends ConsumerWidget {
             score: match.score1,
             color: ArenaAvatarColor.blue,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: ArenaSpacing.sm),
           _PlayerRow(
             playerId: match.player2Id,
             score: match.score2,
@@ -517,18 +500,27 @@ class _MatchRow extends ConsumerWidget {
           ),
           if (!isCompleted) ...[
             const SizedBox(height: ArenaSpacing.sm),
-            Wrap(
-              spacing: 4,
-              runSpacing: 4,
+            const SizedBox(height: ArenaSpacing.xs),
+            Row(
               children: [
-                _SmallActionButton(
-                  label: '✅ VALIDER SCORE',
-                  onTap: () => _openVerdictDialog(context, ref),
+                Expanded(
+                  flex: 3,
+                  child: ArenaButton(
+                    label: '✅ VALIDER SCORE',
+                    variant: ArenaButtonVariant.success,
+                    fullWidth: true,
+                    onPressed: () => _openVerdictDialog(context, ref),
+                  ),
                 ),
-                _SmallActionButton(
-                  label: '🚫 ANNULER',
-                  danger: true,
-                  onTap: () => _cancel(context, ref),
+                const SizedBox(width: ArenaSpacing.sm),
+                Expanded(
+                  flex: 2,
+                  child: ArenaButton(
+                    label: '🚫 ANNULER',
+                    variant: ArenaButtonVariant.danger,
+                    fullWidth: true,
+                    onPressed: () => _cancel(context, ref),
+                  ),
                 ),
               ],
             ),
@@ -561,8 +553,7 @@ class _MatchRow extends ConsumerWidget {
     final result = await showDialog<(int, int)?>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Valider le score', style: ArenaText.h3),
+        title: const Text('Valider le score'),
         content: Row(
           children: [
             Expanded(
@@ -689,56 +680,14 @@ class _PlayerRow extends StatelessWidget {
         ArenaAvatar(
           initials: label[0],
           color: color,
-          size: ArenaAvatarSize.sm,
         ),
-        const SizedBox(width: ArenaSpacing.sm),
-        Expanded(child: Text(label, style: ArenaText.body)),
+        const SizedBox(width: ArenaSpacing.md),
+        Expanded(child: Text(label, style: ArenaText.h3)),
         Text(
           score?.toString() ?? '—',
-          style: ArenaText.bigNumber.copyWith(fontSize: 18),
+          style: ArenaText.bigNumber.copyWith(fontSize: 32),
         ),
       ],
-    );
-  }
-}
-
-class _SmallActionButton extends StatelessWidget {
-  const _SmallActionButton({
-    required this.label,
-    required this.onTap,
-    this.danger = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.md),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.sm,
-          vertical: 6,
-        ),
-        decoration: BoxDecoration(
-          color: danger ? ArenaColors.neonRed : ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(
-            color: danger ? Colors.transparent : ArenaColors.borderHi,
-          ),
-        ),
-        child: Text(
-          label,
-          style: ArenaText.body.copyWith(
-            color: danger ? Colors.white : ArenaColors.bone,
-            fontSize: 9,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
     );
   }
 }

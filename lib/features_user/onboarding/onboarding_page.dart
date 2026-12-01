@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_user/onboarding/onboarding_slide.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -9,9 +11,8 @@ import 'package:flutter_animate/flutter_animate.dart';
 ///
 /// Native [PageView] (was `flutter_onboarding_slider` until wave 1 polish)
 /// because the package's stepper / button look did not match the v2 design.
-/// Layout follows `.onb` in `arena_v2.html`: column space-between, emoji +
-/// h1 + p centered in the middle, custom dots + SUIVANT/Passer fixed at the
-/// bottom.
+/// Maquette ULTRA+ 29 : visuel plein cadre, compteur et « Ignorer » en
+/// haut, titre géant, barres de progression et bouton principal en bas.
 ///
 /// Stateless from a data POV: [onFinish] is called when the user taps
 /// PASSER on any slide or COMMENCER on the last one. Persistence and
@@ -29,22 +30,22 @@ class OnboardingPage extends StatefulWidget {
   /// Construit les 4 slides traduites à partir de [AppLocalizations].
   static List<OnboardingSlideData> _slidesFor(AppLocalizations l10n) => [
         OnboardingSlideData(
-          emoji: '⚽',
+          asset: ArenaVisuals.hero,
           title: l10n.onboardingSlide1Title,
           description: l10n.onboardingSlide1Body,
         ),
         OnboardingSlideData(
-          emoji: '🏆',
+          asset: ArenaVisuals.duel,
           title: l10n.onboardingSlide2Title,
           description: l10n.onboardingSlide2Body,
         ),
         OnboardingSlideData(
-          emoji: '📱',
+          asset: ArenaVisuals.football,
           title: l10n.onboardingSlide3Title,
           description: l10n.onboardingSlide3Body,
         ),
         OnboardingSlideData(
-          emoji: '💰',
+          asset: ArenaVisuals.podium,
           title: l10n.onboardingSlide4Title,
           description: l10n.onboardingSlide4Body,
         ),
@@ -93,7 +94,6 @@ class _OnboardingPageState extends State<OnboardingPage> {
     final skip = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title: Text(l10n.onboardingExitTitle),
         content: Text(l10n.onboardingExitBody),
         actions: [
@@ -120,28 +120,10 @@ class _OnboardingPageState extends State<OnboardingPage> {
       canPop: false,
       onPopInvokedWithResult: _handleBack,
       child: Scaffold(
-      // Solid void scaffold so the radial blue wash below has somewhere to
-      // sit. The wash mirrors the same trick used on the splash screen:
-      // a soft signal-blue glow centred slightly above the middle of the
-      // viewport (where the emoji hero lives), fading to void at 70 %.
       backgroundColor: ArenaColors.void_,
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: RadialGradient(
-            center: const Alignment(0, -0.25),
-            radius: 0.6,
-            colors: [
-              Color.alphaBlend(
-                ArenaColors.signalBlue.withValues(alpha: 0.10),
-                ArenaColors.void_,
-              ),
-              ArenaColors.void_,
-            ],
-            stops: const [0, 0.5],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
+      body: Stack(
+        children: [
+          Column(
             children: [
               Expanded(
                 child: PageView(
@@ -151,52 +133,69 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     for (final s in slides)
                       OnboardingSlide(data: s)
                           .animate(key: ValueKey(s.title))
-                          .fadeIn(duration: ArenaDurations.medium)
-                          .slideY(
-                            begin: 0.05,
-                            end: 0,
-                            curve: Curves.easeOutCubic,
-                          ),
+                          .fadeIn(duration: ArenaDurations.medium),
                   ],
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(22, 14, 22, 28),
-                child: Column(
-                  children: [
-                    _OnboardingDots(
-                      total: OnboardingPage._slideCount,
-                      current: _currentPage,
-                    ),
-                    const SizedBox(height: ArenaSpacing.lg),
-                    ArenaButton(
-                      label: _isLast ? l10n.onboardingStart : l10n.onboardingNext,
-                      fullWidth: true,
-                      size: ArenaButtonSize.large,
-                      onPressed: _next,
-                    ),
-                    const SizedBox(height: ArenaSpacing.xs),
-                    ArenaButton(
-                      label: l10n.onboardingSkip,
-                      fullWidth: true,
-                      variant: ArenaButtonVariant.ghost,
-                      onPressed: widget.onFinish,
-                    ),
-                  ],
+              SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _OnboardingDots(
+                        total: OnboardingPage._slideCount,
+                        current: _currentPage,
+                      ),
+                      const SizedBox(height: ArenaSpacing.xl),
+                      ArenaButton(
+                        label:
+                            _isLast ? l10n.onboardingStart : l10n.onboardingNext,
+                        fullWidth: true,
+                        size: ArenaButtonSize.large,
+                        onPressed: _next,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
-        ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(22, 10, 12, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: ArenaBigValue(
+                      '${_currentPage + 1}',
+                      unit: '/${OnboardingPage._slideCount}',
+                      color: null,
+                      size: 40,
+                    ),
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: ArenaText.h1.color,
+                      backgroundColor: ArenaColors.void_.withValues(alpha: 0.5),
+                      minimumSize: const Size(44, 44),
+                    ),
+                    onPressed: widget.onFinish,
+                    child: Text(l10n.onboardingSkip),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
       ),
     );
   }
 }
 
-/// Custom 4-dot indicator matching `.onb-dots` / `.onb-dot` in
-/// `arena_v2.html` — inactive dots are 6×6 silverDim circles, the active
-/// dot stretches to a 22×6 pill in signalBlue with a soft glow.
+/// Barres de progression : celle de l'étape active s'étire et s'illumine.
 class _OnboardingDots extends StatelessWidget {
   const _OnboardingDots({required this.total, required this.current});
 
@@ -206,31 +205,19 @@ class _OnboardingDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        for (var i = 0; i < total; i++) ...[
-          if (i > 0) const SizedBox(width: 5),
+        for (var i = 0; i < total; i++)
           AnimatedContainer(
             duration: ArenaDurations.short,
             curve: Curves.easeOutCubic,
-            width: i == current ? 22 : 6,
-            height: 6,
+            width: i == current ? 60 : 22,
+            height: 5,
+            margin: const EdgeInsets.only(right: ArenaSpacing.sm),
             decoration: BoxDecoration(
-              color: i == current
-                  ? ArenaColors.signalBlue
-                  : ArenaColors.silverDim,
+              color: i == current ? ArenaColors.signalBlue : ArenaColors.steel,
               borderRadius: BorderRadius.circular(3),
-              boxShadow: i == current
-                  ? [
-                      BoxShadow(
-                        color: ArenaColors.signalBlue.withValues(alpha: 0.4),
-                        blurRadius: 8,
-                      ),
-                    ]
-                  : null,
             ),
           ),
-        ],
       ],
     );
   }

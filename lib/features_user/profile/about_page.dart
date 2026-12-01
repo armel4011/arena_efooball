@@ -1,6 +1,9 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/profile/support_options_sheet.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -27,27 +30,27 @@ class AboutPage extends StatelessWidget {
 
   static const _links = <_AboutLink>[
     _AboutLink(
-      emoji: '📜',
+      icon: Icons.description_outlined,
       id: _AboutLinkId.cgu,
       url: '$_siteBase/conditions/',
       external: true,
     ),
     _AboutLink(
-      emoji: '🔒',
+      icon: Icons.lock_outline,
       id: _AboutLinkId.privacy,
       url: '$_siteBase/confidentialite/',
       external: true,
     ),
     // Pas de page Cookies dédiée → repli sur la Politique de confidentialité.
     _AboutLink(
-      emoji: '🍪',
+      icon: Icons.cookie_outlined,
       id: _AboutLinkId.cookies,
       url: '$_siteBase/confidentialite/',
       external: true,
     ),
-    _AboutLink(emoji: '📞', id: _AboutLinkId.support),
+    _AboutLink(icon: Icons.support_agent, id: _AboutLinkId.support),
     _AboutLink(
-      emoji: '📱',
+      icon: Icons.public,
       id: _AboutLinkId.site,
       url: _siteBase,
       external: true,
@@ -60,12 +63,18 @@ class AboutPage extends StatelessWidget {
     return Scaffold(
       appBar: ArenaAppBar(title: l10n.aboutAppBarTitle),
       body: ArenaScreenBackground(
+        image: ArenaVisuals.hero,
         child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             children: [
-              const SizedBox(height: ArenaSpacing.lg),
-              const Center(child: ArenaLogo(fontSize: 56, letterSpacing: 8))
+              const SizedBox(height: ArenaSpacing.xxxl * 5),
+              const Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: ArenaLogo(fontSize: 104, letterSpacing: 2),
+                ),
+              )
                   .animate()
                   .fadeIn(duration: ArenaDurations.long)
                   .slideY(
@@ -74,72 +83,47 @@ class AboutPage extends StatelessWidget {
                     curve: Curves.easeOutCubic,
                   ),
               const SizedBox(height: 6),
-              Center(
-                child: Text(
-                  'v$_version · build $_build',
-                  style: ArenaText.monoSmall.copyWith(
-                    color: ArenaColors.silver,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+              Text(
+                l10n.aboutMadeInCameroon,
+                style: ArenaText.h3.copyWith(
+                  color: ArenaColors.signalBlue,
+                  fontSize: 14,
                 ),
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 4),
-              Center(
-                child: Text(
-                  l10n.aboutMadeInCameroon,
-                  style: ArenaText.serifAccent.copyWith(
-                    color: ArenaColors.iceCyan,
-                    fontSize: 14,
-                  ),
-                ),
+              Text(
+                'v$_version · build $_build',
+                style: ArenaText.mono.copyWith(color: ArenaColors.silver),
+                textAlign: TextAlign.center,
               ),
-              const SizedBox(height: ArenaSpacing.lg),
-              const Divider(color: ArenaColors.border, height: 1),
               const SizedBox(height: ArenaSpacing.lg),
               const _MissionCard()
                   .animate(delay: 150.ms)
                   .fadeIn(duration: ArenaDurations.medium),
               const SizedBox(height: ArenaSpacing.lg),
-              Text(
-                l10n.aboutLinksLabel,
-                style: ArenaText.monoSmall.copyWith(
-                  color: ArenaColors.silver,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              ArenaSectionTitle(l10n.aboutLinksLabel),
               const SizedBox(height: ArenaSpacing.sm),
               const _LinksCard(links: _links)
                   .animate(delay: 250.ms)
                   .fadeIn(duration: ArenaDurations.medium),
               const SizedBox(height: ArenaSpacing.xl),
-              Center(
-                child: Text(
-                  l10n.aboutBuiltWith,
-                  style: ArenaText.serifAccent.copyWith(
-                    color: ArenaColors.pearl,
-                    fontSize: 14,
-                  ),
-                ),
+              Text(
+                l10n.aboutBuiltWith,
+                style: ArenaText.bodyMuted,
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 2),
-              Center(
-                child: Text(
-                  'FLUTTER · SUPABASE · AGORA',
-                  style: ArenaText.monoSmall.copyWith(
-                    color: ArenaColors.silver,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+              Text(
+                'FLUTTER · SUPABASE · AGORA',
+                style: ArenaText.mono.copyWith(color: ArenaColors.pearl),
+                textAlign: TextAlign.center,
               ),
               const SizedBox(height: 6),
-              Center(
-                child: Text(
-                  '© 2026 ARENA',
-                  style: ArenaText.small.copyWith(color: ArenaColors.silver),
-                ),
+              Text(
+                '© 2026 ARENA',
+                style: ArenaText.bodyMuted,
+                textAlign: TextAlign.center,
               ),
             ],
           ),
@@ -153,13 +137,13 @@ enum _AboutLinkId { cgu, privacy, cookies, support, site }
 
 class _AboutLink {
   const _AboutLink({
-    required this.emoji,
+    required this.icon,
     required this.id,
     this.url,
     this.external = false,
   });
 
-  final String emoji;
+  final IconData icon;
   final _AboutLinkId id;
 
   /// URL externe à ouvrir (null pour le Support → navigation in-app).
@@ -189,20 +173,20 @@ class _MissionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaGlassDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.aboutMissionTitle, style: ArenaText.h3),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            l10n.aboutMissionBody,
-            style: ArenaText.body,
-          ),
-        ],
-      ),
+    return Column(
+      children: [
+        UltraTitle(
+          l10n.aboutMissionTitle,
+          size: 28,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: ArenaSpacing.sm),
+        Text(
+          l10n.aboutMissionBody,
+          style: ArenaText.body.copyWith(fontSize: 13),
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
 }
@@ -214,52 +198,21 @@ class _LinksCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      decoration: arenaGlassDecoration(),
-      child: Column(
-        children: [
-          for (var i = 0; i < links.length; i++) ...[
-            InkWell(
-              onTap: () => _onLinkTap(context, links[i]),
-              borderRadius: BorderRadius.circular(ArenaRadius.lg),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ArenaSpacing.md,
-                  vertical: 12,
-                ),
-                child: Row(
-                  children: [
-                    Text(
-                      links[i].emoji,
-                      style: ArenaText.body.copyWith(fontSize: 14),
-                    ),
-                    const SizedBox(width: ArenaSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        links[i].labelOf(l10n),
-                        style: ArenaText.body
-                            .copyWith(fontWeight: FontWeight.w600),
-                      ),
-                    ),
-                    Text(
-                      links[i].external ? '↗' : '›',
-                      style: ArenaText.bodyMuted,
-                    ),
-                  ],
-                ),
-              ),
+    return ArenaRowGroup(
+      indent: 48,
+      children: [
+        for (final link in links)
+          ArenaListRow(
+            icon: link.icon,
+            title: link.labelOf(l10n),
+            trailing: Icon(
+              link.external ? Icons.open_in_new : Icons.chevron_right,
+              size: 18,
+              color: ArenaColors.silver,
             ),
-            if (i < links.length - 1)
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: ArenaColors.border,
-                indent: ArenaSpacing.md,
-                endIndent: ArenaSpacing.md,
-              ),
-          ],
-        ],
-      ),
+            onTap: () => _onLinkTap(context, link),
+          ),
+      ],
     );
   }
 

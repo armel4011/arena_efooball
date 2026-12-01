@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:flutter/material.dart';
 
@@ -22,51 +24,34 @@ class OpponentTeamBanner extends StatelessWidget {
         (isPlayer1 ? match.player2TeamName : match.player1TeamName)?.trim();
     if (opp == null || opp.isEmpty) return const SizedBox.shrink();
 
-    return Container(
-      margin: const EdgeInsets.only(bottom: ArenaSpacing.sm),
-      padding: const EdgeInsets.symmetric(
-        horizontal: ArenaSpacing.md,
-        vertical: ArenaSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: ArenaColors.iceCyan.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(
-          color: ArenaColors.iceCyan.withValues(alpha: 0.35),
-        ),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.shield_outlined,
-            size: 20,
-            color: ArenaColors.iceCyan,
-          ),
-          const SizedBox(width: ArenaSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  "Équipe de l'adversaire",
-                  style: ArenaText.small.copyWith(color: ArenaColors.silver),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  opp,
-                  style: ArenaText.inputLabel.copyWith(
-                    color: ArenaColors.iceCyan,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Choisis une équipe différente.',
-                  style: ArenaText.small.copyWith(color: ArenaColors.silver),
-                ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ArenaSpacing.md),
+      child: ArenaSurface(
+        accent: ArenaColors.iceCyan,
+        padding: const EdgeInsets.all(ArenaSpacing.md),
+        child: Row(
+          children: [
+            const ArenaIconTile(
+              icon: Icons.shield_outlined,
+              color: ArenaColors.iceCyan,
+              size: 40,
             ),
-          ),
-        ],
+            const SizedBox(width: ArenaSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text("Équipe de l'adversaire", style: ArenaText.bodyMuted),
+                  Text(opp, style: ArenaText.section),
+                  Text(
+                    'Choisis une équipe différente.',
+                    style: ArenaText.bodyMuted,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

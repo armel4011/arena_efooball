@@ -1,9 +1,13 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/admin/super_admin_dashboard_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/admin/admin_formatters.dart';
 import 'package:arena/features_shared/excel_csv.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -42,7 +46,7 @@ class SuperAdminRevenue extends ConsumerWidget {
         ],
       ),
       body: ArenaScreenBackground(
-        accent: ArenaColors.neonRed,
+        accent: ArenaColors.statusOk,
         child: SafeArea(
           child: RefreshIndicator(
             color: ArenaColors.signalBlue,
@@ -67,26 +71,22 @@ class SuperAdminRevenue extends ConsumerWidget {
                 const SizedBox(height: ArenaSpacing.md),
                 _RevenueHero(async: breakdownAsync),
                 const SizedBox(height: ArenaSpacing.lg),
-                Text('DÉCOMPOSITION', style: ArenaText.inputLabel),
+                const ArenaSectionTitle(
+                  'DÉCOMPOSITION',
+                  color: ArenaColors.statusOk,
+                ),
                 const SizedBox(height: ArenaSpacing.sm),
                 _BreakdownCard(async: breakdownAsync),
-                const SizedBox(height: ArenaSpacing.sm),
-                breakdownAsync.maybeWhen(
-                  data: (b) => Center(
-                    child: Text(
-                      'Marge ${b.marginPct.toStringAsFixed(1)}%',
-                      style: ArenaText.bodyMuted
-                          .copyWith(color: ArenaColors.statusOk),
-                    ),
-                  ),
-                  orElse: () => const SizedBox.shrink(),
-                ),
                 const SizedBox(height: ArenaSpacing.lg),
-                Text('PAR COMPÉTITION', style: ArenaText.inputLabel),
+                const ArenaSectionTitle(
+                  'PAR COMPÉTITION',
+                  color: ArenaColors.statusOk,
+                ),
                 const SizedBox(height: ArenaSpacing.sm),
                 _CompetitionsTable(async: perCompAsync),
                 const SizedBox(height: ArenaSpacing.lg),
                 ArenaButton(
+                  variant: ArenaButtonVariant.success,
                   label: '📥 EXPORT CSV (comptable)',
                   fullWidth: true,
                   size: ArenaButtonSize.large,
@@ -215,37 +215,11 @@ class _PeriodChipsRow extends StatelessWidget {
           for (final l in _labels)
             Padding(
               padding: const EdgeInsets.only(right: ArenaSpacing.xs),
-              child: InkWell(
+              child: SuperPill(
+                label: l,
+                selected: l == current,
+                color: ArenaColors.statusOk,
                 onTap: () => onTap(l),
-                borderRadius: BorderRadius.circular(ArenaRadius.round),
-                child: AnimatedContainer(
-                  duration: ArenaDurations.short,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ArenaSpacing.md,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: l == current
-                        ? ArenaColors.signalBlue.withValues(alpha: 0.15)
-                        : ArenaColors.carbon,
-                    borderRadius: BorderRadius.circular(ArenaRadius.round),
-                    border: Border.all(
-                      color: l == current
-                          ? ArenaColors.signalBlue
-                          : ArenaColors.border,
-                    ),
-                  ),
-                  child: Text(
-                    l,
-                    style: ArenaText.body.copyWith(
-                      color: l == current
-                          ? ArenaColors.signalBlue
-                          : ArenaColors.silver,
-                      fontWeight:
-                          l == current ? FontWeight.w600 : FontWeight.w500,
-                    ),
-                  ),
-                ),
               ),
             ),
         ],
@@ -261,41 +235,32 @@ class _RevenueHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return async.when(
-      data: (b) => Container(
-        padding: const EdgeInsets.all(ArenaSpacing.lg),
-        decoration: arenaSuccessCardDecoration(),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Revenus période', style: ArenaText.bodyMuted),
-            const SizedBox(height: 4),
-            Text(
-              '${adminMoney(b.collectedXaf)} XAF',
-              style: ArenaText.bigNumber
-                  .copyWith(color: ArenaColors.statusOk, fontSize: 30),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              'Marge nette : ${adminMoney(b.marginXaf)} XAF',
-              style: ArenaText.bodyMuted,
-            ),
-          ],
-        ),
+      data: (b) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Revenus période', style: ArenaText.body),
+          ArenaBigValue(
+            adminMoney(b.collectedXaf),
+            unit: 'XAF',
+            color: ArenaColors.statusOk,
+            size: 96,
+          ),
+          Text(
+            'Marge nette : ${adminMoney(b.marginXaf)} XAF',
+            style: ArenaText.body,
+          ),
+        ],
       ),
-      loading: () => Container(
-        padding: const EdgeInsets.all(ArenaSpacing.lg),
-        decoration: arenaSuccessCardDecoration(),
-        child: const Center(
+      loading: () => const ArenaSurface(
+        accent: ArenaColors.statusOk,
+        child: Center(
           child: CircularProgressIndicator(color: ArenaColors.statusOk),
         ),
       ),
-      error: (e, _) => Container(
-        padding: const EdgeInsets.all(ArenaSpacing.lg),
-        decoration: arenaDangerCardDecoration(),
-        child: Text(
-          'Erreur breakdown : $e',
-          style: ArenaText.body.copyWith(color: ArenaColors.neonRed),
-        ),
+      error: (e, _) => ArenaNotice(
+        color: ArenaColors.neonRed,
+        icon: Icons.error_outline,
+        message: 'Erreur breakdown : $e',
       ),
     );
   }
@@ -331,31 +296,41 @@ class _BreakdownCard extends StatelessWidget {
             _RowKind.positive
           ),
         ];
-        return Container(
-          decoration: arenaGlassDecoration(),
-          child: Column(
+        return ArenaCard(
+          borderColor: ArenaColors.statusOk,
+          child: Row(
             children: [
-              for (var i = 0; i < rows.length; i++) ...[
-                _BreakdownRow(
-                  label: rows[i].$1,
-                  value: rows[i].$2,
-                  kind: rows[i].$3,
-                ),
-                if (i < rows.length - 1)
-                  const Divider(
-                    height: 1,
-                    thickness: 1,
-                    color: ArenaColors.border,
+              Column(
+                children: [
+                  SuperRing(
+                    ratio: b.marginPct / 100,
+                    value: '${b.marginPct.round()}%',
+                    color: ArenaColors.statusOk,
+                    size: 108,
                   ),
-              ],
+                  const SizedBox(height: ArenaSpacing.sm),
+                  Text(
+                    'Marge ${b.marginPct.toStringAsFixed(1)}%',
+                    style: ArenaText.h3,
+                  ),
+                ],
+              ),
+              const SizedBox(width: ArenaSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final r in rows)
+                      _BreakdownRow(label: r.$1, value: r.$2, kind: r.$3),
+                  ],
+                ),
+              ),
             ],
           ),
         );
       },
-      loading: () => Container(
-        padding: const EdgeInsets.all(ArenaSpacing.lg),
-        decoration: arenaGlassDecoration(),
-        child: const Center(child: CircularProgressIndicator()),
+      loading: () => const ArenaSurface(
+        child: Center(child: CircularProgressIndicator()),
       ),
       error: (e, _) => Text(
         'Erreur : $e',
@@ -385,30 +360,21 @@ class _BreakdownRow extends StatelessWidget {
       _RowKind.negative => ArenaColors.neonRed,
       _RowKind.positive => ArenaColors.statusOk,
     };
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ArenaSpacing.md,
-        vertical: ArenaSpacing.sm,
-      ),
-      color: kind == _RowKind.positive
-          ? ArenaColors.statusOk.withValues(alpha: 0.05)
-          : null,
-      child: Row(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
+          Text(label, style: ArenaText.bodyMuted),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerRight,
             child: Text(
-              label,
-              style: ArenaText.body.copyWith(
-                fontWeight: kind == _RowKind.positive ? FontWeight.w700 : null,
+              value,
+              style: ArenaText.h1.copyWith(
+                color: color,
+                fontSize: kind == _RowKind.positive ? 28 : 24,
               ),
-            ),
-          ),
-          Text(
-            value,
-            style: ArenaText.mono.copyWith(
-              color: color,
-              fontWeight: kind == _RowKind.positive ? FontWeight.w700 : null,
-              fontSize: kind == _RowKind.positive ? 14 : null,
             ),
           ),
         ],
@@ -426,95 +392,59 @@ class _CompetitionsTable extends StatelessWidget {
     return async.when(
       data: (rows) {
         if (rows.isEmpty) {
-          return Container(
-            padding: const EdgeInsets.all(ArenaSpacing.md),
-            decoration: arenaGlassDecoration(),
-            child: Text(
-              'Aucune compétition active à afficher.',
-              style: ArenaText.bodyMuted,
-            ),
+          return const ArenaNotice(
+            color: ArenaColors.silver,
+            icon: Icons.info_outline,
+            message: 'Aucune compétition active à afficher.',
           );
         }
-        return Container(
-          padding: const EdgeInsets.all(ArenaSpacing.sm),
-          decoration: arenaGlassDecoration(),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Text('Compét.', style: ArenaText.inputLabel),
-                  ),
-                  Expanded(
-                    child: Text(
-                      'Inscrits',
-                      textAlign: TextAlign.right,
-                      style: ArenaText.inputLabel,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Text(
-                      'Revenu',
-                      textAlign: TextAlign.right,
-                      style: ArenaText.inputLabel,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Text(
-                      'Commission',
-                      textAlign: TextAlign.right,
-                      style: ArenaText.inputLabel,
-                    ),
-                  ),
-                ],
-              ),
-              const Divider(color: ArenaColors.border, height: 14),
-              for (final r in rows)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
+        final top = rows.fold<double>(
+          1,
+          (acc, r) => r.revenueXaf > acc ? r.revenueXaf : acc,
+        );
+        return Column(
+          children: [
+            for (final r in rows)
+              Padding(
+                padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
+                child: ArenaSurface(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          r.name,
-                          style: ArenaText.body
-                              .copyWith(fontWeight: FontWeight.w600),
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(child: SuperName(r.name, maxLines: null)),
+                          const SizedBox(width: ArenaSpacing.md),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text('Revenu', style: ArenaText.bodyMuted),
+                              Text(
+                                adminMoney(r.revenueXaf),
+                                style: ArenaText.h1.copyWith(
+                                  color: ArenaColors.statusOk,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                      Expanded(
-                        child: Text(
-                          '${r.registeredCount}',
-                          textAlign: TextAlign.right,
-                          style: ArenaText.body,
-                        ),
+                      Text(
+                        'Inscrits ${r.registeredCount} · '
+                        'Commission ${adminMoney(r.commissionXaf)}',
+                        style: ArenaText.body,
                       ),
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                          adminMoney(r.revenueXaf),
-                          textAlign: TextAlign.right,
-                          style: ArenaText.mono,
-                        ),
-                      ),
-                      Expanded(
-                        flex: 2,
-                        child: Text(
-                          adminMoney(r.commissionXaf),
-                          textAlign: TextAlign.right,
-                          style: ArenaText.mono
-                              .copyWith(color: ArenaColors.statusOk),
-                        ),
+                      const SizedBox(height: ArenaSpacing.sm),
+                      SuperBar(
+                        value: r.revenueXaf / top,
+                        color: ArenaColors.statusOk,
                       ),
                     ],
                   ),
                 ),
-            ],
-          ),
+              ),
+          ],
         );
       },
       loading: () => const Padding(

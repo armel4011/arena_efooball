@@ -7,6 +7,7 @@ import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/auth/widgets/auth_error_banner.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -70,7 +71,12 @@ class _ForgotPasswordPageState extends ConsumerState<ForgotPasswordPage> {
         image: ArenaVisuals.hero,
         child: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(ArenaSpacing.lg),
+            padding: const EdgeInsets.fromLTRB(
+              ArenaSpacing.lg,
+              ArenaSpacing.xxxl * 4,
+              ArenaSpacing.lg,
+              ArenaSpacing.lg,
+            ),
             child: _RequestForm(
               formKey: _formKey,
               emailCtrl: _emailCtrl,
@@ -108,12 +114,12 @@ class _RequestForm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ArenaChromeText(l10n.forgotPasswordTitle, style: ArenaTypography.displayLarge),
+          UltraTitle(l10n.forgotPasswordTitle),
           const SizedBox(height: ArenaSpacing.sm),
           Text(
             l10n.forgotPasswordSubtitle,
             style: ArenaTypography.bodyMedium.copyWith(
-              color: ArenaColors.textMuted,
+              color: ArenaColors.pearl,
             ),
           ),
           const SizedBox(height: ArenaSpacing.xl),

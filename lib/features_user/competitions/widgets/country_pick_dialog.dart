@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -42,8 +43,7 @@ class _CountryPickDialogState extends State<_CountryPickDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      backgroundColor: ArenaColors.carbon,
-      title: Text(l10n.countryPickTitle, style: ArenaText.h3),
+      title: Text(l10n.countryPickTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,42 +99,19 @@ class _CountryTile extends StatelessWidget {
     final match = kSupportedCountries.where((c) => c.code == code).toList();
     final flag = match.isEmpty ? '🏳' : match.first.flag;
     final name = match.isEmpty ? code : match.first.name;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.md),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: ArenaSpacing.xs),
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.md,
-          vertical: ArenaSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? ArenaColors.signalBlue.withValues(alpha: 0.12)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(
-            color: selected ? ArenaColors.signalBlue : ArenaColors.border,
-          ),
-        ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
+      child: ArenaSurface(
+        onTap: onTap,
+        accent: selected ? ArenaColors.signalBlue : null,
+        radius: ArenaRadius.lg,
+        padding: const EdgeInsets.all(ArenaSpacing.md),
         child: Row(
           children: [
             Text(flag, style: const TextStyle(fontSize: 22)),
             const SizedBox(width: ArenaSpacing.sm),
-            Expanded(
-              child: Text(
-                name,
-                style: ArenaText.body.copyWith(
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
-                ),
-              ),
-            ),
-            if (selected)
-              const Icon(
-                Icons.check_circle,
-                size: 20,
-                color: ArenaColors.signalBlue,
-              ),
+            Expanded(child: Text(name, style: ArenaText.h3)),
+            if (selected) const Icon(Icons.check_circle, size: 20),
           ],
         ),
       ),

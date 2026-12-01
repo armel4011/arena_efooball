@@ -1,5 +1,7 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_shared/auth_common/auth_failure_message.dart';
@@ -8,6 +10,7 @@ import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/auth/widgets/auth_error_banner.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -103,21 +106,19 @@ class _CguAcceptancePageState extends ConsumerState<CguAcceptancePage> {
       // Pas de back — l'acceptation est obligatoire pour continuer.
       appBar: const ArenaAppBar(title: '', showBack: false),
       body: ArenaScreenBackground(
+        image: ArenaVisuals.hero,
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  l10n.cguCompleteProfileTitle,
-                  style: ArenaTypography.displayMedium,
-                ),
+                UltraTitle(l10n.cguCompleteProfileTitle),
                 const SizedBox(height: ArenaSpacing.sm),
                 Text(
                   l10n.cguCompleteProfileSubtitle,
                   style: ArenaTypography.bodyMedium.copyWith(
-                    color: ArenaColors.textMuted,
+                    color: ArenaColors.pearl,
                   ),
                 ),
                 const SizedBox(height: ArenaSpacing.xl),
@@ -144,30 +145,40 @@ class _CguAcceptancePageState extends ConsumerState<CguAcceptancePage> {
                       : l10n.cguWhatsappInvalid,
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
-                _DocLink(
-                  label: l10n.cguReadTermsLink,
-                  onTap: () => _showDocPlaceholder(context, 'CGU'),
-                ),
-                const SizedBox(height: ArenaSpacing.sm),
-                _DocLink(
-                  label: l10n.cguReadPrivacyLink,
-                  onTap: () => _showDocPlaceholder(context, 'Confidentialité'),
+                ArenaRowGroup(
+                  indent: 48,
+                  children: [
+                    ArenaListRow(
+                      icon: Icons.description_outlined,
+                      title: l10n.cguReadTermsLink,
+                      trailing: const _ExternalIcon(),
+                      onTap: () => _showDocPlaceholder(context, 'CGU'),
+                    ),
+                    ArenaListRow(
+                      icon: Icons.policy_outlined,
+                      title: l10n.cguReadPrivacyLink,
+                      trailing: const _ExternalIcon(),
+                      onTap: () =>
+                          _showDocPlaceholder(context, 'Confidentialité'),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
-                _ConsentTile(
+                UltraConsentTile(
                   value: _cguChecked,
                   onChanged: isLoading
                       ? null
-                      : (v) => setState(() => _cguChecked = v ?? false),
-                  title: l10n.cguAcceptTermsConsent,
-                  required: true,
+                      : (v) => setState(() => _cguChecked = v),
+                  title: l10n.cguConsentRequiredSuffix(
+                    l10n.cguAcceptTermsConsent,
+                  ),
                 ),
                 const SizedBox(height: ArenaSpacing.sm),
-                _ConsentTile(
+                UltraConsentTile(
                   value: _marketingChecked,
                   onChanged: isLoading
                       ? null
-                      : (v) => setState(() => _marketingChecked = v ?? false),
+                      : (v) => setState(() => _marketingChecked = v),
                   title: l10n.cguMarketingConsent,
                 ),
                 if (errorMessage != null) ...[
@@ -184,6 +195,10 @@ class _CguAcceptancePageState extends ConsumerState<CguAcceptancePage> {
                 ),
                 const SizedBox(height: ArenaSpacing.md),
                 TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: ArenaColors.pearl,
+                    minimumSize: const Size(44, 44),
+                  ),
                   onPressed: isLoading
                       ? null
                       : () async {
@@ -256,7 +271,13 @@ class _CountryPicker extends StatelessWidget {
                       style: ArenaTypography.bodyLarge.copyWith(fontSize: 20),
                     ),
                     const SizedBox(width: ArenaSpacing.sm),
-                    Text(c.name, style: ArenaTypography.bodyLarge),
+                    Expanded(
+                      child: Text(
+                        c.name,
+                        style: ArenaTypography.bodyLarge,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -267,96 +288,12 @@ class _CountryPicker extends StatelessWidget {
   }
 }
 
-class _ConsentTile extends StatelessWidget {
-  const _ConsentTile({
-    required this.value,
-    required this.onChanged,
-    required this.title,
-    this.required = false,
-  });
-
-  final bool value;
-  final ValueChanged<bool?>? onChanged;
-  final String title;
-  final bool required;
+class _ExternalIcon extends StatelessWidget {
+  const _ExternalIcon();
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return InkWell(
-      onTap: onChanged == null ? null : () => onChanged!(!value),
-      borderRadius: ArenaRadius.button,
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.surface,
-          borderRadius: ArenaRadius.button,
-          border: Border.all(
-            color: value
-                ? Theme.of(context).colorScheme.primary
-                : ArenaColors.border,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Checkbox(value: value, onChanged: onChanged),
-            const SizedBox(width: ArenaSpacing.sm),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  required ? l10n.cguConsentRequiredSuffix(title) : title,
-                  style: ArenaTypography.bodyMedium,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _DocLink extends StatelessWidget {
-  const _DocLink({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.sm),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.description_outlined,
-              size: 18,
-              color: ArenaColors.textMuted,
-            ),
-            const SizedBox(width: ArenaSpacing.sm),
-            Expanded(
-              child: Text(
-                label,
-                style: ArenaTypography.bodyMedium.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ),
-            const Icon(
-              Icons.open_in_new,
-              size: 16,
-              color: ArenaColors.textMuted,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const Icon(Icons.open_in_new, size: 18, color: ArenaColors.textMuted);
 }
 
 AuthFailure _asFailure(Object? error) {

@@ -19,6 +19,7 @@ import 'package:arena/features_user/match_room/widgets/match_room_join_marker.da
 import 'package:arena/features_user/match_room/widgets/match_step_body.dart';
 import 'package:arena/features_user/match_room/widgets/match_step_indicator.dart';
 import 'package:arena/features_user/match_room/widgets/match_sync_view.dart';
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/features_user/streaming/start_streaming_banner.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -201,12 +202,7 @@ class _MatchRoomBody extends ConsumerWidget {
     final step = needsSync ? MatchStep.sync : MatchStep.fromMatch(match);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(
-        ArenaSpacing.lg,
-        ArenaSpacing.md,
-        ArenaSpacing.lg,
-        ArenaSpacing.xxl,
-      ),
+      padding: const EdgeInsets.only(bottom: ArenaSpacing.xxl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -214,21 +210,25 @@ class _MatchRoomBody extends ConsumerWidget {
           // plan (sortie/retour d'eFootball) → l'étape ne reste plus figée si un
           // événement Realtime n'a pas été délivré. Widget invisible.
           MatchRoomAutoRefresh(matchId: match.id),
-          // Indication du jeu de la compétition (eFootball / Mobile FC / Dream
-          // League / Dames) : badge coloré emoji + nom, en tête de la salle.
-          if (gameTypeAsync.valueOrNull != null) ...[
-            Center(child: _GameBadge(game: gameTypeAsync.value!)),
-            const SizedBox(height: ArenaSpacing.md),
-          ],
-          StepIndicator(step: step),
-          const SizedBox(height: ArenaSpacing.sm),
-          StepLabel(step: step),
-          const SizedBox(height: ArenaSpacing.lg),
+          // Bandeau duel plein cadre ; pastille du jeu de la compétition
+          // (eFootball / Mobile FC / Dream League / Dames) en haut à droite.
           PlayersHeader(
             match: match,
             role: role,
             p1: players.value?.p1,
             p2: players.value?.p2,
+            badge: gameTypeAsync.valueOrNull == null
+                ? null
+                : _GameBadge(game: gameTypeAsync.value!),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
+            child: StepIndicator(step: step),
+          ),
+          const SizedBox(height: ArenaSpacing.sm),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
+            child: StepLabel(step: step),
           ),
           // Le type de jeu décide tout le bas de la room (plateau de dames
           // in-app vs flux déclaratif code + preuve). On ATTEND sa résolution :
@@ -253,7 +253,7 @@ class _MatchRoomBody extends ConsumerWidget {
             data: (gameType) {
               final isDraughts = gameType == GameType.draughts;
               final isPlayer = role != MatchRole.observer;
-              return Column(
+              final body = Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   // Intro de rôle (DOMICILE/EXTÉRIEUR) : montée AVANT l'étape 0
@@ -294,6 +294,11 @@ class _MatchRoomBody extends ConsumerWidget {
                   ],
                 ],
               );
+              return Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
+                child: body,
+              );
             },
           ),
         ],
@@ -312,28 +317,11 @@ class _GameBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = _gameColor(game);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: ArenaRadius.pill,
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(_gameEmoji(game), style: const TextStyle(fontSize: 14)),
-          const SizedBox(width: 8),
-          Text(
-            game.label,
-            style: ArenaText.badge.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
+    return MatchPill(
+      label: game.label,
+      color: _gameColor(game),
+      filled: false,
+      leading: Text(_gameEmoji(game), style: const TextStyle(fontSize: 12)),
     );
   }
 }

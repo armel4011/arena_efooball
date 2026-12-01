@@ -1,9 +1,10 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_admin_desktop/notifications/desktop_notification_service.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 /// Cloche de notifications du shell admin desktop.
@@ -85,10 +86,9 @@ class _DesktopNotificationBellState
                   child: Text(
                     total > 99 ? '99+' : '$total',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.spaceGrotesk(
+                    style: ArenaText.badge.copyWith(
                       color: ArenaColors.bone,
                       fontSize: 10,
-                      fontWeight: FontWeight.w700,
                       height: 1.2,
                     ),
                   ),
@@ -125,24 +125,14 @@ class _NotificationFlyout extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  'NOTIFICATIONS',
-                  style: GoogleFonts.bebasNeue(
-                    color: ArenaColors.bone,
-                    fontSize: 16,
-                    letterSpacing: 1.5,
-                  ),
-                ),
+                child: ArenaChromeText('NOTIFICATIONS', style: ArenaText.h1),
               ),
               if (events.isNotEmpty)
                 HyperlinkButton(
                   onPressed: onClearAll,
                   child: Text(
                     'Tout effacer',
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.silver,
-                      fontSize: 12,
-                    ),
+                    style: ArenaText.bodyMuted.copyWith(fontSize: 12),
                   ),
                 ),
             ],
@@ -190,14 +180,15 @@ class _EventTile extends StatelessWidget {
         return Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: hovered ? ArenaColors.carbon2 : ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.sm),
-            border: Border.all(color: ArenaColors.border),
+            color: hovered ? ArenaColors.carbon2 : null,
+            gradient: hovered ? null : ArenaUltra.tint(visual.color),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: visual.color.withValues(alpha: 0.35)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(visual.icon, size: 16, color: visual.color),
+              ArenaIconTile(icon: visual.icon, color: visual.color, size: 32),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -205,21 +196,14 @@ class _EventTile extends StatelessWidget {
                   children: [
                     Text(
                       event.title,
-                      style: GoogleFonts.spaceGrotesk(
-                        color: ArenaColors.bone,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
+                      style: ArenaText.h3,
                     ),
                     const SizedBox(height: 2),
                     Text(
                       event.subtitle,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.spaceGrotesk(
-                        color: ArenaColors.silver,
-                        fontSize: 12,
-                      ),
+                      style: ArenaText.bodyMuted.copyWith(fontSize: 12),
                     ),
                   ],
                 ),
@@ -227,10 +211,7 @@ class _EventTile extends StatelessWidget {
               const SizedBox(width: 8),
               Text(
                 DateFormat('HH:mm').format(event.at),
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silverDim,
-                  fontSize: 11,
-                ),
+                style: ArenaText.monoSmall.copyWith(fontSize: 11),
               ),
             ],
           ),

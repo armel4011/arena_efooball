@@ -1,8 +1,10 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/match_status.dart';
 import 'package:arena/data/repositories/admin/admin_matches_repository.dart';
 import 'package:arena/features_admin/matches_admin/admin_match_arbitration_sheet.dart';
+import 'package:arena/features_admin/matches_admin/admin_status_pill.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_avatar.dart';
 import 'package:arena/features_shared/widgets/arena_badge.dart';
@@ -108,7 +110,7 @@ class _AdminMatchesListPageState extends ConsumerState<AdminMatchesListPage> {
                         children: [
                           for (final m in matches) ...[
                             _MatchCard(match: m),
-                            const SizedBox(height: ArenaSpacing.sm),
+                            const SizedBox(height: ArenaSpacing.md),
                           ],
                         ],
                       ),
@@ -166,41 +168,35 @@ class _MatchCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final visual = _visualFor(match.status);
-    return InkWell(
-      onTap: () => showMatchArbitrationSheet(context, match.id),
-      child: Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border(
-          top: const BorderSide(color: ArenaColors.border),
-          right: const BorderSide(color: ArenaColors.border),
-          bottom: const BorderSide(color: ArenaColors.border),
-          left: BorderSide(color: visual.color, width: 3),
+    return Semantics(
+      button: true,
+      child: ArenaSurface(
+        accent: visual.color,
+        padding: const EdgeInsets.all(ArenaSpacing.md),
+        onTap: () => showMatchArbitrationSheet(context, match.id),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: visual.variant == ArenaBadgeVariant.live
+                  ? ArenaBadge(label: visual.label, variant: visual.variant)
+                  : AdminStatusPill(label: visual.label, color: visual.color),
+            ),
+            const SizedBox(height: ArenaSpacing.sm),
+            _Players(match: match),
+            const SizedBox(height: ArenaSpacing.xs),
+            Text(
+              _footText(match),
+              textAlign: TextAlign.center,
+              style: ArenaText.body.copyWith(color: visual.footColor),
+            ),
+            Text(
+              'M-${match.id.substring(0, 6).toUpperCase()}',
+              textAlign: TextAlign.center,
+              style: ArenaText.monoSmall,
+            ),
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              ArenaBadge(label: visual.label, variant: visual.variant),
-              const Spacer(),
-              Text(
-                'M-${match.id.substring(0, 6).toUpperCase()}',
-                style: ArenaText.monoSmall,
-              ),
-            ],
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          _Players(match: match),
-          const SizedBox(height: ArenaSpacing.xs),
-          Text(
-            _footText(match),
-            style: ArenaText.bodyMuted.copyWith(color: visual.footColor),
-          ),
-        ],
-      ),
       ),
     ).animate().fadeIn(duration: ArenaDurations.medium);
   }
@@ -212,34 +208,41 @@ class _Players extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeShort = _shortId(match.player1Id);
-    final awayShort = _shortId(match.player2Id);
-
     return Row(
       children: [
-        ArenaAvatar(
-          initials: homeShort.isEmpty ? '?' : homeShort[0],
-          color: ArenaAvatarColor.blue,
-          size: ArenaAvatarSize.sm,
+        _side(_shortId(match.player1Id), ArenaAvatarColor.blue),
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              _scoreText(match),
+              style: ArenaText.display.copyWith(fontSize: 56),
+            ),
+          ),
         ),
-        const SizedBox(width: ArenaSpacing.xs),
-        Text(homeShort.isEmpty ? 'TBD' : homeShort, style: ArenaText.body),
-        const Spacer(),
-        Text(
-          _scoreText(match),
-          style: ArenaText.mono.copyWith(fontWeight: FontWeight.w700),
-        ),
-        const Spacer(),
-        Text(awayShort.isEmpty ? 'TBD' : awayShort, style: ArenaText.body),
-        const SizedBox(width: ArenaSpacing.xs),
-        ArenaAvatar(
-          initials: awayShort.isEmpty ? '?' : awayShort[0],
-          color: ArenaAvatarColor.green,
-          size: ArenaAvatarSize.sm,
-        ),
+        _side(_shortId(match.player2Id), ArenaAvatarColor.red),
       ],
     );
   }
+
+  Widget _side(String shortId, ArenaAvatarColor color) => SizedBox(
+        width: 88,
+        child: Column(
+          children: [
+            ArenaAvatar(
+              initials: shortId.isEmpty ? '?' : shortId[0],
+              color: color,
+              size: ArenaAvatarSize.lg,
+            ),
+            const SizedBox(height: ArenaSpacing.xs),
+            Text(
+              shortId.isEmpty ? 'TBD' : shortId,
+              style: ArenaText.h3,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
 
   static String _shortId(String? id) {
     if (id == null || id.length < 6) return '';
@@ -340,7 +343,7 @@ _StatusVisual _visualFor(MatchStatus status) {
       return const _StatusVisual(
         label: 'PENDING',
         variant: ArenaBadgeVariant.info,
-        color: ArenaColors.border,
+        color: ArenaColors.signalBlue,
       );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/sentry_trace.dart';
 import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
@@ -6,6 +7,7 @@ import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_competitions_repository.dart';
 import 'package:arena/data/repositories/admin/payment_collectors_repository.dart'
     show collectorsListProvider;
+import 'package:arena/features_admin/competitions_admin/widgets/competition_form_widgets.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/wizard_step_country.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/wizard_step_fees.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/wizard_step_format.dart';
@@ -270,15 +272,16 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
       ),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
+        image: adminGameVisual(_game),
         child: SafeArea(
           child: Column(
             children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   ArenaSpacing.lg,
-                  ArenaSpacing.lg,
-                  ArenaSpacing.lg,
                   ArenaSpacing.sm,
+                  ArenaSpacing.lg,
+                  0,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,11 +290,6 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
                       totalSteps: _stepCount,
                       currentStep: _step,
                     ),
-                    const SizedBox(height: ArenaSpacing.sm),
-                    Text(
-                      'Étape ${_step + 1} / $_stepCount — ${_stepTitle(_step)}',
-                      style: ArenaText.bodyMuted,
-                    ),
                   ],
                 ),
               ),
@@ -299,6 +297,34 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
                 child: ListView(
                   padding: const EdgeInsets.all(ArenaSpacing.lg),
                   children: [
+                    // Défile avec le formulaire : laisse la place au clavier.
+                    Row(
+                      children: [
+                        ArenaChromeText(
+                          '${_step + 1}',
+                          style: ArenaText.display,
+                          color: ArenaColors.neonRed,
+                        ),
+                        const SizedBox(width: ArenaSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Étape ${_step + 1} / $_stepCount',
+                                style: ArenaText.bodyMuted,
+                              ),
+                              ArenaChromeText(
+                                _stepTitle(_step),
+                                style: ArenaText.h1,
+                                fit: true,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: ArenaSpacing.lg),
                     if (_step == 0)
                       WizardStepInfos(
                         nameCtrl: _nameCtrl,
@@ -430,6 +456,7 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
                   children: [
                     Expanded(
                       child: ArenaButton(
+                        size: ArenaButtonSize.large,
                         label: '← RETOUR',
                         variant: ArenaButtonVariant.secondary,
                         fullWidth: true,
@@ -437,9 +464,11 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
                             _step > 0 ? () => setState(() => _step--) : null,
                       ),
                     ),
-                    const SizedBox(width: ArenaSpacing.xs),
+                    const SizedBox(width: ArenaSpacing.md),
                     Expanded(
+                      flex: 2,
                       child: ArenaButton(
+                        size: ArenaButtonSize.large,
                         label: _step < _stepCount - 1
                             ? 'SUIVANT →'
                             : (_isEditing
@@ -540,7 +569,6 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
     if (templates == null || templates.saved.isEmpty) return;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: ArenaColors.surface,
       isScrollControlled: true,
       builder: (ctx) => _TemplateLibrarySheet(
         initial: templates.saved,
@@ -639,7 +667,6 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
     if (saved.isEmpty) return;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: ArenaColors.surface,
       isScrollControlled: true,
       builder: (ctx) => _NamedTemplateSheet(
         title: 'Mes opérateurs',
@@ -696,7 +723,6 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
     if (saved.isEmpty) return;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: ArenaColors.surface,
       isScrollControlled: true,
       builder: (ctx) => _NamedTemplateSheet(
         title: 'Mes barèmes de récompenses',

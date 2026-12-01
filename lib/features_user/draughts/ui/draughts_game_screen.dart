@@ -12,7 +12,9 @@
 import 'dart:async';
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
+import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_user/draughts/engine/draughts_engine.dart';
 import 'package:arena/features_user/draughts/ui/draughts_board_theme.dart';
@@ -114,6 +116,7 @@ class _DraughtsGameScreenState extends State<DraughtsGameScreen> {
       appBar: const ArenaAppBar(title: 'Jeu de Dames'),
       body: ArenaScreenBackground(
         accent: DraughtsBoardTheme.lastMove,
+        image: ArenaVisuals.draughts,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
@@ -175,22 +178,21 @@ class _OutcomeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Container(
+      child: ArenaSurface(
+        accent: DraughtsBoardTheme.selection,
+        glow: true,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon.withValues(alpha: 0.96),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: DraughtsBoardTheme.selection.withValues(alpha: 0.7)),
-        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_label, style: ArenaText.h2.copyWith(color: ArenaColors.bone)),
-            const SizedBox(height: 14),
-            FilledButton(
-              onPressed: onReplay,
-              child: const Text('Rejouer'),
+            ArenaChromeText(
+              _label,
+              style: ArenaText.display.copyWith(fontSize: 40),
+              color: DraughtsBoardTheme.selection,
+              textAlign: TextAlign.center,
             ),
+            const SizedBox(height: 14),
+            ArenaButton(label: 'Rejouer', onPressed: onReplay),
           ],
         ),
       ),

@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/admin_audit_log.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
@@ -77,12 +79,14 @@ class _AdminAuditLogPageState extends ConsumerState<AdminAuditLogPage> {
               const SizedBox(height: ArenaSpacing.md),
               _ChipsRow(
                 labels: [for (final (_, l) in _categories) l],
+                color: Theme.of(context).colorScheme.primary,
                 currentIndex: _categories.indexWhere((e) => e.$1 == _category),
                 onTap: (i) => setState(() => _category = _categories[i].$1),
               ),
               const SizedBox(height: ArenaSpacing.xs),
               _ChipsRow(
                 labels: [for (final (_, l) in _periods) l],
+                color: ArenaColors.signalBlue,
                 currentIndex: _periods.indexWhere((e) => e.$1 == _periodDays),
                 onTap: (i) => setState(() => _periodDays = _periods[i].$1),
               ),
@@ -110,10 +114,11 @@ class _AdminAuditLogPageState extends ConsumerState<AdminAuditLogPage> {
                       )
                     : Column(
                         children: [
-                          for (final r in rows) ...[
-                            _LogCard(entry: r),
-                            const SizedBox(height: ArenaSpacing.sm),
-                          ],
+                          for (var i = 0; i < rows.length; i++)
+                            _LogCard(
+                              entry: rows[i],
+                              isLast: i == rows.length - 1,
+                            ),
                         ],
                       ),
               ),
@@ -130,11 +135,13 @@ class _ChipsRow extends StatelessWidget {
     required this.labels,
     required this.currentIndex,
     required this.onTap,
+    required this.color,
   });
 
   final List<String> labels;
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -144,35 +151,36 @@ class _ChipsRow extends StatelessWidget {
         children: [
           for (var i = 0; i < labels.length; i++)
             Padding(
-              padding: const EdgeInsets.only(right: ArenaSpacing.xs),
-              child: InkWell(
-                onTap: () => onTap(i),
-                borderRadius: BorderRadius.circular(ArenaRadius.round),
-                child: AnimatedContainer(
-                  duration: ArenaDurations.short,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ArenaSpacing.md,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: i == currentIndex
-                        ? ArenaColors.signalBlue.withValues(alpha: 0.15)
-                        : ArenaColors.carbon,
-                    borderRadius: BorderRadius.circular(ArenaRadius.round),
-                    border: Border.all(
-                      color: i == currentIndex
-                          ? ArenaColors.signalBlue
-                          : ArenaColors.border,
+              padding: const EdgeInsets.only(right: ArenaSpacing.sm),
+              child: Semantics(
+                button: true,
+                selected: i == currentIndex,
+                child: InkWell(
+                  onTap: () => onTap(i),
+                  borderRadius: BorderRadius.circular(ArenaRadius.round),
+                  child: AnimatedContainer(
+                    duration: ArenaDurations.short,
+                    constraints: const BoxConstraints(minHeight: 44),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: ArenaSpacing.lg,
+                      vertical: ArenaSpacing.sm,
                     ),
-                  ),
-                  child: Text(
-                    labels[i],
-                    style: ArenaText.body.copyWith(
-                      color: i == currentIndex
-                          ? ArenaColors.signalBlue
-                          : ArenaColors.silver,
-                      fontWeight:
-                          i == currentIndex ? FontWeight.w600 : FontWeight.w500,
+                    decoration: BoxDecoration(
+                      gradient: i == currentIndex
+                          ? ArenaUltra.button(color)
+                          : ArenaUltra.glass,
+                      borderRadius: BorderRadius.circular(ArenaRadius.round),
+                      border: Border.all(color: ArenaColors.borderHi),
+                    ),
+                    child: Align(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: Text(
+                        labels[i],
+                        style: i == currentIndex
+                            ? ArenaText.h3
+                            : ArenaText.body,
+                      ),
                     ),
                   ),
                 ),
@@ -184,9 +192,11 @@ class _ChipsRow extends StatelessWidget {
   }
 }
 
+/// Entrée du journal : pastille sur la frise, fiche à droite.
 class _LogCard extends StatelessWidget {
-  const _LogCard({required this.entry});
+  const _LogCard({required this.entry, required this.isLast});
   final AdminAuditLog entry;
+  final bool isLast;
 
   @override
   Widget build(BuildContext context) {
@@ -197,65 +207,75 @@ class _LogCard extends StatelessWidget {
         ? '"$justification"'
         : null;
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border(
-          top: const BorderSide(color: ArenaColors.border),
-          right: const BorderSide(color: ArenaColors.border),
-          bottom: const BorderSide(color: ArenaColors.border),
-          left: BorderSide(color: visual.color, width: 3),
+    return Stack(
+      children: [
+        if (!isLast)
+          const Positioned(
+            left: 20,
+            top: ArenaSpacing.lg,
+            bottom: 0,
+            width: 2,
+            child: ColoredBox(color: ArenaColors.borderHi),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: ArenaSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: ArenaSpacing.md),
+                child: ArenaIconTile(
+                  icon: _iconFor(entry.action),
+                  color: visual.color,
+                  size: 42,
+                ),
+              ),
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: ArenaSurface(
+                  accent: visual.color,
+                  padding: const EdgeInsets.all(ArenaSpacing.md),
+                  child: _details(visual, quote),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      ],
+    );
+  }
+
+  Widget _details(_ActionVisual visual, String? quote) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Text(
                   visual.headerWith(entry.action),
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+                  style: ArenaText.section,
                 ),
               ),
-              Text(
-                _formatTime(entry.createdAt),
-                style: ArenaText.monoSmall,
-              ),
+              const SizedBox(width: ArenaSpacing.sm),
+              Text(_formatTime(entry.createdAt), style: ArenaText.monoSmall),
             ],
           ),
           const SizedBox(height: ArenaSpacing.xs),
-          RichText(
-            text: TextSpan(
-              style: ArenaText.bodyMuted,
-              children: [
-                TextSpan(
-                  text: _shortId(entry.adminId),
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w600),
-                ),
-                TextSpan(text: ' · ${visual.actionVerb} '),
-                if (entry.targetType != null && entry.targetId != null)
-                  TextSpan(
-                    text: '${entry.targetType}#${_shortId(entry.targetId!)}',
-                    style:
-                        ArenaText.mono.copyWith(color: ArenaColors.signalBlue),
-                  ),
-              ],
-            ),
+          Text(
+            '${_shortId(entry.adminId)} · ${visual.actionVerb} ',
+            style: ArenaText.h3,
           ),
+          if (entry.targetType != null && entry.targetId != null)
+            Text(
+              '${entry.targetType}#${_shortId(entry.targetId!)}',
+              style: ArenaText.mono,
+            ),
           if (quote != null) ...[
             const SizedBox(height: ArenaSpacing.sm),
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: ArenaColors.carbon2,
-                borderRadius: BorderRadius.circular(ArenaRadius.sm),
-              ),
-              child: Text(
-                quote,
-                style: ArenaText.body.copyWith(fontStyle: FontStyle.italic),
-              ),
+            Text(
+              quote,
+              style: ArenaText.body.copyWith(fontStyle: FontStyle.italic),
             ),
           ],
           if (entry.ipAddress != null) ...[
@@ -263,13 +283,30 @@ class _LogCard extends StatelessWidget {
             Text(
               'IP ${entry.ipAddress}'
               '${entry.userAgent != null ? ' · ${entry.userAgent}' : ''}',
-              style: ArenaText.small,
+              style: ArenaText.monoSmall,
+              textAlign: TextAlign.end,
             ),
           ],
         ],
-      ),
-    );
-  }
+      );
+
+  static IconData _iconFor(String action) => switch (action) {
+        'payout_validated' => Icons.payments,
+        'payout_refused' ||
+        'user_banned' ||
+        'competition_cancelled' =>
+          Icons.block,
+        'dispute_resolved' || 'dispute_cancelled' => Icons.gavel,
+        'user_unbanned' => Icons.check,
+        'stream_enabled' ||
+        'stream_disabled' ||
+        'stream_cut' =>
+          Icons.live_tv,
+        'match_verdict' => Icons.sports_soccer,
+        'bracket_generated' => Icons.emoji_events,
+        'competition_created' => Icons.add,
+        _ => Icons.history,
+      };
 
   static String _shortId(String id) => id.length < 8 ? id : id.substring(0, 8);
 

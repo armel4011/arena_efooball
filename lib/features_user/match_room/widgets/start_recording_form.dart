@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/data/repositories/tutorial_video_repository.dart';
@@ -7,8 +8,8 @@ import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_user/match_room/match_room_page.dart'
     show MatchRole;
 import 'package:arena/features_user/match_room/match_room_providers.dart';
-import 'package:arena/features_user/match_room/widgets/cyan_dashed_container.dart';
 import 'package:arena/features_user/match_room/widgets/match_rules_dialog.dart';
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/features_user/match_room/widgets/open_chat_link.dart';
 import 'package:arena/features_user/match_room/widgets/opponent_team_banner.dart';
 import 'package:arena/features_user/match_room/widgets/start_game_first_card.dart';
@@ -157,30 +158,29 @@ class _StartRecordingFormState extends ConsumerState<StartRecordingForm> {
       children: [
         StartGameFirstCard(matchId: widget.match.id),
         const SizedBox(height: ArenaSpacing.lg),
-        Text(l10n.startRecordingTeamStepTitle, style: ArenaText.inputLabel),
-        const SizedBox(height: ArenaSpacing.sm),
-        CyanDashedContainer(
-          child: Text(
-            l10n.startRecordingTeamStepDesc,
-            textAlign: TextAlign.center,
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
-          ),
+        MatchStepTitle(
+          title: l10n.startRecordingTeamStepTitle,
+          description: l10n.startRecordingTeamStepDesc,
+          center: false,
         ),
         const SizedBox(height: ArenaSpacing.lg),
         OpponentTeamBanner(match: widget.match, isPlayer1: _isPlayer1),
-        Text(l10n.roomReadyTeamNameLabel, style: ArenaText.inputLabel),
+        ArenaSectionTitle(l10n.roomReadyTeamNameLabel),
         const SizedBox(height: ArenaSpacing.sm),
         ArenaTextField(
           controller: _teamCtrl,
+          prefixIcon: Icons.shield,
           hint: l10n.roomReadyTeamNameHint,
           maxLength: 40,
-          helper: l10n.roomReadyTeamNameHelper,
           onChanged: (_) => setState(() {}),
         ),
+        const SizedBox(height: ArenaSpacing.xs),
+        Text(l10n.roomReadyTeamNameHelper, style: ArenaText.bodyMuted),
         const SizedBox(height: ArenaSpacing.lg),
         ArenaButton(
           label: l10n.commonContinue,
           icon: Icons.arrow_forward_rounded,
+          size: ArenaButtonSize.large,
           fullWidth: true,
           isLoading: _submitting,
           onPressed: _teamCtrl.text.trim().isEmpty ? null : _onContinue,
@@ -197,14 +197,13 @@ class _StartRecordingFormState extends ConsumerState<StartRecordingForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.startRecordingActivateTitle, style: ArenaText.inputLabel),
-        const SizedBox(height: ArenaSpacing.sm),
-        CyanDashedContainer(
-          child: Text(
-            l10n.startRecordingActivateDesc,
-            textAlign: TextAlign.center,
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
-          ),
+        const MatchRingIcon(
+          icon: Icons.videocam,
+          color: ArenaColors.neonRed,
+        ),
+        MatchStepTitle(
+          title: l10n.startRecordingActivateTitle,
+          description: l10n.startRecordingActivateDesc,
         ),
         const SizedBox(height: ArenaSpacing.lg),
         StartGameFirstCard(matchId: widget.match.id),
@@ -212,6 +211,8 @@ class _StartRecordingFormState extends ConsumerState<StartRecordingForm> {
         ArenaButton(
           label: l10n.startRecordingButton,
           icon: Icons.fiber_manual_record,
+          variant: ArenaButtonVariant.danger,
+          size: ArenaButtonSize.large,
           fullWidth: true,
           isLoading: _submitting,
           onPressed: _startRecording,

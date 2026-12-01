@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/tutorial_video.dart';
 import 'package:arena/data/repositories/tutorial_video_repository.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -96,63 +97,45 @@ class _TutorialBannerCard extends ConsumerWidget {
         ArenaSpacing.lg,
         0,
       ),
-      child: GestureDetector(
+      child: ArenaSurface(
+        accent: ArenaColors.neonRed,
+        padding: const EdgeInsets.all(ArenaSpacing.md),
         onTap: () => _handleTap(context),
-        child: Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.lg),
-            border: Border.all(color: ArenaColors.neonRed),
-          ),
-          child: Row(
-            children: [
-              // Badge « logo YouTube » : rectangle rouge arrondi + triangle
-              // play blanc (forme reconnaissable du bouton lecture YouTube).
-              Container(
-                width: 46,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: ArenaColors.neonRed,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.play_arrow_rounded,
-                  color: ArenaColors.bone,
-                  size: 24,
-                ),
+        child: Row(
+          children: [
+            // Badge « lecture » : rectangle rouge arrondi + triangle.
+            Container(
+              width: 52,
+              height: 40,
+              decoration: BoxDecoration(
+                gradient: ArenaUltra.button(ArenaColors.neonRed),
+                borderRadius: BorderRadius.circular(ArenaRadius.md),
               ),
-              const SizedBox(width: ArenaSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      banner.title,
-                      style: ArenaText.body
-                          .copyWith(fontWeight: FontWeight.w700),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.tutorialWatchCta,
-                      style: ArenaText.monoSmall.copyWith(
-                        color: ArenaColors.neonRed,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ],
-                ),
+              alignment: Alignment.center,
+              child: const Icon(
+                Icons.play_arrow_rounded,
+                color: ArenaColors.bone,
+                size: 28,
               ),
-              const Icon(
-                Icons.arrow_forward,
-                size: 16,
-                color: ArenaColors.silver,
+            ),
+            const SizedBox(width: ArenaSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    banner.title,
+                    style: ArenaText.h3.copyWith(fontSize: 14),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(l10n.tutorialWatchCta, style: ArenaText.body),
+                ],
               ),
-            ],
-          ),
+            ),
+            const Icon(Icons.chevron_right, color: ArenaColors.bone),
+          ],
         ),
       ),
     );

@@ -1,8 +1,10 @@
 import 'dart:io';
 
-import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/admin_chat_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 // Dépendance transitive (umbrella `file_selector` absent du pubspec) : on
@@ -12,7 +14,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 /// Groupe de types d'image accepté par le sélecteur de fichiers desktop.
@@ -115,67 +116,65 @@ class _DesktopChatThreadPageState extends ConsumerState<DesktopChatThreadPage> {
       );
     }
 
-    return ScaffoldPage(
-      header: const PageHeader(title: Text('CHAT PRIVÉ')),
-      content: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaDesktop.pagePadding,
-        ),
-        child: Column(
-          children: [
-            Expanded(
-              child: StreamBuilder<List<AdminChatMessage>>(
-                stream: ref.read(adminChatRepositoryProvider).watchThread(
-                      adminId: adminId,
-                      userId: widget.userId,
-                    ),
-                builder: (context, snap) {
-                  if (snap.connectionState == ConnectionState.waiting) {
-                    return const Center(child: ProgressRing());
-                  }
-                  if (snap.hasError) {
-                    return InfoBar(
-                      title: const Text('Impossible de charger le fil'),
-                      content: Text('${snap.error}'),
-                      severity: InfoBarSeverity.error,
-                    );
-                  }
-                  final msgs = snap.data ?? const <AdminChatMessage>[];
-                  if (msgs.isEmpty) {
-                    return const Center(
-                      child: Text(
-                        'Aucun message. Écrivez le premier message.',
+    return DeskPage(
+      title: 'CHAT PRIVÉ',
+      child: Padding(
+        padding: kDeskListPadding,
+        child: DesktopUltraCard(
+          child: Column(
+            children: [
+              Expanded(
+                child: StreamBuilder<List<AdminChatMessage>>(
+                  stream: ref.read(adminChatRepositoryProvider).watchThread(
+                        adminId: adminId,
+                        userId: widget.userId,
                       ),
+                  builder: (context, snap) {
+                    if (snap.connectionState == ConnectionState.waiting) {
+                      return const Center(child: ProgressRing());
+                    }
+                    if (snap.hasError) {
+                      return InfoBar(
+                        title: const Text('Impossible de charger le fil'),
+                        content: Text('${snap.error}'),
+                        severity: InfoBarSeverity.error,
+                      );
+                    }
+                    final msgs = snap.data ?? const <AdminChatMessage>[];
+                    if (msgs.isEmpty) {
+                      return const DeskEmpty(
+                        icon: FluentIcons.chat,
+                        message: 'Aucun message. Écrivez le premier message.',
+                      );
+                    }
+                    return ListView.builder(
+                      controller: _scrollCtrl,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      itemCount: msgs.length,
+                      itemBuilder: (_, i) =>
+                          _DesktopChatBubble(msg: msgs[i]),
                     );
-                  }
-                  return ListView.builder(
-                    controller: _scrollCtrl,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    itemCount: msgs.length,
-                    itemBuilder: (_, i) =>
-                        _DesktopChatBubble(msg: msgs[i]),
-                  );
-                },
+                  },
+                ),
               ),
-            ),
-            if (_error != null) ...[
-              const SizedBox(height: 8),
-              InfoBar(
-                title: const Text('Erreur'),
-                content: Text(_error!),
-                severity: InfoBarSeverity.error,
-                onClose: () => setState(() => _error = null),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                InfoBar(
+                  title: const Text('Erreur'),
+                  content: Text(_error!),
+                  severity: InfoBarSeverity.error,
+                  onClose: () => setState(() => _error = null),
+                ),
+              ],
+              const SizedBox(height: 12),
+              _Composer(
+                controller: _ctrl,
+                sending: _sending,
+                onSendText: _sendText,
+                onPickImage: _pickAndSendImage,
               ),
             ],
-            const SizedBox(height: 8),
-            _Composer(
-              controller: _ctrl,
-              sending: _sending,
-              onSendText: _sendText,
-              onPickImage: _pickAndSendImage,
-            ),
-            const SizedBox(height: 12),
-          ],
+          ),
         ),
       ),
     );
@@ -200,13 +199,16 @@ class _Composer extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        IconButton(
-          icon: const Icon(FluentIcons.photo2_add, size: 18),
+        DeskIconButton(
+          icon: FluentIcons.photo2_add,
           onPressed: sending ? null : onPickImage,
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 12),
         Expanded(
           child: TextBox(
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
             controller: controller,
             placeholder: 'Votre message…',
             enabled: !sending,
@@ -215,29 +217,16 @@ class _Composer extends StatelessWidget {
             onSubmitted: (_) => onSendText(),
           ),
         ),
-        const SizedBox(width: 8),
-        FilledButton(
+        const SizedBox(width: 12),
+        DeskButton(
+          label: 'Envoyer',
+          icon: FluentIcons.send,
+          loading: sending,
           onPressed: sending ? null : onSendText,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-            child: sending
-                ? const SizedBox(
-                    height: 16,
-                    width: 16,
-                    child: ProgressRing(strokeWidth: 2),
-                  )
-                : const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(FluentIcons.send, size: 14),
-                      SizedBox(width: 6),
-                      Text('Envoyer'),
-                    ],
-                  ),
-          ),
         ),
       ],
     );
+
   }
 }
 
@@ -272,6 +261,7 @@ class _ImageCaptionDialogState extends State<_ImageCaptionDialog> {
   @override
   Widget build(BuildContext context) {
     return ContentDialog(
+          style: deskDialogStyle,
       title: const Text('Envoyer une image'),
       constraints: const BoxConstraints(maxWidth: 460),
       content: Column(
@@ -288,6 +278,9 @@ class _ImageCaptionDialogState extends State<_ImageCaptionDialog> {
           ),
           const SizedBox(height: 12),
           TextBox(
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
             controller: _captionCtrl,
             placeholder: 'Légende (optionnelle)…',
             maxLines: 3,
@@ -325,12 +318,12 @@ class _DesktopChatBubble extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 4),
         constraints: const BoxConstraints(maxWidth: 460),
         decoration: BoxDecoration(
-          color: ArenaColors.neonRed.withValues(alpha: 0.16),
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(color: ArenaColors.neonRed),
+          gradient: ArenaUltra.button(ArenaColors.neonRedDark),
+          borderRadius: BorderRadius.circular(ArenaRadius.xl),
+          boxShadow: ArenaUltra.relief,
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
+          borderRadius: BorderRadius.circular(ArenaRadius.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
@@ -338,39 +331,30 @@ class _DesktopChatBubble extends StatelessWidget {
               if (msg.hasImage) _BubbleImage(url: msg.imageUrl!),
               if (msg.text != null && msg.text!.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                  padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
                   child: Text(
                     msg.text!,
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.bone,
-                      fontSize: 13,
-                    ),
+                    style: deskBody,
                   ),
                 ),
               if (msg.hasImage &&
                   msg.caption != null &&
                   msg.caption!.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 4),
                   child: Text(
                     msg.caption!,
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.bone,
-                      fontSize: 13,
-                    ),
+                    style: deskBody,
                   ),
                 ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 2, 12, 8),
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       DateFormat('HH:mm').format(msg.sentAt.toLocal()),
-                      style: GoogleFonts.spaceGrotesk(
-                        color: ArenaColors.silver,
-                        fontSize: 11,
-                      ),
+                      style: ArenaText.mono.copyWith(fontSize: 11),
                     ),
                     const SizedBox(width: 4),
                     Icon(
@@ -379,8 +363,8 @@ class _DesktopChatBubble extends StatelessWidget {
                           : FluentIcons.completed_solid,
                       size: 11,
                       color: msg.readAt == null
-                          ? ArenaColors.silver
-                          : ArenaColors.signalBlue,
+                          ? ArenaColors.bone.withValues(alpha: 0.7)
+                          : ArenaColors.bone,
                     ),
                   ],
                 ),

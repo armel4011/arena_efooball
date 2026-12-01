@@ -6,6 +6,7 @@ import 'package:arena/features_user/draughts/ui/draughts_match_view.dart';
 import 'package:arena/features_user/match_room/match_room_page.dart'
     show MatchRole;
 import 'package:arena/features_user/match_room/widgets/match_outcome_views.dart';
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/features_user/match_room/widgets/room_ready_view.dart';
 import 'package:arena/features_user/match_room/widgets/score_flow_view.dart';
 import 'package:arena/features_user/match_room/widgets/start_recording_form.dart';
@@ -190,12 +191,21 @@ class ObserverWaitingPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.xxl),
-      child: EmptyState(
-        icon: icon,
-        title: title,
-        description: description,
+    // Anneaux centrés sur la pastille d'icône de l'EmptyState (84 px, posée
+    // à 20 px de son bord haut).
+    return CustomPaint(
+      painter: MatchRingsPainter(
+        color: Theme.of(context).colorScheme.primary,
+        centerY: 118,
+        radii: const [66, 88, 112],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(0, 56, 0, ArenaSpacing.xxl),
+        child: EmptyState(
+          icon: icon,
+          title: title,
+          description: description,
+        ),
       ),
     );
   }

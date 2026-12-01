@@ -1,8 +1,8 @@
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/admin/admin_users_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:fluent_ui/fluent_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Carte de filtres d'audience partagée (desktop) — réplique les 5 critères
 /// de la RPC `admin_filter_users` : recherche, statut, pays, 3-strikes,
@@ -51,19 +51,17 @@ class DesktopAudienceFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(16),
+    return DesktopUltraCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TextBox(
             controller: searchCtrl,
             placeholder: searchPlaceholder,
-            prefix: const Padding(
-              padding: EdgeInsets.only(left: 8),
-              child: Icon(FluentIcons.people, size: 14),
-            ),
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
+            prefix: const DesktopFieldIcon(FluentIcons.people),
             onChanged: (v) {
               final q = v.trim();
               onFilterChanged(
@@ -129,14 +127,10 @@ class DesktopAudienceFilters extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 18),
           Text(
             'Activité',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: ArenaText.section,
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -175,11 +169,7 @@ class DesktopAudienceFilters extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               'Compétitions (multi-sélection)',
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
+              style: ArenaText.section,
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -210,14 +200,10 @@ class DesktopAudienceFilters extends StatelessWidget {
               ],
             ),
           ],
-          const SizedBox(height: 12),
+          const SizedBox(height: 18),
           Text(
             "Jeux d'intérêt (sondage · multi-sélection)",
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: ArenaText.section,
           ),
           const SizedBox(height: 8),
           Wrap(

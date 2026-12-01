@@ -1,5 +1,8 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/referral_repository.dart';
+import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -29,40 +32,19 @@ class ReferralProgressCard extends ConsumerWidget {
         ref.watch(referralEligibilityProvider(competitionId));
     final codeAsync = ref.watch(myReferralCodeProvider);
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: ArenaColors.signalBlue.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: ArenaColors.signalBlue.withValues(alpha: 0.35),
-        ),
-      ),
+    return ArenaSurface(
+      accent: ArenaColors.signalBlue,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.group_outlined,
-                size: 18,
-                color: ArenaColors.signalBlue,
-              ),
-              const SizedBox(width: ArenaSpacing.xs),
-              Expanded(
-                child: Text(
-                  l10n.referralCardTitle,
-                  style: ArenaText.h3.copyWith(
-                    color: ArenaColors.signalBlue,
-                  ),
-                ),
-              ),
-            ],
+          ArenaSectionTitle(
+            l10n.referralCardTitle,
+            leading: const Icon(Icons.group_outlined, size: 22),
           ),
           const SizedBox(height: ArenaSpacing.xs),
           Text(
             l10n.referralCardDescription(referralQuota),
-            style: ArenaText.small,
+            style: ArenaText.body,
           ),
           const SizedBox(height: ArenaSpacing.md),
           eligibilityAsync.when(
@@ -112,12 +94,10 @@ class _ProgressBlock extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(
+            ArenaBigValue(
               '${eg.current} / ${eg.target}',
-              style: ArenaText.bigNumber.copyWith(
-                color: color,
-                fontSize: 22,
-              ),
+              color: color,
+              size: 40,
             ),
             const SizedBox(width: ArenaSpacing.sm),
             Expanded(
@@ -125,7 +105,7 @@ class _ProgressBlock extends StatelessWidget {
                 eg.eligible
                     ? l10n.referralQuotaReached
                     : l10n.referralFriendsRemaining(eg.target - eg.current),
-                style: ArenaText.body.copyWith(color: color),
+                style: ArenaText.h3,
               ),
             ),
           ],
@@ -172,61 +152,37 @@ class _ReferralCodeCopy extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
+    return ArenaSurface(
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             l10n.referralYourCodeLabel,
-            style: ArenaText.small.copyWith(
-              color: ArenaColors.silver,
-              letterSpacing: 1,
-            ),
+            style: ArenaText.bodyMuted,
           ),
           const SizedBox(height: 2),
           Text(
             code,
-            style: ArenaText.invitCode.copyWith(color: ArenaColors.bone),
+            style: ArenaText.invitCode.copyWith(fontSize: 22),
           ),
           const SizedBox(height: ArenaSpacing.sm),
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
+                child: ArenaButton(
+                  label: l10n.referralCopyButton,
+                  icon: Icons.content_copy_rounded,
+                  variant: ArenaButtonVariant.secondary,
                   onPressed: () => _copy(context),
-                  icon: const Icon(
-                    Icons.content_copy_rounded,
-                    size: 16,
-                    color: ArenaColors.signalBlue,
-                  ),
-                  label: Text(
-                    l10n.referralCopyButton,
-                    style: ArenaText.button
-                        .copyWith(color: ArenaColors.signalBlue),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: ArenaColors.signalBlue),
-                  ),
                 ),
               ),
               const SizedBox(width: ArenaSpacing.sm),
               Expanded(
-                child: FilledButton.icon(
+                child: ArenaButton(
+                  label: l10n.referralShareButton,
+                  icon: Icons.share_rounded,
                   onPressed: () => _share(l10n),
-                  icon: const Icon(
-                    Icons.share_rounded,
-                    size: 16,
-                    color: ArenaColors.bone,
-                  ),
-                  label: Text(
-                    l10n.referralShareButton,
-                    style: ArenaText.button.copyWith(color: ArenaColors.bone),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: ArenaColors.signalBlue,
-                  ),
                 ),
               ),
             ],

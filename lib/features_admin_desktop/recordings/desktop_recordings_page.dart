@@ -1,6 +1,9 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/admin/admin_recordings_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -59,31 +62,25 @@ class _DesktopRecordingsPageState extends ConsumerState<DesktopRecordingsPage> {
   Widget build(BuildContext context) {
     final recordings = ref.watch(adminRecordingsProvider);
 
-    return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('Enregistrements anti-triche'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Rafraîchir'),
-              onPressed: () => ref.invalidate(adminRecordingsProvider),
-            ),
-          ],
+    return DeskPage(
+      title: 'Enregistrements anti-triche',
+      actions: [
+        DeskRefresh(
+          tooltip: 'Rafraîchir',
+          onPressed: () => ref.invalidate(adminRecordingsProvider),
         ),
-      ),
-      content: Column(
+      ],
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
             child: TextBox(
+              padding: kDesktopFieldPadding,
+              decoration: kDesktopFieldDecoration,
+              foregroundDecoration: kDesktopFieldBorder,
               placeholder: 'Filtrer par compétition, pays ou joueur…',
-              prefix: const Padding(
-                padding: EdgeInsets.only(left: 8),
-                child: Icon(FluentIcons.search),
-              ),
+              prefix: const DesktopFieldIcon(FluentIcons.search),
               onChanged: (v) =>
                   setState(() => _query = v.trim().toLowerCase()),
             ),
@@ -107,18 +104,17 @@ class _DesktopRecordingsPageState extends ConsumerState<DesktopRecordingsPage> {
                         .where((r) => r.searchHaystack.contains(_query))
                         .toList(growable: false);
                 if (list.isEmpty) {
-                  return Center(
-                    child: Text(
-                      all.isEmpty
-                          ? 'Aucun enregistrement récent.'
-                          : 'Aucun résultat pour « $_query ».',
-                    ),
+                  return DeskEmpty(
+                    icon: FluentIcons.video,
+                    message: all.isEmpty
+                        ? 'Aucun enregistrement récent.'
+                        : 'Aucun résultat pour « $_query ».',
                   );
                 }
-                return ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                return DeskGridList(
+                  minTile: 250,
+                  maxCols: 3,
                   itemCount: list.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (_, i) =>
                       _RecordingCard(rec: list[i], onOpen: () => _open(list[i])),
                 );
@@ -143,67 +139,94 @@ class _RecordingCard extends StatelessWidget {
     final when = started == null
         ? '—'
         : DateFormat('d MMM HH:mm', 'fr').format(started);
-    final players = [
+    final names = [
       if (rec.playerUsername != null) rec.playerUsername!,
       if (rec.opponentUsername != null) rec.opponentUsername!,
-    ].join(' vs ');
+    ];
+    final accent = rec.hasOpenDispute ? ArenaColors.warning : null;
 
-    return Card(
-      padding: const EdgeInsets.all(12),
-      child: Row(
+    return DeskCard(
+      fill: false,
+      accent: accent,
+      padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(FluentIcons.play, size: 22),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          SizedBox(
+            height: 190,
+            child: Stack(
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        rec.competitionName ?? 'Compétition ?',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _tag(rec.isLiveKit ? 'LiveKit' : 'Natif', ArenaColors.signalBlue),
-                    if (rec.countryCode != null &&
-                        rec.countryCode!.isNotEmpty) ...[
-                      const SizedBox(width: 6),
-                      _tag(rec.countryCode!, ArenaColors.silver),
-                    ],
-                    if (rec.hasOpenDispute) ...[
-                      const SizedBox(width: 6),
-                      _tag('LITIGE', ArenaColors.warning),
-                    ],
-                  ],
+                const Positioned.fill(
+                  child: ArenaVisual(
+                    asset: ArenaVisuals.duel,
+                    veil: ArenaVeil.bottom,
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Text(players.isEmpty ? 'Joueur ?' : players),
-                Text(when, style: const TextStyle(fontSize: 12)),
+                const Center(
+                  child: Icon(
+                    FluentIcons.play_solid,
+                    size: 44,
+                    color: ArenaColors.bone,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(ArenaSpacing.lg),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Wrap(
+                          spacing: ArenaSpacing.sm,
+                          runSpacing: ArenaSpacing.sm,
+                          children: [
+                            DeskTag(rec.isLiveKit ? 'LiveKit' : 'Natif'),
+                            if (rec.countryCode != null &&
+                                rec.countryCode!.isNotEmpty)
+                              DeskTag(rec.countryCode!),
+                          ],
+                        ),
+                      ),
+                      if (accent != null) DeskBadge('LITIGE', color: accent),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-          FilledButton(
-            onPressed: onOpen,
-            child: const Text('Ouvrir'),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DeskName(
+                    names.isEmpty ? 'Joueur ?' : names.join('\nvs '),
+                    size: 34,
+                    maxLines: 4,
+                  ),
+                  const SizedBox(height: ArenaSpacing.sm),
+                  Text(
+                    rec.competitionName ?? 'Compétition ?',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: deskBody,
+                  ),
+                  Text(when, style: ArenaText.mono),
+                  const Spacer(),
+                  const SizedBox(height: ArenaSpacing.lg),
+                  DeskButton(
+                    label: 'Ouvrir',
+                    icon: FluentIcons.open_in_new_window,
+                    large: true,
+                    expand: true,
+                    onPressed: onOpen,
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _tag(String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Text(label, style: TextStyle(color: color, fontSize: 11)),
     );
   }
 }

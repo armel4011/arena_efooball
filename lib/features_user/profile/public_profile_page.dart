@@ -1,5 +1,6 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/friendship.dart';
 import 'package:arena/data/models/profile.dart';
@@ -11,6 +12,9 @@ import 'package:arena/features_shared/player_tier.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_card.dart';
+import 'package:arena/features_shared/widgets/arena_screen_background.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
+import 'package:arena/features_user/profile/country_line.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -34,7 +38,8 @@ class PublicProfilePage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: ArenaColors.void_,
       appBar: ArenaAppBar(title: l10n.publicProfileAppBarTitle),
-      body: profileAsync.when(
+      body: ArenaScreenBackground(
+        child: profileAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => _ErrorState(message: l10n.publicProfileError(e)),
         data: (profile) {
@@ -43,6 +48,7 @@ class PublicProfilePage extends ConsumerWidget {
           }
           return _PublicProfileBody(profile: profile);
         },
+      ),
       ),
     );
   }
@@ -104,6 +110,8 @@ class _PublicProfileBody extends ConsumerWidget {
         children: [
           _Header(profile: profile),
           const SizedBox(height: ArenaSpacing.lg),
+          _StatsCard(stats: profile.stats),
+          const SizedBox(height: ArenaSpacing.lg),
           if (!isSelf && ctaState != null)
             _FriendCtaSection(
               profile: profile,
@@ -111,12 +119,7 @@ class _PublicProfileBody extends ConsumerWidget {
               friendshipAsync: friendshipAsync,
             ),
           if (!isSelf) const SizedBox(height: ArenaSpacing.lg),
-          _StatsCard(stats: profile.stats),
-          const SizedBox(height: ArenaSpacing.lg),
-          Text(
-            l10n.publicProfileRecentMatchesHeader,
-            style: ArenaTypography.labelMedium,
-          ),
+          ArenaSectionTitle(l10n.publicProfileRecentMatchesHeader),
           const SizedBox(height: ArenaSpacing.sm),
           _RecentMatches(playerId: profile.id, asyncMatches: recentAsync),
           const SizedBox(height: ArenaSpacing.xl),
@@ -141,71 +144,36 @@ class _Header extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final color = AvatarPalette.colorFromHex(profile.avatarColor);
-    final initial =
-        profile.username.isEmpty ? '?' : profile.username[0].toUpperCase();
-    final photoUrl = profile.avatarUrl;
-    final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
     final tier = tierFor(_wins());
 
-    return ArenaCard(
-      child: Row(
+    return ArenaSurface(
+      accent: color,
+      glow: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              color: hasPhoto ? null : color,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.55),
-                  blurRadius: 28,
-                  spreadRadius: -2,
-                ),
-              ],
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.18),
-                width: 1.5,
-              ),
-              image: hasPhoto
-                  ? DecorationImage(
-                      image: NetworkImage(photoUrl),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
-            ),
-            alignment: Alignment.center,
-            child: hasPhoto
-                ? null
-                : Text(
-                    initial,
-                    style: ArenaTypography.headlineLarge.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: ArenaSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(profile.username, style: ArenaTypography.headlineMedium),
-                const SizedBox(height: 2),
-                Text(
-                  profile.countryCode,
-                  style: ArenaTypography.bodySmall.copyWith(
-                    color: ArenaColors.textMuted,
-                  ),
-                ),
-                const SizedBox(height: ArenaSpacing.sm),
-                _TierBadge(
-                  label: _publicTierLabel(l10n, tier),
-                  gradient: tier.gradient,
-                ),
-              ],
+          Align(
+            alignment: Alignment.centerRight,
+            child: _TierBadge(
+              label: _publicTierLabel(l10n, tier),
+              gradient: tier.gradient,
             ),
           ),
+          Center(
+            child: UltraDisc(
+              color: color,
+              name: profile.username,
+              photoUrl: profile.avatarUrl,
+              size: 148,
+            ),
+          ),
+          const SizedBox(height: ArenaSpacing.md),
+          ArenaChromeText(
+            profile.username,
+            style: ArenaText.display.copyWith(height: 1),
+            fit: true,
+          ),
+          CountryLine(profile.countryCode, size: 14),
         ],
       ),
     );
@@ -231,29 +199,13 @@ class _TierBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: gradient,
-        ),
+        color: ArenaColors.void_.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(ArenaRadius.round),
-        boxShadow: [
-          BoxShadow(
-            color: gradient.first.withValues(alpha: 0.35),
-            blurRadius: 12,
-            spreadRadius: -2,
-          ),
-        ],
+        border: Border.all(color: gradient.first, width: 1.5),
       ),
-      child: Text(
-        label,
-        style: ArenaText.badge.copyWith(
-          color: ArenaColors.bone,
-          letterSpacing: 1.2,
-        ),
-      ),
+      child: Text(label, style: ArenaText.section.copyWith(fontSize: 16)),
     );
   }
 }
@@ -317,7 +269,7 @@ class _FriendCtaSectionState extends ConsumerState<_FriendCtaSection> {
         return ArenaButton(
           label: l10n.publicProfileCtaAddFriend,
           icon: Icons.person_add_alt_1_outlined,
-          variant: ArenaButtonVariant.primary,
+          size: ArenaButtonSize.large,
           fullWidth: true,
           isLoading: _busy,
           onPressed: () => _run(
@@ -465,8 +417,7 @@ class _FriendCtaSectionState extends ConsumerState<_FriendCtaSection> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.surface,
-        title: Text(title, style: ArenaTypography.titleMedium),
+        title: Text(title),
         content:
             detail == null ? null : Text(detail, style: ArenaTypography.bodyMedium),
         actions: [
@@ -509,79 +460,90 @@ class _StatsCard extends StatelessWidget {
     final pct = (ratio * 100).round();
     final l10n = AppLocalizations.of(context);
 
-    return ArenaCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.publicProfileStatsHeader, style: ArenaTypography.labelMedium),
-          const SizedBox(height: ArenaSpacing.sm),
-          Row(
-            children: [
-              _StatTile(
-                label: l10n.publicProfileStatWin,
-                value: '$wins',
-                color: ArenaColors.success,
-              ),
-              _StatTile(
-                label: l10n.publicProfileStatLoss,
-                value: '$losses',
-                color: ArenaColors.danger,
-              ),
-              _StatTile(
-                label: l10n.publicProfileStatDraw,
-                value: '$draws',
-                color: ArenaColors.textMuted,
-              ),
-            ],
-          ),
-          const SizedBox(height: ArenaSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                l10n.publicProfileWinRateLabel,
-                style: ArenaTypography.bodySmall.copyWith(
-                  color: ArenaColors.textMuted,
-                ),
-              ),
-              Text(
-                total == 0 ? '—' : l10n.publicProfileWinRateValue(pct, total),
-                style: ArenaTypography.labelMedium,
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: ratio,
-              minHeight: 6,
-              backgroundColor: ArenaColors.surfaceLight,
-              valueColor:
-                  const AlwaysStoppedAnimation(ArenaColors.success),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ArenaSectionTitle(l10n.publicProfileStatsHeader),
+        const SizedBox(height: ArenaSpacing.sm),
+        Row(
+          children: [
+            _StatTile(
+              label: l10n.publicProfileStatWin,
+              value: '$wins',
+              color: ArenaColors.success,
             ),
-          ),
-          const SizedBox(height: ArenaSpacing.md),
-          Row(
+            const SizedBox(width: ArenaSpacing.sm),
+            _StatTile(
+              label: l10n.publicProfileStatLoss,
+              value: '$losses',
+              color: ArenaColors.danger,
+            ),
+            const SizedBox(width: ArenaSpacing.sm),
+            _StatTile(
+              label: l10n.publicProfileStatDraw,
+              value: '$draws',
+              color: ArenaColors.silver,
+            ),
+          ],
+        ),
+        const SizedBox(height: ArenaSpacing.sm),
+        ArenaSurface(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: _GoalLine(
-                  label: l10n.publicProfileGoalsScored,
-                  value: goalsScored,
-                  color: ArenaColors.success,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: ArenaSpacing.sm,
+                children: [
+                  Text(
+                    l10n.publicProfileWinRateLabel,
+                    style: ArenaText.body.copyWith(fontSize: 13),
+                  ),
+                  Text(
+                    total == 0
+                        ? '—'
+                        : l10n.publicProfileWinRateValue(pct, total),
+                    style: ArenaTypography.titleSmall
+                        .copyWith(color: ArenaColors.success),
+                  ),
+                ],
+              ),
+              const SizedBox(height: ArenaSpacing.sm),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: LinearProgressIndicator(
+                  value: ratio,
+                  minHeight: 10,
+                  backgroundColor: ArenaColors.steel,
+                  valueColor: const AlwaysStoppedAnimation(ArenaColors.success),
                 ),
               ),
-              Expanded(
-                child: _GoalLine(
-                  label: l10n.publicProfileGoalsConceded,
-                  value: goalsConceded,
-                  color: ArenaColors.danger,
-                ),
+              const SizedBox(height: ArenaSpacing.lg),
+              Row(
+                children: [
+                  Expanded(
+                    child: UltraStat(
+                      label: l10n.publicProfileGoalsScored,
+                      value: '$goalsScored',
+                      color: ArenaColors.success,
+                      size: 40,
+                    ),
+                  ),
+                  const SizedBox(width: ArenaSpacing.sm),
+                  Expanded(
+                    child: UltraStat(
+                      label: l10n.publicProfileGoalsConceded,
+                      value: '$goalsConceded',
+                      color: ArenaColors.danger,
+                      size: 40,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -600,52 +562,10 @@ class _StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: ArenaTypography.displayMedium.copyWith(color: color),
-          ),
-          Text(
-            label,
-            style: ArenaTypography.labelMedium.copyWith(
-              color: ArenaColors.textMuted,
-            ),
-          ),
-        ],
+      child: UltraEdgeCard(
+        accent: color,
+        child: UltraStat(value: value, label: label, color: color, size: 52),
       ),
-    );
-  }
-}
-
-class _GoalLine extends StatelessWidget {
-  const _GoalLine({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: ArenaTypography.bodySmall.copyWith(
-            color: ArenaColors.textMuted,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          '$value',
-          style: ArenaTypography.headlineMedium.copyWith(color: color),
-        ),
-      ],
     );
   }
 }
@@ -717,62 +637,20 @@ class _MatchRow extends StatelessWidget {
             ? _Outcome.win
             : _Outcome.loss;
 
-    return ArenaCard(
+    final l10n = AppLocalizations.of(context);
+    final (letter, color) = switch (result) {
+      _Outcome.win => (l10n.publicProfileResultWin, ArenaColors.success),
+      _Outcome.loss => (l10n.publicProfileResultLoss, ArenaColors.danger),
+      _Outcome.draw => (l10n.publicProfileResultDraw, ArenaColors.silver),
+    };
+    return UltraMatchRow(
+      letter: letter,
+      color: color,
+      label: 'Match #${match.id.substring(0, 8)}',
+      score: '${myScore ?? '-'} : ${theirScore ?? '-'}',
       onTap: () => context.push(UserRoutes.matchPath(match.id)),
-      padding: const EdgeInsets.symmetric(
-        vertical: ArenaSpacing.sm,
-        horizontal: ArenaSpacing.md,
-      ),
-      child: Row(
-        children: [
-          _ResultBadge(result: result),
-          const SizedBox(width: ArenaSpacing.md),
-          Expanded(
-            child: Text(
-              'Match #${match.id.substring(0, 8)}',
-              style: ArenaTypography.bodyMedium,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Text(
-            '${myScore ?? '-'} : ${theirScore ?? '-'}',
-            style: ArenaTypography.labelLarge,
-          ),
-        ],
-      ),
     );
   }
 }
 
 enum _Outcome { win, loss, draw }
-
-class _ResultBadge extends StatelessWidget {
-  const _ResultBadge({required this.result});
-  final _Outcome result;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final (label, color) = switch (result) {
-      _Outcome.win => (l10n.publicProfileResultWin, ArenaColors.success),
-      _Outcome.loss => (l10n.publicProfileResultLoss, ArenaColors.danger),
-      _Outcome.draw => (l10n.publicProfileResultDraw, ArenaColors.textMuted),
-    };
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        label,
-        style: ArenaTypography.labelLarge.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-}

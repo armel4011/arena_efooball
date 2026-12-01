@@ -1,10 +1,11 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/onboarding_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/export_user_data_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/game_interests_dialog.dart';
 import 'package:arena/features_shared/widgets/language_switcher.dart';
@@ -75,9 +76,7 @@ class SettingsPage extends ConsumerWidget {
   }
 }
 
-/// Section header — caption mono small avec couleur accent par section
-/// (reproduit `m-text-caption` de la maquette : `PREFERENCES` signalBlue,
-/// `PRIVACY` neonRed, etc.).
+/// Titre de section, chevrons à la couleur de la section.
 class _SectionHeader extends StatelessWidget {
   const _SectionHeader({required this.label, required this.accent});
 
@@ -88,14 +87,7 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
-      child: Text(
-        label,
-        style: ArenaText.monoSmall.copyWith(
-          color: accent,
-          letterSpacing: 1.5,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+      child: ArenaSectionTitle(label, color: accent),
     );
   }
 }
@@ -112,7 +104,7 @@ class _VersionFooter extends StatelessWidget {
     return Center(
       child: Text(
         l10n.settingsVersionFooter,
-        style: ArenaText.small.copyWith(color: ArenaColors.silver),
+        style: ArenaText.mono.copyWith(color: ArenaColors.silver),
       ),
     );
   }
@@ -126,96 +118,82 @@ class _PreferencesSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final profile = ref.watch(currentProfileProvider).valueOrNull;
 
-    return ArenaCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.language, color: ArenaColors.textMuted),
-            title: Text(l10n.settingsLanguageLabel),
-            subtitle: const LanguageSwitcher(),
-            dense: true,
+    Future<void> setMarketing({required bool value}) async {
+      try {
+        await ref
+            .read(profileRepositoryProvider)
+            .update(profile!.id, {'marketing_consent': value});
+        ref.invalidate(currentProfileProvider);
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.settingsMarketingError(e))),
+        );
+      }
+    }
+
+    final marketing = profile?.marketingConsent ?? false;
+    final games = profile?.gameInterests;
+
+    return ArenaRowGroup(
+      indent: 48,
+      children: [
+        ArenaListRow(
+          icon: Icons.language,
+          title: l10n.settingsLanguageLabel,
+          trailing: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 116),
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              child: LanguageSwitcher(),
+            ),
           ),
-          const _Divider(),
-          // Sondage « jeux d'intérêt » — choix modifiable (chaînes en dur en FR,
-          // cohérent avec le dialogue de la feature).
-          ListTile(
-            leading: const Icon(
-              Icons.sports_esports_outlined,
-              color: ArenaColors.textMuted,
+        ),
+        // Sondage « jeux d'intérêt » — choix modifiable (chaînes en dur en FR,
+        // cohérent avec le dialogue de la feature).
+        ArenaListRow(
+          icon: Icons.sports_esports_outlined,
+          title: "Mes jeux d'intérêt",
+          subtitle: (games == null || games.isEmpty)
+              ? 'À définir'
+              : games.map((g) => g.label).join(' · '),
+          onTap: profile == null
+              ? null
+              : () => showGameInterestsEditor(context, ref),
+        ),
+        // The currency is auto-derived from country in V1.0 — admins
+        // will own the override flow in PHASE 11.
+        ArenaListRow(
+          icon: Icons.payments_outlined,
+          color: ArenaColors.tierGoldWarm,
+          title: l10n.settingsCurrencyLabel,
+          subtitle: profile?.preferredCurrency ?? '—',
+          trailing: const _LockIcon(),
+        ),
+        MergeSemantics(
+          child: ArenaListRow(
+            icon: Icons.campaign_outlined,
+            title: l10n.settingsMarketingTitle,
+            subtitle: l10n.settingsMarketingSubtitle,
+            onTap:
+                profile == null ? null : () => setMarketing(value: !marketing),
+            trailing: Switch(
+              value: marketing,
+              onChanged: profile == null ? null : (v) => setMarketing(value: v),
             ),
-            title: const Text("Mes jeux d'intérêt"),
-            subtitle: Text(
-              () {
-                final games = profile?.gameInterests;
-                return (games == null || games.isEmpty)
-                    ? 'À définir'
-                    : games.map((g) => g.label).join(' · ');
-              }(),
-              style: ArenaTypography.bodySmall.copyWith(
-                color: ArenaColors.textMuted,
-              ),
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: profile == null
-                ? null
-                : () => showGameInterestsEditor(context, ref),
           ),
-          const _Divider(),
-          ListTile(
-            leading: const Icon(
-              Icons.payments_outlined,
-              color: ArenaColors.textMuted,
-            ),
-            title: Text(l10n.settingsCurrencyLabel),
-            subtitle: Text(
-              profile?.preferredCurrency ?? '—',
-              style: ArenaTypography.bodyMedium.copyWith(
-                color: ArenaColors.textMuted,
-              ),
-            ),
-            trailing: const Icon(
-              Icons.lock_outline,
-              size: 16,
-              color: ArenaColors.textFaint,
-            ),
-            // The currency is auto-derived from country in V1.0 — admins
-            // will own the override flow in PHASE 11.
-          ),
-          const _Divider(),
-          SwitchListTile(
-            secondary: const Icon(
-              Icons.campaign_outlined,
-              color: ArenaColors.textMuted,
-            ),
-            title: Text(l10n.settingsMarketingTitle),
-            subtitle: Text(
-              l10n.settingsMarketingSubtitle,
-              style: ArenaTypography.bodySmall.copyWith(
-                color: ArenaColors.textMuted,
-              ),
-            ),
-            value: profile?.marketingConsent ?? false,
-            onChanged: profile == null
-                ? null
-                : (v) async {
-                    try {
-                      await ref
-                          .read(profileRepositoryProvider)
-                          .update(profile.id, {'marketing_consent': v});
-                      ref.invalidate(currentProfileProvider);
-                    } catch (e) {
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.settingsMarketingError(e))),
-                      );
-                    }
-                  },
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
+}
+
+class _LockIcon extends StatelessWidget {
+  const _LockIcon();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Icon(Icons.lock_outline, size: 20, color: ArenaColors.silver);
 }
 
 class _AccountSection extends ConsumerWidget {
@@ -226,48 +204,30 @@ class _AccountSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final profile = ref.watch(currentProfileProvider).valueOrNull;
 
-    return ArenaCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          ListTile(
-            leading:
-                const Icon(Icons.alternate_email, color: ArenaColors.textMuted),
-            title: Text(l10n.settingsChangeEmailTitle),
-            subtitle: Text(
-              profile?.email ?? '',
-              style: ArenaTypography.bodySmall.copyWith(
-                color: ArenaColors.textMuted,
-              ),
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _changeEmail(context, ref),
-          ),
-          const _Divider(),
-          ListTile(
-            leading: const Icon(Icons.lock_reset, color: ArenaColors.textMuted),
-            title: Text(l10n.settingsChangePasswordTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => _changePassword(context, ref),
-          ),
-          const _Divider(),
-          ListTile(
-            leading: const Icon(Icons.link, color: ArenaColors.textMuted),
-            title: Text(l10n.settingsLoginMethodsTitle),
-            subtitle: Text(
-              l10n.settingsLoginMethodsSubtitle,
-              style: ArenaTypography.bodySmall.copyWith(
-                color: ArenaColors.textMuted,
-              ),
-            ),
-            trailing: const Icon(
-              Icons.lock_outline,
-              size: 16,
-              color: ArenaColors.textFaint,
-            ),
-          ),
-        ],
-      ),
+    return ArenaRowGroup(
+      indent: 48,
+      children: [
+        ArenaListRow(
+          icon: Icons.alternate_email,
+          color: ArenaColors.iceCyan,
+          title: l10n.settingsChangeEmailTitle,
+          subtitle: profile?.email ?? '',
+          onTap: () => _changeEmail(context, ref),
+        ),
+        ArenaListRow(
+          icon: Icons.lock_reset,
+          color: ArenaColors.iceCyan,
+          title: l10n.settingsChangePasswordTitle,
+          onTap: () => _changePassword(context, ref),
+        ),
+        ArenaListRow(
+          icon: Icons.link,
+          color: ArenaColors.iceCyan,
+          title: l10n.settingsLoginMethodsTitle,
+          subtitle: l10n.settingsLoginMethodsSubtitle,
+          trailing: const _LockIcon(),
+        ),
+      ],
     );
   }
 
@@ -277,7 +237,6 @@ class _AccountSection extends ConsumerWidget {
     final newEmail = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.surface,
         title: Text(l10n.settingsNewEmailDialogTitle),
         content: TextField(
           controller: controller,
@@ -323,7 +282,6 @@ class _AccountSection extends ConsumerWidget {
     final newPwd = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.surface,
         title: Text(l10n.settingsNewPasswordDialogTitle),
         content: TextField(
           controller: controller,
@@ -399,64 +357,37 @@ class _PrivacySectionState extends ConsumerState<_PrivacySection> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: ArenaRadius.card,
-        boxShadow: [
-          BoxShadow(
-            color: ArenaColors.danger.withValues(alpha: 0.18),
-            blurRadius: 28,
-            spreadRadius: -8,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ArenaCard(
-        padding: EdgeInsets.zero,
-        child: Column(
-          children: [
-            ListTile(
-              leading: _exporting
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(
-                      Icons.download_outlined,
-                      color: ArenaColors.textMuted,
-                    ),
-              title: Text(l10n.settingsDownloadDataTitle),
-              subtitle: Text(
-                _exporting
-                    ? l10n.settingsDownloadDataExporting
-                    : l10n.settingsDownloadDataSubtitle,
-                style: ArenaTypography.bodySmall.copyWith(
-                  color: ArenaColors.textMuted,
+    return ArenaRowGroup(
+      indent: 48,
+      children: [
+        ArenaListRow(
+          leading: _exporting
+              ? const SizedBox.square(
+                  dimension: 36,
+                  child: Padding(
+                    padding: EdgeInsets.all(ArenaSpacing.sm),
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              : const ArenaIconTile(
+                  icon: Icons.download_outlined,
+                  color: ArenaColors.silver,
                 ),
-              ),
-              trailing: const Icon(
-                Icons.chevron_right,
-                color: ArenaColors.textFaint,
-              ),
-              enabled: !_exporting,
-              onTap: _runExport,
-            ),
-            const _Divider(),
-            ListTile(
-              leading:
-                  const Icon(Icons.delete_outline, color: ArenaColors.danger),
-              title: Text(
-                l10n.settingsDeleteAccountTitle,
-                style: ArenaText.body.copyWith(color: ArenaColors.danger),
-              ),
-              trailing:
-                  const Icon(Icons.chevron_right, color: ArenaColors.danger),
-              onTap: () => context.push(UserRoutes.profileDelete),
-            ),
-          ],
+          title: l10n.settingsDownloadDataTitle,
+          titleColor: _exporting ? ArenaColors.textFaint : null,
+          subtitle: _exporting
+              ? l10n.settingsDownloadDataExporting
+              : l10n.settingsDownloadDataSubtitle,
+          onTap: _exporting ? null : _runExport,
         ),
-      ),
+        ArenaListRow(
+          icon: Icons.delete_outline,
+          color: ArenaColors.danger,
+          title: l10n.settingsDeleteAccountTitle,
+          titleColor: ArenaColors.danger,
+          onTap: () => context.push(UserRoutes.profileDelete),
+        ),
+      ],
     );
   }
 }
@@ -514,68 +445,33 @@ class _HelpSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return ArenaCard(
-      padding: EdgeInsets.zero,
-      child: Column(
-        children: [
-          ListTile(
-            leading: const Icon(Icons.replay, color: ArenaColors.textMuted),
-            title: Text(l10n.settingsReplayIntroTitle),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () async {
-              await ref.read(onboardingCompletedProvider.notifier).reset();
-              if (context.mounted) context.go(UserRoutes.onboarding);
-            },
-          ),
-          const _Divider(),
-          ListTile(
-            leading: const Icon(
-              Icons.support_agent_outlined,
-              color: ArenaColors.textMuted,
-            ),
-            title: Text(l10n.settingsSupportTitle),
-            subtitle: Text(
-              l10n.settingsContactSupportSubtitle,
-              style: ArenaTypography.bodySmall.copyWith(
-                color: ArenaColors.textMuted,
-              ),
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => showSupportOptionsSheet(context),
-          ),
-          const _Divider(),
-          ListTile(
-            leading: const Icon(
-              Icons.info_outline,
-              color: ArenaColors.textMuted,
-            ),
-            title: Text(l10n.settingsAboutTitle),
-            subtitle: Text(
-              l10n.settingsAboutSubtitle,
-              style: ArenaTypography.bodySmall.copyWith(
-                color: ArenaColors.textMuted,
-              ),
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(UserRoutes.about),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Divider extends StatelessWidget {
-  const _Divider();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Divider(
-      height: 1,
-      thickness: 1,
-      color: ArenaColors.border,
-      indent: ArenaSpacing.md,
-      endIndent: ArenaSpacing.md,
+    return ArenaRowGroup(
+      indent: 48,
+      children: [
+        ArenaListRow(
+          icon: Icons.replay,
+          color: ArenaColors.silver,
+          title: l10n.settingsReplayIntroTitle,
+          onTap: () async {
+            await ref.read(onboardingCompletedProvider.notifier).reset();
+            if (context.mounted) context.go(UserRoutes.onboarding);
+          },
+        ),
+        ArenaListRow(
+          icon: Icons.support_agent_outlined,
+          color: ArenaColors.statusOk,
+          title: l10n.settingsSupportTitle,
+          subtitle: l10n.settingsContactSupportSubtitle,
+          onTap: () => showSupportOptionsSheet(context),
+        ),
+        ArenaListRow(
+          icon: Icons.info_outline,
+          color: ArenaColors.silver,
+          title: l10n.settingsAboutTitle,
+          subtitle: l10n.settingsAboutSubtitle,
+          onTap: () => context.push(UserRoutes.about),
+        ),
+      ],
     );
   }
 }

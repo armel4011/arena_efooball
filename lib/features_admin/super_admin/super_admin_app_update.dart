@@ -1,8 +1,9 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/app_update_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_button.dart';
-import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:flutter/material.dart';
@@ -112,14 +113,32 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
               : ListView(
                   padding: const EdgeInsets.all(ArenaSpacing.lg),
                   children: [
+                    const _UpdateEmblem(),
+                    ValueListenableBuilder(
+                      valueListenable: _version,
+                      builder: (_, v, __) => v.text.trim().isEmpty
+                          ? const SizedBox.shrink()
+                          : ExcludeSemantics(
+                              child: Center(
+                                child: ArenaChromeText(
+                                  v.text.trim(),
+                                  style: ArenaText.display
+                                      .copyWith(fontSize: 76),
+                                  textAlign: TextAlign.center,
+                                  fit: true,
+                                ),
+                              ),
+                            ),
+                    ),
                     Text(
                       'Publie la dernière version proposée aux utilisateurs '
                       '(distribution APK hors Play Store). '
                       "L'app compare son nom de version à « Version publiée ».",
-                      style: ArenaText.bodyMuted,
+                      style: ArenaText.body,
+                      textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: ArenaSpacing.lg),
-                    ArenaCard(
+                    ArenaSurface(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -139,6 +158,7 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
                           _label("URL de l'APK"),
                           ArenaTextField(
                             controller: _apkUrl,
+                            prefixIcon: Icons.link,
                             hint: 'https://arena237.com/downloads/'
                                 'arena-android-universel.apk',
                           ),
@@ -154,7 +174,8 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
                       ),
                     ),
                     const SizedBox(height: ArenaSpacing.md),
-                    ArenaCard(
+                    ArenaSurface(
+                      accent: _mandatory ? ArenaColors.neonRed : null,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -164,13 +185,12 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
                             onChanged: (v) => setState(() => _mandatory = v),
                             title: Text(
                               'Mise à jour obligatoire',
-                              style: ArenaText.body,
+                              style: ArenaText.h1.copyWith(fontSize: 24),
                             ),
                             subtitle: Text(
                               'Bloque les versions sous le « build minimum » '
                               'ci-dessous. Laisser OFF = simple suggestion.',
-                              style: ArenaText.small
-                                  .copyWith(color: ArenaColors.silver),
+                              style: ArenaText.body,
                             ),
                           ),
                           if (_mandatory) ...[
@@ -186,15 +206,18 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: ArenaSpacing.md),
-                      Text(
-                        _error!,
-                        style: ArenaText.small
-                            .copyWith(color: ArenaColors.neonRed),
+                      ArenaNotice(
+                        color: ArenaColors.neonRed,
+                        icon: Icons.error_outline,
+                        message: _error,
                       ),
                     ],
                     const SizedBox(height: ArenaSpacing.lg),
-                    ArenaButton(
+                    SuperSolidButton(
                       label: _saving ? 'PUBLICATION…' : 'PUBLIER',
+                      icon: Icons.rocket_launch,
+                      color: ArenaColors.signalBlue,
+                      large: true,
                       onPressed: _saving ? null : _save,
                       isLoading: _saving,
                     ),
@@ -209,9 +232,51 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(
           text,
-          style: ArenaText.small.copyWith(
-            color: ArenaColors.silver,
-            fontWeight: FontWeight.w700,
+          style: ArenaText.inputLabel.copyWith(fontSize: 11),
+        ),
+      );
+}
+
+/// Pictogramme de mise à jour dans ses anneaux.
+class _UpdateEmblem extends StatelessWidget {
+  const _UpdateEmblem();
+
+  static const _c = ArenaColors.signalBlue;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: SizedBox(
+          height: 210,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              for (final (d, a) in const [(200.0, 0.18), (160.0, 0.35)])
+                Container(
+                  width: d,
+                  height: d,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: _c.withValues(alpha: a),
+                      width: 2,
+                    ),
+                  ),
+                ),
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  gradient: ArenaUltra.button(_c),
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: ArenaUltra.glow(_c),
+                ),
+                child: const Icon(
+                  Icons.system_update,
+                  size: 56,
+                  color: ArenaColors.bone,
+                ),
+              ),
+            ],
           ),
         ),
       );

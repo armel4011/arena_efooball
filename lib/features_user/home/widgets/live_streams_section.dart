@@ -1,5 +1,7 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/match_stream.dart';
 import 'package:arena/data/repositories/match_stream_repository.dart';
 import 'package:arena/features_shared/widgets/arena_badge.dart';
@@ -36,171 +38,131 @@ class LiveStreamsSection extends ConsumerWidget {
   }
 }
 
-/// Card hero pour le stream le plus récent — reproduit `.m-card` de la
-/// maquette : gradient game-themed cyclique (eFoot / Dames / FC / signal)
-/// déterministe via `hash(matchId)`, badge LIVE pulsant top-left,
-/// compteur `+N autres` éventuel, et titre + caption bottom over scrim.
+/// Card hero pour le stream le plus récent : visuel « live », badge LIVE
+/// pulsant, compteur `+N autres` éventuel, titre géant.
 class _LiveStreamCard extends StatelessWidget {
   const _LiveStreamCard({required this.stream, required this.allCount});
 
   final MatchStream stream;
   final int allCount;
 
-  static const _palettes = <LinearGradient>[
-    ArenaColors.bannerDraughts, // rouge dames mock
-    ArenaColors.bannerFc, // orange FC
-    LinearGradient(
-      colors: [Color(0xFF6A11CB), Color(0xFF2575FC)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ), // violet FC Mobile
-    ArenaColors.bannerEfoot, // bleu signal fallback
-  ];
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final matchId = stream.matchId;
-    final gradient = _palettes[matchId.hashCode.abs() % _palettes.length];
 
-    return InkWell(
+    return ArenaSurface(
+      accent: ArenaColors.neonRed,
+      image: ArenaVisuals.live,
       onTap: () => context.push(UserRoutes.watchStreamPath(matchId)),
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Container(
-        height: 110,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child:
-                  DecoratedBox(decoration: BoxDecoration(gradient: gradient)),
-            ),
-            // Scrim sombre bottom→top pour lisibilité du titre.
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      ArenaColors.void_.withValues(alpha: 0.65),
-                    ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: ArenaSpacing.sm,
+            runSpacing: ArenaSpacing.xs,
+            children: [
+              ArenaBadge(
+                label: l10n.liveStreamsBadgeLive,
+                variant: ArenaBadgeVariant.live,
+              ),
+              if (allCount > 1)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: ArenaColors.void_.withValues(alpha: 0.7),
+                    borderRadius: BorderRadius.circular(ArenaRadius.round),
+                  ),
+                  child: Text(
+                    l10n.liveStreamsOthersCount(allCount - 1),
+                    style: ArenaText.badge.copyWith(color: ArenaColors.bone),
                   ),
                 ),
-              ),
-            ),
-            // Badges top-left : LIVE pulsant + éventuel "+N autres".
-            Positioned(
-              top: 10,
-              left: 10,
-              child: Row(
-                children: [
-                  ArenaBadge(
-                    label: l10n.liveStreamsBadgeLive,
-                    variant: ArenaBadgeVariant.live,
-                  ),
-                  if (allCount > 1) ...[
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: ArenaColors.void_.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(ArenaRadius.round),
-                      ),
-                      child: Text(
-                        l10n.liveStreamsOthersCount(allCount - 1),
-                        style: ArenaText.badge.copyWith(
-                          color: ArenaColors.bone,
-                        ),
-                      ),
+            ],
+          ),
+          const SizedBox(height: 40),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ArenaChromeText(
+                      'MATCH N°${matchId.substring(0, matchId.length > 8 ? 8 : matchId.length).toUpperCase()}',
+                      style: ArenaText.h1,
+                      fit: true,
+                    ),
+                    Text(
+                      l10n.liveStreamsTapToWatch,
+                      style: ArenaText.body,
                     ),
                   ],
-                ],
+                ),
               ),
-            ),
-            // Titre + sous-titre bottom-left over scrim.
-            Positioned(
-              bottom: 12,
-              left: 12,
-              right: 12,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'MATCH N°${matchId.substring(0, matchId.length > 8 ? 8 : matchId.length).toUpperCase()}',
-                    style: ArenaText.h3.copyWith(
-                      color: ArenaColors.bone,
-                      fontSize: 15,
-                      letterSpacing: 1,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.liveStreamsTapToWatch,
-                    style: ArenaText.small.copyWith(
-                      color: ArenaColors.bone.withValues(alpha: 0.85),
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+              const SizedBox(width: ArenaSpacing.md),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: ArenaUltra.button(ArenaColors.neonRed),
+                ),
+                child: const Icon(
+                  Icons.play_arrow_rounded,
+                  color: ArenaColors.bone,
+                  size: 28,
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
+        ],
       ),
     );
   }
 }
 
-/// État loading : card grise 110px (même hauteur que la hero) avec
-/// progress indicator centré, pour éviter un saut de layout au resolve.
+/// État loading : surface de même gabarit avec indicateur centré, pour
+/// limiter le saut de mise en page au resolve.
 class _LiveLoadingCard extends StatelessWidget {
   const _LiveLoadingCard();
   @override
-  Widget build(BuildContext context) => Container(
-        height: 110,
-        decoration: arenaGlassDecoration(),
-        alignment: Alignment.center,
-        child: const SizedBox(
-          width: 22,
-          height: 22,
-          child: CircularProgressIndicator(strokeWidth: 2),
+  Widget build(BuildContext context) => const ArenaSurface(
+        padding: EdgeInsets.symmetric(vertical: 44),
+        child: Center(
+          child: SizedBox.square(
+            dimension: 22,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
         ),
       );
 }
 
-/// État empty : "Aucun live en cours" centré, icône TV éteinte —
-/// préserve la hauteur hero pour éviter un reflow.
+/// État empty : "Aucun live en cours" centré, icône TV éteinte.
 class _LiveEmptyCard extends StatelessWidget {
   const _LiveEmptyCard();
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      height: 110,
-      decoration: arenaGlassDecoration(),
-      alignment: Alignment.center,
+    return ArenaSurface(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.lg,
+        vertical: ArenaSpacing.xxl,
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(
-            Icons.tv_off_outlined,
+          const ArenaIconTile(
+            icon: Icons.tv_off_outlined,
             color: ArenaColors.silver,
-            size: 20,
           ),
-          const SizedBox(width: ArenaSpacing.sm),
-          Text(
-            l10n.liveStreamsEmptyState,
-            style: ArenaText.bodyMuted,
+          const SizedBox(width: ArenaSpacing.md),
+          Flexible(
+            child: Text(
+              l10n.liveStreamsEmptyState,
+              style: ArenaTypography.bodyMedium,
+            ),
           ),
         ],
       ),

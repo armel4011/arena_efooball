@@ -1,5 +1,7 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/payment_repository.dart';
 import 'package:arena/data/repositories/payout_repository.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
@@ -7,6 +9,7 @@ import 'package:arena/features_shared/widgets/arena_badge.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_user/payments/payment_method.dart';
+import 'package:arena/features_user/payments/payment_ultra_widgets.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -73,12 +76,8 @@ class _HistoryTabs extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
       child: TabBar(
-        labelStyle: ArenaText.button,
-        unselectedLabelStyle: ArenaText.button,
-        labelColor: ArenaColors.bone,
-        unselectedLabelColor: ArenaColors.silver,
-        indicatorColor: ArenaColors.signalBlue,
-        indicatorWeight: 2,
+        labelStyle: ArenaText.cta,
+        unselectedLabelStyle: ArenaText.cta,
         tabs: [
           Tab(text: l10n.paymentHistoryTabPayments),
           Tab(text: l10n.paymentHistoryTabGains),
@@ -157,20 +156,27 @@ class _PayoutCard extends ConsumerWidget {
     };
     final canClaim = payout.isPending && !payout.isClaimed;
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.tierGoldWarm.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: ArenaColors.tierGoldWarm.withValues(alpha: 0.3),
-        ),
-      ),
+    return ArenaSurface(
+      accent: canClaim ? kMoneyGold : null,
+      edgeWidth: canClaim ? 2 : 1,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
+              if (payout.rank != null) ...[
+                // Grand chiffre décoratif : le rang est aussi dans le titre.
+                ExcludeSemantics(
+                  child: Text(
+                    '${payout.rank}',
+                    style: ArenaText.display.copyWith(
+                      fontSize: 52,
+                      color: canClaim ? kMoneyGold : ArenaColors.silver,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: ArenaSpacing.md),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,8 +185,7 @@ class _PayoutCard extends ConsumerWidget {
                       payout.rank != null
                           ? '${l10n.paymentHistoryGainRanked}${payout.rank}'
                           : l10n.paymentHistoryGainGeneric,
-                      style:
-                          ArenaText.body.copyWith(fontWeight: FontWeight.w600),
+                      style: ArenaText.h3,
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -192,27 +197,23 @@ class _PayoutCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '+ $amount ${payout.currency}',
-                    style: ArenaText.mono.copyWith(
-                      color: ArenaColors.tierGoldWarm,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  ArenaBadge(label: badge, variant: variant),
-                ],
+              const SizedBox(width: ArenaSpacing.sm),
+              Expanded(
+                child: _AmountColumn(
+                  amount: '+ $amount',
+                  currency: payout.currency,
+                  color: kMoneyGold,
+                  badge: ArenaBadge(label: badge, variant: variant),
+                ),
               ),
             ],
           ),
           if (canClaim) ...[
-            const SizedBox(height: ArenaSpacing.sm),
+            const SizedBox(height: ArenaSpacing.md),
             ArenaButton(
               label: l10n.paymentHistoryClaimButton,
               fullWidth: true,
+              size: ArenaButtonSize.large,
               onPressed: () => _claim(context, ref),
             ),
           ],
@@ -227,7 +228,11 @@ class _PayoutCard extends ConsumerWidget {
       context: context,
       backgroundColor: ArenaColors.carbon,
       isScrollControlled: true,
-      builder: (c) => _ClaimSheet(currency: payout.currency),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        side: BorderSide(color: kMoneyGold),
+      ),
+      builder: (c) => _ClaimSheet(payout: payout),
     );
     if (result == null) return;
     try {
@@ -254,9 +259,9 @@ class _PayoutCard extends ConsumerWidget {
 
 /// Feuille de saisie du numéro/méthode Mobile Money de retrait.
 class _ClaimSheet extends StatefulWidget {
-  const _ClaimSheet({required this.currency});
+  const _ClaimSheet({required this.payout});
 
-  final String currency;
+  final PayoutRecord payout;
 
   @override
   State<_ClaimSheet> createState() => _ClaimSheetState();
@@ -278,66 +283,91 @@ class _ClaimSheetState extends State<_ClaimSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.only(
-        left: ArenaSpacing.lg,
-        right: ArenaSpacing.lg,
-        top: ArenaSpacing.lg,
-        bottom: MediaQuery.of(context).viewInsets.bottom + ArenaSpacing.lg,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.paymentHistoryClaimSheetTitle, style: ArenaText.h3),
-          const SizedBox(height: ArenaSpacing.xs),
-          Text(
-            l10n.paymentHistoryClaimSheetSubtitle,
-            style: ArenaText.bodyMuted,
-          ),
-          const SizedBox(height: ArenaSpacing.md),
-          TextField(
-            controller: _operator,
-            textCapitalization: TextCapitalization.words,
-            style: ArenaText.body,
-            decoration: InputDecoration(
-              hintText: l10n.paymentHistoryClaimOperatorHint,
+    final payout = widget.payout;
+    final amount = NumberFormat('#,##0', 'fr_FR')
+        .format(payout.amountLocal)
+        .replaceAll(',', ' ');
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(
+          left: ArenaSpacing.lg,
+          right: ArenaSpacing.lg,
+          top: ArenaSpacing.md,
+          bottom: MediaQuery.of(context).viewInsets.bottom + ArenaSpacing.lg,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            PaymentAmountHero(
+              label: payout.rank != null
+                  ? '${l10n.paymentHistoryGainRanked}${payout.rank}'
+                  : l10n.paymentHistoryGainGeneric,
+              amount: '+$amount',
+              caption: payout.currency,
             ),
-          ),
-          const SizedBox(height: ArenaSpacing.md),
-          TextField(
-            controller: _phone,
-            keyboardType: TextInputType.phone,
-            style: ArenaText.body,
-            decoration: InputDecoration(
-              hintText: l10n.paymentHistoryClaimPhoneHint,
+            const SizedBox(height: ArenaSpacing.sm),
+            ArenaChromeText(
+              l10n.paymentHistoryClaimSheetTitle.toUpperCase(),
+              style: ArenaText.display.copyWith(fontSize: 38),
+              fit: true,
             ),
-          ),
-          const SizedBox(height: ArenaSpacing.lg),
-          ArenaButton(
-            label: l10n.paymentHistoryClaimConfirm,
-            fullWidth: true,
-            onPressed: () {
-              final operator = _operator.text.trim();
-              final phone = _phone.text.trim();
-              if (operator.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(l10n.paymentHistoryClaimOperatorRequired),
-                  ),
-                );
-                return;
-              }
-              if (phone.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.paymentHistoryClaimPhoneRequired)),
-                );
-                return;
-              }
-              Navigator.of(context).pop((phone: phone, method: operator));
-            },
-          ),
-        ],
+            const SizedBox(height: ArenaSpacing.xs),
+            Text(
+              l10n.paymentHistoryClaimSheetSubtitle,
+              style: ArenaText.bodyMuted.copyWith(fontSize: 13),
+            ),
+            const SizedBox(height: ArenaSpacing.lg),
+            TextField(
+              controller: _operator,
+              textCapitalization: TextCapitalization.words,
+              style: ArenaText.body.copyWith(fontSize: 14),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.account_balance_wallet),
+                hintMaxLines: 3,
+                hintText: l10n.paymentHistoryClaimOperatorHint,
+              ),
+            ),
+            const SizedBox(height: ArenaSpacing.md),
+            TextField(
+              controller: _phone,
+              keyboardType: TextInputType.phone,
+              style: ArenaText.body.copyWith(fontSize: 14),
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.phone),
+                hintMaxLines: 3,
+                hintText: l10n.paymentHistoryClaimPhoneHint,
+              ),
+            ),
+            const SizedBox(height: ArenaSpacing.xl),
+            ArenaButton(
+              label: l10n.paymentHistoryClaimConfirm,
+              fullWidth: true,
+              size: ArenaButtonSize.large,
+              onPressed: () {
+                final operator = _operator.text.trim();
+                final phone = _phone.text.trim();
+                if (operator.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.paymentHistoryClaimOperatorRequired),
+                    ),
+                  );
+                  return;
+                }
+                if (phone.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(l10n.paymentHistoryClaimPhoneRequired),
+                    ),
+                  );
+                  return;
+                }
+                Navigator.of(context).pop((phone: phone, method: operator));
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -380,13 +410,29 @@ class _PaymentList extends StatelessWidget {
               horizontal: ArenaSpacing.lg,
               vertical: ArenaSpacing.sm,
             ),
-            itemCount: items.length,
-            itemBuilder: (context, i) => Padding(
-              padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
-              child: _TxCard(payment: items[i])
-                  .animate(delay: (i * 60).ms)
-                  .fadeIn(duration: ArenaDurations.medium),
-            ),
+            itemCount: items.length + 1,
+            itemBuilder: (context, i) {
+              if (i == 0) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: ArenaSpacing.md,
+                  ),
+                  child: ArenaChromeText(
+                    '${items.length} ${l10n.paymentHistoryTabPayments}',
+                    style: ArenaText.h1,
+                    fit: true,
+                  ),
+                );
+              }
+              final n = i - 1;
+              return _TxCard(
+                payment: items[n],
+                isFirst: n == 0,
+                isLast: n == items.length - 1,
+              )
+                  .animate(delay: (n * 60).ms)
+                  .fadeIn(duration: ArenaDurations.medium);
+            },
           ),
         ),
         _NetBalanceFooter(label: netLabel),
@@ -412,39 +458,32 @@ class _NetBalanceFooter extends StatelessWidget {
         ArenaSpacing.lg,
         ArenaSpacing.lg,
       ),
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.tierGoldWarm.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(
-            color: ArenaColors.tierGoldWarm.withValues(alpha: 0.4),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: ArenaColors.tierGoldWarm.withValues(alpha: 0.18),
-              blurRadius: 18,
-              spreadRadius: -4,
-            ),
-          ],
+      child: ArenaSurface(
+        accent: kMoneyGold,
+        glow: true,
+        padding: const EdgeInsets.symmetric(
+          horizontal: ArenaSpacing.lg,
+          vertical: ArenaSpacing.sm,
         ),
         child: Row(
           children: [
-            Text(
-              l10n.paymentHistoryNetBalanceLabel,
-              style: ArenaText.monoSmall.copyWith(
-                color: ArenaColors.bone,
-                letterSpacing: 1.5,
-                fontWeight: FontWeight.w700,
+            Expanded(
+              child: Text(
+                l10n.paymentHistoryNetBalanceLabel,
+                style: ArenaText.section,
               ),
             ),
-            const Spacer(),
-            Text(
-              '$label XAF',
-              style: ArenaText.mono.copyWith(
-                color: ArenaColors.tierGoldWarm,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
+            const SizedBox(width: ArenaSpacing.sm),
+            Expanded(
+              flex: 2,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: ArenaChromeText(
+                  '$label XAF',
+                  style: ArenaText.bigNumber,
+                  color: kMoneyGold,
+                ),
               ),
             ),
           ],
@@ -455,9 +494,17 @@ class _NetBalanceFooter extends StatelessWidget {
 }
 
 class _TxCard extends StatelessWidget {
-  const _TxCard({required this.payment});
+  const _TxCard({
+    required this.payment,
+    required this.isFirst,
+    required this.isLast,
+  });
 
   final PaymentRecord payment;
+
+  /// Bornes du fil vertical de la frise.
+  final bool isFirst;
+  final bool isLast;
 
   bool get _isResumable => payment.status == 'awaiting_admin';
 
@@ -475,72 +522,58 @@ class _TxCard extends StatelessWidget {
     final amount = NumberFormat('#,##0', 'fr_FR')
         .format(payment.amountLocal)
         .replaceAll(',', ' ');
-    // Card teintée selon le statut (maquette P6 : m-card-danger pour les
-    // sorties, m-card-success pour les gains). On garde un border vif si
-    // resumable pour signaler que la card est tappable.
-    final cardAccent = _isResumable ? ArenaColors.signalBlue : spec.iconColor;
-    final card = Container(
+    final card = ArenaSurface(
+      accent: spec.iconColor,
+      // Carte vive et tappable si le paiement peut être repris.
+      glow: _isResumable,
+      edgeWidth: _isResumable ? 2 : 1,
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: spec.iconColor.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: cardAccent.withValues(alpha: _isResumable ? 0.45 : 0.3),
-        ),
-      ),
+      onTap: _isResumable ? () => _resume(context) : null,
       child: Row(
         children: [
-          Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: spec.tint,
-              borderRadius: BorderRadius.circular(ArenaRadius.sm),
-            ),
-            child: Text(
-              spec.glyph,
-              style: ArenaText.h3.copyWith(color: spec.iconColor, fontSize: 14),
+          Expanded(
+            flex: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.paymentHistoryTxTitle, style: ArenaText.section),
+                const SizedBox(height: 2),
+                Text(
+                  '$methodLabel · $dateLabel',
+                  style: ArenaText.bodyMuted,
+                ),
+              ],
             ),
           ),
           const SizedBox(width: ArenaSpacing.sm),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.paymentHistoryTxTitle,
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Text('$methodLabel · $dateLabel', style: ArenaText.bodyMuted),
-              ],
+            flex: 2,
+            child: _AmountColumn(
+              amount: spec.isFail ? '— 0' : '- $amount',
+              currency: payment.currency,
+              color: spec.amountColor,
+              badge: ArenaBadge(label: spec.badge, variant: spec.badgeVariant),
             ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                spec.isFail ? '— 0' : '- $amount',
-                style: ArenaText.mono.copyWith(
-                  color: spec.amountColor,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 4),
-              ArenaBadge(label: spec.badge, variant: spec.badgeVariant),
-            ],
           ),
         ],
       ),
     );
 
-    if (!_isResumable) return card;
-
-    return InkWell(
-      onTap: () => _resume(context),
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: card,
+    // Frise : pastille de statut reliée aux voisines par un fil vertical.
+    return CustomPaint(
+      painter: _ThreadPainter(isFirst: isFirst, isLast: isLast),
+      child: Row(
+        children: [
+          ArenaIconTile(icon: spec.icon, color: spec.iconColor, size: 40),
+          const SizedBox(width: ArenaSpacing.md),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: card,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -563,9 +596,8 @@ class _TxCard extends StatelessWidget {
   }
 
   static ({
-    String glyph,
+    IconData icon,
     Color iconColor,
-    Color tint,
     Color amountColor,
     String badge,
     ArenaBadgeVariant badgeVariant,
@@ -574,9 +606,8 @@ class _TxCard extends StatelessWidget {
     switch (status) {
       case 'succeeded':
         return (
-          glyph: '↑',
-          iconColor: ArenaColors.brandMtnMomo,
-          tint: const Color(0x33FFA500), // brandMtnMomo @ 20% alpha
+          icon: Icons.check,
+          iconColor: ArenaColors.statusOk,
           amountColor: ArenaColors.neonRed,
           badge: l10n.paymentHistoryTxBadgePaid,
           badgeVariant: ArenaBadgeVariant.success,
@@ -586,9 +617,8 @@ class _TxCard extends StatelessWidget {
       case 'pending':
       case 'processing':
         return (
-          glyph: '⏱',
-          iconColor: ArenaColors.signalBlue,
-          tint: const Color(0x33007BFF),
+          icon: Icons.schedule,
+          iconColor: kMoneyGold,
           amountColor: ArenaColors.silver,
           badge: l10n.paymentHistoryTxBadgePending,
           badgeVariant: ArenaBadgeVariant.warn,
@@ -596,9 +626,8 @@ class _TxCard extends StatelessWidget {
         );
       case 'refund_pending':
         return (
-          glyph: '↩',
+          icon: Icons.undo,
           iconColor: ArenaColors.signalBlue,
-          tint: const Color(0x33007BFF),
           amountColor: ArenaColors.silver,
           badge: l10n.paymentHistoryTxBadgeRefund,
           badgeVariant: ArenaBadgeVariant.warn,
@@ -606,10 +635,9 @@ class _TxCard extends StatelessWidget {
         );
       case 'refunded':
         return (
-          glyph: '↩',
+          icon: Icons.undo,
           iconColor: ArenaColors.statusOk,
-          tint: const Color(0x3300C2A8),
-          amountColor: ArenaColors.silverDim,
+          amountColor: ArenaColors.silver,
           badge: l10n.paymentHistoryTxBadgeRefunded,
           badgeVariant: ArenaBadgeVariant.success,
           isFail: true,
@@ -618,14 +646,65 @@ class _TxCard extends StatelessWidget {
       case 'failed':
       default:
         return (
-          glyph: '✗',
+          icon: Icons.close,
           iconColor: ArenaColors.neonRed,
-          tint: const Color(0x33FF2D55),
-          amountColor: ArenaColors.silverDim,
+          amountColor: ArenaColors.silver,
           badge: l10n.paymentHistoryTxBadgeFailed,
           badgeVariant: ArenaBadgeVariant.danger,
           isFail: true,
         );
     }
   }
+}
+
+class _ThreadPainter extends CustomPainter {
+  const _ThreadPainter({required this.isFirst, required this.isLast});
+
+  final bool isFirst;
+  final bool isLast;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final mid = size.height / 2;
+    canvas.drawRect(
+      Rect.fromLTRB(19, isFirst ? mid : 0, 21, isLast ? mid : size.height),
+      Paint()..color = ArenaColors.borderHi,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ThreadPainter old) =>
+      old.isFirst != isFirst || old.isLast != isLast;
+}
+
+/// Montant en grand, devise et badge de statut, alignés à droite.
+class _AmountColumn extends StatelessWidget {
+  const _AmountColumn({
+    required this.amount,
+    required this.currency,
+    required this.color,
+    required this.badge,
+  });
+
+  final String amount;
+  final String currency;
+  final Color color;
+  final Widget badge;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              amount,
+              style: ArenaText.bigNumber.copyWith(color: color, fontSize: 30),
+            ),
+          ),
+          Text(currency, style: ArenaText.monoSmall),
+          const SizedBox(height: 4),
+          FittedBox(fit: BoxFit.scaleDown, child: badge),
+        ],
+      );
 }

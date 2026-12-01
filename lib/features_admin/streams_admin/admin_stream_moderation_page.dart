@@ -2,6 +2,8 @@ import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/services/agora_multi_streaming_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/match_stream.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/match_stream_repository.dart';
@@ -9,6 +11,7 @@ import 'package:arena/features_admin/streams_admin/admin_multi_stream_controller
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_badge.dart';
+import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,13 +74,16 @@ class AdminStreamModerationPage extends ConsumerWidget {
                     ),
                   )
                 else
-                  GridView.count(
+                  GridView(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    crossAxisCount: 2,
-                    childAspectRatio: 0.95,
-                    crossAxisSpacing: ArenaSpacing.xs,
-                    mainAxisSpacing: ArenaSpacing.xs,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      mainAxisExtent:
+                          140 + MediaQuery.textScalerOf(context).scale(80),
+                      crossAxisSpacing: ArenaSpacing.sm,
+                      mainAxisSpacing: ArenaSpacing.sm,
+                    ),
                     children: [
                       for (var i = 0; i < list.length; i++)
                         _StreamTile(
@@ -93,14 +99,11 @@ class AdminStreamModerationPage extends ConsumerWidget {
                     ],
                   ),
                 const SizedBox(height: ArenaSpacing.lg),
-                Container(
-                  padding: const EdgeInsets.all(ArenaSpacing.md),
-                  decoration: arenaWarningCardDecoration(),
-                  child: Text(
-                    '⚠ Couper un stream est journalisé dans admin_audit_log '
-                    'avec ton ID admin. Tap une tuile = focus audio.',
-                    style: ArenaText.body,
-                  ),
+                const ArenaNotice(
+                  color: ArenaColors.statusWarn,
+                  message:
+                      '⚠ Couper un stream est journalisé dans admin_audit_log '
+                      'avec ton ID admin. Tap une tuile = focus audio.',
                 ),
               ],
             ),
@@ -117,31 +120,54 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlowCardDecoration(),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  '${streams.length} stream${streams.length > 1 ? 's' : ''} actif${streams.length > 1 ? 's' : ''}',
-                  style: ArenaText.h3,
+    final plural = streams.length > 1 ? 's' : '';
+    return Row(
+      children: [
+        ArenaChromeText(
+          '${streams.length}',
+          style: ArenaText.display.copyWith(fontSize: 104),
+        ),
+        const SizedBox(width: ArenaSpacing.lg),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (streams.isNotEmpty)
+                const ArenaBadge(
+                  label: 'LIVE',
+                  variant: ArenaBadgeVariant.live,
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  'Sur ${AdminStreamModerationPage._capacity} max simultanés',
-                  style: ArenaText.bodyMuted,
-                ),
-              ],
-            ),
+              const SizedBox(height: ArenaSpacing.xs),
+              Text(
+                '${streams.length} stream$plural actif$plural',
+                style: ArenaText.section,
+              ),
+              Text(
+                'Sur ${AdminStreamModerationPage._capacity} max simultanés',
+                style: ArenaText.body,
+              ),
+              const SizedBox(height: ArenaSpacing.sm),
+              Row(
+                children: [
+                  for (var i = 0; i < AdminStreamModerationPage._capacity; i++)
+                    Expanded(
+                      child: Container(
+                        height: 6,
+                        margin: const EdgeInsets.only(right: 4),
+                        decoration: BoxDecoration(
+                          color: i < streams.length
+                              ? Theme.of(context).colorScheme.primary
+                              : ArenaColors.steel,
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
-          if (streams.isNotEmpty)
-            const ArenaBadge(label: 'LIVE', variant: ArenaBadgeVariant.live),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -162,14 +188,18 @@ class _StreamTile extends ConsumerWidget {
     final ts = tileState;
     final audioFocused = ts is MultiTileJoined && ts.audioFocused;
 
+    final accent =
+        audioFocused ? ArenaColors.signalBlue : ArenaColors.neonRed;
     return Container(
       decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
+        gradient: ArenaUltra.glass,
+        borderRadius: BorderRadius.circular(ArenaUltra.cardRadius),
+        boxShadow: audioFocused ? ArenaUltra.glow(accent) : ArenaUltra.relief,
+      ),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(ArenaUltra.cardRadius),
         border: Border.all(
-          color: audioFocused
-              ? ArenaColors.signalBlue
-              : ArenaColors.border,
+          color: accent.withValues(alpha: audioFocused ? 1 : 0.5),
           width: audioFocused ? 2 : 1,
         ),
       ),
@@ -177,66 +207,49 @@ class _StreamTile extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          GestureDetector(
-            onTap: () =>
-                context.push(AdminRoutes.streamWatchPath(stream.matchId)),
-            onLongPress: () => ref
-                .read(agoraMultiStreamingServiceProvider)
-                .focusAudio(stream.matchId),
-            child: SizedBox(
-              height: 110,
+          Expanded(
+            child: GestureDetector(
+              onTap: () =>
+                  context.push(AdminRoutes.streamWatchPath(stream.matchId)),
+              onLongPress: () => ref
+                  .read(agoraMultiStreamingServiceProvider)
+                  .focusAudio(stream.matchId),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
                   _TileMedia(state: ts, gradient: gradient),
                   const Positioned(
-                    top: 4,
-                    left: 4,
+                    top: ArenaSpacing.sm,
+                    left: ArenaSpacing.sm,
                     child: ArenaBadge(
                       label: 'LIVE',
                       variant: ArenaBadgeVariant.live,
                     ),
                   ),
                   Positioned(
-                    top: 4,
-                    right: 4,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: ArenaColors.blackPure.withValues(alpha: 0.6),
-                        shape: BoxShape.circle,
-                      ),
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: Icon(
-                          audioFocused ? Icons.volume_up : Icons.volume_off,
-                          size: 14,
-                          color: audioFocused
-                              ? ArenaColors.signalBlue
-                              : ArenaColors.silver,
-                        ),
-                      ),
+                    top: ArenaSpacing.sm,
+                    right: ArenaSpacing.sm,
+                    child: ArenaIconTile(
+                      icon: audioFocused ? Icons.volume_up : Icons.volume_off,
+                      color: audioFocused ? accent : ArenaColors.bone,
+                      size: 32,
                     ),
                   ),
                   Positioned(
-                    bottom: 4,
-                    left: 4,
+                    bottom: ArenaSpacing.xs,
+                    left: ArenaSpacing.xs,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 4,
+                        horizontal: ArenaSpacing.sm,
                         vertical: 2,
                       ),
                       decoration: BoxDecoration(
-                        color: ArenaColors.blackPure.withValues(alpha: 0.6),
-                        borderRadius: BorderRadius.circular(2),
+                        color: ArenaColors.blackPure.withValues(alpha: 0.7),
+                        borderRadius: BorderRadius.circular(ArenaRadius.sm),
                       ),
                       child: Text(
                         'M-${stream.matchId.substring(0, 6)}',
-                        style: ArenaText.body.copyWith(
-                          color: ArenaColors.bone,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: ArenaText.mono,
                       ),
                     ),
                   ),
@@ -245,19 +258,24 @@ class _StreamTile extends ConsumerWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(ArenaSpacing.sm),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(
-                  'Streamer ${stream.playerId.substring(0, 6)}',
-                  style: ArenaText.body.copyWith(fontSize: 9),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Streamer ${stream.playerId.substring(0, 6)}',
+                    style: ArenaText.h3,
+                  ),
                 ),
-                const SizedBox(height: 4),
-                _MiniButton(
+                const SizedBox(height: ArenaSpacing.sm),
+                ArenaButton(
                   label: '🔇 COUPER',
-                  danger: true,
-                  onTap: () => _cut(context, ref),
+                  variant: ArenaButtonVariant.danger,
+                  fullWidth: true,
+                  onPressed: () => _cut(context, ref),
                 ),
               ],
             ),
@@ -273,12 +291,10 @@ class _StreamTile extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Couper ce stream ?', style: ArenaText.h3),
-        content: Text(
+        title: const Text('Couper ce stream ?'),
+        content: const Text(
           'Le stream sera retiré de la liste publique et les viewers '
           'seront déconnectés.',
-          style: ArenaText.bodyMuted,
         ),
         actions: [
           TextButton(
@@ -345,6 +361,7 @@ class _TileMedia extends ConsumerWidget {
       fit: StackFit.expand,
       children: [
         DecoratedBox(decoration: BoxDecoration(gradient: gradient)),
+        const ArenaVisual(asset: ArenaVisuals.live, veil: ArenaVeil.bottom),
         Center(
           child: switch (s) {
             MultiTileFailed() => Icon(
@@ -372,71 +389,62 @@ class _EmptySlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: ArenaColors.silverDim,
-          width: 1.5,
-        ),
-      ),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '+',
-              style: ArenaText.bigNumber.copyWith(
-                color: ArenaColors.silverDim,
-                fontSize: 24,
+    return CustomPaint(
+      painter: const _DashedPainter(),
+      child: Padding(
+        padding: const EdgeInsets.all(ArenaSpacing.md),
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '+',
+                style: ArenaText.bigNumber.copyWith(color: ArenaColors.silver),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text('Slot libre', style: ArenaText.bodyMuted),
-            const SizedBox(height: 2),
-            Text(
-              '$used/$total utilisés',
-              style: ArenaText.small,
-            ),
-          ],
+              const SizedBox(height: 4),
+              Text(
+                'Slot libre',
+                style: ArenaText.section,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                '$used/$total utilisés',
+                style: ArenaText.body,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _MiniButton extends StatelessWidget {
-  const _MiniButton({
-    required this.label,
-    required this.onTap,
-    this.danger = false,
-  });
-
-  final String label;
-  final VoidCallback onTap;
-  final bool danger;
+/// Contour en pointillés d'un emplacement libre.
+class _DashedPainter extends CustomPainter {
+  const _DashedPainter();
 
   @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.sm),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        decoration: BoxDecoration(
-          color: danger ? ArenaColors.neonRed : ArenaColors.carbon2,
-          borderRadius: BorderRadius.circular(ArenaRadius.sm),
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          (Offset.zero & size).deflate(1),
+          const Radius.circular(ArenaUltra.cardRadius),
         ),
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: ArenaText.badge.copyWith(
-            color: ArenaColors.bone,
-            fontSize: 9,
-          ),
-        ),
-      ),
-    );
+      );
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..color = ArenaColors.silverDim;
+    for (final m in path.computeMetrics()) {
+      for (var d = 0.0; d < m.length; d += 12) {
+        canvas.drawPath(m.extractPath(d, d + 7), paint);
+      }
+    }
   }
+
+  @override
+  bool shouldRepaint(_DashedPainter old) => false;
 }

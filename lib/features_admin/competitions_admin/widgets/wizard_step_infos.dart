@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/competition_form_widgets.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
@@ -64,7 +66,7 @@ class WizardStepInfos extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Nom de la compétition', style: ArenaText.inputLabel),
+        Text('Nom de la compétition', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         ArenaTextField(
           controller: nameCtrl,
@@ -72,7 +74,7 @@ class WizardStepInfos extends StatelessWidget {
           onChanged: (_) => onChanged(),
         ),
         const SizedBox(height: ArenaSpacing.md),
-        Text('Jeu', style: ArenaText.inputLabel),
+        Text('Jeu', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         _lockable(
           GamePicker(
@@ -81,7 +83,7 @@ class WizardStepInfos extends StatelessWidget {
           ),
         ),
         const SizedBox(height: ArenaSpacing.md),
-        Text('Description (optionnel)', style: ArenaText.inputLabel),
+        Text('Description (optionnel)', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         ArenaTextField(
           controller: descCtrl,
@@ -96,7 +98,7 @@ class WizardStepInfos extends StatelessWidget {
             Expanded(
               child: ArenaButton(
                 label: 'MODÈLE STANDARD',
-                variant: ArenaButtonVariant.ghost,
+                variant: ArenaButtonVariant.secondary,
                 icon: Icons.auto_awesome,
                 fullWidth: true,
                 onPressed: onInsertStandard,
@@ -135,39 +137,48 @@ class WizardStepInfos extends StatelessWidget {
                 : 'Insère le pitch standard de ${game.label} (modifiable), '
                     'ou enregistre le texte actuel comme modèle nommé pour le '
                     'réutiliser à chaque fois.',
-            style: ArenaText.small,
+            style: ArenaTypography.bodySmall,
           ),
         ),
         const SizedBox(height: ArenaSpacing.md),
-        Text('Date de début', style: ArenaText.inputLabel),
+        Text('Date de début', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
-        InkWell(
+        ArenaSurface(
+          padding: const EdgeInsets.all(ArenaSpacing.md),
           onTap: onPickStartDate,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ArenaSpacing.md,
-              vertical: 12,
-            ),
-            decoration: arenaGlassDecoration(),
-            child: Text(
-              startDate == null
-                  ? 'Choisir une date'
-                  : DateFormat('EEEE dd/MM/yyyy HH:mm', 'fr_FR')
-                      .format(startDate!),
-              style: ArenaText.body,
-            ),
+          child: Row(
+            children: [
+              const ArenaIconTile(
+                icon: Icons.event_outlined,
+                color: ArenaColors.neonRed,
+              ),
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: Text(
+                  startDate == null
+                      ? 'Choisir une date'
+                      : DateFormat('EEEE dd/MM/yyyy HH:mm', 'fr_FR')
+                          .format(startDate!),
+                  style: ArenaTypography.bodyMedium,
+                ),
+              ),
+              const Icon(Icons.chevron_right, color: ArenaColors.silver),
+            ],
           ),
         ),
         const SizedBox(height: ArenaSpacing.lg),
-        Text('Liens stores du jeu (optionnel)', style: ArenaText.h3),
+        const ArenaSectionTitle(
+          'Liens stores du jeu (optionnel)',
+          color: ArenaColors.neonRed,
+        ),
         const SizedBox(height: ArenaSpacing.xs),
         Text(
           "Le joueur verra 2 boutons sur la page d'inscription pour "
           'télécharger le jeu. Laisse vide pour ne pas afficher.',
-          style: ArenaText.small,
+          style: ArenaTypography.bodySmall,
         ),
         const SizedBox(height: ArenaSpacing.sm),
-        Text('Play Store (Android)', style: ArenaText.inputLabel),
+        Text('Play Store (Android)', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         ArenaTextField(
           controller: androidStoreUrlCtrl,
@@ -176,7 +187,7 @@ class WizardStepInfos extends StatelessWidget {
           onChanged: (_) => onChanged(),
         ),
         const SizedBox(height: ArenaSpacing.sm),
-        Text('App Store (iOS)', style: ArenaText.inputLabel),
+        Text('App Store (iOS)', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         ArenaTextField(
           controller: iosStoreUrlCtrl,

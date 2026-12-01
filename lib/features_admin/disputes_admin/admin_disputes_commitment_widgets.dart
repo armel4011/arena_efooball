@@ -89,27 +89,22 @@ class _ProofCommitmentTileState extends ConsumerState<_ProofCommitmentTile> {
       awayId: widget.awayId,
     );
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
+      accent: color,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(icon, color: color, size: 18),
-              const SizedBox(width: ArenaSpacing.sm),
+              ArenaIconTile(icon: icon, color: color, size: 42),
+              const SizedBox(width: ArenaSpacing.md),
               Expanded(
-                child: Text(
-                  who,
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              Text(
-                status.label,
-                style: ArenaText.small.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w700,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(who, style: ArenaText.section),
+                    Text(status.label, style: ArenaText.h3),
+                  ],
                 ),
               ),
             ],
@@ -254,34 +249,37 @@ class _VerdictButtonsState extends ConsumerState<_VerdictButtons> {
               ),
               const SizedBox(width: ArenaSpacing.xs),
               Expanded(
-                child: Text(superAdminOnlyHint, style: ArenaText.small),
+                child: Text(superAdminOnlyHint, style: ArenaText.body),
               ),
             ],
           ),
-          const SizedBox(height: ArenaSpacing.xs),
+          const SizedBox(height: ArenaSpacing.sm),
         ],
         ArenaButton(
+          size: ArenaButtonSize.large,
           label: '🏳️ J1 GAGNE 3-0 (tapis vert)',
           fullWidth: true,
           onPressed: verdictLocked || match.player1Id == null
               ? null
               : () => _commit(context, ref, winnerId: match.player1Id),
         ),
-        const SizedBox(height: ArenaSpacing.xs),
+        const SizedBox(height: ArenaSpacing.md),
         ArenaButton(
+          size: ArenaButtonSize.large,
           label: '🏳️ J2 GAGNE 3-0 (tapis vert)',
           fullWidth: true,
           onPressed: verdictLocked || match.player2Id == null
               ? null
               : () => _commit(context, ref, winnerId: match.player2Id),
         ),
-        const SizedBox(height: ArenaSpacing.xs),
+        const SizedBox(height: ArenaSpacing.md),
         // 3e issue : quand les preuves ne départagent PAS, le tapis vert punit
         // peut-être un innocent et l'annulation efface un match qui a eu lieu.
         // On remet les deux joueurs sur le terrain, sans coupable.
         // Sans litige ouvert, pas de rejeu : le serveur refuse, l'UI doit le
         // refléter plutôt que de laisser tenter.
         ArenaButton(
+          size: ArenaButtonSize.large,
           label: '🔄 FAIRE REJOUER',
           variant: ArenaButtonVariant.secondary,
           fullWidth: true,
@@ -289,8 +287,9 @@ class _VerdictButtonsState extends ConsumerState<_VerdictButtons> {
               ? null
               : () => _replay(context, ref),
         ),
-        const SizedBox(height: ArenaSpacing.xs),
+        const SizedBox(height: ArenaSpacing.md),
         ArenaButton(
+          size: ArenaButtonSize.large,
           label: '🚫 ANNULER MATCH',
           variant: ArenaButtonVariant.danger,
           fullWidth: true,
@@ -470,7 +469,7 @@ class _GuiltySelector extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(disputeGuiltyLabel, style: ArenaText.small),
+        Text(disputeGuiltyLabel, style: ArenaText.h3),
         const SizedBox(height: ArenaSpacing.xs),
         Wrap(
           spacing: ArenaSpacing.xs,
@@ -497,7 +496,7 @@ class _GuiltySelector extends StatelessWidget {
         const SizedBox(height: ArenaSpacing.xs),
         Text(
           disputeGuiltyHint,
-          style: ArenaText.small.copyWith(color: ArenaColors.silver),
+          style: ArenaText.body,
         ),
       ],
     );

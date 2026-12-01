@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
 
 /// Bandeau d'erreur d'authentification — sobre et discret.
@@ -14,33 +15,27 @@ class AuthErrorBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: ArenaSpacing.md,
-        vertical: ArenaSpacing.sm + 2,
-      ),
-      decoration: BoxDecoration(
-        color: ArenaColors.surfaceLight,
-        borderRadius: ArenaRadius.button,
-        border: Border.all(color: ArenaColors.borderHi),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.error_outline,
-            size: 18,
-            color: ArenaColors.statusWarn,
-          ),
-          const SizedBox(width: ArenaSpacing.sm),
-          Expanded(
-            child: Text(
-              message,
-              style: ArenaText.small.copyWith(color: ArenaColors.textMuted),
+      child: ArenaSurface(
+        accent: ArenaColors.statusWarn,
+        radius: ArenaRadius.lg,
+        padding: const EdgeInsets.symmetric(
+          horizontal: ArenaSpacing.md,
+          vertical: ArenaSpacing.sm + 2,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(
+              Icons.error_outline,
+              size: 18,
+              color: ArenaColors.statusWarn,
             ),
-          ),
-        ],
+            const SizedBox(width: ArenaSpacing.sm),
+            Expanded(child: Text(message, style: ArenaText.body)),
+          ],
+        ),
       ),
     );
   }

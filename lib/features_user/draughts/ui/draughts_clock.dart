@@ -3,6 +3,7 @@
 // =============================================================================
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/features_user/draughts/ui/draughts_board_theme.dart';
 import 'package:flutter/material.dart';
 
@@ -36,24 +37,16 @@ class DraughtsPlayerBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent =
         isWhite ? DraughtsBoardTheme.whiteTop : DraughtsBoardTheme.darkTop;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon.withValues(alpha: active ? 0.95 : 0.55),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: active
-              ? DraughtsBoardTheme.selection.withValues(alpha: 0.8)
-              : ArenaColors.borderHi,
-          width: active ? 1.6 : 1,
-        ),
-      ),
+    return ArenaSurface(
+      accent: active ? DraughtsBoardTheme.selection : null,
+      glow: active,
+      edgeWidth: active ? 1.6 : 1,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       child: Row(
         children: [
           Container(
-            width: 26,
-            height: 26,
+            width: 34,
+            height: 34,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(
@@ -79,28 +72,18 @@ class DraughtsPlayerBar extends StatelessWidget {
               name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: ArenaText.body.copyWith(
+              style: ArenaText.section.copyWith(
                 color: active ? ArenaColors.bone : ArenaColors.silver,
               ),
             ),
           ),
           const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: ArenaColors.void_.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: low
-                    ? ArenaColors.neonRed.withValues(alpha: 0.8)
-                    : ArenaColors.borderHi,
-              ),
-            ),
-            child: Text(
-              formatClock(clockMs),
-              style: ArenaText.mono.copyWith(
-                color: low ? ArenaColors.neonRed : ArenaColors.bone,
-              ),
+          Text(
+            formatClock(clockMs),
+            style: ArenaText.display.copyWith(
+              fontSize: 40,
+              height: 1.1,
+              color: low ? ArenaColors.neonRed : ArenaColors.bone,
             ),
           ),
         ],

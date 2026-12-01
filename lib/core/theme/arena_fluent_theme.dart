@@ -18,7 +18,7 @@ abstract final class ArenaFluentTheme {
     'dark': ArenaColors.neonRedDark,
     'normal': ArenaColors.neonRed,
     'light': Color(0xFFFF5C7A),
-    'lighter': Color(0xFFFF8CA1),
+    'lighter': ArenaColors.neonRed,
     'lightest': Color(0xFFFFBCC8),
   });
 
@@ -35,8 +35,31 @@ abstract final class ArenaFluentTheme {
     );
 
     return base.copyWith(
+      dialogTheme: ContentDialogThemeData(
+        decoration: BoxDecoration(
+          color: ArenaColors.carbon,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: ArenaColors.borderHi),
+        ),
+        actionsDecoration: const BoxDecoration(
+          color: ArenaColors.carbon,
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+        ),
+      ),
       buttonTheme: ButtonThemeData(
         filledButtonStyle: ButtonStyle(
+          // Sans couleur explicite, le mode sombre prend la nuance claire
+          // (rose) de l'accent.
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.isDisabled
+                ? ArenaColors.carbon2
+                : s.isPressed
+                    ? ArenaColors.neonRedDark
+                    : ArenaColors.neonRed,
+          ),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.isDisabled ? ArenaColors.silverDim : ArenaColors.bone,
+          ),
           padding: const WidgetStatePropertyAll(
             EdgeInsets.symmetric(horizontal: 18, vertical: 9),
           ),

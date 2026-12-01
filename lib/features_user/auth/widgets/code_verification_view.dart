@@ -1,6 +1,7 @@
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_code_input.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/auth/widgets/auth_error_banner.dart';
 import 'package:flutter/material.dart';
 
@@ -51,39 +52,22 @@ class CodeVerificationView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: ArenaSpacing.md),
-          // Badge d'en-tête.
-          Center(
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: ArenaColors.surfaceLight,
-                shape: BoxShape.circle,
-                border: Border.all(color: ArenaColors.borderHi),
-              ),
-              child: Icon(icon, size: 32, color: ArenaColors.primary),
-            ),
-          ),
+          UltraPulse(icon: icon),
           const SizedBox(height: ArenaSpacing.lg),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: ArenaTypography.displayMedium,
-          ),
+          UltraTitle(title, textAlign: TextAlign.center),
           const SizedBox(height: ArenaSpacing.sm),
           Text(
             subtitle,
             textAlign: TextAlign.center,
             style: ArenaTypography.bodyMedium.copyWith(
-              color: ArenaColors.textMuted,
+              color: ArenaColors.pearl,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             email,
             textAlign: TextAlign.center,
-            style: ArenaTypography.labelLarge.copyWith(
+            style: ArenaTypography.titleMedium.copyWith(
               color: ArenaColors.primary,
             ),
           ),
@@ -112,6 +96,7 @@ class CodeVerificationView extends StatelessWidget {
           const SizedBox(height: ArenaSpacing.md),
           Center(
             child: TextButton(
+              style: TextButton.styleFrom(minimumSize: const Size(44, 44)),
               onPressed: isLoading || resending ? null : onResend,
               child: Text(resending ? resendingLabel : resendLabel),
             ),

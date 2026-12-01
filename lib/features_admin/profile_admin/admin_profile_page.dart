@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/models/user_role.dart';
@@ -214,11 +216,12 @@ class _ProfileForm extends StatelessWidget {
           const SizedBox(height: ArenaSpacing.lg),
 
           // ─── Informations ───────────────────────────────────────
-          Text('INFORMATIONS', style: ArenaText.inputLabel),
+          const ArenaSectionTitle('INFORMATIONS'),
           const SizedBox(height: ArenaSpacing.sm),
           ArenaTextField(
             controller: usernameCtrl,
             label: 'Username',
+            prefixIcon: Icons.person_outline,
             enabled: !saving,
             validator: (v) {
               final value = (v ?? '').trim();
@@ -232,8 +235,8 @@ class _ProfileForm extends StatelessWidget {
           ),
           const SizedBox(height: ArenaSpacing.md),
 
-          Text('AVATAR', style: ArenaText.small),
-          const SizedBox(height: ArenaSpacing.xs),
+          Text('AVATAR', style: ArenaText.h3),
+          const SizedBox(height: ArenaSpacing.sm),
           _AvatarPalette(
             selected: avatarColor,
             onChanged: onAvatarChanged,
@@ -241,8 +244,8 @@ class _ProfileForm extends StatelessWidget {
           ),
           const SizedBox(height: ArenaSpacing.md),
 
-          Text('PAYS', style: ArenaText.small),
-          const SizedBox(height: ArenaSpacing.xs),
+          Text('PAYS', style: ArenaText.h3),
+          const SizedBox(height: ArenaSpacing.sm),
           _CountryDropdown(
             value: countryCode,
             enabled: !saving,
@@ -250,16 +253,16 @@ class _ProfileForm extends StatelessWidget {
           ),
           const SizedBox(height: ArenaSpacing.md),
 
-          Text('WHATSAPP', style: ArenaText.small),
-          const SizedBox(height: ArenaSpacing.xs),
+          Text('WHATSAPP', style: ArenaText.h3),
+          const SizedBox(height: ArenaSpacing.sm),
           Row(
             children: [
-              Container(
+              ArenaSurface(
+                radius: ArenaRadius.lg,
                 padding: const EdgeInsets.symmetric(
                   horizontal: ArenaSpacing.md,
                   vertical: 14,
                 ),
-                decoration: arenaGlassDecoration(),
                 child: Text(dialCode, style: ArenaText.mono),
               ),
               const SizedBox(width: ArenaSpacing.sm),
@@ -279,7 +282,7 @@ class _ProfileForm extends StatelessWidget {
             whatsappCtrl.text.isEmpty
                 ? "Optionnel — laisse vide si tu n'utilises pas WhatsApp."
                 : 'Sera enregistré : $fullPhone',
-            style: ArenaText.small.copyWith(
+            style: ArenaText.body.copyWith(
               color: !isWhatsappValid && whatsappCtrl.text.isNotEmpty
                   ? ArenaColors.neonRed
                   : ArenaColors.silver,
@@ -298,6 +301,7 @@ class _ProfileForm extends StatelessWidget {
           ArenaButton(
             label: 'SAUVEGARDER',
             icon: Icons.check_circle_outline,
+            size: ArenaButtonSize.large,
             fullWidth: true,
             isLoading: saving,
             onPressed: onSave,
@@ -306,24 +310,38 @@ class _ProfileForm extends StatelessWidget {
           const SizedBox(height: ArenaSpacing.xl),
 
           // ─── Read-only block ────────────────────────────────────
-          Text('COMPTE', style: ArenaText.inputLabel),
+          const ArenaSectionTitle('COMPTE'),
           const SizedBox(height: ArenaSpacing.sm),
-          _ReadOnlyRow(label: 'Email', value: profile.email ?? '—'),
-          _ReadOnlyRow(
-            label: 'Rôle',
-            value:
-                profile.role == UserRole.superAdmin ? 'Super-admin' : 'Admin',
-          ),
-          _ReadOnlyRow(
-            label: '2FA (TOTP)',
-            value: profile.totpEnabled ? 'Activé' : 'Désactivé',
+          ArenaRowGroup(
+            children: [
+              ArenaFactRow(
+                label: 'Email',
+                value: profile.email ?? '—',
+                mono: false,
+              ),
+              ArenaFactRow(
+                label: 'Rôle',
+                value: profile.role == UserRole.superAdmin
+                    ? 'Super-admin'
+                    : 'Admin',
+                mono: false,
+              ),
+              ArenaFactRow(
+                label: '2FA (TOTP)',
+                value: profile.totpEnabled ? 'Activé' : 'Désactivé',
+                valueColor: profile.totpEnabled
+                    ? ArenaColors.statusOk
+                    : ArenaColors.statusWarn,
+                mono: false,
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(
             "L'email et le rôle se modifient via le dashboard Supabase. "
             'Le TOTP se reconfigure en passant `totp_enabled` à false côté DB '
             "puis en rouvrant l'app (router → /totp/setup).",
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaText.body,
           ),
         ],
       ),
@@ -342,38 +360,45 @@ class _Header extends StatelessWidget {
     final initials = profile.username.isNotEmpty
         ? profile.username.substring(0, 1).toUpperCase()
         : '?';
-    return Row(
-      children: [
-        ArenaAvatar(
-          initials: initials,
-          color: _previewColorFor(avatarColor),
-          size: ArenaAvatarSize.xl,
-        ),
-        const SizedBox(width: ArenaSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final isSuper = profile.role == UserRole.superAdmin;
+    return ArenaSurface(
+      accent: Theme.of(context).colorScheme.primary,
+      image: ArenaVisuals.shield,
+      edgeWidth: 2,
+      glow: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Text(
-                profile.username,
-                style: ArenaText.h2,
-                overflow: TextOverflow.ellipsis,
+              ArenaAvatar(
+                initials: initials,
+                color: _previewColorFor(avatarColor),
+                size: ArenaAvatarSize.xl,
               ),
-              const SizedBox(height: 2),
-              Text(profile.email ?? '—', style: ArenaText.bodyMuted),
-              const SizedBox(height: 6),
-              ArenaBadge(
-                label: profile.role == UserRole.superAdmin
-                    ? 'SUPER-ADMIN'
-                    : 'ADMIN',
-                variant: profile.role == UserRole.superAdmin
-                    ? ArenaBadgeVariant.danger
-                    : ArenaBadgeVariant.info,
+              const SizedBox(width: ArenaSpacing.md),
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: ArenaBadge(
+                    label: isSuper ? 'SUPER-ADMIN' : 'ADMIN',
+                    variant: isSuper
+                        ? ArenaBadgeVariant.live
+                        : ArenaBadgeVariant.info,
+                  ),
+                ),
               ),
             ],
           ),
-        ),
-      ],
+          const SizedBox(height: ArenaSpacing.md),
+          ArenaChromeText(
+            profile.username,
+            style: ArenaText.display.copyWith(fontSize: 48),
+            fit: true,
+          ),
+          Text(profile.email ?? '—', style: ArenaText.body),
+        ],
+      ),
     );
   }
 
@@ -413,17 +438,20 @@ class _AvatarPalette extends StatelessWidget {
           GestureDetector(
             onTap: enabled ? () => onChanged(hex) : null,
             child: Container(
-              width: 36,
-              height: 36,
+              width: 46,
+              height: 46,
               decoration: BoxDecoration(
-                color: AvatarPalette.colorFromHex(hex),
+                gradient: ArenaUltra.button(AvatarPalette.colorFromHex(hex)),
                 shape: BoxShape.circle,
                 border: Border.all(
                   color:
                       selected == hex ? ArenaColors.bone : ArenaColors.border,
-                  width: selected == hex ? 2.5 : 1,
+                  width: selected == hex ? 3 : 1,
                 ),
               ),
+              child: selected == hex
+                  ? const Icon(Icons.check, color: ArenaColors.bone)
+                  : null,
             ),
           ),
       ],
@@ -444,15 +472,18 @@ class _CountryDropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
+      radius: ArenaRadius.lg,
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.md,
+        vertical: ArenaSpacing.xs,
+      ),
       child: DropdownButton<String>(
         value: value,
         isExpanded: true,
         underline: const SizedBox.shrink(),
         dropdownColor: ArenaColors.carbon,
-        style: ArenaText.body,
+        style: ArenaText.h3,
         onChanged: enabled
             ? (code) {
                 if (code != null) onChanged(code);
@@ -464,33 +495,6 @@ class _CountryDropdown extends StatelessWidget {
               value: c.code,
               child: Text('${c.flag}  ${c.name}  (${c.dialCode})'),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReadOnlyRow extends StatelessWidget {
-  const _ReadOnlyRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: ArenaText.bodyMuted)),
-          Flexible(
-            child: Text(
-              value,
-              style: ArenaText.body,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.end,
-            ),
-          ),
         ],
       ),
     );

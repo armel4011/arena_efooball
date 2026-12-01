@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/data/repositories/payment_repository.dart';
 import 'package:arena/data/repositories/tutorial_video_repository.dart';
@@ -11,6 +13,7 @@ import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_shared/widgets/arena_youtube_player.dart';
 import 'package:arena/features_user/payments/payment_method.dart';
+import 'package:arena/features_user/payments/payment_ultra_widgets.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -101,6 +104,9 @@ class _MobileMoneyDetailsPageState
     final l10n = AppLocalizations.of(context);
     final operator = widget.operator;
     final hasCode = _transferCode.trim().isNotEmpty;
+    // Numérotation réservée au parcours simple : le parcours transfrontalier
+    // a déjà ses propres étapes 1 à 4.
+    int? step(int n) => hasCode && !_needsRecipientNumber ? n : null;
     // Disabled, read-only field — nom du pays de l'opérateur.
     _countryCtrl.text = _countryDisplay;
     // Tuto vidéo de paiement IN-APP, propre au pays ET à l'opérateur : l'admin
@@ -123,7 +129,13 @@ class _MobileMoneyDetailsPageState
           child: ListView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             children: [
-              _Hero(operator: operator, amountXaf: widget.amountXaf)
+              PaymentAmountHero(
+                label: '${l10n.mobileMoneyHeroPayment}${operator.label}',
+                amount: _formatXaf(widget.amountXaf),
+                unit: 'XAF',
+                caption:
+                    '${l10n.mobileMoneyHeroForAmount}${widget.competitionName}',
+              )
                   .animate()
                   .fadeIn(duration: ArenaDurations.medium),
               const SizedBox(height: ArenaSpacing.lg),
@@ -142,6 +154,7 @@ class _MobileMoneyDetailsPageState
                 const SizedBox(height: ArenaSpacing.md),
               ] else
                 _MerchantCodeCard(
+                  step: step(1),
                   operator: operator,
                   code: _transferCode,
                   onCopy: () => _copyCode(context),
@@ -155,38 +168,24 @@ class _MobileMoneyDetailsPageState
                 _CrossBorderStepsCard(hasNumber: _paymentNumber.isNotEmpty),
               ],
               const SizedBox(height: ArenaSpacing.lg),
-              Text(
-                l10n.mobileMoneyCountryLabel,
-                style: ArenaText.monoSmall.copyWith(
-                  color: ArenaColors.silver,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w700,
-                ),
+              PaymentStepTitle(
+                '${l10n.mobileMoneyNumberLabel}${operator.label.toUpperCase()}',
+                step: step(2),
               ),
+              const SizedBox(height: ArenaSpacing.xs),
+              Text(l10n.mobileMoneyNumberHelp, style: ArenaText.bodyMuted),
+              const SizedBox(height: ArenaSpacing.md),
+              Text(l10n.mobileMoneyCountryLabel, style: ArenaText.inputLabel),
               const SizedBox(height: ArenaSpacing.xs),
               ArenaTextField(
                 controller: _countryCtrl,
                 enabled: false,
               ),
               const SizedBox(height: ArenaSpacing.md),
-              Text(
-                '${l10n.mobileMoneyNumberLabel}${operator.label.toUpperCase()}',
-                style: ArenaText.monoSmall.copyWith(
-                  color: ArenaColors.silver,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: ArenaSpacing.xs),
-              Text(
-                l10n.mobileMoneyNumberHelp,
-                style: ArenaText.small,
-              ),
-              const SizedBox(height: ArenaSpacing.xs),
               Row(
                 children: [
                   _DialBox(label: _dialCode),
-                  const SizedBox(width: ArenaSpacing.xs),
+                  const SizedBox(width: ArenaSpacing.sm),
                   Expanded(
                     child: ArenaTextField(
                       controller: _phoneCtrl,
@@ -217,7 +216,7 @@ class _MobileMoneyDetailsPageState
                 _PaymentTutorialCard(player: tutorialPlayer),
               ],
               const SizedBox(height: ArenaSpacing.lg),
-              const _Disclaimer().animate(delay: 100.ms).fadeIn(
+              _Disclaimer(step: step(3)).animate(delay: 100.ms).fadeIn(
                     duration: ArenaDurations.medium,
                   ),
               const SizedBox(height: ArenaSpacing.xl),
@@ -346,118 +345,97 @@ String _maskPhone(String raw, String dialCode) {
   return '$dialCode ••• •• •• $tail';
 }
 
-class _Hero extends StatelessWidget {
-  const _Hero({required this.operator, required this.amountXaf});
-
-  final PaymentOperator operator;
-  final int amountXaf;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Column(
-        children: [
-          PaymentOperatorLogo(operator: operator, size: 70),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            '${l10n.mobileMoneyHeroPayment}${operator.label}',
-            style: ArenaText.h3,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${l10n.mobileMoneyHeroForAmount}${_formatXaf(amountXaf)} XAF',
-            style: ArenaText.bodyMuted,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _MerchantCodeCard extends StatelessWidget {
   const _MerchantCodeCard({
     required this.operator,
     required this.code,
     required this.onCopy,
     required this.onDial,
+    this.step,
   });
 
   final PaymentOperator operator;
   final String code;
   final VoidCallback onCopy;
   final VoidCallback onDial;
+  final int? step;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: operator.brandColor.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: operator.brandColor.withValues(alpha: 0.35),
-          width: 1.2,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: PaymentStepTitle(
+                l10n.mobileMoneyMerchantCodeTitle,
+                step: step,
+              ),
+            ),
+            const SizedBox(width: ArenaSpacing.sm),
+            PaymentOperatorLogo(operator: operator, size: 44),
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text('📱', style: ArenaText.h3),
-              const SizedBox(width: 6),
-              Text(l10n.mobileMoneyMerchantCodeTitle, style: ArenaText.h3),
-            ],
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: ArenaSpacing.md,
-              vertical: ArenaSpacing.md,
-            ),
-            decoration: arenaGlassDecoration(),
-            child: SelectableText(
-              code,
-              textAlign: TextAlign.center,
-              style: ArenaText.mono.copyWith(
-                fontSize: 22,
-                color: operator.brandColor,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.5,
+        const SizedBox(height: ArenaSpacing.sm),
+        _CodeSurface(text: code, accent: operator.brandColor),
+        const SizedBox(height: ArenaSpacing.md),
+        Row(
+          children: [
+            Expanded(
+              child: ArenaButton(
+                label: l10n.mobileMoneyCopyButton,
+                variant: ArenaButtonVariant.secondary,
+                onPressed: onCopy,
               ),
             ),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Row(
-            children: [
-              Expanded(
-                child: ArenaButton(
-                  label: l10n.mobileMoneyCopyButton,
-                  variant: ArenaButtonVariant.secondary,
-                  onPressed: onCopy,
-                ),
+            const SizedBox(width: ArenaSpacing.sm),
+            Expanded(
+              child: ArenaButton(
+                label: l10n.mobileMoneyExecuteButton,
+                onPressed: onDial,
               ),
-              const SizedBox(width: ArenaSpacing.sm),
-              Expanded(
-                child: ArenaButton(
-                  label: l10n.mobileMoneyExecuteButton,
-                  onPressed: onDial,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.mobileMoneyDialHelp(operator.label),
-            style: ArenaText.small,
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+        const SizedBox(height: ArenaSpacing.sm),
+        Text(
+          l10n.mobileMoneyDialHelp(operator.label),
+          style: ArenaText.bodyMuted,
+        ),
+      ],
     );
   }
+}
+
+/// Code ou numéro à recopier, en très grand et sélectionnable.
+class _CodeSurface extends StatelessWidget {
+  const _CodeSurface({required this.text, required this.accent});
+
+  final String text;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) => ArenaSurface(
+        accent: accent,
+        edgeWidth: 1.5,
+        padding: const EdgeInsets.symmetric(
+          horizontal: ArenaSpacing.md,
+          vertical: ArenaSpacing.xl,
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          child: SelectableText(
+            text,
+            textAlign: TextAlign.center,
+            style: ArenaText.monoLg.copyWith(
+              fontSize: text.length <= 14 ? 28 : 22,
+              letterSpacing: 1,
+            ),
+          ),
+        ),
+      );
 }
 
 class _MissingCodeBanner extends StatelessWidget {
@@ -466,20 +444,10 @@ class _MissingCodeBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaDangerCardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l10n.mobileMoneyMissingCodeTitle, style: ArenaText.h3),
-          const SizedBox(height: ArenaSpacing.xs),
-          Text(
-            l10n.mobileMoneyMissingCodeBody,
-            style: ArenaText.body,
-          ),
-        ],
-      ),
+    return ArenaNotice(
+      color: ArenaColors.neonRed,
+      title: l10n.mobileMoneyMissingCodeTitle,
+      message: l10n.mobileMoneyMissingCodeBody,
     );
   }
 }
@@ -492,17 +460,21 @@ class _DialBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 64,
-      height: 44,
+      width: 76,
+      height: 52,
       alignment: Alignment.center,
       decoration: arenaGlassDecoration(),
-      child: Text(label, style: ArenaText.body),
+      child: FittedBox(
+        child: Text(label, style: ArenaText.mono.copyWith(fontSize: 14)),
+      ),
     );
   }
 }
 
 class _Disclaimer extends StatelessWidget {
-  const _Disclaimer();
+  const _Disclaimer({this.step});
+
+  final int? step;
 
   @override
   Widget build(BuildContext context) {
@@ -512,13 +484,12 @@ class _Disclaimer extends StatelessWidget {
       l10n.mobileMoneyDisclaimerKeepSms,
       l10n.mobileMoneyDisclaimerManualValidation,
     ];
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaWarningCardDecoration(),
+    return ArenaSurface(
+      accent: ArenaColors.statusWarn,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.mobileMoneyDisclaimerTitle, style: ArenaText.h3),
+          PaymentStepTitle(l10n.mobileMoneyDisclaimerTitle, step: step),
           const SizedBox(height: ArenaSpacing.sm),
           for (final i in items)
             Padding(
@@ -528,11 +499,12 @@ class _Disclaimer extends StatelessWidget {
                 children: [
                   Text(
                     '•  ',
-                    style: ArenaText.bodyMuted.copyWith(
-                      color: ArenaColors.statusWarn,
-                    ),
+                    style: ArenaText.body.copyWith(color: kMoneyGold),
                   ),
-                  Expanded(child: Text(i, style: ArenaText.body)),
+                  Expanded(
+                    child:
+                        Text(i, style: ArenaText.body.copyWith(fontSize: 13)),
+                  ),
                 ],
               ),
             ),
@@ -562,60 +534,26 @@ class _PaymentNumberCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: ArenaColors.iceCyan.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: ArenaColors.iceCyan.withValues(alpha: 0.35),
-          width: 1.2,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const PaymentStepTitle('💳 Numéro à payer'),
+        const SizedBox(height: ArenaSpacing.xs),
+        Text(
+          'Copiez ce numéro : vous devrez le saisir dans le menu de '
+          "l'opérateur après avoir exécuté le code ci-dessous.",
+          style: ArenaText.body,
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Text('💳', style: TextStyle(fontSize: 20)),
-              const SizedBox(width: 6),
-              Text('Numéro à payer', style: ArenaText.h3),
-            ],
-          ),
-          const SizedBox(height: ArenaSpacing.xs),
-          Text(
-            'Copiez ce numéro : vous devrez le saisir dans le menu de '
-            "l'opérateur après avoir exécuté le code ci-dessous.",
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(
-              horizontal: ArenaSpacing.md,
-              vertical: ArenaSpacing.md,
-            ),
-            decoration: arenaGlassDecoration(),
-            child: SelectableText(
-              number,
-              textAlign: TextAlign.center,
-              style: ArenaText.mono.copyWith(
-                fontSize: 22,
-                color: ArenaColors.iceCyan,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.5,
-              ),
-            ),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          ArenaButton(
-            label: 'COPIER LE NUMÉRO',
-            variant: ArenaButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: onCopy,
-          ),
-        ],
-      ),
+        const SizedBox(height: ArenaSpacing.sm),
+        _CodeSurface(text: number, accent: ArenaColors.iceCyan),
+        const SizedBox(height: ArenaSpacing.md),
+        ArenaButton(
+          label: 'COPIER LE NUMÉRO',
+          variant: ArenaButtonVariant.secondary,
+          fullWidth: true,
+          onPressed: onCopy,
+        ),
+      ],
     );
   }
 }
@@ -639,13 +577,11 @@ class _CrossBorderStepsCard extends StatelessWidget {
         "Saisissez le numéro destinataire communiqué par l'organisateur.",
       'Confirmez le montant, puis validez avec votre code secret.',
     ];
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Étapes du paiement', style: ArenaText.h3),
+          const PaymentStepTitle('Étapes du paiement'),
           const SizedBox(height: ArenaSpacing.sm),
           for (var i = 0; i < steps.length; i++)
             Padding(
@@ -690,13 +626,9 @@ class _PaymentTutorialCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ArenaSurface(
+      accent: ArenaColors.neonRed,
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.neonRed.withValues(alpha: 0.4)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

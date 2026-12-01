@@ -1,68 +1,82 @@
 part of 'competition_detail_page.dart';
 
-/// Banner premium — reproduit `.m-banner` 100 px de la maquette : un
-/// gradient game-themed (eFoot bleu / Dames rouge / FC orange), caption
-/// mono `{JEU} · {dates}` semi-transparent en haut, titre Bebas Neue 28
-/// px sur l'image en bas. Le titre est uppercase, peut wrap sur 2
-/// lignes (`maxLines: 2`).
+/// Affiche de la compétition : visuel du jeu fondu vers le noir, nom géant
+/// chromé, `{JEU} · {dates}` puis badges statut (même vocabulaire que la liste)
+/// et remplissage.
 class _PremiumBanner extends StatelessWidget {
-  const _PremiumBanner({required this.competition});
+  const _PremiumBanner({required this.competition, this.tall = false});
 
   final Competition competition;
 
+  /// Affiche plein format (vue non inscrit) ou bandeau compact (onglets).
+  final bool tall;
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final c = competition;
     final dates = _formatDateRange(c.startDate, c.endDate);
     final caption = '${c.game.label.toUpperCase()} · $dates';
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(
-        ArenaSpacing.lg,
-        ArenaSpacing.md,
-        ArenaSpacing.lg,
-        ArenaSpacing.md,
-      ),
-      decoration: BoxDecoration(
-        gradient: _gradientFor(c.game),
-        image: DecorationImage(
-          image: AssetImage(_visualFor(c.game)),
-          fit: BoxFit.cover,
-          alignment: Alignment.centerRight,
-          colorFilter: ColorFilter.mode(
-            ArenaColors.void_.withValues(alpha: 0.45),
-            BlendMode.srcOver,
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ArenaVisual(
+            asset: _visualFor(c.game),
+            veil: ArenaVeil.bottom,
+            alignment: Alignment.centerRight,
           ),
-          onError: (_, __) {},
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            caption,
-            style: ArenaText.monoSmall.copyWith(
-              color: ArenaColors.bone.withValues(alpha: 0.75),
-              letterSpacing: 1.2,
-              fontWeight: FontWeight.w600,
-            ),
+        Container(
+          width: double.infinity,
+          constraints: BoxConstraints(minHeight: tall ? 280 : 148),
+          alignment: Alignment.bottomLeft,
+          padding: const EdgeInsets.fromLTRB(
+            ArenaSpacing.lg,
+            ArenaSpacing.md,
+            ArenaSpacing.lg,
+            ArenaSpacing.sm,
           ),
-          const SizedBox(height: 6),
-          Text(
-            c.name.toUpperCase(),
-            style: ArenaText.h1.copyWith(
-              color: ArenaColors.bone,
-              fontSize: 28,
-              letterSpacing: 1.5,
-              height: 1,
-            ),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (tall) ...[
+                ArenaChevrons(color: _accentFor(c.game), size: 22),
+                const SizedBox(height: ArenaSpacing.xs),
+              ],
+              ArenaChromeText(
+                c.name.toUpperCase(),
+                style: ArenaText.display.copyWith(fontSize: tall ? 52 : 36),
+                maxLines: tall ? 4 : 2,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                caption,
+                style: ArenaText.monoSmall.copyWith(
+                  color: ArenaColors.bone,
+                  fontSize: 11,
+                ),
+              ),
+              const SizedBox(height: ArenaSpacing.sm),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  _Pill(
+                    label: competitionStatusLabel(c.status, l10n),
+                    accent: competitionStatusColor(c.status),
+                  ),
+                  _Pill(
+                    label: '${c.currentPlayers}/${c.maxPlayers}',
+                    accent: _accentFor(c.game),
+                  ),
+                ],
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -73,11 +87,11 @@ class _PremiumBanner extends StatelessWidget {
         GameType.dreamLeague => ArenaVisuals.dreamLeague,
       };
 
-  static LinearGradient _gradientFor(GameType g) => switch (g) {
-        GameType.efootball => ArenaColors.bannerEfoot,
-        GameType.draughts => ArenaColors.bannerDraughts,
-        GameType.eaSportsFc => ArenaColors.bannerFc,
-        GameType.dreamLeague => ArenaColors.bannerDream,
+  static Color _accentFor(GameType g) => switch (g) {
+        GameType.efootball => ArenaColors.gameEfoot,
+        GameType.draughts => ArenaColors.gameDraughts,
+        GameType.eaSportsFc => ArenaColors.gameFc,
+        GameType.dreamLeague => ArenaColors.gameDream,
       };
 
   static String _formatDateRange(DateTime start, DateTime? end) {
@@ -88,53 +102,8 @@ class _PremiumBanner extends StatelessWidget {
   }
 }
 
-/// Ligne de 2 badges sous le banner : statut (OUVERT/EN COURS/COMPLET…)
-/// et capacité (`12/16`). Reproduit `.m-row gap:6px` de la maquette,
-/// rendu hors banner pour rester lisible sur fond ArenaScreenBackground.
-class _BannerBadges extends StatelessWidget {
-  const _BannerBadges({required this.competition});
-
-  final Competition competition;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final (statusLabel, statusColor) = _statusFor(competition.status, l10n);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        ArenaSpacing.lg,
-        ArenaSpacing.md,
-        ArenaSpacing.lg,
-        0,
-      ),
-      child: Wrap(
-        spacing: 6,
-        runSpacing: 6,
-        children: [
-          _Pill(label: statusLabel, accent: statusColor),
-          _Pill(
-            label: '${competition.currentPlayers}/${competition.maxPlayers}',
-            accent: ArenaColors.signalBlue,
-          ),
-        ],
-      ),
-    );
-  }
-
-  // Statut unifié (À VENIR / EN COURS / TERMINÉ + À REPROGRAMMER) — même source
-  // que la liste et le badge de card, pour un vocabulaire cohérent partout.
-  static (String, Color) _statusFor(
-    CompetitionStatus s,
-    AppLocalizations l10n,
-  ) =>
-      (
-        competitionStatusLabel(s, l10n),
-        competitionStatusColor(s),
-      );
-}
-
-/// Pill colorée (status / capacity) — fond `accent @ 15 %`, border
-/// `accent @ 50 %`, texte `accent` bold mono.
+/// Pastille (statut / remplissage) : verre teinté, texte clair — lisible même
+/// posée sur l'affiche.
 class _Pill extends StatelessWidget {
   const _Pill({required this.label, required this.accent});
 
@@ -144,20 +113,13 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.15),
-        border: Border.all(color: accent.withValues(alpha: 0.5)),
+        gradient: ArenaUltra.tint(accent),
+        border: Border.all(color: accent),
         borderRadius: BorderRadius.circular(ArenaRadius.round),
       ),
-      child: Text(
-        label,
-        style: ArenaText.badge.copyWith(
-          color: accent,
-          letterSpacing: 1,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
+      child: Text(label, style: ArenaText.h3.copyWith(fontSize: 11)),
     );
   }
 }
@@ -190,9 +152,15 @@ class _GatedDetailView extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                _PremiumBanner(competition: c),
-                _BannerBadges(competition: c),
-                const SizedBox(height: ArenaSpacing.lg),
+                _PremiumBanner(competition: c, tall: true),
+                const SizedBox(height: ArenaSpacing.sm),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ArenaSpacing.lg,
+                  ),
+                  child: _StatStrip(competition: c),
+                ),
+                const SizedBox(height: ArenaSpacing.md),
                 Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: ArenaSpacing.lg,
@@ -218,9 +186,8 @@ class _GatedDetailView extends ConsumerWidget {
                   ),
                   child: Text(
                     l10n.compDetailGatedLockNotice,
-                    style: ArenaText.small.copyWith(
-                      color: ArenaColors.silver,
-                    ),
+                    textAlign: TextAlign.center,
+                    style: ArenaText.bodyMuted,
                   ),
                 ),
                 const SizedBox(height: ArenaSpacing.xl),
@@ -241,6 +208,7 @@ class _GatedDetailView extends ConsumerWidget {
               variant: canRegister
                   ? ArenaButtonVariant.primary
                   : ArenaButtonVariant.secondary,
+              size: ArenaButtonSize.large,
               fullWidth: true,
               // Le contrôle d'installation (jeux externes) est désormais
               // affiché AU-DESSUS du checkout (RegistrationConfirmPage), pas ici.
@@ -301,39 +269,181 @@ class _GatedPrizeCard extends StatelessWidget {
         : '${_money(c.prizePoolLocal)} '
             '${c.prizePoolCurrency ?? c.registrationCurrency}';
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: accent.withValues(alpha: 0.35)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            isFree ? l10n.compDetailPrizeFreeLabel : l10n.compDetailPrizeToWinLabel,
-            style: ArenaText.monoSmall.copyWith(
-              color: accent,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2,
-            ),
+    final places = [
+      for (final (i, v) in c.prizeDistribution.take(3).indexed)
+        if (v > 0) (rank: i + 1, amount: v),
+    ];
+    final currency = c.prizePoolCurrency ?? c.registrationCurrency;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ArenaSurface(
+          accent: accent,
+          child: Column(
+            children: [
+              Text(
+                isFree
+                    ? l10n.compDetailPrizeFreeLabel
+                    : l10n.compDetailPrizeToWinLabel,
+                textAlign: TextAlign.center,
+                style: ArenaText.section,
+              ),
+              const SizedBox(height: 4),
+              ArenaBigValue(prize, color: accent, size: 60, center: true),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            prize,
-            style: ArenaText.bigNumber.copyWith(
-              color: accent,
-              fontSize: isFree ? 36 : 32,
-              letterSpacing: 2,
-            ),
-            textAlign: TextAlign.center,
+        ),
+        if (places.isNotEmpty) ...[
+          const SizedBox(height: ArenaSpacing.lg),
+          ArenaSectionTitle(l10n.regConfirmPrizeDistribution, color: accent),
+          const SizedBox(height: ArenaSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              // Ordre podium : 2ᵉ, 1ᵉʳ, 3ᵉ.
+              for (final r in const [2, 1, 3])
+                for (final p in places.where((p) => p.rank == r))
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      child: _PrizeStep(
+                        rank: p.rank,
+                        amount: _formatMoney(p.amount),
+                        currency: currency,
+                      ),
+                    ),
+                  ),
+            ],
           ),
         ],
-      ),
+      ],
     );
   }
 
   static String _money(double v) =>
       NumberFormat.decimalPattern('fr').format(v).replaceAll(',', ' ');
+}
+
+Color _medalColor(int rank) => switch (rank) {
+      1 => ArenaColors.gold,
+      2 => ArenaColors.silver,
+      _ => ArenaColors.tierBronze,
+    };
+
+/// Marche du podium des gains (vue non inscrit).
+class _PrizeStep extends StatelessWidget {
+  const _PrizeStep({
+    required this.rank,
+    required this.amount,
+    required this.currency,
+  });
+
+  final int rank;
+  final String amount;
+  final String currency;
+
+  @override
+  Widget build(BuildContext context) {
+    final medal = _medalColor(rank);
+    return ArenaSurface(
+      accent: medal,
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.sm,
+        vertical: ArenaSpacing.sm,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: switch (rank) { 1 => 132.0, 2 => 104.0, _ => 84.0 },
+          minWidth: double.infinity,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '$rank',
+              style: ArenaText.display.copyWith(
+                fontSize: rank == 1 ? 50 : 36,
+                color: medal,
+              ),
+            ),
+            Column(
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(amount, style: ArenaText.h1),
+                ),
+                Text(currency, style: ArenaText.monoSmall),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Bandeau de chiffres clés : joueurs, frais d'inscription, démarrage.
+class _StatStrip extends StatelessWidget {
+  const _StatStrip({required this.competition});
+
+  final Competition competition;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final c = competition;
+    final free = c.registrationFee == 0;
+    final stats = <(String, String)>[
+      (
+        '${c.currentPlayers}/${c.maxPlayers}',
+        l10n.compDetailInfoCapacitySuffix.trim(),
+      ),
+      (
+        free
+            ? l10n.compDetailInfoFeeFree
+            : '${_formatMoney(c.registrationFee)} ${c.registrationCurrency}',
+        l10n.compDetailInfoFeeLabel,
+      ),
+    ];
+    return ArenaSurface(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.sm,
+        vertical: ArenaSpacing.md,
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              for (final (i, (value, label)) in stats.indexed) ...[
+                if (i > 0) const SizedBox(width: ArenaSpacing.sm),
+                Expanded(
+                  child: Column(
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(value, style: ArenaText.h1),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: ArenaText.bodyMuted.copyWith(height: 1.2),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: ArenaSpacing.sm),
+          Text(
+            '${l10n.compDetailInfoStartLabel} · '
+            '${formatRelativeDate(c.startDate)}',
+            textAlign: TextAlign.center,
+            style: ArenaText.h3,
+          ),
+        ],
+      ),
+    );
+  }
 }

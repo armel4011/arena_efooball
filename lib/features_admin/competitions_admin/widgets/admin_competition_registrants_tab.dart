@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/user_role.dart';
 import 'package:arena/data/repositories/admin/admin_competitions_repository.dart';
 import 'package:arena/features_shared/widgets/arena_avatar.dart';
@@ -58,15 +59,15 @@ class AdminCompetitionRegistrantsTab extends ConsumerWidget {
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             itemCount: list.length + 1,
             separatorBuilder: (_, __) =>
-                const SizedBox(height: ArenaSpacing.xs),
+                const SizedBox(height: ArenaSpacing.sm),
             itemBuilder: (_, i) {
               if (i == 0) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
-                  child: Text(
+                  child: ArenaSectionTitle(
                     '${list.length} inscrit${list.length > 1 ? "s" : ""} · '
                     '$confirmed confirmé${confirmed > 1 ? "s" : ""}',
-                    style: ArenaText.inputLabel,
+                    color: ArenaColors.neonRed,
                   ),
                 );
               }
@@ -89,16 +90,15 @@ class _RegistrantRow extends StatelessWidget {
     final initials = registrant.username.isNotEmpty
         ? registrant.username.substring(0, 1).toUpperCase()
         : '?';
-    return Container(
+    return ArenaSurface(
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
       child: Row(
         children: [
           ArenaAvatar(
             initials: initials,
             color: registrantAvatarColor(registrant.username),
           ),
-          const SizedBox(width: ArenaSpacing.sm),
+          const SizedBox(width: ArenaSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,7 +108,7 @@ class _RegistrantRow extends StatelessWidget {
                     Flexible(
                       child: Text(
                         registrant.username,
-                        style: ArenaText.body,
+                        style: ArenaText.h3.copyWith(fontSize: 14),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),

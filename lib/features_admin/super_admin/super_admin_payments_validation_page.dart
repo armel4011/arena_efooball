@@ -1,14 +1,17 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/core/utils/sentry_trace.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_payments_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/admin/admin_formatters.dart';
 import 'package:arena/features_shared/admin/payment_labels.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_badge.dart';
+import 'package:arena/features_shared/widgets/arena_avatar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_image_viewer.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:flutter/material.dart';
@@ -47,18 +50,9 @@ class _SuperAdminPaymentsValidationPageState
           child: SafeArea(
             child: Column(
               children: [
-                const TabBar(
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.center,
-                  labelColor: ArenaColors.bone,
-                  unselectedLabelColor: ArenaColors.silver,
-                  indicatorColor: ArenaColors.signalBlue,
-                  indicatorWeight: 2,
-                  tabs: [
-                    Tab(text: 'EN ATTENTE'),
-                    Tab(text: 'REMBOURSEMENTS'),
-                    Tab(text: 'HISTORIQUE'),
-                  ],
+                const SuperTabBar(
+                  scrollable: true,
+                  labels: ['EN ATTENTE', 'REMBOURSEMENTS', 'HISTORIQUE'],
                 ),
                 Expanded(
                   child: TabBarView(
@@ -83,7 +77,6 @@ class _SuperAdminPaymentsValidationPageState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title: const Text('Valider le paiement ?'),
         content: Text(
           'Vérifie sur ton compte ${paymentMethodLabel(row.payment.payerMethod)} '
@@ -158,7 +151,6 @@ class _SuperAdminPaymentsValidationPageState
     final reason = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title: const Text('Refuser le paiement ?'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -174,7 +166,6 @@ class _SuperAdminPaymentsValidationPageState
               maxLines: 3,
               decoration: const InputDecoration(
                 hintText: 'Ex. montant incorrect, transaction introuvable…',
-                border: OutlineInputBorder(),
               ),
             ),
           ],
@@ -244,7 +235,6 @@ class _SuperAdminPaymentsValidationPageState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title: const Text('Confirmer le remboursement ?'),
         content: Text(
           'Confirme avoir rembourse ${adminMoney(row.payment.amountLocal)} '
@@ -306,24 +296,15 @@ class _RefundList extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(ArenaSpacing.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('💸', style: ArenaText.h1.copyWith(fontSize: 48)),
-                  const SizedBox(height: ArenaSpacing.sm),
-                  Text('Aucun remboursement en attente.', style: ArenaText.body),
-                ],
-              ),
-            ),
+          return const SuperEmpty(
+            emoji: '💸',
+            label: 'Aucun remboursement en attente.',
           );
         }
         return ListView.separated(
           padding: const EdgeInsets.all(ArenaSpacing.lg),
           itemCount: list.length,
-          separatorBuilder: (_, __) => const SizedBox(height: ArenaSpacing.sm),
+          separatorBuilder: (_, __) => const SizedBox(height: ArenaSpacing.md),
           itemBuilder: (_, i) => _RefundCard(
             row: list[i],
             onRefund: () => onRefund(list[i]),
@@ -343,49 +324,30 @@ class _RefundCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = row.payment;
-    return Container(
+    return ArenaCard(
+      borderColor: ArenaColors.statusWarn,
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.statusWarn.withValues(alpha: 0.4)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            row.username,
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 4),
-          Text(row.competitionName, style: ArenaText.bodyMuted),
+          _PayerHead(row: row, color: ArenaAvatarColor.orange),
           const SizedBox(height: ArenaSpacing.sm),
-          Container(
-            padding: const EdgeInsets.all(ArenaSpacing.sm),
-            decoration: BoxDecoration(
-              color: ArenaColors.surface,
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-            ),
-            child: Column(
-              children: [
-                _kv(
-                  'A rembourser',
-                  '${adminMoney(p.amountLocal)} ${p.currency}',
-                  emphasize: true,
-                ),
-                _kv('Méthode', paymentMethodLabel(p.payerMethod)),
-                _kv('Numéro', p.payerPhone ?? '—', mono: true),
-                _kv(
-                  'Référence',
-                  'ARENA-${p.id.substring(0, 8).toUpperCase()}',
-                  mono: true,
-                ),
-              ],
-            ),
+          _Amount(
+            label: 'A rembourser',
+            row: row,
+            color: ArenaColors.statusWarn,
           ),
-          const SizedBox(height: ArenaSpacing.sm),
+          _Facts(
+            facts: [
+              ('Méthode', paymentMethodLabel(p.payerMethod)),
+              ('Numéro', p.payerPhone ?? '—'),
+              ('Référence', 'ARENA-${p.id.substring(0, 8).toUpperCase()}'),
+            ],
+          ),
+          const SizedBox(height: ArenaSpacing.md),
           ArenaButton(
             label: '✓ MARQUER REMBOURSÉ',
+            variant: ArenaButtonVariant.success,
             fullWidth: true,
             onPressed: onRefund,
           ),
@@ -393,33 +355,69 @@ class _RefundCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _kv(
-    String key,
-    String value, {
-    bool mono = false,
-    bool emphasize = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+/// En-tête d'une carte : avatar, joueur, compétition, étiquette éventuelle.
+class _PayerHead extends StatelessWidget {
+  const _PayerHead({required this.row, required this.color, this.tag});
+
+  final AdminPaymentRow row;
+  final ArenaAvatarColor color;
+  final Widget? tag;
+
+  @override
+  Widget build(BuildContext context) => SuperHead(
+        avatar: ArenaAvatar(
+          initials: row.username.isEmpty ? '?' : row.username[0],
+          color: color,
+          size: ArenaAvatarSize.lg,
+        ),
+        tag: tag,
         children: [
-          Text(key, style: ArenaText.bodyMuted),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: (mono ? ArenaText.mono : ArenaText.body).copyWith(
-                color: emphasize ? ArenaColors.statusWarn : null,
-                fontWeight: emphasize ? FontWeight.w700 : null,
-              ),
-            ),
-          ),
+          SuperName(row.username, maxLines: null),
+          Text(row.competitionName, style: ArenaText.bodyMuted),
         ],
-      ),
-    );
-  }
+      );
+}
+
+/// Montant géant avec sa devise.
+class _Amount extends StatelessWidget {
+  const _Amount({required this.label, required this.row, required this.color});
+
+  final String label;
+  final AdminPaymentRow row;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: ArenaText.bodyMuted),
+            ArenaBigValue(
+              adminMoney(row.payment.amountLocal),
+              unit: row.payment.currency,
+              color: color,
+              size: 76,
+            ),
+            const SizedBox(height: ArenaSpacing.sm),
+          ],
+        ),
+      );
+}
+
+/// Récapitulatif « libellé … valeur ».
+class _Facts extends StatelessWidget {
+  const _Facts({required this.facts});
+
+  final List<(String, String)> facts;
+
+  @override
+  Widget build(BuildContext context) => ArenaRowGroup(
+        children: [
+          for (final f in facts) ArenaFactRow(label: f.$1, value: f.$2),
+        ],
+      );
 }
 
 class _PendingList extends ConsumerWidget {
@@ -441,27 +439,15 @@ class _PendingList extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(ArenaSpacing.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('🌴', style: ArenaText.h1.copyWith(fontSize: 48)),
-                  const SizedBox(height: ArenaSpacing.sm),
-                  Text(
-                    'Rien à valider pour le moment.',
-                    style: ArenaText.body,
-                  ),
-                ],
-              ),
-            ),
+          return const SuperEmpty(
+            emoji: '🌴',
+            label: 'Rien à valider pour le moment.',
           );
         }
         return ListView.separated(
           padding: const EdgeInsets.all(ArenaSpacing.lg),
           itemCount: list.length,
-          separatorBuilder: (_, __) => const SizedBox(height: ArenaSpacing.sm),
+          separatorBuilder: (_, __) => const SizedBox(height: ArenaSpacing.md),
           itemBuilder: (_, i) => _PendingCard(
             row: list[i],
             onValidate: () => onValidate(list[i]),
@@ -491,76 +477,35 @@ class _PendingCard extends StatelessWidget {
     final ageLabel = _ageLabel(age);
     final urgent = age.inHours >= 1;
     final color = urgent ? ArenaColors.statusWarn : ArenaColors.signalBlue;
-    return Container(
+    return ArenaCard(
+      borderColor: color,
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  row.username,
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(ArenaRadius.round),
-                  border: Border.all(color: color.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  '⏱ $ageLabel',
-                  style: ArenaText.mono.copyWith(color: color, fontSize: 12),
-                ),
-              ),
-            ],
+          _PayerHead(
+            row: row,
+            color: urgent ? ArenaAvatarColor.orange : ArenaAvatarColor.blue,
+            tag: SuperTag('⏱ $ageLabel', color: color),
           ),
-          const SizedBox(height: 4),
-          Text(row.competitionName, style: ArenaText.bodyMuted),
           const SizedBox(height: ArenaSpacing.sm),
-          Container(
-            padding: const EdgeInsets.all(ArenaSpacing.sm),
-            decoration: BoxDecoration(
-              color: ArenaColors.surface,
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-            ),
-            child: Column(
-              children: [
-                _kv(
-                  'Montant',
-                  '${adminMoney(p.amountLocal)} ${p.currency}',
-                  emphasize: true,
-                ),
-                _kv('Méthode', paymentMethodLabel(p.payerMethod)),
-                _kv('Numéro payeur', p.payerPhone ?? '—', mono: true),
-                _kv(
-                  'Reçu le',
-                  DateFormat('dd/MM HH:mm').format(p.createdAt.toLocal()),
-                ),
-                _kv(
-                  'Référence',
-                  'ARENA-${p.id.substring(0, 8).toUpperCase()}',
-                  mono: true,
-                ),
-              ],
-            ),
+          _Amount(label: 'Montant', row: row, color: ArenaColors.signalBlue),
+          _Facts(
+            facts: [
+              ('Méthode', paymentMethodLabel(p.payerMethod)),
+              ('Numéro payeur', p.payerPhone ?? '—'),
+              (
+                'Reçu le',
+                DateFormat('dd/MM HH:mm').format(p.createdAt.toLocal()),
+              ),
+              ('Référence', 'ARENA-${p.id.substring(0, 8).toUpperCase()}'),
+            ],
           ),
           if (p.hasProof) ...[
             const SizedBox(height: ArenaSpacing.sm),
             _PaymentProofPreview(proofPath: p.proofPath!),
           ],
-          const SizedBox(height: ArenaSpacing.sm),
+          const SizedBox(height: ArenaSpacing.md),
           Row(
             children: [
               Expanded(
@@ -574,6 +519,7 @@ class _PendingCard extends StatelessWidget {
               Expanded(
                 child: ArenaButton(
                   label: '✓ VALIDER',
+                  variant: ArenaButtonVariant.success,
                   onPressed: onValidate,
                 ),
               ),
@@ -589,33 +535,6 @@ class _PendingCard extends StatelessWidget {
     if (d.inHours < 1) return 'il y a ${d.inMinutes} min';
     if (d.inDays < 1) return 'il y a ${d.inHours}h';
     return 'il y a ${d.inDays}j';
-  }
-
-  Widget _kv(
-    String key,
-    String value, {
-    bool mono = false,
-    bool emphasize = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(key, style: ArenaText.bodyMuted),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: (mono ? ArenaText.mono : ArenaText.body).copyWith(
-                color: emphasize ? ArenaColors.signalBlue : null,
-                fontWeight: emphasize ? FontWeight.w700 : null,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }
 
@@ -661,51 +580,41 @@ class _HistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = row.payment;
-    final (label, variant, color) = switch (p.status) {
-      'succeeded' => (
-          'VALIDÉ',
-          ArenaBadgeVariant.success,
-          ArenaColors.statusOk
-        ),
-      'rejected' => ('REFUSÉ', ArenaBadgeVariant.danger, ArenaColors.neonRed),
-      _ => ('—', ArenaBadgeVariant.info, ArenaColors.silver),
+    final (label, color) = switch (p.status) {
+      'succeeded' => ('VALIDÉ', ArenaColors.statusOk),
+      'rejected' => ('REFUSÉ', ArenaColors.neonRed),
+      _ => ('—', ArenaColors.silver),
     };
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaCard(
+      borderColor: color,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  row.username,
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w600),
-                ),
+                child: SuperName(row.username, size: 24, maxLines: null),
               ),
-              ArenaBadge(label: label, variant: variant),
+              const SizedBox(width: ArenaSpacing.sm),
+              SuperTag(label, color: color),
             ],
           ),
-          const SizedBox(height: 4),
           Text(
             '${row.competitionName} · ${adminMoney(p.amountLocal)} XAF · '
             '${paymentMethodLabel(p.payerMethod)}',
-            style: ArenaText.bodyMuted,
+            style: ArenaText.body,
           ),
           if (p.rejectionReason != null) ...[
             const SizedBox(height: 4),
-            Text(
-              'Refus : ${p.rejectionReason}',
-              style: ArenaText.small.copyWith(color: color),
-            ),
+            Text('Refus : ${p.rejectionReason}', style: ArenaText.body),
           ],
           const SizedBox(height: 4),
           Text(
             DateFormat('dd/MM/yyyy HH:mm').format(
               (p.validatedAt ?? p.createdAt).toLocal(),
             ),
-            style: ArenaText.small,
+            style: ArenaText.monoSmall,
           ),
         ],
       ),
@@ -755,11 +664,11 @@ class _PaymentProofPreview extends ConsumerWidget {
             children: [
               Text(
                 "📎 Capture d'inscription (appuyez pour agrandir)",
-                style: ArenaText.small.copyWith(color: ArenaColors.silver),
+                style: ArenaText.bodyMuted,
               ),
               const SizedBox(height: 4),
               ClipRRect(
-                borderRadius: BorderRadius.circular(ArenaRadius.md),
+                borderRadius: BorderRadius.circular(ArenaRadius.lg),
                 child: Image.network(
                   url,
                   height: 120,

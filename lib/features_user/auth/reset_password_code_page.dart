@@ -1,4 +1,5 @@
 import 'package:arena/core/router/user_router.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_shared/auth_common/auth_failure_message.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
@@ -100,6 +101,7 @@ class _ResetPasswordCodePageState extends ConsumerState<ResetPasswordCodePage> {
         onBack: isLoading ? null : () => context.goNamed('user.forgotPassword'),
       ),
       body: ArenaScreenBackground(
+        image: ArenaVisuals.hero,
         child: SafeArea(
           child: CodeVerificationView(
             icon: Icons.lock_reset,

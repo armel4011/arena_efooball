@@ -1,8 +1,8 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/admin/admin_recordings_repository.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_badge.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,22 +82,10 @@ class _AdminRecordingsPageState extends ConsumerState<AdminRecordingsPage> {
                 child: TextField(
                   style: ArenaText.body.copyWith(color: ArenaColors.bone),
                   onChanged: (v) => setState(() => _query = v.trim().toLowerCase()),
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     hintText: 'Filtrer par compétition, pays ou joueur…',
-                    hintStyle:
-                        ArenaText.body.copyWith(color: ArenaColors.silver),
                     prefixIcon:
-                        const Icon(Icons.search, color: ArenaColors.silver),
-                    filled: true,
-                    fillColor: ArenaColors.carbon,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(ArenaRadius.md),
-                      borderSide: const BorderSide(color: ArenaColors.borderHi),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(ArenaRadius.md),
-                      borderSide: const BorderSide(color: ArenaColors.borderHi),
-                    ),
+                        Icon(Icons.search, color: ArenaColors.silver),
                   ),
                 ),
               ),
@@ -141,7 +129,7 @@ class _AdminRecordingsPageState extends ConsumerState<AdminRecordingsPage> {
                         padding: const EdgeInsets.all(ArenaSpacing.lg),
                         itemCount: list.length,
                         separatorBuilder: (_, __) =>
-                            const SizedBox(height: ArenaSpacing.sm),
+                            const SizedBox(height: ArenaSpacing.md),
                         itemBuilder: (context, i) => _RecordingTile(
                           rec: list[i],
                           onTap: () => _open(list[i]),
@@ -176,83 +164,115 @@ class _RecordingTile extends StatelessWidget {
       if (rec.opponentUsername != null) rec.opponentUsername!,
     ].join(' vs ');
 
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.md),
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: arenaGlassDecoration(),
-        child: Row(
+    return Semantics(
+      button: true,
+      child: ArenaSurface(
+        accent: rec.hasOpenDispute ? ArenaColors.statusWarn : null,
+        padding: EdgeInsets.zero,
+        onTap: onTap,
+        child: Stack(
           children: [
-            const Icon(
-              Icons.play_circle_outline,
-              color: ArenaColors.neonRed,
-              size: 32,
+            const Positioned.fill(
+              child: ArenaVisual(
+                asset: ArenaVisuals.duel,
+                veil: ArenaVeil.bottom,
+              ),
             ),
-            const SizedBox(width: ArenaSpacing.md),
-            Expanded(
+            Padding(
+              padding: const EdgeInsets.all(ArenaSpacing.lg),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  Wrap(
+                    spacing: ArenaSpacing.sm,
+                    runSpacing: ArenaSpacing.xs,
+                    children: [
+                      _Tag(rec.isLiveKit ? 'LiveKit' : 'Natif'),
+                      if (rec.countryCode != null &&
+                          rec.countryCode!.isNotEmpty)
+                        _Tag(rec.countryCode!),
+                      if (rec.hasOpenDispute)
+                        const _Tag('LITIGE', color: ArenaColors.statusWarn),
+                    ],
+                  ),
+                  const SizedBox(height: ArenaSpacing.sm),
+                  const Center(child: _PlayDisc()),
+                  const SizedBox(height: ArenaSpacing.sm),
+                  Text(
+                    players.isEmpty ? 'Joueur ?' : players,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ArenaText.h1.copyWith(fontSize: 26),
+                  ),
                   Row(
                     children: [
-                      Flexible(
+                      Expanded(
                         child: Text(
                           rec.competitionName ?? 'Compétition ?',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: ArenaText.body.copyWith(
-                            color: ArenaColors.bone,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: ArenaText.h3,
                         ),
                       ),
                       const SizedBox(width: ArenaSpacing.sm),
-                      ArenaBadge(
-                        label: rec.isLiveKit ? 'LiveKit' : 'Natif',
-                        variant: ArenaBadgeVariant.neutral,
-                      ),
-                      if (rec.countryCode != null &&
-                          rec.countryCode!.isNotEmpty) ...[
-                        const SizedBox(width: ArenaSpacing.xs),
-                        ArenaBadge(
-                          label: rec.countryCode!,
-                          variant: ArenaBadgeVariant.neutral,
-                        ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: ArenaSpacing.xs),
-                  Text(
-                    players.isEmpty ? 'Joueur ?' : players,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: ArenaText.bodyMuted.copyWith(color: ArenaColors.silver),
-                  ),
-                  const SizedBox(height: ArenaSpacing.xs),
-                  Row(
-                    children: [
                       Text(
                         when,
-                        style: ArenaText.small
-                            .copyWith(color: ArenaColors.silver),
+                        style: ArenaText.mono,
                       ),
-                      if (rec.hasOpenDispute) ...[
-                        const SizedBox(width: ArenaSpacing.sm),
-                        const ArenaBadge(
-                          label: 'LITIGE',
-                          variant: ArenaBadgeVariant.warn,
-                        ),
-                      ],
                     ],
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: ArenaColors.silver),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Étiquette lisible posée sur le visuel.
+class _Tag extends StatelessWidget {
+  const _Tag(this.label, {this.color});
+
+  final String label;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        gradient: c == null ? ArenaUltra.glass : ArenaUltra.button(c),
+        borderRadius: BorderRadius.circular(ArenaRadius.round),
+        border: Border.all(color: ArenaColors.borderHi),
+      ),
+      child: Text(
+        label.toUpperCase(),
+        style: ArenaText.badge.copyWith(
+          color: c == null ? ArenaColors.bone : ArenaColors.void_,
+        ),
+      ),
+    );
+  }
+}
+
+class _PlayDisc extends StatelessWidget {
+  const _PlayDisc();
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return Container(
+      width: 60,
+      height: 60,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: ArenaUltra.button(accent),
+        boxShadow: ArenaUltra.glow(accent),
+      ),
+      child: const Icon(Icons.play_arrow, size: 34),
     );
   }
 }

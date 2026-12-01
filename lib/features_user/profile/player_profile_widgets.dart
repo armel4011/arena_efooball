@@ -1,145 +1,126 @@
 part of 'player_profile_page.dart';
 
-/// Header centré façon maquette #24 — avatar XL avec glow couleur du
-/// profil + username display Bebas 26px uppercase + sous-titre
-/// "🇨🇲 ${country} · Inscrit en ${month year}" + tier badge gradient.
-/// Le bouton "modifier" est posé en overlay top-right pour rester
-/// visible même sans AppBar (la page est embeddée dans MainLayout).
+/// Carte du joueur : photo plein cadre (ou disque géant de sa couleur),
+/// palier, pseudo géant, « 🇨🇲 pays · Inscrit en … » et bilan chiffré.
+/// Les boutons d'édition sont posés en surimpression, la page étant
+/// embarquée dans MainLayout (sans AppBar).
 class _Header extends StatelessWidget {
-  const _Header({required this.profile, required this.wins});
+  const _Header({
+    required this.profile,
+    required this.wins,
+    required this.stats,
+  });
 
   final Profile profile;
   final int wins;
+
+  /// Bilan affiché au pied de la carte.
+  final Widget stats;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final color = AvatarPalette.colorFromHex(profile.avatarColor);
     final tier = tierFor(wins);
-    final initial =
-        profile.username.isEmpty ? '?' : profile.username[0].toUpperCase();
     final photoUrl = profile.avatarUrl;
     final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
     final country = _countryLabel(profile.countryCode);
     final joinedAt = _joinedLabel(profile.createdAt);
 
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Column(
-          children: [
-            SizedBox(
-              width: 86,
-              height: 86,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 86,
-                    height: 86,
-                    decoration: BoxDecoration(
-                      color: hasPhoto ? null : color,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: color.withValues(alpha: 0.6),
-                          blurRadius: 36,
-                          spreadRadius: -2,
+    return ArenaSurface(
+      accent: color,
+      glow: true,
+      edgeWidth: 2,
+      padding: EdgeInsets.zero,
+      radius: 28,
+      child: Stack(
+        children: [
+          if (hasPhoto)
+            Positioned.fill(
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.transparent, ArenaColors.void_],
+                    stops: [0.3, 0.78],
+                  ),
+                ),
+                child: Image.network(
+                  photoUrl,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(ArenaSpacing.lg),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: _TierBadge(
+                          label: _tierLabel(l10n, tier),
+                          gradient: tier.gradient,
                         ),
-                      ],
-                      border: Border.all(
-                        color: ArenaColors.bone.withValues(alpha: 0.18),
-                        width: 1.5,
                       ),
-                      image: hasPhoto
-                          ? DecorationImage(
-                              image: NetworkImage(photoUrl),
-                              fit: BoxFit.cover,
-                            )
-                          : null,
                     ),
+                    UltraBarButton(
+                      icon: Icons.edit_outlined,
+                      tooltip: l10n.playerProfileEditTooltip,
+                      onPressed: () => context.push(UserRoutes.profileEdit),
+                    ),
+                  ],
+                ),
+                SizedBox(
+                  height: hasPhoto ? 190 : 176,
+                  child: Stack(
                     alignment: Alignment.center,
-                    child: hasPhoto
-                        ? null
-                        : Text(
-                            initial,
-                            style: ArenaText.h1.copyWith(
-                              color: ArenaColors.bone,
-                              fontSize: 38,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                  ),
-                  // Pastille « modifier l'avatar » ancrée sur le cercle —
-                  // ouvre l'édition de profil (section couleur d'avatar).
-                  Positioned(
-                    right: -2,
-                    bottom: -2,
-                    child: Tooltip(
-                      message: l10n.playerProfileEditAvatarTooltip,
-                      child: GestureDetector(
-                        onTap: () => context.push(UserRoutes.profileEdit),
-                        child: Container(
-                          width: 30,
-                          height: 30,
-                          decoration: BoxDecoration(
-                            color: ArenaColors.signalBlue,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: ArenaColors.carbon,
-                              width: 2.5,
-                            ),
-                          ),
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.camera_alt,
-                            color: ArenaColors.bone,
-                            size: 15,
-                          ),
+                    children: [
+                      if (!hasPhoto)
+                        UltraDisc(
+                          color: color,
+                          name: profile.username,
+                          size: 148,
+                        ),
+                      // Pastille « modifier l'avatar » — ouvre l'édition de
+                      // profil (section couleur d'avatar).
+                      Align(
+                        alignment: const Alignment(0.62, 0.9),
+                        child: UltraBarButton(
+                          icon: Icons.camera_alt,
+                          tooltip: l10n.playerProfileEditAvatarTooltip,
+                          onPressed: () => context.push(UserRoutes.profileEdit),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                ArenaChromeText(
+                  profile.username.toUpperCase(),
+                  style: ArenaText.display.copyWith(height: 1),
+                  textAlign: TextAlign.center,
+                  fit: true,
+                ),
+                Text(
+                  '$country · ${l10n.playerProfileJoinedPrefix} $joinedAt',
+                  style: ArenaText.body.copyWith(color: ArenaColors.pearl),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: ArenaSpacing.md),
+                stats,
+              ],
             ),
-            const SizedBox(height: ArenaSpacing.sm),
-            Text(
-              profile.username.toUpperCase(),
-              style: ArenaText.h1.copyWith(
-                color: ArenaColors.bone,
-                fontSize: 26,
-                letterSpacing: 2,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 2),
-            Text(
-              '$country · ${l10n.playerProfileJoinedPrefix} $joinedAt',
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
-            ),
-            const SizedBox(height: 8),
-            _TierBadge(
-              label: _tierLabel(l10n, tier),
-              gradient: tier.gradient,
-            ),
-          ],
-        ),
-        Positioned(
-          top: 0,
-          right: 0,
-          child: IconButton(
-            icon: const Icon(
-              Icons.edit_outlined,
-              color: ArenaColors.silver,
-              size: 20,
-            ),
-            tooltip: l10n.playerProfileEditTooltip,
-            onPressed: () => context.push(UserRoutes.profileEdit),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -193,36 +174,18 @@ class _TierBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: gradient,
-        ),
+        color: ArenaColors.void_.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(ArenaRadius.round),
-        boxShadow: [
-          BoxShadow(
-            color: gradient.first.withValues(alpha: 0.35),
-            blurRadius: 14,
-            spreadRadius: -2,
-          ),
-        ],
+        border: Border.all(color: gradient.first, width: 1.5),
       ),
-      child: Text(
-        label,
-        style: ArenaText.badge.copyWith(
-          color: ArenaColors.bone,
-          letterSpacing: 1.2,
-        ),
-      ),
+      child: Text(label, style: ArenaText.section.copyWith(fontSize: 16)),
     );
   }
 }
 
-/// Ligne de 3 stats compactes (Victoires / Défaites / Taux victoires) —
-/// reproduit `.m-row gap:6px` + 3 `m-card` de la maquette. La 3e card
-/// (winrate) est en glow signalBlue pour la mettre en valeur.
+/// Ligne de 3 stats géantes (Victoires / Défaites / Taux victoires).
 class _StatsRow extends StatelessWidget {
   const _StatsRow({required this.stats});
 
@@ -246,27 +209,26 @@ class _StatsRow extends StatelessWidget {
         return Row(
           children: [
             Expanded(
-              child: _MiniStatCard(
+              child: UltraStat(
                 value: '${s.wins}',
                 label: l10n.playerProfileStatWins,
                 color: ArenaColors.statusOk,
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: ArenaSpacing.sm),
             Expanded(
-              child: _MiniStatCard(
+              child: UltraStat(
                 value: '${s.losses}',
                 label: l10n.playerProfileStatLosses,
                 color: ArenaColors.neonRed,
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: ArenaSpacing.sm),
             Expanded(
-              child: _MiniStatCard(
+              child: UltraStat(
                 value: pct,
                 label: l10n.playerProfileStatWinRate,
                 color: ArenaColors.signalBlue,
-                glow: true,
               ),
             ),
           ],
@@ -276,61 +238,7 @@ class _StatsRow extends StatelessWidget {
   }
 }
 
-class _MiniStatCard extends StatelessWidget {
-  const _MiniStatCard({
-    required this.value,
-    required this.label,
-    required this.color,
-    this.glow = false,
-  });
-
-  final String value;
-  final String label;
-  final Color color;
-  final bool glow;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: glow ? color : ArenaColors.border,
-        ),
-        boxShadow: glow
-            ? [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.25),
-                  blurRadius: 18,
-                  spreadRadius: -4,
-                ),
-              ]
-            : null,
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: ArenaText.mono.copyWith(
-              color: color,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Row de squares 36×36 — reproduit `🏆 ACHIEVEMENTS` de la maquette.
+/// Rangée de 5 badges de succès.
 /// V1 : les badges sont dérivés des stats du joueur (1 match terminé →
 /// 🎮, 1ère victoire → 🥇, série de 3 victoires → 🔥, 10+ matches → ⚡),
 /// les slots restants sont des placeholders gris.
@@ -359,8 +267,8 @@ class _AchievementsRow extends StatelessWidget {
     return Row(
       children: [
         for (var i = 0; i < slots.length; i++) ...[
-          _AchievementBadge(badge: slots[i]),
-          if (i < slots.length - 1) const SizedBox(width: 6),
+          Expanded(child: _AchievementBadge(badge: slots[i])),
+          if (i < slots.length - 1) const SizedBox(width: ArenaSpacing.sm),
         ],
       ],
     );
@@ -374,37 +282,33 @@ class _AchievementBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (badge == null) {
-      return Container(
-        width: 36,
-        height: 36,
+    final colors = badge?.$2;
+    return AspectRatio(
+      aspectRatio: 1,
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          color: ArenaColors.bone.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(10),
-        ),
-      );
-    }
-    final (emoji, colors) = badge!;
-    return Container(
-      width: 36,
-      height: 36,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: colors,
-        ),
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: colors.first.withValues(alpha: 0.3),
-            blurRadius: 12,
-            spreadRadius: -2,
+          gradient: colors == null
+              ? ArenaUltra.glass
+              : ArenaUltra.tint(colors.first),
+          borderRadius: BorderRadius.circular(ArenaRadius.lg),
+          border: Border.all(
+            color: colors == null ? ArenaColors.borderHi : colors.first,
           ),
-        ],
+        ),
+        child: Center(
+          child: badge == null
+              ? const Icon(
+                  Icons.lock_outline,
+                  size: 20,
+                  color: ArenaColors.silverDim,
+                )
+              : Text(
+                  badge!.$1,
+                  textScaler: TextScaler.noScaling,
+                  style: const TextStyle(fontSize: 26),
+                ),
+        ),
       ),
-      child: Text(emoji, style: const TextStyle(fontSize: 18)),
     );
   }
 }
@@ -477,29 +381,18 @@ class _MatchRow extends StatelessWidget {
             ? _Outcome.win
             : _Outcome.loss;
 
-    return ArenaCard(
+    final l10n = AppLocalizations.of(context);
+    final (letter, color) = switch (result) {
+      _Outcome.win => (l10n.playerProfileResultWin, ArenaColors.success),
+      _Outcome.loss => (l10n.playerProfileResultLoss, ArenaColors.danger),
+      _Outcome.draw => (l10n.playerProfileResultDraw, ArenaColors.silver),
+    };
+    return UltraMatchRow(
+      letter: letter,
+      color: color,
+      label: 'Match #${match.id.substring(0, 8)}',
+      score: '${myScore ?? '-'} : ${theirScore ?? '-'}',
       onTap: () => context.push(UserRoutes.matchPath(match.id)),
-      padding: const EdgeInsets.symmetric(
-        vertical: ArenaSpacing.sm,
-        horizontal: ArenaSpacing.md,
-      ),
-      child: Row(
-        children: [
-          _ResultBadge(result: result),
-          const SizedBox(width: ArenaSpacing.md),
-          Expanded(
-            child: Text(
-              'Match #${match.id.substring(0, 8)}',
-              style: ArenaTypography.bodyMedium,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Text(
-            '${myScore ?? '-'} : ${theirScore ?? '-'}',
-            style: ArenaTypography.labelLarge,
-          ),
-        ],
-      ),
     );
   }
 }

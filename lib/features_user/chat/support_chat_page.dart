@@ -2,13 +2,15 @@ import 'dart:io';
 
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/chat_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
-import 'package:arena/features_shared/widgets/arena_avatar.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/features_shared/widgets/error_state.dart';
+import 'package:arena/features_user/chat/chat_header.dart';
 import 'package:arena/features_user/chat/chat_page.dart' show ChatBubble, ChatMessageInput;
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
@@ -120,30 +122,9 @@ class _SupportChatPageState extends ConsumerState<SupportChatPage> {
     final l10n = AppLocalizations.of(context);
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: ArenaColors.carbon,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(
-                Icons.photo_library_outlined,
-                color: ArenaColors.signalBlue,
-              ),
-              title: Text(l10n.chatAttachGallery),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.photo_camera_outlined,
-                color: ArenaColors.signalBlue,
-              ),
-              title: Text(l10n.chatAttachCamera),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera),
-            ),
-            const SizedBox(height: ArenaSpacing.sm),
-          ],
-        ),
+      builder: (_) => ChatAttachSheet(
+        galleryLabel: l10n.chatAttachGallery,
+        cameraLabel: l10n.chatAttachCamera,
       ),
     );
     if (source == null) return;
@@ -219,17 +200,21 @@ class _SupportChatPageState extends ConsumerState<SupportChatPage> {
             ),
             data: (messages) {
               if (messages.isEmpty) {
-                return EmptyState(
-                  icon: Icons.support_agent_outlined,
-                  title: l10n.supportChatEmptyTitle,
-                  description: l10n.supportChatEmptyDescription,
+                return Center(
+                  child: SingleChildScrollView(
+                    child: EmptyState(
+                      icon: Icons.support_agent_outlined,
+                      title: l10n.supportChatEmptyTitle,
+                      description: l10n.supportChatEmptyDescription,
+                    ),
+                  ),
                 );
               }
               return ListView.builder(
                 reverse: true,
                 controller: _scrollCtrl,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
+                  horizontal: ArenaSpacing.lg,
                   vertical: ArenaSpacing.md,
                 ),
                 itemCount: messages.length,
@@ -244,7 +229,6 @@ class _SupportChatPageState extends ConsumerState<SupportChatPage> {
             },
           ),
         ),
-        const Divider(height: 1, color: ArenaColors.border),
         ChatMessageInput(
           controller: _inputCtrl,
           sending: _sending || _uploading,
@@ -283,21 +267,8 @@ class _SupportChatPageState extends ConsumerState<SupportChatPage> {
   }
 }
 
-/// Pastille ARENA en tête du fil de support.
-class _ArenaSupportBadge extends StatelessWidget {
-  const _ArenaSupportBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return const ArenaAvatar(
-      initials: 'A',
-      size: ArenaAvatarSize.sm,
-    );
-  }
-}
-
-/// En-tête du fil de support — badge ARENA + titre, pas de présence/appel
-/// (≠ chat de match).
+/// En-tête du fil de support — titre + carte « Équipe ARENA », pas de
+/// présence/appel (≠ chat de match).
 class _SupportAppBar extends StatelessWidget {
   const _SupportAppBar({required this.onBack});
 
@@ -306,57 +277,43 @@ class _SupportAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
-      decoration: const BoxDecoration(
-        color: ArenaColors.void_,
-        border: Border(bottom: BorderSide(color: ArenaColors.border)),
-      ),
-      child: Row(
-        children: [
-          InkWell(
-            onTap: onBack,
-            borderRadius: BorderRadius.circular(999),
-            child: Container(
-              width: 30,
-              height: 30,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: ArenaColors.carbon,
-              ),
-              child: const Icon(
-                Icons.arrow_back,
-                size: 16,
-                color: ArenaColors.bone,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          const _ArenaSupportBadge(),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ChatHeader(title: l10n.supportChatTitle, onBack: onBack),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
+          child: ArenaSurface(
+            accent: ArenaColors.signalBlue,
+            padding: const EdgeInsets.all(ArenaSpacing.md),
+            child: Row(
               children: [
-                Text(
-                  l10n.supportChatTitle,
-                  style: ArenaText.small.copyWith(
-                    color: ArenaColors.bone,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  overflow: TextOverflow.ellipsis,
+                const ArenaIconTile(
+                  icon: Icons.support_agent_outlined,
+                  size: 44,
                 ),
-                Text(
-                  l10n.supportChatHeaderSubtitle,
-                  style: ArenaText.small.copyWith(color: ArenaColors.silver),
+                const SizedBox(width: ArenaSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ArenaChromeText(
+                        l10n.supportChatHeaderSubtitle,
+                        style: ArenaText.h2,
+                        fit: true,
+                      ),
+                      Text(
+                        l10n.inboxArenaPreviewDefault,
+                        style: ArenaText.body,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

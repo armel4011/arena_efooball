@@ -2,16 +2,18 @@ import 'dart:async';
 
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
+import 'package:arena/features_admin/auth_admin/widgets/totp_cells.dart';
 import 'package:arena/features_shared/auth_common/auth_failure_message.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_error_banner.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
-import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -95,6 +97,7 @@ class _TotpSetupScreenState extends ConsumerState<TotpSetupScreen> {
     return Scaffold(
       appBar: const ArenaAppBar(title: 'Configurer 2FA', showBack: false),
       body: ArenaScreenBackground(
+        accent: ArenaColors.neonRed,
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
@@ -179,99 +182,69 @@ class _SetupView extends StatelessWidget {
       children: [
         const _TotpStepper(currentStep: 1),
         const SizedBox(height: ArenaSpacing.md),
-        Center(
-          child: Text(
-            'SCANNE LE QR CODE',
-            style: ArenaText.h1,
-          ),
-        ),
-        const SizedBox(height: ArenaSpacing.sm),
-        Center(
-          child: Text(
-            'AVEC GOOGLE AUTHENTICATOR · AUTHY · 1PASSWORD',
-            style: ArenaText.monoSmall.copyWith(
-              color: ArenaColors.neonRed,
-            ),
-            textAlign: TextAlign.center,
-          ),
+        ArenaChromeText(
+          'SCANNE LE QR CODE',
+          style: ArenaText.display.copyWith(fontSize: 48),
+          textAlign: TextAlign.center,
+          fit: true,
         ),
         const SizedBox(height: ArenaSpacing.lg),
-        Text(
-          '01 · INSTALLE TON APP TOTP',
-          style: ArenaText.monoSmall.copyWith(
-            color: ArenaColors.neonRed,
-          ),
-        ),
+        const _StepTitle(number: '1', label: 'INSTALLE TON APP TOTP'),
         const SizedBox(height: ArenaSpacing.sm),
+        Text(
+          'AVEC GOOGLE AUTHENTICATOR · AUTHY · 1PASSWORD',
+          style: ArenaText.h3,
+        ),
+        const SizedBox(height: ArenaSpacing.xs),
         Text(
           'Disponible sur Google Play et App Store. Tu peux aussi'
           ' utiliser Authy ou Microsoft Authenticator.',
-          style: ArenaText.body.copyWith(
-            color: ArenaColors.silver,
-          ),
+          style: ArenaText.body,
         ),
-        const SizedBox(height: ArenaSpacing.xl),
-        Text(
-          '02 · SCANNE CE QR CODE',
-          style: ArenaText.monoSmall.copyWith(
-            color: ArenaColors.neonRed,
-          ),
-        ),
+        const SizedBox(height: ArenaSpacing.lg),
+        const _StepTitle(number: '2', label: 'SCANNE CE QR CODE'),
         const SizedBox(height: ArenaSpacing.md),
         Center(
           child: Container(
-            padding: const EdgeInsets.all(ArenaSpacing.md),
-            decoration: const BoxDecoration(
+            padding: const EdgeInsets.all(ArenaSpacing.lg),
+            decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: ArenaRadius.card,
+              borderRadius: BorderRadius.circular(ArenaUltra.cardRadius),
+              boxShadow: ArenaUltra.glow(Theme.of(context).colorScheme.primary),
             ),
             child: QrImageView(
               data: challenge!.otpauthUri,
-              size: 220,
+              size: 200,
               backgroundColor: Colors.white,
             ),
           ),
         ),
-        const SizedBox(height: ArenaSpacing.md),
-        Center(
+        const SizedBox(height: ArenaSpacing.lg),
+        ArenaSurface(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Ou entre ce code manuellement :',
-                style: ArenaText.small,
-              ),
-              const SizedBox(height: ArenaSpacing.sm),
+              Text('Ou entre ce code manuellement :', style: ArenaText.body),
+              const SizedBox(height: ArenaSpacing.xs),
               SelectableText(
                 challenge!.secret,
                 style: ArenaText.mono.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 3,
+                  letterSpacing: 2,
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: ArenaSpacing.xl),
-        Text(
-          '03 · ENTRE LE CODE À 6 CHIFFRES',
-          style: ArenaText.monoSmall.copyWith(
-            color: ArenaColors.neonRed,
-          ),
-        ),
+        const SizedBox(height: ArenaSpacing.lg),
+        const _StepTitle(number: '3', label: 'ENTRE LE CODE À 6 CHIFFRES'),
         const SizedBox(height: ArenaSpacing.md),
-        ArenaTextField(
+        TotpCells(
           label: 'CODE TOTP',
-          hint: '123 456',
           controller: codeCtrl,
-          keyboardType: TextInputType.number,
           textInputAction: TextInputAction.done,
-          prefixIcon: Icons.numbers,
           enabled: !isVerifying,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(6),
-          ],
         ),
         if (errorMessage != null) ...[
           const SizedBox(height: ArenaSpacing.sm),
@@ -310,35 +283,25 @@ class _BackupCodesView extends StatelessWidget {
       children: [
         const _TotpStepper(currentStep: 3),
         const SizedBox(height: ArenaSpacing.md),
-        Center(
-          child: Text(
-            'CODES DE RÉCUPÉRATION',
-            style: ArenaText.h1,
-          ),
+        ArenaChromeText(
+          'CODES DE RÉCUPÉRATION',
+          style: ArenaText.display.copyWith(fontSize: 48),
+          textAlign: TextAlign.center,
+          fit: true,
         ),
         const SizedBox(height: ArenaSpacing.lg),
-        Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.warning.withValues(alpha: 0.12),
-            borderRadius: ArenaRadius.button,
-            border: Border.all(
-              color: ArenaColors.warning.withValues(alpha: 0.3),
-            ),
-          ),
+        ArenaNotice(
+          color: ArenaColors.warning,
+          title: '🔑 10 codes de récupération',
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                '🔑 10 codes de récupération',
-                style: ArenaText.h3,
-              ),
               const SizedBox(height: ArenaSpacing.sm),
               _BackupCodesGrid(codes: codes),
-              const SizedBox(height: ArenaSpacing.sm),
+              const SizedBox(height: ArenaSpacing.md),
               Text(
                 "Note-les ailleurs ! Sans eux, perdre ton tel = perdre l'accès.",
-                style: ArenaText.small,
+                style: ArenaText.body,
               ),
             ],
           ),
@@ -351,12 +314,17 @@ class _BackupCodesView extends StatelessWidget {
           onPressed: () => _copyAll(context, codes),
         ),
         const SizedBox(height: ArenaSpacing.md),
-        CheckboxListTile(
-          contentPadding: EdgeInsets.zero,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: acknowledged,
-          onChanged: (v) => onAck(v ?? false),
-          title: const Text("J'ai sauvegardé mes codes en lieu sûr"),
+        ArenaSurface(
+          padding: EdgeInsets.zero,
+          child: CheckboxListTile(
+            controlAffinity: ListTileControlAffinity.leading,
+            value: acknowledged,
+            onChanged: (v) => onAck(v ?? false),
+            title: Text(
+              "J'ai sauvegardé mes codes en lieu sûr",
+              style: ArenaText.h3,
+            ),
+          ),
         ),
         const SizedBox(height: ArenaSpacing.lg),
         ArenaButton(
@@ -387,11 +355,11 @@ class _BackupCodesGrid extends StatelessWidget {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 8,
-        childAspectRatio: 5,
+        mainAxisSpacing: ArenaSpacing.sm,
+        crossAxisSpacing: ArenaSpacing.sm,
+        mainAxisExtent: MediaQuery.textScalerOf(context).scale(20) + 4,
       ),
       itemCount: codes.length,
       itemBuilder: (_, i) => SelectableText(
@@ -400,6 +368,28 @@ class _BackupCodesGrid extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Numéro d'étape géant suivi de son titre.
+class _StepTitle extends StatelessWidget {
+  const _StepTitle({required this.number, required this.label});
+  final String number;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          ArenaChromeText(
+            number,
+            style: ArenaText.display.copyWith(fontSize: 52),
+            color: Theme.of(context).colorScheme.primary,
+          ),
+          const SizedBox(width: ArenaSpacing.lg),
+          Expanded(
+            child: ArenaChromeText(label, style: ArenaText.h1, fit: true),
+          ),
+        ],
+      );
 }
 
 class _TotpStepper extends StatelessWidget {
@@ -416,7 +406,7 @@ class _TotpStepper extends StatelessWidget {
         final isDone = i < currentStep;
         final isActive = i == currentStep;
         final color = isActive
-            ? ArenaColors.signalBlue
+            ? Theme.of(context).colorScheme.primary
             : isDone
                 ? ArenaColors.bone
                 : ArenaColors.silverDim;

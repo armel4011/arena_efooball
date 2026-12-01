@@ -1,10 +1,13 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_user/match_room/score_submit_error.dart';
 import 'package:arena/features_user/match_room/widgets/manual_upload_button.dart';
 import 'package:arena/features_user/match_room/widgets/match_room_internals.dart';
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/features_user/match_room/widgets/score_edit_dialog.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -66,7 +69,8 @@ class CompletedView extends StatelessWidget {
         match.winnerId == null
             ? l10n.outcomeDraw
             : l10n.outcomeWinner(match.winnerId!.substring(0, 6)),
-        style: ArenaText.bodyMuted,
+        textAlign: TextAlign.center,
+        style: ArenaText.h1,
       );
     }
     final label = switch (_didWin) {
@@ -74,10 +78,12 @@ class CompletedView extends StatelessWidget {
       false => l10n.outcomeYouLost,
       null => l10n.outcomeDraw,
     };
-    return Text(
+    return ArenaChromeText(
       label,
       textAlign: TextAlign.center,
-      style: ArenaText.bigNumber.copyWith(fontSize: 30, color: _outcomeColor),
+      style: ArenaText.display.copyWith(fontSize: 76),
+      color: _outcomeColor,
+      fit: true,
     );
   }
 
@@ -87,33 +93,33 @@ class CompletedView extends StatelessWidget {
     final s1 = match.score1 ?? 0;
     final s2 = match.score2 ?? 0;
     final color = _outcomeColor;
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.xl),
-      // Fond/bordure teintés du résultat (vert gagné / rouge perdu / neutre) —
-      // cohérent avec le texte et l'icône, comme les cartes de l'historique.
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Column(
-        children: [
-          Icon(_outcomeIcon, color: color, size: 56),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(l10n.outcomeFinalScore, style: ArenaText.inputLabel),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            '$s1 — $s2',
-            style: ArenaText.bigNumber.copyWith(fontSize: 48),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          _resultLine(l10n),
-          if (_isPlayer && !isDraughts) ...[
-            const SizedBox(height: ArenaSpacing.lg),
-            ManualUploadButton(matchId: match.id, playerId: selfId!),
-          ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Trophée pour le vainqueur ; sinon l'icône du résultat, teintée
+        // (rouge perdu / neutre) comme le texte et l'historique.
+        if (_didWin ?? false)
+          const Center(child: ArenaOrb(asset: ArenaVisuals.trophy, size: 230))
+        else
+          MatchRingIcon(icon: _outcomeIcon, color: color),
+        const SizedBox(height: ArenaSpacing.sm),
+        _resultLine(l10n),
+        ArenaChromeText(
+          '$s1 — $s2',
+          style: ArenaText.display.copyWith(fontSize: 84, height: 1.1),
+          textAlign: TextAlign.center,
+          fit: true,
+        ),
+        Text(
+          l10n.outcomeFinalScore,
+          textAlign: TextAlign.center,
+          style: ArenaText.inputLabel,
+        ),
+        if (_isPlayer && !isDraughts) ...[
+          const SizedBox(height: ArenaSpacing.xl),
+          ManualUploadButton(matchId: match.id, playerId: selfId!),
         ],
-      ),
+      ],
     );
   }
 }
@@ -186,18 +192,21 @@ class _DisputedViewState extends ConsumerState<DisputedView> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildBanner(),
-            const SizedBox(height: ArenaSpacing.lg),
+            _buildTitle(),
+            const SizedBox(height: ArenaSpacing.md),
             _SubmittedScoresGrid(
               match: widget.match,
               p1Sub: p1Sub,
               p2Sub: p2Sub,
               selfIsPlayer1: _isPlayer1,
             ),
+            const SizedBox(height: ArenaSpacing.md),
+            _buildNotice(),
             const SizedBox(height: ArenaSpacing.lg),
             ArenaButton(
               label: l10n.outcomeEditMyScore,
               icon: Icons.edit_outlined,
+              size: ArenaButtonSize.large,
               fullWidth: true,
               onPressed: () => _openEditDialog(
                 _isPlayer1 ? p1Sub : p2Sub,
@@ -302,29 +311,28 @@ class _DisputedViewState extends ConsumerState<DisputedView> {
     setState(() => _resolving = false);
   }
 
-  Widget _buildBanner() {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaDangerCardDecoration(),
-      child: Column(
+  Widget _buildTitle() => ArenaChromeText(
+        AppLocalizations.of(context).outcomeDisputeInProgress,
+        style: ArenaText.display.copyWith(fontSize: 54),
+        color: ArenaColors.neonRed,
+        textAlign: TextAlign.center,
+        fit: true,
+      );
+
+  Widget _buildNotice() => ArenaNotice(
+        color: ArenaColors.neonRed,
+        icon: Icons.gavel,
+        message: AppLocalizations.of(context).outcomeDisputeExplanation,
+      );
+
+  Widget _buildBanner() => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.gavel, color: ArenaColors.neonRed, size: 40),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            l10n.outcomeDisputeInProgress,
-            style: ArenaText.inputLabel.copyWith(color: ArenaColors.neonRed),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            l10n.outcomeDisputeExplanation,
-            textAlign: TextAlign.center,
-            style: ArenaText.bodyMuted,
-          ),
+          _buildTitle(),
+          const SizedBox(height: ArenaSpacing.md),
+          _buildNotice(),
         ],
-      ),
-    );
-  }
+      );
 }
 
 class _SubmittedScoresGrid extends StatelessWidget {
@@ -343,21 +351,47 @@ class _SubmittedScoresGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
+    return Stack(
+      alignment: Alignment.center,
       children: [
-        Expanded(
-          child: _ScoreSubmissionCard(
-            label: selfIsPlayer1 ? l10n.outcomeScoreCardYou : l10n.outcomeScoreCardPlayer1,
-            highlight: selfIsPlayer1,
-            payload: (p1Sub?['payload'] as Map?)?.cast<String, dynamic>(),
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: _ScoreSubmissionCard(
+                label: selfIsPlayer1
+                    ? l10n.outcomeScoreCardYou
+                    : l10n.outcomeScoreCardPlayer1,
+                accent: ArenaColors.signalBlue,
+                payload: (p1Sub?['payload'] as Map?)?.cast<String, dynamic>(),
+              ),
+            ),
+            const SizedBox(width: ArenaSpacing.sm),
+            Expanded(
+              child: _ScoreSubmissionCard(
+                label: selfIsPlayer1
+                    ? l10n.outcomeScoreCardPlayer2
+                    : l10n.outcomeScoreCardYou,
+                accent: ArenaColors.neonRed,
+                payload: (p2Sub?['payload'] as Map?)?.cast<String, dynamic>(),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: ArenaSpacing.md),
-        Expanded(
-          child: _ScoreSubmissionCard(
-            label: selfIsPlayer1 ? l10n.outcomeScoreCardPlayer2 : l10n.outcomeScoreCardYou,
-            highlight: !selfIsPlayer1,
-            payload: (p2Sub?['payload'] as Map?)?.cast<String, dynamic>(),
+        ExcludeSemantics(
+          child: Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: ArenaColors.void_,
+              border: Border.all(color: ArenaColors.neonRed),
+            ),
+            child: Text(
+              '≠',
+              textScaler: TextScaler.noScaling,
+              style: ArenaText.h3.copyWith(fontSize: 16),
+            ),
           ),
         ),
       ],
@@ -368,12 +402,12 @@ class _SubmittedScoresGrid extends StatelessWidget {
 class _ScoreSubmissionCard extends StatelessWidget {
   const _ScoreSubmissionCard({
     required this.label,
-    required this.highlight,
+    required this.accent,
     required this.payload,
   });
 
   final String label;
-  final bool highlight;
+  final Color accent;
   final Map<String, dynamic>? payload;
 
   @override
@@ -384,33 +418,30 @@ class _ScoreSubmissionCard extends StatelessWidget {
     final viaPen = payload?['via_penalties'] == true;
     final pen1 = payload?['penalty1'] as int?;
     final pen2 = payload?['penalty2'] as int?;
-    final accent = highlight ? ArenaColors.signalBlue : ArenaColors.silverDim;
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border.all(color: accent.withValues(alpha: 0.5)),
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-      ),
+    return ArenaSurface(
+      accent: accent,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             label,
-            style: ArenaText.inputLabel.copyWith(color: accent),
+            textAlign: TextAlign.center,
+            style: ArenaText.inputLabel.copyWith(color: ArenaColors.bone),
           ),
           const SizedBox(height: ArenaSpacing.sm),
-          Text(
+          ArenaChromeText(
             (s1 == null || s2 == null) ? '— : —' : '$s1 — $s2',
-            style: ArenaText.bigNumber.copyWith(fontSize: 32),
+            style: ArenaText.display.copyWith(fontSize: 60),
+            textAlign: TextAlign.center,
+            fit: true,
           ),
-          if (viaPen && pen1 != null && pen2 != null) ...[
-            const SizedBox(height: 4),
+          if (viaPen && pen1 != null && pen2 != null)
             Text(
               l10n.outcomeScoreShootout(pen1, pen2),
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
+              textAlign: TextAlign.center,
+              style: ArenaText.bodyMuted,
             ),
-          ],
         ],
       ),
     );
@@ -436,29 +467,12 @@ class TerminalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.xl),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 48),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            title,
-            style: ArenaText.inputLabel.copyWith(color: color),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            description,
-            textAlign: TextAlign.center,
-            style: ArenaText.bodyMuted,
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MatchRingIcon(icon: icon, color: color),
+        MatchStepTitle(title: title, description: description),
+      ],
     );
   }
 }

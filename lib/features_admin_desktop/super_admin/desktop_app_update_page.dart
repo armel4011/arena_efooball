@@ -1,9 +1,10 @@
-import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/app_update_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Écran super-admin desktop : publie la config de MAJ in-app
 /// (`app_release_config`). Équivalent Fluent de SuperAdminAppUpdate.
@@ -97,78 +98,176 @@ class _DesktopAppUpdatePageState extends ConsumerState<DesktopAppUpdatePage> {
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldPage(
-      header: const PageHeader(title: Text('MISE À JOUR APP')),
-      content: _loading
+    return DeskPage(
+      title: 'MISE À JOUR APP',
+      child: _loading
           ? const Center(child: ProgressRing())
-          : Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ArenaDesktop.pagePadding,
-              ),
-              child: ListView(
-                children: [
-                  Text(
-                    'Publie la dernière version proposée aux utilisateurs '
-                    '(distribution APK hors Play Store).',
-                    style: GoogleFonts.spaceGrotesk(color: ArenaColors.silver),
-                  ),
-                  const SizedBox(height: 16),
-                  _field('Version publiée (ex 1.1.0)', _version, '1.1.0'),
-                  _field('Build (versionCode, informatif)', _build, '11'),
-                  _field(
-                    "URL de l'APK",
-                    _apkUrl,
-                    'https://arena237.com/downloads/arena-android-universel.apk',
-                  ),
-                  _field(
-                    'Notes de version',
-                    _changelog,
-                    'Nouveautés…',
-                    maxLines: 6,
-                  ),
-                  const SizedBox(height: 8),
-                  ToggleSwitch(
-                    checked: _mandatory,
-                    onChanged: (v) => setState(() => _mandatory = v),
-                    content: const Text('Mise à jour obligatoire'),
-                  ),
-                  if (_mandatory)
-                    _field(
-                      'Version minimale supportée (ex 1.0.5)',
-                      _minSupported,
-                      '1.0.5',
-                    ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    InfoBar(
-                      title: const Text('Erreur'),
-                      content: Text(_error!),
-                      severity: InfoBarSeverity.error,
-                    ),
-                  ],
-                  if (_success != null) ...[
-                    const SizedBox(height: 12),
-                    InfoBar(
-                      title: const Text('OK'),
-                      content: Text(_success!),
-                      severity: InfoBarSeverity.success,
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: _saving ? null : _save,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 6,
-                        horizontal: 12,
+          : ListView(
+              padding: kDeskListPadding,
+              children: [
+                Text(
+                  'Publie la dernière version proposée aux utilisateurs '
+                  '(distribution APK hors Play Store).',
+                  style: deskMuted,
+                ),
+                const SizedBox(height: ArenaSpacing.xl),
+                DeskSplit(
+                  leftFlex: 3,
+                  rightFlex: 4,
+                  left: _versionCard(),
+                  right: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Expanded(
+                            child: _field(
+                              'Version publiée (ex 1.1.0)',
+                              _version,
+                              '1.1.0',
+                            ),
+                          ),
+                          const SizedBox(width: ArenaSpacing.md),
+                          Expanded(
+                            child: _field(
+                              'Build (versionCode, informatif)',
+                              _build,
+                              '11',
+                            ),
+                          ),
+                        ],
                       ),
-                      child: Text(_saving ? 'Publication…' : 'Publier'),
-                    ),
+                      _field(
+                        "URL de l'APK",
+                        _apkUrl,
+                        'https://arena237.com/downloads/arena-android-universel.apk',
+                      ),
+                      _field(
+                        'Notes de version',
+                        _changelog,
+                        'Nouveautés…',
+                        minLines: 4,
+                        maxLines: 6,
+                      ),
+                      _mandatoryCard(),
+                      if (_error != null) ...[
+                        const SizedBox(height: 12),
+                        InfoBar(
+                          title: const Text('Erreur'),
+                          content: Text(_error!),
+                          severity: InfoBarSeverity.error,
+                        ),
+                      ],
+                      if (_success != null) ...[
+                        const SizedBox(height: 12),
+                        InfoBar(
+                          title: const Text('OK'),
+                          content: Text(_success!),
+                          severity: InfoBarSeverity.success,
+                        ),
+                      ],
+                      const SizedBox(height: ArenaSpacing.lg),
+                      DeskButton(
+                        label: _saving ? 'Publication…' : 'Publier',
+                        icon: FluentIcons.rocket,
+                        color: ArenaColors.signalBlue,
+                        large: true,
+                        expand: true,
+                        onPressed: _saving ? null : _save,
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 24),
-                ],
+                ),
+              ],
+            ),
+    );
+  }
+
+  /// Aperçu de la version saisie, en très grand.
+  Widget _versionCard() {
+    const accent = ArenaColors.signalBlue;
+    return DesktopUltraCard(
+      accent: accent,
+      child: SizedBox(
+        height: 400,
+        width: double.infinity,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 240,
+              height: 240,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: accent.withValues(alpha: 0.35)),
+              ),
+              child: Container(
+                width: 172,
+                height: 172,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: accent.withValues(alpha: 0.7)),
+                ),
+                child: Container(
+                  width: 104,
+                  height: 104,
+                  decoration: BoxDecoration(
+                    gradient: ArenaUltra.button(accent),
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: ArenaUltra.glow(accent),
+                  ),
+                  child: const Icon(
+                    FluentIcons.cell_phone,
+                    size: 52,
+                    color: ArenaColors.bone,
+                  ),
+                ),
               ),
             ),
+            const SizedBox(height: ArenaSpacing.lg),
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _version,
+              builder: (_, v, __) => ArenaChromeText(
+                v.text.trim().isEmpty ? '—' : v.text.trim(),
+                style: ArenaText.display.copyWith(fontSize: 104),
+                textAlign: TextAlign.center,
+                fit: true,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _mandatoryCard() {
+    return DesktopUltraCard(
+      accent: _mandatory ? ArenaColors.neonRed : null,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ToggleSwitch(
+            checked: _mandatory,
+            onChanged: (v) => setState(() => _mandatory = v),
+            content: Text(
+              'Mise à jour obligatoire',
+              style: ArenaText.section.copyWith(fontSize: 24),
+            ),
+          ),
+          if (_mandatory) ...[
+            const SizedBox(height: ArenaSpacing.md),
+            _field(
+              'Version minimale supportée (ex 1.0.5)',
+              _minSupported,
+              '1.0.5',
+              gap: 0,
+            ),
+          ],
+        ],
+      ),
     );
   }
 
@@ -176,29 +275,24 @@ class _DesktopAppUpdatePageState extends ConsumerState<DesktopAppUpdatePage> {
     String label,
     TextEditingController ctrl,
     String placeholder, {
+    int minLines = 1,
     int maxLines = 1,
+    double gap = ArenaSpacing.lg,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontWeight: FontWeight.w700,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 4),
-          TextBox(
-            controller: ctrl,
-            placeholder: placeholder,
-            maxLines: maxLines,
-            minLines: 1,
-          ),
-        ],
+      padding: EdgeInsets.only(bottom: gap),
+      child: InfoLabel(
+        label: label,
+        labelStyle: deskMuted,
+        child: TextBox(
+          padding: kDesktopFieldPadding,
+          decoration: kDesktopFieldDecoration,
+          foregroundDecoration: kDesktopFieldBorder,
+          controller: ctrl,
+          placeholder: placeholder,
+          maxLines: maxLines,
+          minLines: minLines,
+        ),
       ),
     );
   }

@@ -1,58 +1,91 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
+import 'package:arena/features_admin/competitions_admin/widgets/competition_form_widgets.dart'
+    show adminGameVisual;
 import 'package:arena/features_shared/widgets/arena_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 /// Bannière haut de la page admin compétition : badge de statut, ID court,
-/// nom + capacité + cagnotte. Gradient par jeu (eFoot / Dames / FC).
+/// nom + capacité + cagnotte. Visuel par jeu (eFoot / Dames / FC).
 class AdminCompetitionHeader extends StatelessWidget {
   const AdminCompetitionHeader({required this.competition, super.key});
   final Competition competition;
 
   @override
   Widget build(BuildContext context) {
-    final gradient = _gradientFor(competition.game);
     final fmt = NumberFormat('#,###', 'fr_FR');
     final pool =
         fmt.format(competition.prizePoolLocal.round()).replaceAll(',', ' ');
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(gradient: gradient),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ArenaVisual(
+            asset: adminGameVisual(competition.game),
+            veil: ArenaVeil.bottom,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(ArenaSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ArenaBadge(
-                label: _statusLabel(competition.status),
-                variant: _statusBadgeVariant(competition.status),
+              Row(
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: ArenaBadge(
+                        label: _statusLabel(competition.status),
+                        variant: _statusBadgeVariant(competition.status),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: ArenaSpacing.sm),
+                  Text(
+                    '#${competition.id.substring(0, 8).toUpperCase()}',
+                    style: ArenaText.mono,
+                  ),
+                ],
               ),
-              const Spacer(),
-              Text(
-                '#${competition.id.substring(0, 8).toUpperCase()}',
-                style: ArenaText.monoSmall
-                    .copyWith(color: ArenaColors.bone.withValues(alpha: 0.7)),
+              const SizedBox(height: 72),
+              ArenaChromeText(
+                competition.name.toUpperCase(),
+                style: ArenaText.display.copyWith(fontSize: 52),
+              ),
+              const SizedBox(height: ArenaSpacing.md),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: ArenaKpiTile(
+                      value: '${competition.currentPlayers}'
+                          '/${competition.maxPlayers}',
+                      label: 'inscrits',
+                    ),
+                  ),
+                  if (competition.prizePoolLocal > 0) ...[
+                    const SizedBox(width: ArenaSpacing.sm),
+                    Expanded(
+                      flex: 2,
+                      child: ArenaKpiTile(
+                        value: '$pool ${competition.prizePoolCurrency ?? competition.registrationCurrency}',
+                        label: 'Cagnotte',
+                        color: ArenaColors.gold,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ],
           ),
-          const SizedBox(height: ArenaSpacing.xs),
-          Text(
-            competition.name.toUpperCase(),
-            style: ArenaText.h2.copyWith(fontSize: 18),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${competition.currentPlayers}/${competition.maxPlayers} inscrits'
-            '${competition.prizePoolLocal > 0 ? " · Cagnotte $pool ${competition.prizePoolCurrency ?? competition.registrationCurrency}" : ""}',
-            style: ArenaText.bodyMuted.copyWith(
-              color: ArenaColors.bone.withValues(alpha: 0.9),
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -89,19 +122,6 @@ class AdminCompetitionHeader extends StatelessWidget {
       case CompetitionStatus.registrationClosed:
       case CompetitionStatus.toReprogram:
         return ArenaBadgeVariant.warn;
-    }
-  }
-
-  static LinearGradient _gradientFor(GameType g) {
-    switch (g) {
-      case GameType.draughts:
-        return ArenaColors.bannerDraughts;
-      case GameType.eaSportsFc:
-        return ArenaColors.bannerFc;
-      case GameType.efootball:
-        return ArenaColors.bannerEfoot;
-      case GameType.dreamLeague:
-        return ArenaColors.bannerDream;
     }
   }
 }

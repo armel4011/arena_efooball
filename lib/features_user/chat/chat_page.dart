@@ -5,6 +5,7 @@ import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/agora_rtm_service.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/chat_channel.dart';
 import 'package:arena/data/models/chat_message.dart';
@@ -19,6 +20,7 @@ import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/features_shared/widgets/error_state.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/chat/call_screen.dart';
+import 'package:arena/features_user/chat/chat_header.dart';
 import 'package:arena/features_user/chat/messages_inbox_page.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -245,30 +247,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final l10n = AppLocalizations.of(context);
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: ArenaColors.carbon,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(
-                Icons.photo_library_outlined,
-                color: ArenaColors.signalBlue,
-              ),
-              title: Text(l10n.chatAttachGallery),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.photo_camera_outlined,
-                color: ArenaColors.signalBlue,
-              ),
-              title: Text(l10n.chatAttachCamera),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera),
-            ),
-            const SizedBox(height: ArenaSpacing.sm),
-          ],
-        ),
+      builder: (_) => ChatAttachSheet(
+        galleryLabel: l10n.chatAttachGallery,
+        cameraLabel: l10n.chatAttachCamera,
       ),
     );
     if (source == null) return;
@@ -296,7 +277,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title: Text(l10n.chatDeleteDialogTitle),
         content: Text(l10n.chatDeleteDialogContent),
         actions: [
@@ -330,6 +310,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
     return Scaffold(
       body: ArenaScreenBackground(
+        image: ArenaVisuals.duel,
         child: SafeArea(
           child: Column(
             children: [
@@ -355,7 +336,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     onRetry: () =>
                         ref.invalidate(matchChannelProvider(widget.matchId)),
                   ),
-                  data: _buildChannelBody,
+                  data: (channel) =>
+                      _buildChannelBody(channel, opponentAsync.valueOrNull),
                 ),
               ),
             ],
@@ -365,7 +347,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
-  Widget _buildChannelBody(ChatChannel channel) {
+  Widget _buildChannelBody(ChatChannel channel, Profile? opponent) {
     final l10n = AppLocalizations.of(context);
     final selfId = ref.watch(currentSessionProvider)?.user.id;
     final messagesAsync = ref.watch(channelMessagesProvider(channel.id));
@@ -396,17 +378,21 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                           m,
                     ];
               if (messages.isEmpty) {
-                return EmptyState(
-                  icon: Icons.chat_bubble_outline,
-                  title: l10n.chatEmptyTitle,
-                  description: l10n.chatEmptyDescription,
+                return Center(
+                  child: SingleChildScrollView(
+                    child: EmptyState(
+                      icon: Icons.chat_bubble_outline,
+                      title: l10n.chatEmptyTitle,
+                      description: l10n.chatEmptyDescription,
+                    ),
+                  ),
                 );
               }
               return ListView.builder(
                 reverse: true,
                 controller: _scrollCtrl,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
+                  horizontal: ArenaSpacing.lg,
                   vertical: ArenaSpacing.md,
                 ),
                 itemCount: messages.length,
@@ -419,6 +405,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   return ChatBubble(
                     message: msg,
                     isSelf: isSelf,
+                    avatar: isSelf || opponent == null
+                        ? null
+                        : ChatPeerAvatar(peer: opponent),
                     onLongPress:
                         isSelf ? () => _confirmAndDeleteMessage(msg) : null,
                   );
@@ -427,7 +416,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             },
           ),
         ),
-        const Divider(height: 1, color: ArenaColors.border),
         ChatMessageInput(
           controller: _inputCtrl,
           sending: _sending || _uploading,

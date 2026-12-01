@@ -1,5 +1,6 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/date_formatter.dart';
 import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
@@ -111,32 +112,31 @@ class _CompetitionsListPageState extends State<_GameTabs>
       child: Column(
         children: [
           const TutorialBannerSection(page: TutorialPage.competitions),
-          TabBar(
-            controller: _tab,
-            indicatorColor: accent,
-            indicatorWeight: 2.5,
-            indicatorSize: TabBarIndicatorSize.tab,
-            dividerColor: ArenaColors.border,
-            labelColor: accent,
-            unselectedLabelColor: ArenaColors.textMuted,
-            labelStyle: ArenaText.button,
-            unselectedLabelStyle: ArenaText.button,
-            tabs: [
-              for (var i = 0; i < _games.length; i++)
-                Tab(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      _tabLabel(_games[i]),
-                      style: ArenaText.button.copyWith(
-                        color: _tab.index == i
-                            ? accent
-                            : ArenaColors.textMuted,
-                      ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ArenaSpacing.md,
+              ArenaSpacing.sm,
+              ArenaSpacing.md,
+              0,
+            ),
+            child: TabBar(
+              controller: _tab,
+              // Les tuiles illustrées portent elles-mêmes leur état : pas de
+              // pilule derrière.
+              indicator: const BoxDecoration(),
+              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+              tabs: [
+                for (var i = 0; i < _games.length; i++)
+                  Tab(
+                    height: 88,
+                    child: _GameTile(
+                      game: _games[i],
+                      accent: accent,
+                      active: _tab.index == i,
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
           Expanded(
             child: TabBarView(
@@ -148,6 +148,81 @@ class _CompetitionsListPageState extends State<_GameTabs>
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Tuile illustrée d'un jeu : visuel, libellé en pied, contour lumineux et halo
+/// quand elle est active.
+class _GameTile extends StatelessWidget {
+  const _GameTile({
+    required this.game,
+    required this.accent,
+    required this.active,
+  });
+
+  final GameType game;
+  final Color accent;
+  final bool active;
+
+  static const double _radius = 16;
+
+  static String _visual(GameType g) => switch (g) {
+        GameType.efootball => ArenaVisuals.football,
+        GameType.draughts => ArenaVisuals.draughts,
+        GameType.eaSportsFc => ArenaVisuals.mobileFc,
+        GameType.dreamLeague => ArenaVisuals.dreamLeague,
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 84,
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_radius),
+        boxShadow: active ? ArenaUltra.glow(accent) : null,
+      ),
+      child: CustomPaint(
+        foregroundPainter: ArenaEdgePainter(
+          gradient: active ? ArenaUltra.edge(accent) : ArenaUltra.glassEdge,
+          radius: _radius,
+          width: active ? 2 : 1,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(_radius),
+          child: Stack(
+            alignment: Alignment.bottomCenter,
+            children: [
+              Positioned.fill(
+                child: Opacity(
+                  opacity: active ? 1 : 0.5,
+                  child: ArenaVisual(
+                    asset: _visual(game),
+                    veil: ArenaVeil.bottom,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, 0, 6, 8),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _tabLabel(game),
+                      style: ArenaText.cta.copyWith(
+                        fontSize: 16,
+                        color: active ? ArenaColors.bone : ArenaColors.pearl,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -207,7 +282,6 @@ class _CompetitionTabState extends ConsumerState<_CompetitionTab>
                 current: _bucket,
                 onChanged: (b) => setState(() => _bucket = b),
               ),
-              const SizedBox(height: ArenaSpacing.sm),
               _PricingChips(
                 current: _pricing,
                 onChanged: (p) => setState(() => _pricing = p),
@@ -215,7 +289,6 @@ class _CompetitionTabState extends ConsumerState<_CompetitionTab>
             ],
           ),
         ),
-        const Divider(height: 1, thickness: 1, color: ArenaColors.border),
         Expanded(
           child: async.when(
             loading: () => const Center(child: CircularProgressIndicator()),
@@ -302,7 +375,7 @@ class _StatusChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SizedBox(
-      height: 36,
+      height: 44,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -339,7 +412,7 @@ class _PricingChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SizedBox(
-      height: 36,
+      height: 44,
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
@@ -358,9 +431,8 @@ class _PricingChips extends StatelessWidget {
   }
 }
 
-/// Pastille de filtre générique (statut ou tarif). Active : fond
-/// `accent @ 18 %` + border accent, sinon carbon neutre — même style que les
-/// chips de l'historique de matchs.
+/// Pastille de filtre générique (statut ou tarif) : verre teinté si active,
+/// verre neutre sinon. Libellé toujours clair, zone tactile de 44 px.
 class _FilterPill extends StatelessWidget {
   const _FilterPill({
     required this.label,
@@ -379,18 +451,22 @@ class _FilterPill extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(ArenaRadius.round),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-        decoration: BoxDecoration(
-          color: active ? accent.withValues(alpha: 0.18) : ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.round),
-          border: Border.all(color: active ? accent : ArenaColors.border),
-        ),
-        child: Text(
-          label,
-          style: ArenaText.button.copyWith(
-            color: active ? accent : ArenaColors.silver,
-            fontSize: 12,
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          decoration: BoxDecoration(
+            gradient: active ? ArenaUltra.tint(accent) : ArenaUltra.glass,
+            borderRadius: BorderRadius.circular(ArenaRadius.round),
+            border: Border.all(
+              color: active ? accent : ArenaColors.borderHi,
+              width: active ? 1.5 : 1,
+            ),
+          ),
+          child: Text(
+            label,
+            style: ArenaText.button.copyWith(
+              color: active ? ArenaColors.bone : ArenaColors.silver,
+            ),
           ),
         ),
       ),

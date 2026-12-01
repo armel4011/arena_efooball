@@ -1,8 +1,12 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,6 +106,7 @@ class _DesktopProfilePageState extends ConsumerState<DesktopProfilePage> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => ContentDialog(
+          style: deskDialogStyle,
           title: const Text('Réinitialiser la double authentification'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -114,6 +119,9 @@ class _DesktopProfilePageState extends ConsumerState<DesktopProfilePage> {
               ),
               const SizedBox(height: 12),
               TextBox(
+                padding: kDesktopFieldPadding,
+                decoration: kDesktopFieldDecoration,
+                foregroundDecoration: kDesktopFieldBorder,
                 controller: codeCtrl,
                 placeholder: '123456 ou XXXX-XXXX',
                 autofocus: true,
@@ -182,9 +190,21 @@ class _DesktopProfilePageState extends ConsumerState<DesktopProfilePage> {
   Widget build(BuildContext context) {
     final profileAsync = ref.watch(currentProfileProvider);
 
-    return ScaffoldPage(
-      header: const PageHeader(title: Text('MON PROFIL')),
-      content: profileAsync.when(
+    return DeskPage(
+      title: 'MON PROFIL',
+      actions: [
+        // Même condition que le contenu : visible une fois le profil chargé.
+        if (profileAsync.valueOrNull != null)
+          DeskButton(
+            label: 'Se déconnecter',
+            icon: FluentIcons.sign_out,
+            solid: false,
+            onPressed: () async {
+              await ref.read(signOutProvider)();
+            },
+          ),
+      ],
+      child: profileAsync.when(
         loading: () => const Center(child: ProgressRing()),
         error: (e, _) => Center(child: Text('Erreur : $e')),
         data: (profile) {
@@ -192,41 +212,58 @@ class _DesktopProfilePageState extends ConsumerState<DesktopProfilePage> {
             return const Center(child: Text('Profil introuvable.'));
           }
           return SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Card(
-                  backgroundColor: ArenaColors.carbon,
-                  padding: const EdgeInsets.all(24),
-                  child: _editing
-                      ? _buildEditForm(profile)
-                      : _buildReadOnly(profile),
-                ),
-                const SizedBox(height: 16),
-                _buildSecurityCard(profile),
-                const SizedBox(height: 24),
-                Button(
-                  onPressed: () async {
-                    await ref.read(signOutProvider)();
-                  },
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(FluentIcons.sign_out, size: 14),
-                        SizedBox(width: 8),
-                        Text('Se déconnecter'),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-              ],
+            padding: kDeskListPadding,
+            child: DeskSplit(
+              leftFlex: 3,
+              rightFlex: 4,
+              left: _buildIdentity(profile),
+              right: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_editing)
+                    DesktopUltraCard(child: _buildEditForm(profile))
+                  else
+                    _buildReadOnly(profile),
+                  const SizedBox(height: ArenaSpacing.xxl),
+                  _buildSecurityCard(profile),
+                ],
+              ),
             ),
           );
         },
+      ),
+    );
+  }
+
+  String _roleLabel(Profile profile) =>
+      profile.isSuperAdmin ? 'Super administrateur' : 'Administrateur';
+
+  Widget _buildIdentity(Profile profile) {
+    const accent = ArenaColors.neonRed;
+    return DesktopUltraCard(
+      accent: accent,
+      glow: true,
+      padding: const EdgeInsets.all(28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Center(child: ArenaOrb(asset: ArenaVisuals.shield, size: 230)),
+          const SizedBox(height: ArenaSpacing.lg),
+          Row(
+            children: [
+              DesktopAvatar(name: profile.username, color: accent, size: 64),
+              const SizedBox(width: ArenaSpacing.lg),
+              Flexible(
+                child: DeskBadge(
+                  _roleLabel(profile).toUpperCase(),
+                  color: accent,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: ArenaSpacing.md),
+          DeskTitle(profile.username, size: 56, maxLines: 2),
+        ],
       ),
     );
   }
@@ -235,32 +272,21 @@ class _DesktopProfilePageState extends ConsumerState<DesktopProfilePage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _InfoRow(label: 'Pseudo', value: profile.username),
-        _InfoRow(label: 'Email', value: profile.email ?? '—'),
-        _InfoRow(
-          label: 'Rôle',
-          value: profile.isSuperAdmin
-              ? 'Super administrateur'
-              : 'Administrateur',
+        DeskFacts(
+          [
+            ('Pseudo', profile.username),
+            ('Email', profile.email ?? '—'),
+            ('Rôle', _roleLabel(profile)),
+            ('Pays', _countryLabel(profile.countryCode)),
+          ],
+          mono: false,
         ),
-        _InfoRow(
-          label: 'Pays',
-          value: _countryLabel(profile.countryCode),
-        ),
-        const SizedBox(height: 16),
-        Button(
+        const SizedBox(height: ArenaSpacing.lg),
+        DeskButton(
+          label: 'Modifier',
+          icon: FluentIcons.edit,
+          large: true,
           onPressed: () => _startEditing(profile),
-          child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(FluentIcons.edit, size: 14),
-                SizedBox(width: 8),
-                Text('Modifier'),
-              ],
-            ),
-          ),
         ),
       ],
     );
@@ -268,11 +294,14 @@ class _DesktopProfilePageState extends ConsumerState<DesktopProfilePage> {
 
   Widget _buildEditForm(Profile profile) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         InfoLabel(
           label: 'Pseudo',
           child: TextBox(
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
             controller: _usernameCtrl,
             placeholder: 'Pseudo affiché',
           ),
@@ -282,6 +311,7 @@ class _DesktopProfilePageState extends ConsumerState<DesktopProfilePage> {
           label: 'Pays',
           child: ComboBox<String?>(
             value: _countryCode,
+            isExpanded: true,
             placeholder: const Text('Sélectionner'),
             items: [
               for (final (id, label) in _countryOptions)
@@ -300,22 +330,21 @@ class _DesktopProfilePageState extends ConsumerState<DesktopProfilePage> {
           ),
         ],
         const SizedBox(height: 16),
-        Row(
+        Wrap(
+          spacing: ArenaSpacing.md,
+          runSpacing: ArenaSpacing.sm,
           children: [
-            FilledButton(
+            DeskButton(
+              label: 'Enregistrer',
+              large: true,
+              loading: _saving,
               onPressed: _saving ? null : () => _save(profile),
-              child: _saving
-                  ? const SizedBox(
-                      height: 16,
-                      width: 16,
-                      child: ProgressRing(strokeWidth: 2),
-                    )
-                  : const Text('Enregistrer'),
             ),
-            const SizedBox(width: 8),
-            Button(
+            DeskButton(
+              label: 'Annuler',
+              large: true,
+              solid: false,
               onPressed: _saving ? null : _cancelEditing,
-              child: const Text('Annuler'),
             ),
           ],
         ),
@@ -324,46 +353,50 @@ class _DesktopProfilePageState extends ConsumerState<DesktopProfilePage> {
   }
 
   Widget _buildSecurityCard(Profile profile) {
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    final on = profile.totpEnabled;
+    final color = on ? ArenaColors.statusOk : ArenaColors.statusWarn;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const ArenaSectionTitle('Sécurité', color: ArenaColors.neonRed),
+        const SizedBox(height: ArenaSpacing.md),
+        DesktopUltraCard(
+          accent: color,
+          child: Row(
             children: [
-              const Icon(FluentIcons.shield, size: 16),
-              const SizedBox(width: 8),
-              Text(
-                'Sécurité',
-                style: FluentTheme.of(context).typography.bodyStrong,
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          _InfoRow(
-            label: 'Double authentification',
-            value: profile.totpEnabled ? 'Activée ✓' : 'Inactive',
-          ),
-          if (profile.totpEnabled) ...[
-            const SizedBox(height: 12),
-            Button(
-              onPressed: _resetTotp,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              ArenaIconTile(icon: FluentIcons.shield, color: color, size: 54),
+              const SizedBox(width: ArenaSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(FluentIcons.reset, size: 14),
-                    SizedBox(width: 8),
-                    Text('Réinitialiser la 2FA'),
+                    Text(
+                      'Double authentification',
+                      style: ArenaText.h3.copyWith(fontSize: 15),
+                    ),
+                    DeskTitle(
+                      on ? 'Activée ✓' : 'Inactive',
+                      size: 24,
+                      color: color,
+                    ),
                   ],
                 ),
               ),
-            ),
-          ],
-        ],
-      ),
+              if (on) ...[
+                const SizedBox(width: ArenaSpacing.md),
+                Flexible(
+                  child: DeskButton(
+                    label: 'Réinitialiser la 2FA',
+                    icon: FluentIcons.reset,
+                    solid: false,
+                    onPressed: _resetTotp,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 
@@ -372,34 +405,5 @@ class _DesktopProfilePageState extends ConsumerState<DesktopProfilePage> {
       if (id == code) return label;
     }
     return code.isEmpty ? '—' : code;
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final typography = FluentTheme.of(context).typography;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 220,
-            child: Text(
-              label,
-              style: typography.body?.copyWith(color: ArenaColors.silver),
-            ),
-          ),
-          Expanded(
-            child: Text(value, style: typography.bodyStrong),
-          ),
-        ],
-      ),
-    );
   }
 }

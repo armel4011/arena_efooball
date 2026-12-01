@@ -1,8 +1,11 @@
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/admin/admin_competitions_repository.dart';
+import 'package:arena/features_admin/competitions_admin/widgets/competition_form_widgets.dart'
+    show AdminOptionChip, adminGameVisual;
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_badge.dart';
@@ -45,13 +48,14 @@ class _AdminCompetitionsListPageState
       appBar: ArenaAppBar(
         title: 'TOURNOIS',
         actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.add,
-              color: ArenaColors.signalBlue,
-              size: 22,
+          ArenaSurface(
+            radius: 14,
+            padding: EdgeInsets.zero,
+            child: IconButton(
+              icon: const Icon(Icons.add, color: ArenaColors.bone),
+              constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+              onPressed: () => context.push(AdminRoutes.competitionsCreate),
             ),
-            onPressed: () => context.push(AdminRoutes.competitionsCreate),
           ),
         ],
       ),
@@ -61,18 +65,18 @@ class _AdminCompetitionsListPageState
           child: ListView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             children: [
-              Text('FILTRES', style: ArenaText.inputLabel),
+              const ArenaSectionTitle('FILTRES', color: ArenaColors.neonRed),
               const SizedBox(height: ArenaSpacing.sm),
               _StatusChipsRow(
                 current: _statusFilter,
                 onTap: (s) => setState(() => _statusFilter = s),
               ),
-              const SizedBox(height: ArenaSpacing.xs),
+              const SizedBox(height: ArenaSpacing.sm),
               _GameChipsRow(
                 current: _gameFilter,
                 onTap: (g) => setState(() => _gameFilter = g),
               ),
-              const SizedBox(height: ArenaSpacing.md),
+              const SizedBox(height: ArenaSpacing.lg),
               list.when(
                 loading: () => const Padding(
                   padding: EdgeInsets.all(ArenaSpacing.lg),
@@ -99,7 +103,7 @@ class _AdminCompetitionsListPageState
                         children: [
                           for (final c in comps) ...[
                             _CompCard(competition: c),
-                            const SizedBox(height: ArenaSpacing.sm),
+                            const SizedBox(height: ArenaSpacing.md),
                           ],
                         ],
                       ),
@@ -136,8 +140,8 @@ class _StatusChipsRow extends StatelessWidget {
         children: [
           for (final (status, label) in _items)
             Padding(
-              padding: const EdgeInsets.only(right: ArenaSpacing.xs),
-              child: _Chip(
+              padding: const EdgeInsets.only(right: ArenaSpacing.sm),
+              child: AdminOptionChip(
                 label: label,
                 active: status == current,
                 onTap: () => onTap(status == current ? null : status),
@@ -170,57 +174,15 @@ class _GameChipsRow extends StatelessWidget {
         children: [
           for (final (game, label) in _items)
             Padding(
-              padding: const EdgeInsets.only(right: ArenaSpacing.xs),
-              child: _Chip(
+              padding: const EdgeInsets.only(right: ArenaSpacing.sm),
+              child: AdminOptionChip(
                 label: label,
                 active: game == current,
+                color: ArenaColors.signalBlueDark,
                 onTap: () => onTap(game),
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.round),
-      child: AnimatedContainer(
-        duration: ArenaDurations.short,
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.md,
-          vertical: 6,
-        ),
-        decoration: BoxDecoration(
-          color: active
-              ? ArenaColors.signalBlue.withValues(alpha: 0.15)
-              : ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.round),
-          border: Border.all(
-            color: active ? ArenaColors.signalBlue : ArenaColors.border,
-          ),
-        ),
-        child: Text(
-          label,
-          style: ArenaText.body.copyWith(
-            color: active ? ArenaColors.signalBlue : ArenaColors.silver,
-            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-          ),
-        ),
       ),
     );
   }
@@ -244,102 +206,109 @@ class _CompCard extends ConsumerWidget {
         ? 'Brouillon, pas publié'
         : null;
 
-    return InkWell(
+    return ArenaSurface(
+      accent: visual.color,
+      image: adminGameVisual(competition.game),
       onTap: () =>
           context.push(AdminRoutes.competitionDetailPath(competition.id)),
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Container(
-        decoration: arenaGlassDecoration(),
-        clipBehavior: Clip.antiAlias,
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              // Accent strip on the left, tinted by the comp status.
-              Container(width: 3, color: visual.color),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(ArenaSpacing.md),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          ArenaBadge(
-                            label: visual.label,
-                            variant: visual.variant,
-                          ),
-                          const Spacer(),
-                          Text(
-                            '#${competition.id.substring(0, 6).toUpperCase()}',
-                            style: ArenaText.monoSmall,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: ArenaSpacing.sm),
-                      Text(competition.name.toUpperCase(), style: ArenaText.h3),
-                      if (kvs.isNotEmpty)
-                        const SizedBox(height: ArenaSpacing.sm),
-                      for (final (k, v) in kvs)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 4),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(k, style: ArenaText.bodyMuted),
-                              ),
-                              Text(v, style: ArenaText.body),
-                            ],
-                          ),
-                        ),
-                      if (footerNote != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Text(footerNote, style: ArenaText.bodyMuted),
-                        ),
-                      if (showActions) ...[
-                        const SizedBox(height: ArenaSpacing.sm),
-                        ArenaButton(
-                          label: 'VOIR',
-                          variant: ArenaButtonVariant.secondary,
-                          fullWidth: true,
-                          onPressed: () => context.push(
-                            AdminRoutes.competitionDetailPath(competition.id),
-                          ),
-                        ),
-                        const SizedBox(height: ArenaSpacing.xs),
-                        ArenaButton(
-                          label: 'BRACKET',
-                          variant: ArenaButtonVariant.secondary,
-                          fullWidth: true,
-                          onPressed: () => context.push(
-                            AdminRoutes.bracketPath(competition.id),
-                          ),
-                        ),
-                        const SizedBox(height: ArenaSpacing.xs),
-                        ArenaButton(
-                          label: 'ANNULER',
-                          variant: ArenaButtonVariant.danger,
-                          fullWidth: true,
-                          onPressed: () => _confirmCancel(context, ref),
-                        ),
-                      ],
-                      if (isSuperAdmin) ...[
-                        const SizedBox(height: ArenaSpacing.xs),
-                        ArenaButton(
-                          label: '🗑 SUPPRIMER',
-                          variant: ArenaButtonVariant.danger,
-                          fullWidth: true,
-                          onPressed: () => _confirmDelete(context, ref),
-                        ),
-                      ],
-                    ],
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: ArenaBadge(
+                    label: visual.label,
+                    variant: visual.variant,
                   ),
                 ),
               ),
+              const SizedBox(width: ArenaSpacing.sm),
+              Text(
+                '#${competition.id.substring(0, 6).toUpperCase()}',
+                style: ArenaText.mono,
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: ArenaSpacing.sm),
+          Text(
+            competition.name.toUpperCase(),
+            style: ArenaText.display.copyWith(fontSize: 38),
+          ),
+          const SizedBox(height: ArenaSpacing.sm),
+          Wrap(
+            spacing: ArenaSpacing.xxl,
+            runSpacing: ArenaSpacing.sm,
+            children: [
+              for (final (k, v) in kvs)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(v, style: ArenaText.h1.copyWith(fontSize: 26)),
+                    Text(
+                      k,
+                      style:
+                          ArenaText.bodyMuted.copyWith(color: ArenaColors.bone),
+                    ),
+                  ],
+                ),
+            ],
+          ),
+          if (footerNote != null)
+            Padding(
+              padding: const EdgeInsets.only(top: ArenaSpacing.xs),
+              child: Text(footerNote, style: ArenaText.body),
+            ),
+          if (showActions) ...[
+            const SizedBox(height: ArenaSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: ArenaButton(
+                    label: 'VOIR',
+                    variant: ArenaButtonVariant.secondary,
+                    fullWidth: true,
+                    onPressed: () => context.push(
+                      AdminRoutes.competitionDetailPath(competition.id),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: ArenaSpacing.sm),
+                Expanded(
+                  child: ArenaButton(
+                    label: 'BRACKET',
+                    variant: ArenaButtonVariant.secondary,
+                    fullWidth: true,
+                    onPressed: () => context.push(
+                      AdminRoutes.bracketPath(competition.id),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: ArenaSpacing.sm),
+                Expanded(
+                  child: ArenaButton(
+                    label: 'ANNULER',
+                    variant: ArenaButtonVariant.danger,
+                    fullWidth: true,
+                    onPressed: () => _confirmCancel(context, ref),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          if (isSuperAdmin) ...[
+            const SizedBox(height: ArenaSpacing.sm),
+            ArenaButton(
+              label: '🗑 SUPPRIMER',
+              variant: ArenaButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: () => _confirmDelete(context, ref),
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -348,13 +317,12 @@ class _CompCard extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Annuler la compétition ?', style: ArenaText.h3),
+        title: const Text('Annuler la compétition ?'),
         content: Text(
           "L'opération est irréversible côté joueurs : la compétition "
           'passe en cancelled. Les remboursements seront déclenchés en '
           'PHASE 11bis.',
-          style: ArenaText.bodyMuted,
+          style: ArenaTypography.bodyMedium,
         ),
         actions: [
           TextButton(
@@ -390,16 +358,12 @@ class _CompCard extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text(
-          'Supprimer définitivement ?',
-          style: ArenaText.h3.copyWith(color: ArenaColors.neonRed),
-        ),
+        title: const Text('Supprimer définitivement ?'),
         content: Text(
           'Cette compétition et tous ses paiements liés seront effacés '
           'de la DB. Les inscriptions et matches cascadent automatiquement. '
           'Cette action est IRRÉVERSIBLE.',
-          style: ArenaText.bodyMuted,
+          style: ArenaTypography.bodyMedium,
         ),
         actions: [
           TextButton(

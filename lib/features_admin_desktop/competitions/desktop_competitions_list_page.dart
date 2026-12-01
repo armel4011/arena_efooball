@@ -5,11 +5,11 @@ import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/admin/admin_competitions_repository.dart';
 import 'package:arena/features_admin_desktop/competitions/desktop_competition_visuals.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 /// Liste desktop des compétitions — tableau dense avec filtres statut /
@@ -39,38 +39,25 @@ class _DesktopCompetitionsListPageState
     final listAsync = ref.watch(adminCompetitionsProvider(filter));
 
     return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('COMPÉTITIONS'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarBuilderItem(
-              builder: (context, mode, child) => _statusCombo(),
-              wrappedItem: CommandBarButton(
-                label: const Text('Statut'),
-                onPressed: () {},
-              ),
-            ),
-            CommandBarBuilderItem(
-              builder: (context, mode, child) => _gameCombo(),
-              wrappedItem: CommandBarButton(
-                label: const Text('Jeu'),
-                onPressed: () {},
-              ),
-            ),
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Actualiser'),
-              onPressed: () => ref.invalidate(adminCompetitionsProvider),
-            ),
-            CommandBarButton(
-              icon: const Icon(FluentIcons.add),
-              label: const Text('Nouvelle compétition'),
-              onPressed: () =>
-                  context.go(AdminDesktopRoutes.competitionsCreate),
-            ),
-          ],
-        ),
+      padding: EdgeInsets.zero,
+      header: DesktopPageTitle(
+        'COMPÉTITIONS',
+        padding: kDesktopPageInsets,
+        stackBelow: 1080,
+        actions: [
+          _statusCombo(),
+          _gameCombo(),
+          DesktopIconAction(
+            icon: FluentIcons.refresh,
+            tooltip: 'Actualiser',
+            onPressed: () => ref.invalidate(adminCompetitionsProvider),
+          ),
+          DesktopCta(
+            label: 'Nouvelle compétition',
+            icon: FluentIcons.add,
+            onPressed: () => context.go(AdminDesktopRoutes.competitionsCreate),
+          ),
+        ],
       ),
       content: listAsync.when(
         loading: () => const Center(child: ProgressRing()),
@@ -96,7 +83,7 @@ class _DesktopCompetitionsListPageState
 
   Widget _statusCombo() {
     return SizedBox(
-      width: 170,
+      width: 200,
       // Pas d'option « Tous les statuts » dans la liste : le placeholder
       // (aucune sélection) vaut « tous ». Les items sont les statuts concrets.
       child: ComboBox<CompetitionStatus?>(
@@ -116,7 +103,7 @@ class _DesktopCompetitionsListPageState
 
   Widget _gameCombo() {
     return SizedBox(
-      width: 170,
+      width: 200,
       child: ComboBox<GameType?>(
         value: _gameFilter,
         placeholder: const Text('Tous les jeux'),
@@ -147,15 +134,9 @@ class _CompetitionsTable extends StatelessWidget {
         horizontal: ArenaDesktop.pagePadding,
       ),
       children: [
-        const _HeaderRow(),
-        Card(
-          backgroundColor: ArenaColors.carbon,
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              for (final c in competitions) _CompetitionRow(competition: c),
-            ],
-          ),
+        DesktopTable(
+          columns: _competitionColumns,
+          rows: [for (final c in competitions) _CompetitionRow(competition: c)],
         ),
         const SizedBox(height: 24),
       ],
@@ -163,33 +144,15 @@ class _CompetitionsTable extends StatelessWidget {
   }
 }
 
-class _HeaderRow extends StatelessWidget {
-  const _HeaderRow();
-
-  @override
-  Widget build(BuildContext context) {
-    TextStyle style() => GoogleFonts.spaceGrotesk(
-          color: ArenaColors.silver,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 1,
-        );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Row(
-        children: [
-          Expanded(flex: 3, child: Text('NOM', style: style())),
-          Expanded(flex: 2, child: Text('JEU', style: style())),
-          Expanded(flex: 2, child: Text('FORMAT', style: style())),
-          Expanded(flex: 2, child: Text('STATUT', style: style())),
-          Expanded(child: Text('INSCRITS', style: style())),
-          Expanded(flex: 2, child: Text('DÉBUT', style: style())),
-          SizedBox(width: 40, child: Text('', style: style())),
-        ],
-      ),
-    );
-  }
-}
+const List<DesktopColumn> _competitionColumns = [
+  DesktopColumn('NOM', flex: 28),
+  DesktopColumn('JEU', flex: 15),
+  DesktopColumn('FORMAT', flex: 19),
+  DesktopColumn('STATUT', flex: 21),
+  DesktopColumn('INSCRITS', flex: 11),
+  DesktopColumn('DÉBUT', flex: 20),
+  DesktopColumn('', width: 36),
+];
 
 class _CompetitionRow extends ConsumerStatefulWidget {
   const _CompetitionRow({required this.competition});
@@ -215,101 +178,75 @@ class _CompetitionRowState extends ConsumerState<_CompetitionRow> {
   Widget build(BuildContext context) {
     final visual = competitionStatusVisual(competition.status);
     final startFmt = DateFormat('dd/MM/yyyy HH:mm', 'fr');
-    final bodyStyle = GoogleFonts.spaceGrotesk(
-      color: ArenaColors.bone,
-      fontSize: 13,
-    );
-    final mutedStyle = GoogleFonts.spaceGrotesk(
-      color: ArenaColors.silver,
-      fontSize: 13,
-    );
+    final live = competition.status != CompetitionStatus.completed &&
+        competition.status != CompetitionStatus.cancelled;
+    final cell = ArenaText.body.copyWith(fontSize: 13);
 
-    return HoverButton(
+    return DesktopTableRow(
+      columns: _competitionColumns,
+      accent: live ? visual.color : null,
       onPressed: () => context.go(
         AdminDesktopRoutes.competitionDetailPath(competition.id),
       ),
-      builder: (context, states) {
-        final hovered = states.isHovered;
-        return Container(
-          color: hovered ? ArenaColors.carbon2 : ArenaColors.carbon,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: ArenaColors.border)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                flex: 3,
-                child: Row(
-                  children: [
-                    if (competition.isPinned) ...[
-                      const Icon(
-                        FluentIcons.pinned,
-                        size: 12,
-                        color: ArenaColors.neonRed,
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                    Flexible(
-                      child: Text(
-                        competition.name,
-                        style: bodyStyle.copyWith(fontWeight: FontWeight.w600),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
-                ),
+      cells: [
+        Row(
+          children: [
+            DesktopAvatar(name: competition.name, color: visual.color),
+            const SizedBox(width: 10),
+            if (competition.isPinned) ...[
+              const Icon(
+                FluentIcons.pinned,
+                size: 12,
+                color: ArenaColors.tierGoldWarm,
               ),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  competition.game.label,
-                  style: mutedStyle,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  competitionFormatLabel(competition.format),
-                  style: mutedStyle,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Expanded(
-                flex: 2,
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: DesktopStatusBadge(visual: visual),
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  '${competition.currentPlayers}/${competition.maxPlayers}',
-                  style: bodyStyle,
-                ),
-              ),
-              Expanded(
-                flex: 2,
-                child: Text(
-                  startFmt.format(competition.startDate.toLocal()),
-                  style: mutedStyle,
-                ),
-              ),
-              SizedBox(
-                width: 40,
-                child: FlyoutTarget(
-                  controller: _flyoutController,
-                  child: IconButton(
-                    icon: const Icon(FluentIcons.more, size: 14),
-                    onPressed: _openActions,
-                  ),
-                ),
-              ),
+              const SizedBox(width: 6),
             ],
+            Expanded(
+              child: Text(
+                competition.name,
+                style: ArenaText.h3,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+        Text(
+          competition.game.label,
+          style: cell,
+          overflow: TextOverflow.ellipsis,
+        ),
+        Text(
+          competitionFormatLabel(competition.format),
+          style: cell,
+          overflow: TextOverflow.ellipsis,
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: DesktopStatusBadge(visual: visual),
+        ),
+        Text(
+          '${competition.currentPlayers}/${competition.maxPlayers}',
+          style: ArenaText.mono.copyWith(fontWeight: FontWeight.w700),
+        ),
+        Text(
+          startFmt.format(competition.startDate.toLocal()),
+          style: ArenaText.mono,
+        ),
+        FlyoutTarget(
+          controller: _flyoutController,
+          child: SizedBox.square(
+            dimension: 34,
+            child: Button(
+              style: const ButtonStyle(
+                padding: WidgetStatePropertyAll(EdgeInsets.zero),
+              ),
+              onPressed: _openActions,
+              child: const Center(child: Icon(FluentIcons.more, size: 14)),
+            ),
           ),
-        );
-      },
+        ),
+      ],
     );
   }
 
@@ -460,13 +397,13 @@ class _CompetitionRowState extends ConsumerState<_CompetitionRow> {
           'seront déclenchés ultérieurement.\n\n« ${competition.name} »',
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Non',
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Non'),
           ),
-          FilledButton(
+          DesktopCta(
+            label: 'Oui, annuler',
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Oui, annuler'),
           ),
         ],
       ),
@@ -492,13 +429,13 @@ class _CompetitionRowState extends ConsumerState<_CompetitionRow> {
           'Cette action est IRRÉVERSIBLE.\n\n« ${competition.name} »',
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Non',
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Non'),
           ),
-          FilledButton(
+          DesktopCta(
+            label: 'Oui, supprimer',
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Oui, supprimer'),
           ),
         ],
       ),

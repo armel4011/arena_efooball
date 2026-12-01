@@ -2,10 +2,12 @@ import 'package:arena/core/services/anticheat/anticheat_config_service.dart';
 import 'package:arena/core/services/anticheat/anticheat_provider.dart';
 import 'package:arena/core/services/anticheat/anticheat_tiering_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
-import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:flutter/material.dart';
@@ -77,7 +79,8 @@ class _SuperAdminAntiCheatState extends ConsumerState<SuperAdminAntiCheat> {
     return Scaffold(
       appBar: const ArenaAppBar(title: 'ANTI-TRICHE'),
       body: ArenaScreenBackground(
-        accent: ArenaColors.neonRed,
+        accent: ArenaColors.iceCyan,
+        image: ArenaVisuals.shield,
         child: SafeArea(
           child: _loading
               ? const Center(child: CircularProgressIndicator())
@@ -89,10 +92,11 @@ class _SuperAdminAntiCheatState extends ConsumerState<SuperAdminAntiCheat> {
                       'joueurs comme preuve. Les deux coexistent ; le recorder '
                       'natif reste le filet de sécurité. Le changement ne '
                       "s'applique qu'aux NOUVEAUX matchs.",
-                      style: ArenaText.bodyMuted,
+                      style: ArenaText.body,
                     ),
                     const SizedBox(height: ArenaSpacing.lg),
                     _ProviderTile(
+                      icon: Icons.cloud_done,
                       title: 'LiveKit Track Egress (recommandé)',
                       subtitle:
                           'Capture cloud publish-only + enregistrement serveur '
@@ -107,6 +111,7 @@ class _SuperAdminAntiCheatState extends ConsumerState<SuperAdminAntiCheat> {
                     ),
                     const SizedBox(height: ArenaSpacing.md),
                     _ProviderTile(
+                      icon: Icons.smartphone,
                       title: 'Enregistrement natif (écran)',
                       subtitle:
                           'Recorder MediaProjection embarqué (overlay, pause, '
@@ -120,15 +125,17 @@ class _SuperAdminAntiCheatState extends ConsumerState<SuperAdminAntiCheat> {
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: ArenaSpacing.md),
-                      Text(
-                        _error!,
-                        style: ArenaText.small
-                            .copyWith(color: ArenaColors.neonRed),
+                      ArenaNotice(
+                        color: ArenaColors.neonRed,
+                        icon: Icons.error_outline,
+                        message: _error,
                       ),
                     ],
                     const SizedBox(height: ArenaSpacing.lg),
-                    ArenaButton(
+                    SuperSolidButton(
                       label: _saving ? 'ENREGISTREMENT…' : 'ENREGISTRER',
+                      color: ArenaColors.iceCyan,
+                      large: true,
                       onPressed: _saving ? null : _save,
                       isLoading: _saving,
                     ),
@@ -231,13 +238,13 @@ class _TieringThresholdsCardState
 
   @override
   Widget build(BuildContext context) {
-    return ArenaCard(
+    return ArenaSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const ArenaSectionTitle(
             'SEUILS DE TIERING (egress LiveKit)',
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+            color: ArenaColors.iceCyan,
           ),
           const SizedBox(height: 4),
           Text(
@@ -245,7 +252,7 @@ class _TieringThresholdsCardState
             'hasard) plutôt que le seul commitment hash. Plus les seuils sont '
             "hauts / le taux bas, moins d'egress concurrents → plus de matchs "
             'simultanés. Sans effet sous le provider natif.',
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaText.bodyMuted,
           ),
           const SizedBox(height: ArenaSpacing.md),
           if (_loading)
@@ -253,31 +260,37 @@ class _TieringThresholdsCardState
           else ...[
             ArenaTextField(
               label: 'Cagnotte minimale (devise locale)',
-              helper: 'Match dont la cagnotte ≥ ce seuil → egressé.',
               controller: _prizeCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
               ],
             ),
+            const SuperHelp(
+              'Match dont la cagnotte ≥ ce seuil → egressé.',
+            ),
             const SizedBox(height: ArenaSpacing.md),
             ArenaTextField(
               label: 'Verdicts coupables (surveillance)',
-              helper: 'Joueur ayant ≥ ce nombre de verdicts → ses matchs '
-                  'egressés.',
               controller: _strikeCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             ),
+            const SuperHelp(
+              'Joueur ayant ≥ ce nombre de verdicts → ses matchs '
+                  'egressés.',
+            ),
             const SizedBox(height: ArenaSpacing.md),
             ArenaTextField(
               label: "Taux d'échantillon aléatoire (0–1)",
-              helper: '0.1 = 10 % des autres matchs egressés au hasard.',
               controller: _sampleCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
               ],
+            ),
+            const SuperHelp(
+              '0.1 = 10 % des autres matchs egressés au hasard.',
             ),
             if (_error != null) ...[
               const SizedBox(height: ArenaSpacing.sm),
@@ -318,13 +331,13 @@ class _CostObservabilityCardState
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(antiCheatCostSummaryProvider(_window));
-    return ArenaCard(
+    return ArenaSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const ArenaSectionTitle(
             'COÛT EGRESS MESURÉ',
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+            color: ArenaColors.iceCyan,
           ),
           const SizedBox(height: 4),
           Text(
@@ -332,19 +345,21 @@ class _CostObservabilityCardState
             "ce qu'aurait coûté l'egress des 2 pistes de chaque match sans "
             'le tiering + egress unique. Vide tant que le provider natif est '
             'actif (aucun egress).',
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaText.bodyMuted,
           ),
           const SizedBox(height: ArenaSpacing.md),
           Row(
             children: [
-              _WindowChip(
+              SuperPill(
+                color: ArenaColors.iceCyan,
                 label: '30 jours',
                 selected: _window == AnticheatCostWindow.last30d,
                 onTap: () =>
                     setState(() => _window = AnticheatCostWindow.last30d),
               ),
               const SizedBox(width: ArenaSpacing.sm),
-              _WindowChip(
+              SuperPill(
+                color: ArenaColors.iceCyan,
                 label: 'Tout',
                 selected: _window == AnticheatCostWindow.allTime,
                 onTap: () =>
@@ -385,7 +400,7 @@ class _CostSummaryBody extends StatelessWidget {
       return Text(
         "Aucun plan de tiering figé sur la période — système d'egress "
         'dormant.',
-        style: ArenaText.small.copyWith(color: ArenaColors.silver),
+        style: ArenaText.bodyMuted,
       );
     }
     final pct = (s.livekitFraction * 100).toStringAsFixed(1);
@@ -434,7 +449,7 @@ class _CostSummaryBody extends StatelessWidget {
         Text(
           'Coût unitaire modélisé : ${_usd(s.costPerEgressUsd)} / egress '
           '(≈ 12 min, 1 piste).',
-          style: ArenaText.small.copyWith(color: ArenaColors.silver),
+          style: ArenaText.bodyMuted,
         ),
       ],
     );
@@ -456,70 +471,27 @@ class _CostRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = highlight ? ArenaColors.iceCyan : null;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Expanded(
-            child: Text(
-              label,
-              style: ArenaText.small.copyWith(
-                color: ArenaColors.silver,
-              ),
-            ),
+            flex: 3,
+            child: Text(label, style: ArenaText.body),
           ),
           const SizedBox(width: ArenaSpacing.md),
-          Text(
-            value,
-            style: (strong ? ArenaText.body : ArenaText.small).copyWith(
-              fontWeight: strong ? FontWeight.w700 : FontWeight.w600,
-              color: color,
+          Expanded(
+            flex: 2,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: (strong
+                      ? ArenaText.h1.copyWith(fontSize: 22)
+                      : ArenaText.mono)
+                  .copyWith(color: highlight ? ArenaColors.iceCyan : null),
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _WindowChip extends StatelessWidget {
-  const _WindowChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.md,
-          vertical: ArenaSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? ArenaColors.iceCyan.withValues(alpha: 0.15)
-              : Colors.transparent,
-          border: Border.all(
-            color: selected ? ArenaColors.iceCyan : ArenaColors.silver,
-          ),
-          borderRadius: BorderRadius.circular(ArenaRadius.sm),
-        ),
-        child: Text(
-          label,
-          style: ArenaText.small.copyWith(
-            color: selected ? ArenaColors.iceCyan : ArenaColors.silver,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
       ),
     );
   }
@@ -527,12 +499,14 @@ class _WindowChip extends StatelessWidget {
 
 class _ProviderTile extends StatelessWidget {
   const _ProviderTile({
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.selected,
     required this.onTap,
   });
 
+  final IconData icon;
   final String title;
   final String subtitle;
   final bool selected;
@@ -540,36 +514,34 @@ class _ProviderTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ArenaCard(
-      onTap: onTap,
-      borderColor: selected ? ArenaColors.iceCyan : null,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(
-            selected
-                ? Icons.radio_button_checked
-                : Icons.radio_button_unchecked,
-            color: selected ? ArenaColors.iceCyan : ArenaColors.silver,
-          ),
-          const SizedBox(width: ArenaSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final color = selected ? ArenaColors.iceCyan : ArenaColors.silver;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: ArenaSurface(
+        onTap: onTap,
+        accent: selected ? color : null,
+        edgeWidth: selected ? 2 : 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Text(
-                  title,
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: ArenaText.small.copyWith(color: ArenaColors.silver),
+                ArenaIconTile(icon: icon, color: color, size: 48),
+                const SizedBox(width: ArenaSpacing.md),
+                Expanded(child: SuperName(title, size: 24, maxLines: null)),
+                const SizedBox(width: ArenaSpacing.sm),
+                Icon(
+                  selected ? Icons.check_circle : Icons.radio_button_unchecked,
+                  color: color,
+                  size: 28,
                 ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: ArenaSpacing.md),
+            Text(subtitle, style: ArenaText.body),
+          ],
+        ),
       ),
     );
   }

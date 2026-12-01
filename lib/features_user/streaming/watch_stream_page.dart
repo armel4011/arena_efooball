@@ -2,6 +2,8 @@ import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:arena/core/services/agora_streaming_service.dart';
 import 'package:arena/core/services/match_viewers_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/models/stream_comment.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
@@ -139,8 +141,8 @@ class _WatchStreamPageState extends ConsumerState<WatchStreamPage> {
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                Color(0xCC050507), // void_ alpha 0.8
-                                Color(0x00050507),
+                                ArenaColors.blackPure,
+                                Colors.transparent,
                               ],
                             ),
                           ),
@@ -175,13 +177,11 @@ class _WatchStreamPageState extends ConsumerState<WatchStreamPage> {
                     bottom: 12,
                     left: 16,
                     right: 16,
-                    child: Text(
-                      'MATCH #${widget.matchId.substring(0, 8).toUpperCase()}',
-                      style: ArenaText.h3.copyWith(
-                        color: ArenaColors.bone,
-                        shadows: const [
-                          Shadow(blurRadius: 12, color: ArenaColors.blackPure),
-                        ],
+                    child: IgnorePointer(
+                      child: ArenaChromeText(
+                        'MATCH #${widget.matchId.substring(0, 8).toUpperCase()}',
+                        style: ArenaText.h1,
+                        fit: true,
                       ),
                     ),
                   ),
@@ -269,10 +269,8 @@ class _SpectatorChatState extends ConsumerState<_SpectatorChat> {
 
     return Container(
       decoration: BoxDecoration(
-        color: ArenaColors.blackPure.withValues(alpha: 0.65),
-        border: Border(
-          top: BorderSide(color: ArenaColors.bone.withValues(alpha: 0.06)),
-        ),
+        gradient: ArenaUltra.tint(ArenaColors.neonRedDark),
+        border: const Border(top: BorderSide(color: ArenaColors.neonRed)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
@@ -280,33 +278,18 @@ class _SpectatorChatState extends ConsumerState<_SpectatorChat> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Header chat.
-            Row(
-              children: [
-                Text(
-                  l10n.watchStreamSpectatorChat,
-                  style: ArenaText.monoSmall.copyWith(
-                    color: ArenaColors.silver,
-                    letterSpacing: 1.8,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  '·',
-                  style: ArenaText.monoSmall.copyWith(
-                    color: ArenaColors.silver,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
+            ArenaSectionTitle(
+              l10n.watchStreamSpectatorChat,
+              color: ArenaColors.neonRed,
+              trailing: Padding(
+                padding: const EdgeInsets.only(left: ArenaSpacing.sm),
+                child: Text(
                   l10n.watchStreamViewersWatching(viewers),
-                  style: ArenaText.monoSmall.copyWith(
-                    color: ArenaColors.silver,
-                  ),
+                  style: ArenaText.monoSmall,
                 ),
-              ],
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: ArenaSpacing.sm),
             // Liste des messages.
             Expanded(
               child: commentsAsync.when(
@@ -412,16 +395,32 @@ class _CommentRow extends StatelessWidget {
         (authorId == null
             ? 'anon'
             : 'Fan_${authorId.substring(0, authorId.length > 4 ? 4 : authorId.length)}');
-    return RichText(
-      text: TextSpan(
-        style: ArenaText.small.copyWith(color: ArenaColors.pearl),
-        children: [
-          TextSpan(
-            text: '$tag: ',
-            style: TextStyle(color: color, fontWeight: FontWeight.w700),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: ArenaUltra.glass,
+          borderRadius: BorderRadius.circular(ArenaRadius.lg),
+          border: Border.all(color: ArenaColors.borderHi),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: ArenaSpacing.md,
+            vertical: ArenaSpacing.sm,
           ),
-          TextSpan(text: comment.content),
-        ],
+          child: Text.rich(
+            TextSpan(
+              style: ArenaText.body,
+              children: [
+                TextSpan(
+                  text: '$tag: ',
+                  style: TextStyle(color: color, fontWeight: FontWeight.w700),
+                ),
+                TextSpan(text: comment.content),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -452,73 +451,74 @@ class _ChatInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      decoration: BoxDecoration(
-        color: ArenaColors.bone.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              enabled: !sending,
-              style: ArenaText.body.copyWith(color: ArenaColors.bone),
-              decoration: InputDecoration(
-                hintText: l10n.watchStreamChatHint,
-                hintStyle: ArenaText.body.copyWith(color: ArenaColors.silver),
-                border: InputBorder.none,
-                isCollapsed: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+    return Row(
+      children: [
+        Expanded(
+          child: ArenaSurface(
+            radius: 24,
+            padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
+          child: TextField(
+            controller: controller,
+            enabled: !sending,
+            style: ArenaTypography.bodyMedium,
+            decoration: InputDecoration(
+              hintText: l10n.watchStreamChatHint,
+              hintStyle: ArenaTypography.bodyMedium.copyWith(
+                color: ArenaColors.silver,
               ),
-              maxLength: 500,
-              maxLengthEnforcement: MaxLengthEnforcement.enforced,
-              buildCounter: (
-                _, {
-                required currentLength,
-                required isFocused,
-                maxLength,
-              }) =>
-                  null,
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => onSubmit(),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+              filled: false,
+              isCollapsed: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 12),
             ),
+            maxLength: 500,
+            maxLengthEnforcement: MaxLengthEnforcement.enforced,
+            buildCounter: (
+              _, {
+              required currentLength,
+              required isFocused,
+              maxLength,
+            }) =>
+                null,
+            textInputAction: TextInputAction.send,
+            onSubmitted: (_) => onSubmit(),
           ),
-          GestureDetector(
-            onTap: sending ? null : onSubmit,
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: sending ? ArenaColors.steel : ArenaColors.signalBlue,
-                shape: BoxShape.circle,
-                boxShadow: sending
-                    ? null
-                    : [
-                        BoxShadow(
-                          color: ArenaColors.signalBlue.withValues(alpha: 0.4),
-                          blurRadius: 12,
-                        ),
-                      ],
+          ),
+        ),
+        const SizedBox(width: ArenaSpacing.sm),
+        GestureDetector(
+          onTap: sending ? null : onSubmit,
+          child: Container(
+            width: 46,
+            height: 46,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: ArenaUltra.button(
+                sending ? ArenaColors.steel : ArenaColors.neonRed,
               ),
-              child: sending
-                  ? const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: ArenaColors.bone,
-                      ),
-                    )
-                  : const Icon(
-                      Icons.arrow_upward,
-                      size: 18,
+              boxShadow:
+                  sending ? null : ArenaUltra.glow(ArenaColors.neonRed),
+            ),
+            child: sending
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
                       color: ArenaColors.bone,
                     ),
-            ),
+                  )
+                : const Icon(
+                    Icons.arrow_upward,
+                    size: 22,
+                    color: ArenaColors.bone,
+                  ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -528,12 +528,60 @@ class _LoadingLayer extends StatelessWidget {
   const _LoadingLayer();
 
   @override
-  Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: ArenaColors.blackPure,
-      child: Center(child: CircularProgressIndicator(color: ArenaColors.bone)),
-    );
-  }
+  Widget build(BuildContext context) => const _Backdrop(
+        child: CircularProgressIndicator(color: ArenaColors.bone),
+      );
+}
+
+/// Scène « live » assombrie derrière les états sans vidéo.
+class _Backdrop extends StatelessWidget {
+  const _Backdrop({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        fit: StackFit.expand,
+        children: [
+          const ArenaVisual(asset: ArenaVisuals.live, veil: ArenaVeil.full),
+          Center(child: child),
+        ],
+      );
+}
+
+/// Message centré avec icône, défilable si l'espace manque (clavier).
+class _MessageLayer extends StatelessWidget {
+  const _MessageLayer({
+    required this.icon,
+    required this.text,
+    this.iconColor = ArenaColors.silver,
+  });
+  final IconData icon;
+  final String text;
+  final Color iconColor;
+
+  @override
+  Widget build(BuildContext context) => _Backdrop(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            ArenaSpacing.lg,
+            60,
+            ArenaSpacing.lg,
+            48,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ArenaIconTile(icon: icon, color: iconColor, size: 72),
+              const SizedBox(height: ArenaSpacing.md),
+              Text(
+                text,
+                style: ArenaTypography.bodyMedium,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      );
 }
 
 /// Placeholder text avec icône — utilisé entre "joined" et "remote uid
@@ -543,34 +591,8 @@ class _PlaceholderLayer extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: ArenaColors.blackPure,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(ArenaSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.videocam_off_outlined,
-                size: 48,
-                color: ArenaColors.bone.withValues(alpha: 0.4),
-              ),
-              const SizedBox(height: ArenaSpacing.md),
-              Text(
-                text,
-                style: ArenaText.body.copyWith(
-                  color: ArenaColors.bone.withValues(alpha: 0.7),
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      _MessageLayer(icon: Icons.videocam_off_outlined, text: text);
 }
 
 /// Error state — affiché quand `joinAsAudience` throws (token fetch,
@@ -580,32 +602,11 @@ class _ErrorLayer extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) {
-    return ColoredBox(
-      color: ArenaColors.blackPure,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(ArenaSpacing.lg),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 48,
-                color: ArenaColors.neonRed,
-              ),
-              const SizedBox(height: ArenaSpacing.md),
-              Text(
-                message,
-                style: ArenaText.body.copyWith(color: ArenaColors.danger),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _MessageLayer(
+        icon: Icons.error_outline,
+        iconColor: ArenaColors.neonRed,
+        text: message,
+      );
 }
 
 /// LIVE pill — dot blanc + "LIVE", bg rouge, glow neonRed.
@@ -618,14 +619,9 @@ class _LiveBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: ArenaColors.neonRed,
-        borderRadius: BorderRadius.circular(999),
-        boxShadow: [
-          BoxShadow(
-            color: ArenaColors.neonRed.withValues(alpha: 0.5),
-            blurRadius: 14,
-          ),
-        ],
+        gradient: ArenaUltra.button(ArenaColors.neonRed),
+        borderRadius: BorderRadius.circular(ArenaRadius.round),
+        boxShadow: ArenaUltra.glow(ArenaColors.neonRed),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -691,7 +687,7 @@ class _ViewerCountBadge extends ConsumerWidget {
   }
 }
 
-/// Translucent circular icon button — back arrow flottant.
+/// Bouton retour flottant en verre.
 class _OverlayIconButton extends StatelessWidget {
   const _OverlayIconButton({required this.icon, required this.onTap});
   final IconData icon;
@@ -699,17 +695,13 @@ class _OverlayIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: ArenaColors.void_.withValues(alpha: 0.55),
-      shape: const CircleBorder(),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const CircleBorder(),
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Icon(icon, color: ArenaColors.bone, size: 22),
-        ),
+    return ArenaSurface(
+      radius: 14,
+      padding: EdgeInsets.zero,
+      onTap: onTap,
+      child: SizedBox.square(
+        dimension: 44,
+        child: Icon(icon, color: ArenaColors.bone, size: 22),
       ),
     );
   }

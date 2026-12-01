@@ -1,6 +1,8 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/payment_proof_uploader.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/payment_repository.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
@@ -9,6 +11,7 @@ import 'package:arena/features_shared/widgets/arena_image_viewer.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_user/payments/payment_failed_page.dart';
 import 'package:arena/features_user/payments/payment_method.dart';
+import 'package:arena/features_user/payments/payment_ultra_widgets.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -117,41 +120,41 @@ class _PaymentProcessingPageState extends ConsumerState<PaymentProcessingPage> {
             child: ListView(
               padding: const EdgeInsets.all(ArenaSpacing.lg),
               children: [
-                const SizedBox(height: ArenaSpacing.lg),
-                Center(
-                  child: PaymentOperatorLogo(
-                    operator: widget.operator,
-                    size: 70,
+                PaymentRings(
+                  color: accent,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      SizedBox.square(
+                        dimension: 132,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 7,
+                          strokeCap: StrokeCap.round,
+                          backgroundColor: ArenaColors.borderHi,
+                          valueColor: AlwaysStoppedAnimation(accent),
+                        ),
+                      ),
+                      PaymentOperatorLogo(
+                        operator: widget.operator,
+                        size: 82,
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: ArenaSpacing.md),
-                Center(
-                  child: Text(
-                    l10n.paymentProcessingWaitingTitle,
-                    textAlign: TextAlign.center,
-                    style: ArenaText.h1.copyWith(fontSize: 22),
-                  ),
+                ArenaChromeText(
+                  l10n.paymentProcessingWaitingTitle,
+                  textAlign: TextAlign.center,
+                  style: ArenaText.display.copyWith(fontSize: 40),
+                  fit: true,
                 ),
                 const SizedBox(height: ArenaSpacing.sm),
-                Center(
-                  child: Text(
-                    '${l10n.paymentProcessingWaitingSubtitle}'
-                    '${widget.operator.label}'
-                    '${l10n.paymentProcessingWaitingSubtitleSuffix}',
-                    textAlign: TextAlign.center,
-                    style: ArenaText.bodyMuted,
-                  ),
-                ),
-                const SizedBox(height: ArenaSpacing.xl),
-                Center(
-                  child: SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 3,
-                      valueColor: AlwaysStoppedAnimation(accent),
-                    ),
-                  ),
+                Text(
+                  '${l10n.paymentProcessingWaitingSubtitle}'
+                  '${widget.operator.label}'
+                  '${l10n.paymentProcessingWaitingSubtitleSuffix}',
+                  textAlign: TextAlign.center,
+                  style: ArenaText.bodyMuted.copyWith(fontSize: 13),
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
                 _PaymentRecap(
@@ -164,13 +167,10 @@ class _PaymentProcessingPageState extends ConsumerState<PaymentProcessingPage> {
                 const SizedBox(height: ArenaSpacing.lg),
                 _PaymentProofSection(paymentId: widget.paymentId),
                 const SizedBox(height: ArenaSpacing.lg),
-                Container(
-                  padding: const EdgeInsets.all(ArenaSpacing.md),
-                  decoration: arenaGlassDecoration(),
-                  child: Text(
-                    l10n.paymentProcessingInfoNote,
-                    style: ArenaText.small,
-                  ),
+                Text(
+                  l10n.paymentProcessingInfoNote,
+                  textAlign: TextAlign.center,
+                  style: ArenaText.bodyMuted,
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
                 ArenaButton(
@@ -210,7 +210,6 @@ class _PaymentProcessingPageState extends ConsumerState<PaymentProcessingPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title: Text(l10n.paymentProcessingCancelDialogTitle),
         content: Text(l10n.paymentProcessingCancelDialogBody),
         actions: [
@@ -251,51 +250,32 @@ class _PaymentRecap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaGlassDecoration(),
-      child: Column(
-        children: [
-          _Row(
-            label: l10n.paymentProcessingRecapCompetition,
-            value: competitionName,
-          ),
-          const SizedBox(height: 4),
-          _Row(
-            label: l10n.paymentProcessingRecapAmount,
-            value: '${_formatXaf(amountXaf)} XAF',
-          ),
-          const SizedBox(height: 4),
-          _Row(label: l10n.paymentProcessingRecapMethod, value: operator.label),
-          const SizedBox(height: 4),
-          _Row(label: l10n.paymentProcessingRecapPhone, value: maskedPhone),
-          const SizedBox(height: 4),
-          _Row(
-            label: l10n.paymentProcessingRecapReference,
-            value: 'ARENA-${paymentId.substring(0, 8).toUpperCase()}',
-            mono: true,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.label, required this.value, this.mono = false});
-  final String label;
-  final String value;
-  final bool mono;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return ArenaRowGroup(
+      accent: kMoneyGold,
+      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
       children: [
-        Expanded(child: Text(label, style: ArenaText.bodyMuted)),
-        Text(
-          value,
-          style: mono ? ArenaText.mono : ArenaText.body,
+        ArenaFactRow(
+          label: l10n.paymentProcessingRecapCompetition,
+          value: competitionName,
+          mono: false,
+        ),
+        ArenaFactRow(
+          label: l10n.paymentProcessingRecapAmount,
+          value: '${_formatXaf(amountXaf)} XAF',
+          valueColor: kMoneyGold,
+        ),
+        ArenaFactRow(
+          label: l10n.paymentProcessingRecapMethod,
+          value: operator.label,
+          mono: false,
+        ),
+        ArenaFactRow(
+          label: l10n.paymentProcessingRecapPhone,
+          value: maskedPhone,
+        ),
+        ArenaFactRow(
+          label: l10n.paymentProcessingRecapReference,
+          value: 'ARENA-${paymentId.substring(0, 8).toUpperCase()}',
         ),
       ],
     );
@@ -366,21 +346,20 @@ class _PaymentProofSectionState extends ConsumerState<_PaymentProofSection> {
     final rec = ref.watch(paymentByIdProvider(widget.paymentId)).valueOrNull;
     if (rec == null) return const SizedBox.shrink();
     final hasProof = rec.hasProof;
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
+      accent: kMoneyGold,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          const ArenaSectionTitle(
             'Capture de votre inscription',
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+            leading: Icon(Icons.attach_file, color: kMoneyGold),
           ),
           const SizedBox(height: 4),
           Text(
             "Joignez une capture d'écran de votre paiement Mobile Money : "
             'elle aide le super-admin à valider votre inscription plus vite.',
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaText.body,
           ),
           const SizedBox(height: ArenaSpacing.md),
           if (hasProof) ...[

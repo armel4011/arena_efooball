@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/models/reintegration_request.dart';
@@ -6,10 +7,12 @@ import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/data/repositories/reintegration_requests_repository.dart';
 import 'package:arena/features_admin/auth_admin/widgets/totp_gate.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_badge.dart';
+import 'package:arena/features_shared/widgets/arena_avatar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:flutter/material.dart';
@@ -49,12 +52,12 @@ class SuperAdminReintegrationRequests extends ConsumerWidget {
                         const Icon(
                           Icons.check_circle_outline,
                           color: ArenaColors.statusOk,
-                          size: 48,
+                          size: 72,
                         ),
                         const SizedBox(height: ArenaSpacing.sm),
-                        Text(
+                        ArenaChromeText(
                           'Aucune requête en attente',
-                          style: ArenaText.h3,
+                          style: ArenaText.h1,
                           textAlign: TextAlign.center,
                         ),
                         const SizedBox(height: 4),
@@ -73,7 +76,7 @@ class SuperAdminReintegrationRequests extends ConsumerWidget {
                 padding: const EdgeInsets.all(ArenaSpacing.lg),
                 itemCount: list.length,
                 separatorBuilder: (_, __) =>
-                    const SizedBox(height: ArenaSpacing.sm),
+                    const SizedBox(height: ArenaSpacing.md),
                 itemBuilder: (_, i) => _RequestCard(request: list[i]),
               );
             },
@@ -94,73 +97,73 @@ class _RequestCard extends ConsumerWidget {
     final overdue = request.isOverdue;
     final accent = overdue ? ArenaColors.statusWarn : ArenaColors.signalBlue;
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border(
-          top: const BorderSide(color: ArenaColors.border),
-          right: const BorderSide(color: ArenaColors.border),
-          bottom: const BorderSide(color: ArenaColors.border),
-          left: BorderSide(color: accent, width: 3),
-        ),
-      ),
+    final name = profileAsync.when(
+      loading: () => 'Chargement…',
+      error: (_, __) => 'Utilisateur introuvable',
+      data: (p) => p?.username ?? '— inconnu —',
+    );
+
+    return ArenaCard(
+      borderColor: accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          SuperHead(
+            avatar: ArenaAvatar(
+              initials: name.isEmpty ? '?' : name[0],
+              color: overdue ? ArenaAvatarColor.orange : ArenaAvatarColor.blue,
+              size: ArenaAvatarSize.lg,
+            ),
+            tag: SuperTag(
+              overdue ? '⏰ EN RETARD' : 'EN ATTENTE',
+              color: accent,
+            ),
             children: [
-              Expanded(
-                child: profileAsync.when(
-                  loading: () => Text('Chargement…', style: ArenaText.body),
-                  error: (_, __) =>
-                      Text('Utilisateur introuvable', style: ArenaText.body),
-                  data: (p) => Text(
-                    p?.username ?? '— inconnu —',
-                    style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                ),
+              SuperName(name, maxLines: null),
+              profileAsync.maybeWhen(
+                data: (p) => p == null
+                    ? const SizedBox.shrink()
+                    : Text(p.email ?? '—', style: ArenaText.bodyMuted),
+                orElse: () => const SizedBox.shrink(),
               ),
-              if (overdue)
-                const ArenaBadge(
-                  label: '⏰ EN RETARD',
-                  variant: ArenaBadgeVariant.warn,
-                )
-              else
-                const ArenaBadge(
-                  label: 'EN ATTENTE',
-                  variant: ArenaBadgeVariant.info,
-                ),
+              Text(
+                'Soumis le ${_formatDate(request.createdAt)}',
+                style: ArenaText.monoSmall,
+              ),
             ],
           ),
-          const SizedBox(height: 4),
-          profileAsync.maybeWhen(
-            data: (p) => p == null
-                ? const SizedBox.shrink()
-                : Text(p.email ?? '—', style: ArenaText.bodyMuted),
-            orElse: () => const SizedBox.shrink(),
+          const SizedBox(height: ArenaSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.format_quote, size: 32, color: accent),
+              const SizedBox(width: ArenaSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Message', style: ArenaText.inputLabel),
+                    Text(
+                      request.message,
+                      style: ArenaText.body.copyWith(fontSize: 14),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text('Message', style: ArenaText.inputLabel),
-          const SizedBox(height: 2),
-          Text(request.message, style: ArenaText.body),
-          const SizedBox(height: ArenaSpacing.xs),
-          Text(
-            'Soumis le ${_formatDate(request.createdAt)}',
-            style: ArenaText.small,
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
+          const SizedBox(height: ArenaSpacing.md),
           Row(
             children: [
               Expanded(
                 child: ArenaButton(
                   label: '✅ APPROUVER',
-                  variant: ArenaButtonVariant.primary,
+                  variant: ArenaButtonVariant.success,
                   fullWidth: true,
                   onPressed: () => _approve(context, ref),
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: ArenaSpacing.sm),
               Expanded(
                 child: ArenaButton(
                   label: '❌ REFUSER',
@@ -319,8 +322,8 @@ class _ReasonDialogState extends State<_ReasonDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: ArenaColors.carbon,
-      title: Text(widget.title, style: ArenaText.h3),
+      scrollable: true,
+      title: Text(widget.title),
       content: ArenaTextField(
         controller: _ctrl,
         hint: widget.hint,

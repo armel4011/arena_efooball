@@ -26,8 +26,7 @@ class _TemplateNameDialogState extends State<_TemplateNameDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: ArenaColors.surface,
-      title: Text('Nom du modèle', style: ArenaText.h3),
+      title: const Text('Nom du modèle'),
       content: ArenaTextField(
         controller: _ctrl,
         hint: 'Ex. Tournoi payant week-end',
@@ -38,14 +37,11 @@ class _TemplateNameDialogState extends State<_TemplateNameDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: Text('Annuler', style: ArenaText.body),
+          child: const Text('Annuler'),
         ),
         TextButton(
           onPressed: _submit,
-          child: Text(
-            'Enregistrer',
-            style: ArenaText.h3.copyWith(color: ArenaColors.neonRed),
-          ),
+          child: const Text('Enregistrer'),
         ),
       ],
     );
@@ -107,9 +103,9 @@ class _NamedTemplateSheetState extends State<_NamedTemplateSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(widget.title, style: ArenaText.h2),
+            ArenaChromeText(widget.title, style: ArenaText.h1),
             const SizedBox(height: ArenaSpacing.xs),
-            Text(widget.subtitle, style: ArenaText.small),
+            Text(widget.subtitle, style: ArenaTypography.bodySmall),
             const SizedBox(height: ArenaSpacing.md),
             if (_items.isEmpty)
               Padding(
@@ -122,49 +118,17 @@ class _NamedTemplateSheetState extends State<_NamedTemplateSheet> {
                   shrinkWrap: true,
                   itemCount: _items.length,
                   separatorBuilder: (_, __) =>
-                      const SizedBox(height: ArenaSpacing.xs),
+                      const SizedBox(height: ArenaSpacing.sm),
                   itemBuilder: (_, i) {
                     final item = _items[i];
-                    return Material(
-                      color: ArenaColors.carbon,
-                      borderRadius: BorderRadius.circular(ArenaRadius.md),
-                      child: InkWell(
-                        onTap: () => widget.onInsert(i),
-                        borderRadius: BorderRadius.circular(ArenaRadius.md),
-                        child: Padding(
-                          padding: const EdgeInsets.all(ArenaSpacing.md),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(item.name, style: ArenaText.h3),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      item.preview,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: ArenaText.small,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  color: ArenaColors.danger,
-                                ),
-                                tooltip: 'Supprimer',
-                                onPressed: () {
-                                  widget.onDelete(i);
-                                  setState(() => _items.removeAt(i));
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    return _TemplateRow(
+                      name: item.name,
+                      preview: item.preview,
+                      onTap: () => widget.onInsert(i),
+                      onDelete: () {
+                        widget.onDelete(i);
+                        setState(() => _items.removeAt(i));
+                      },
                     );
                   },
                 ),
@@ -189,11 +153,14 @@ class _TemplateLibrarySheetState extends State<_TemplateLibrarySheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Mes modèles de description', style: ArenaText.h2),
+            ArenaChromeText(
+              'Mes modèles de description',
+              style: ArenaText.h1,
+            ),
             const SizedBox(height: ArenaSpacing.xs),
             Text(
               'Touche un modèle pour insérer son texte dans la description.',
-              style: ArenaText.small,
+              style: ArenaTypography.bodySmall,
             ),
             const SizedBox(height: ArenaSpacing.md),
             if (saved.isEmpty)
@@ -207,50 +174,18 @@ class _TemplateLibrarySheetState extends State<_TemplateLibrarySheet> {
                   shrinkWrap: true,
                   itemCount: saved.length,
                   separatorBuilder: (_, __) =>
-                      const SizedBox(height: ArenaSpacing.xs),
+                      const SizedBox(height: ArenaSpacing.sm),
                   itemBuilder: (_, i) {
                     final tpl = saved[i];
                     final preview = tpl.text.replaceAll('\n', ' ').trim();
-                    return Material(
-                      color: ArenaColors.carbon,
-                      borderRadius: BorderRadius.circular(ArenaRadius.md),
-                      child: InkWell(
-                        onTap: () => widget.onInsert(tpl),
-                        borderRadius: BorderRadius.circular(ArenaRadius.md),
-                        child: Padding(
-                          padding: const EdgeInsets.all(ArenaSpacing.md),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(tpl.name, style: ArenaText.h3),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      preview,
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: ArenaText.small,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(
-                                  Icons.delete_outline,
-                                  color: ArenaColors.danger,
-                                ),
-                                tooltip: 'Supprimer',
-                                onPressed: () {
-                                  widget.onDelete(tpl);
-                                  setState(() => _saved.removeAt(i));
-                                },
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    return _TemplateRow(
+                      name: tpl.name,
+                      preview: preview,
+                      onTap: () => widget.onInsert(tpl),
+                      onDelete: () {
+                        widget.onDelete(tpl);
+                        setState(() => _saved.removeAt(i));
+                      },
                     );
                   },
                 ),
@@ -260,4 +195,52 @@ class _TemplateLibrarySheetState extends State<_TemplateLibrarySheet> {
       ),
     );
   }
+}
+
+/// Ligne d'un modèle : insertion au toucher, suppression à droite.
+class _TemplateRow extends StatelessWidget {
+  const _TemplateRow({
+    required this.name,
+    required this.preview,
+    required this.onTap,
+    required this.onDelete,
+  });
+
+  final String name;
+  final String preview;
+  final VoidCallback onTap;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) => ArenaSurface(
+        padding: const EdgeInsets.all(ArenaSpacing.md),
+        onTap: onTap,
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: ArenaText.h3.copyWith(fontSize: 14)),
+                  const SizedBox(height: 2),
+                  Text(
+                    preview,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ArenaTypography.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              icon: const Icon(
+                Icons.delete_outline,
+                color: ArenaColors.danger,
+              ),
+              tooltip: 'Supprimer',
+              onPressed: onDelete,
+            ),
+          ],
+        ),
+      );
 }

@@ -2,6 +2,7 @@ import 'package:arena/core/i18n/i18n_service.dart';
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/device_id_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_shared/auth_common/auth_failure_message.dart';
@@ -13,6 +14,7 @@ import 'package:arena/features_shared/widgets/arena_stepper.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_shared/widgets/google_sign_in_button.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/auth/widgets/auth_error_banner.dart';
 import 'package:arena/features_user/auth/widgets/code_verification_view.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -217,6 +219,7 @@ class _RegisterUserScreenState extends ConsumerState<RegisterUserScreen> {
         onBack: _back,
       ),
       body: ArenaScreenBackground(
+        image: _step < _stepOtp ? ArenaVisuals.hero : null,
         child: SafeArea(
           child: Column(
             children: [
@@ -585,19 +588,21 @@ class _ProfileStep extends StatelessWidget {
             ],
           ),
           const SizedBox(height: ArenaSpacing.md),
-          _ConsentTile(
+          UltraConsentTile(
             title: l10n.registerCguConsent,
             value: cgu,
             onChanged: isLoading ? null : onCgu,
             mandatory: true,
           ),
-          _ConsentTile(
+          const SizedBox(height: ArenaSpacing.sm),
+          UltraConsentTile(
             title: l10n.registerPrivacyConsent,
             value: privacy,
             onChanged: isLoading ? null : onPrivacy,
             mandatory: true,
           ),
-          _ConsentTile(
+          const SizedBox(height: ArenaSpacing.sm),
+          UltraConsentTile(
             title: l10n.registerMarketingConsent,
             value: marketing,
             onChanged: isLoading ? null : onMarketing,
@@ -636,16 +641,22 @@ class _AvatarColorPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: ArenaSpacing.sm,
+      spacing: ArenaSpacing.xs,
       runSpacing: ArenaSpacing.sm,
       children: [
         for (final c in ArenaAvatarColor.values)
           GestureDetector(
             onTap: disabled ? null : () => onSelect(c),
-            child: ArenaAvatar(
-              initials: c == selected ? initial : '',
-              color: c,
-              selected: c == selected,
+            behavior: HitTestBehavior.opaque,
+            child: SizedBox.square(
+              dimension: 44,
+              child: Center(
+                child: ArenaAvatar(
+                  initials: c == selected ? initial : '',
+                  color: c,
+                  selected: c == selected,
+                ),
+              ),
             ),
           ),
       ],
@@ -684,7 +695,7 @@ class _BirthDateField extends StatelessWidget {
         Text('Date de naissance', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.sm),
         InkWell(
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
+          borderRadius: BorderRadius.circular(ArenaRadius.lg),
           onTap: enabled
               ? () async {
                   final picked = await showDatePicker(
@@ -704,9 +715,10 @@ class _BirthDateField extends StatelessWidget {
               vertical: 14,
             ),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
+              color: ArenaColors.blackPure,
+              borderRadius: BorderRadius.circular(ArenaRadius.lg),
               border: Border.all(
-                color: invalid ? ArenaColors.neonRed : ArenaColors.border,
+                color: invalid ? ArenaColors.neonRed : ArenaColors.borderHi,
               ),
             ),
             child: Row(
@@ -792,66 +804,19 @@ class _CountryPicker extends StatelessWidget {
                       style: ArenaTypography.bodyLarge.copyWith(fontSize: 20),
                     ),
                     const SizedBox(width: ArenaSpacing.sm),
-                    Text(c.name, style: ArenaTypography.bodyLarge),
+                    Expanded(
+                      child: Text(
+                        c.name,
+                        style: ArenaTypography.bodyLarge,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
                   ],
                 ),
               ),
           ],
         ),
       ],
-    );
-  }
-}
-
-class _ConsentTile extends StatelessWidget {
-  const _ConsentTile({
-    required this.title,
-    required this.value,
-    required this.onChanged,
-    this.mandatory = false,
-  });
-
-  final String title;
-  final bool value;
-  final ValueChanged<bool>? onChanged;
-  final bool mandatory;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.xs),
-      child: Row(
-        children: [
-          Checkbox(
-            value: value,
-            onChanged: onChanged == null ? null : (v) => onChanged!(v ?? false),
-            activeColor: Theme.of(context).colorScheme.primary,
-            visualDensity: VisualDensity.compact,
-          ),
-          Expanded(
-            child: GestureDetector(
-              onTap: onChanged == null ? null : () => onChanged!(!value),
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: title),
-                    if (mandatory)
-                      TextSpan(
-                        text: ' *',
-                        style: ArenaTypography.bodySmall.copyWith(
-                          color: ArenaColors.danger,
-                        ),
-                      ),
-                  ],
-                ),
-                style: ArenaTypography.bodySmall.copyWith(
-                  color: ArenaColors.text,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -909,29 +874,34 @@ class _SuccessStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return _StepShell(
-      title: l10n.registerSuccessTitle,
-      subtitle: l10n.registerSuccessSubtitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SizedBox(height: ArenaSpacing.xxl),
-          const Center(
-            child: Icon(
-              Icons.check_circle_outline,
-              size: 96,
-              color: ArenaColors.success,
-            ),
+    return UltraFillScroll(
+      children: [
+        const Spacer(),
+        const Center(child: ArenaOrb(asset: ArenaVisuals.trophy)),
+        UltraTitle(
+          l10n.registerSuccessTitle,
+          size: 72,
+          color: ArenaColors.success,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: ArenaSpacing.md),
+        Text(
+          l10n.registerSuccessSubtitle,
+          style: ArenaTypography.bodyMedium.copyWith(
+            color: ArenaColors.pearl,
           ),
-          const SizedBox(height: ArenaSpacing.xxl),
-          ArenaButton(
-            label: l10n.registerSuccessContinueButton,
-            fullWidth: true,
-            size: ArenaButtonSize.large,
-            onPressed: () => context.go(UserRoutes.home),
-          ),
-        ],
-      ),
+          textAlign: TextAlign.center,
+        ),
+        const Spacer(),
+        const SizedBox(height: ArenaSpacing.xl),
+        ArenaButton(
+          label: l10n.registerSuccessContinueButton,
+          variant: ArenaButtonVariant.success,
+          fullWidth: true,
+          size: ArenaButtonSize.large,
+          onPressed: () => context.go(UserRoutes.home),
+        ),
+      ],
     );
   }
 }
@@ -956,12 +926,12 @@ class _StepShell extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: ArenaTypography.displayMedium),
+          UltraTitle(title),
           const SizedBox(height: ArenaSpacing.sm),
           Text(
             subtitle,
             style: ArenaTypography.bodyMedium.copyWith(
-              color: ArenaColors.textMuted,
+              color: ArenaColors.pearl,
             ),
           ),
           const SizedBox(height: ArenaSpacing.xl),

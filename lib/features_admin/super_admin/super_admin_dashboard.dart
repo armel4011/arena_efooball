@@ -1,7 +1,10 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/admin/admin_users_repository.dart';
 import 'package:arena/data/repositories/admin/super_admin_dashboard_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/admin/admin_formatters.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_avatar.dart';
@@ -36,7 +39,8 @@ class SuperAdminDashboard extends ConsumerWidget {
     return Scaffold(
       appBar: const ArenaAppBar(title: '👑 GOD MODE', showBack: false),
       body: ArenaScreenBackground(
-        accent: ArenaColors.neonRed,
+        accent: ArenaColors.tierGoldWarm,
+        image: ArenaVisuals.trophy,
         child: SafeArea(
           child: RefreshIndicator(
             color: ArenaColors.signalBlue,
@@ -53,50 +57,42 @@ class SuperAdminDashboard extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(ArenaSpacing.lg),
               children: [
-                Text(
+                ArenaChromeText(
                   'KPIs GLOBAUX · $monthLabel',
-                  style: ArenaText.inputLabel.copyWith(color: _gold),
+                  style: ArenaText.h2,
+                  color: _gold,
+                  fit: true,
                 ),
-                const SizedBox(height: ArenaSpacing.sm),
-                _KpiRow(kpisAsync: kpisAsync),
-                const SizedBox(height: ArenaSpacing.sm),
+                const SizedBox(height: ArenaSpacing.lg),
                 _MarginCard(kpisAsync: kpisAsync),
                 const SizedBox(height: ArenaSpacing.lg),
-                Text('📈 Inscriptions / mois', style: ArenaText.h3),
+                _KpiRow(kpisAsync: kpisAsync),
+                const SizedBox(height: ArenaSpacing.lg),
+                const ArenaSectionTitle('📈 Inscriptions / mois'),
                 const SizedBox(height: ArenaSpacing.sm),
                 _SignupsLineChart(async: signupsAsync),
                 const SizedBox(height: ArenaSpacing.lg),
-                Text('💰 Revenus / mois', style: ArenaText.h3),
+                const ArenaSectionTitle('💰 Revenus / mois', color: ArenaColors.statusOk),
                 const SizedBox(height: ArenaSpacing.sm),
                 _RevenueBarChart(async: monthlyRevenueAsync),
                 const SizedBox(height: ArenaSpacing.lg),
-                Text('🏆 Top 10 joueurs', style: ArenaText.h3),
+                const ArenaSectionTitle('🏆 Top 10 joueurs', color: _gold),
                 const SizedBox(height: ArenaSpacing.sm),
                 _TopPlayers(async: topPlayersAsync),
                 const SizedBox(height: ArenaSpacing.lg),
-                Text('🌍 Répartition pays', style: ArenaText.h3),
+                const ArenaSectionTitle('🌍 Répartition pays'),
                 const SizedBox(height: ArenaSpacing.sm),
                 _CountryBreakdown(async: countriesAsync),
                 const SizedBox(height: ArenaSpacing.lg),
-                Text('🎮 Intérêt jeux (sondage)', style: ArenaText.h3),
+                const ArenaSectionTitle('🎮 Intérêt jeux (sondage)'),
                 const SizedBox(height: ArenaSpacing.sm),
                 _GameInterestBreakdown(async: gameStatsAsync),
                 const SizedBox(height: ArenaSpacing.lg),
-                Container(
-                  padding: const EdgeInsets.all(ArenaSpacing.md),
-                  decoration: arenaDangerCardDecoration(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('🚨 Alertes système', style: ArenaText.h3),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Sentry events surveillés via le dashboard externe '
-                        '(`sentry.io/arena`). Aucune intégration in-app V1.',
-                        style: ArenaText.bodyMuted,
-                      ),
-                    ],
-                  ),
+                const ArenaNotice(
+                  color: ArenaColors.neonRed,
+                  title: '🚨 Alertes système',
+                  message: 'Sentry events surveillés via le dashboard externe '
+                      '(`sentry.io/arena`). Aucune intégration in-app V1.',
                 ),
               ],
             ),
@@ -120,18 +116,26 @@ class _KpiRow extends StatelessWidget {
             child: _Tile(
               value: _intLabel(k.active30d),
               label: 'MAU',
-              border: SuperAdminDashboard._gold,
-              valueColor: SuperAdminDashboard._gold,
+              ratio: 1,
+              color: ArenaColors.signalBlue,
             ),
           ),
           const SizedBox(width: ArenaSpacing.sm),
-          Expanded(child: _Tile(value: _intLabel(k.active24h), label: 'DAU')),
+          Expanded(
+            child: _Tile(
+              value: _intLabel(k.active24h),
+              label: 'DAU',
+              ratio: k.dauMauRatio / 100,
+              color: ArenaColors.iceCyan,
+            ),
+          ),
           const SizedBox(width: ArenaSpacing.sm),
           Expanded(
             child: _Tile(
               value: '${k.dauMauRatio.toStringAsFixed(1)}%',
               label: 'DAU/MAU',
-              valueColor: ArenaColors.statusOk,
+              ratio: k.dauMauRatio / 100,
+              color: ArenaColors.statusOk,
             ),
           ),
         ],
@@ -157,38 +161,30 @@ class _Tile extends StatelessWidget {
   const _Tile({
     required this.value,
     required this.label,
-    this.border,
-    this.valueColor,
+    this.ratio,
+    this.color = ArenaColors.silver,
   });
 
   final String value;
   final String label;
-  final Color? border;
-  final Color? valueColor;
+  final double? ratio;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ArenaSurface(
       padding: const EdgeInsets.symmetric(
-        vertical: ArenaSpacing.md,
-        horizontal: ArenaSpacing.sm,
+        vertical: ArenaSpacing.lg,
+        horizontal: ArenaSpacing.xs,
       ),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: border ?? ArenaColors.border),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: ArenaText.bigNumber.copyWith(
-              color: valueColor ?? ArenaColors.bone,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(label, style: ArenaText.bodyMuted),
-        ],
+      child: Center(
+        child: Column(
+          children: [
+            SuperRing(ratio: ratio, value: value, color: color, size: 72),
+            const SizedBox(height: ArenaSpacing.sm),
+            Text(label, style: ArenaText.bodyMuted),
+          ],
+        ),
       ),
     );
   }
@@ -204,29 +200,12 @@ class _MarginCard extends StatelessWidget {
       data: (k) => adminMoneyShort(k.margin30dXaf),
       orElse: () => '—',
     );
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        vertical: ArenaSpacing.md,
-        horizontal: ArenaSpacing.lg,
-      ),
-      decoration: BoxDecoration(
-        color: ArenaColors.statusOk.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.statusOk),
-      ),
-      child: Column(
-        children: [
-          Text(
-            '$value XAF',
-            style: ArenaText.bigNumber.copyWith(
-              color: ArenaColors.statusOk,
-              fontSize: 24,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text('Marge ARENA · 30j', style: ArenaText.bodyMuted),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Marge ARENA · 30j', style: ArenaText.body),
+        ArenaBigValue('$value XAF', color: null, size: 84),
+      ],
     );
   }
 }
@@ -270,7 +249,7 @@ class _SignupsLineChart extends StatelessWidget {
             FlSpot(i.toDouble(), rows[i].count.toDouble()),
         ];
         return _ChartFrame(
-          height: 140,
+          height: 160,
           child: LineChart(
             LineChartData(
               minY: 0,
@@ -313,7 +292,7 @@ class _SignupsLineChart extends StatelessWidget {
                   spots: spots,
                   isCurved: true,
                   color: ArenaColors.signalBlue,
-                  barWidth: 2,
+                  barWidth: 3,
                   dotData: const FlDotData(show: false),
                   belowBarData: BarAreaData(
                     show: true,
@@ -368,7 +347,7 @@ class _RevenueBarChart extends StatelessWidget {
           (acc, r) => r.revenueXaf > acc ? r.revenueXaf : acc,
         );
         return _ChartFrame(
-          height: 140,
+          height: 160,
           child: BarChart(
             BarChartData(
               minY: 0,
@@ -414,9 +393,9 @@ class _RevenueBarChart extends StatelessWidget {
                       BarChartRodData(
                         toY: rows[i].revenueXaf,
                         color: ArenaColors.statusOk,
-                        width: 8,
+                        width: 12,
                         borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(2),
+                          top: Radius.circular(4),
                         ),
                       ),
                     ],
@@ -437,11 +416,18 @@ class _ChartFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      padding: const EdgeInsets.all(ArenaSpacing.sm),
-      decoration: arenaGlassDecoration(),
-      child: child,
+    return ArenaSurface(
+      padding: const EdgeInsets.fromLTRB(
+        ArenaSpacing.lg,
+        ArenaSpacing.lg,
+        ArenaSpacing.lg,
+        ArenaSpacing.sm,
+      ),
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: child,
+      ),
     );
   }
 }
@@ -469,61 +455,58 @@ class _TopPlayers extends StatelessWidget {
     return async.when(
       data: (players) {
         if (players.isEmpty) {
-          return Container(
-            padding: const EdgeInsets.all(ArenaSpacing.md),
-            decoration: arenaGlassDecoration(),
-            child: Text(
-              "Aucun joueur classé pour l'instant.",
-              style: ArenaText.bodyMuted,
-            ),
+          return const _ErrorTile(
+            message: "Aucun joueur classé pour l'instant.",
+            isError: false,
           );
         }
-        return Container(
-          decoration: arenaGlassDecoration(),
-          child: Column(
-            children: [
-              for (var i = 0; i < players.length; i++) ...[
-                Padding(
+        return Column(
+          children: [
+            for (var i = 0; i < players.length; i++)
+              Padding(
+                padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
+                child: ArenaSurface(
+                  accent: switch (i) {
+                    0 => SuperAdminDashboard._gold,
+                    1 => ArenaColors.pearl,
+                    2 => ArenaColors.tierBronze,
+                    _ => null,
+                  },
                   padding: const EdgeInsets.symmetric(
-                    horizontal: ArenaSpacing.md,
-                    vertical: ArenaSpacing.sm,
+                    horizontal: ArenaSpacing.lg,
+                    vertical: ArenaSpacing.md,
                   ),
                   child: Row(
                     children: [
                       Text(
                         _medalFor(i),
-                        style: const TextStyle(fontSize: 14),
+                        style: ArenaText.h1.copyWith(fontSize: 22),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: ArenaSpacing.sm),
                       ArenaAvatar(
                         initials: players[i].username[0],
                         color: _colorFromHex(players[i].avatarColor),
-                        size: ArenaAvatarSize.sm,
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: ArenaSpacing.md),
                       Expanded(
-                        child: Text(players[i].username, style: ArenaText.body),
+                        child: Text(
+                          players[i].username,
+                          style: ArenaText.h3.copyWith(fontSize: 14),
+                        ),
                       ),
+                      const SizedBox(width: ArenaSpacing.sm),
                       Text(
                         '${players[i].wins} V',
-                        style: ArenaText.mono.copyWith(
-                          color: i == 0
-                              ? SuperAdminDashboard._gold
-                              : ArenaColors.bone,
-                          fontWeight: FontWeight.w700,
+                        style: ArenaText.h1.copyWith(
+                          fontSize: 26,
+                          color: i == 0 ? SuperAdminDashboard._gold : null,
                         ),
                       ),
                     ],
                   ),
                 ),
-                if (i < players.length - 1)
-                  const Divider(
-                    height: 1,
-                    color: ArenaColors.border,
-                  ),
-              ],
-            ],
-          ),
+              ),
+          ],
         );
       },
       loading: () => const _LoadingTile(label: 'Chargement top joueurs…'),
@@ -575,49 +558,61 @@ class _CountryBreakdown extends StatelessWidget {
           ArenaColors.silver,
           ArenaColors.signalBlue,
         ];
-        return Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: arenaGlassDecoration(),
-          child: Column(
-            children: [
-              for (var i = 0; i < rows.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
-                  child: Column(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: ArenaRadius.pill,
+                child: SizedBox(
+                  height: 18,
+                  child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              '${_flagFor(rows[i].countryCode)} '
-                              '${rows[i].countryCode}',
-                              style: ArenaText.bodyMuted,
+                      for (var i = 0; i < rows.length; i++) ...[
+                        if (i > 0) const SizedBox(width: 3),
+                        Expanded(
+                          flex: (rows[i].ratio * 1000).round().clamp(10, 1000),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: ArenaUltra.button(
+                                colors[i % colors.length],
+                              ),
                             ),
                           ),
-                          Text(
-                            '${(rows[i].ratio * 100).round()}%',
-                            style: ArenaText.mono,
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          value: rows[i].ratio.clamp(0, 1).toDouble(),
-                          minHeight: 4,
-                          backgroundColor: ArenaColors.carbon2,
-                          valueColor: AlwaysStoppedAnimation(
-                            colors[i % colors.length],
-                          ),
                         ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
-            ],
-          ),
+              ),
+            ),
+            const SizedBox(height: ArenaSpacing.md),
+            Wrap(
+              spacing: ArenaSpacing.lg,
+              runSpacing: ArenaSpacing.sm,
+              children: [
+                for (var i = 0; i < rows.length; i++)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.circle,
+                        size: 10,
+                        color: colors[i % colors.length],
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${_flagFor(rows[i].countryCode)} '
+                        '${rows[i].countryCode} '
+                        '${(rows[i].ratio * 100).round()}%',
+                        style: ArenaText.h3,
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ],
         );
       },
       loading: () => const _LoadingTile(label: 'Chargement pays…'),
@@ -633,13 +628,6 @@ class _GameInterestBreakdown extends StatelessWidget {
   const _GameInterestBreakdown({required this.async});
   final AsyncValue<GameInterestStats> async;
 
-  static Color _colorFor(GameType g) => switch (g) {
-        GameType.draughts => ArenaColors.gameDraughts,
-        GameType.efootball => ArenaColors.gameEfoot,
-        GameType.eaSportsFc => ArenaColors.gameFc,
-        GameType.dreamLeague => ArenaColors.gameDream,
-      };
-
   @override
   Widget build(BuildContext context) {
     return async.when(
@@ -653,9 +641,7 @@ class _GameInterestBreakdown extends StatelessWidget {
         // Jeux triés par nombre d'intéressés décroissant.
         final games = [...GameType.values]
           ..sort((a, b) => stats.countFor(b).compareTo(stats.countFor(a)));
-        return Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: arenaGlassDecoration(),
+        return ArenaSurface(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -674,7 +660,7 @@ class _GameInterestBreakdown extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(g.label, style: ArenaText.bodyMuted),
+                            child: Text(g.label, style: ArenaText.h3),
                           ),
                           Text(
                             '${stats.countFor(g)} · '
@@ -684,16 +670,9 @@ class _GameInterestBreakdown extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 4),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(2),
-                        child: LinearProgressIndicator(
-                          value: (stats.countFor(g) / stats.respondents)
-                              .clamp(0, 1)
-                              .toDouble(),
-                          minHeight: 4,
-                          backgroundColor: ArenaColors.carbon2,
-                          valueColor: AlwaysStoppedAnimation(_colorFor(g)),
-                        ),
+                      SuperBar(
+                        value: stats.countFor(g) / stats.respondents,
+                        color: superGameColor(g),
                       ),
                     ],
                   ),
@@ -714,21 +693,15 @@ class _LoadingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
       child: Row(
         children: [
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: ArenaColors.signalBlue,
-            ),
+          const SizedBox.square(
+            dimension: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
           const SizedBox(width: ArenaSpacing.sm),
-          Text(label, style: ArenaText.bodyMuted),
+          Expanded(child: Text(label, style: ArenaText.bodyMuted)),
         ],
       ),
     );
@@ -742,21 +715,10 @@ class _ErrorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: isError ? ArenaColors.neonRed : ArenaColors.border,
-        ),
-      ),
-      child: Text(
-        message,
-        style: ArenaText.body.copyWith(
-          color: isError ? ArenaColors.neonRed : ArenaColors.silver,
-        ),
-      ),
+    return ArenaNotice(
+      color: isError ? ArenaColors.neonRed : ArenaColors.silver,
+      icon: isError ? Icons.error_outline : Icons.info_outline,
+      message: message,
     );
   }
 }

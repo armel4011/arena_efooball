@@ -1,8 +1,11 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -41,67 +44,29 @@ class LinkExistingAccountPage extends StatelessWidget {
       appBar: ArenaAppBar(title: l10n.linkAccountAppBarTitle),
       body: ArenaScreenBackground(
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(ArenaSpacing.lg),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: UltraFillScroll(
               children: [
-                Container(
-                  padding: const EdgeInsets.all(ArenaSpacing.lg),
-                  decoration: arenaWarningCardDecoration(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          const Text('⚠️', style: TextStyle(fontSize: 22)),
-                          const SizedBox(width: ArenaSpacing.sm),
-                          Expanded(
-                            child: Text(
-                              l10n.linkAccountExistsTitle,
-                              style: ArenaText.h3,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: ArenaSpacing.sm),
-                      Text(emailLine, style: ArenaText.body),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: ArenaSpacing.lg),
-                Text(
-                  l10n.linkAccountExistingMethodsLabel,
-                  style: ArenaText.inputLabel,
-                ),
+                _LinkedDiscs(providerLabel: providerLabel),
                 const SizedBox(height: ArenaSpacing.sm),
-                Container(
-                  padding: const EdgeInsets.all(ArenaSpacing.md),
-                  decoration: arenaGlassDecoration(),
-                  child: Row(
-                    children: [
-                      const Text('📧', style: TextStyle(fontSize: 18)),
-                      const SizedBox(width: ArenaSpacing.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              l10n.linkAccountEmailPasswordMethod,
-                              style: ArenaText.body
-                                  .copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              l10n.linkAccountChooseContinue,
-                              style: ArenaText.bodyMuted,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                ArenaNotice(
+                  color: ArenaColors.statusWarn,
+                  icon: Icons.warning_amber_rounded,
+                  title: l10n.linkAccountExistsTitle,
+                  message: emailLine,
                 ),
+                const SizedBox(height: ArenaSpacing.xl),
+                ArenaSectionTitle(l10n.linkAccountExistingMethodsLabel),
+                const SizedBox(height: ArenaSpacing.sm),
+                ArenaRowGroup(
+                  children: [
+                    ArenaListRow(
+                      icon: Icons.mail_outline,
+                      title: l10n.linkAccountEmailPasswordMethod,
+                      subtitle: l10n.linkAccountChooseContinue,
+                    ),
+                  ],
+                ),
+                const Spacer(),
                 const SizedBox(height: ArenaSpacing.xl),
                 ArenaButton(
                   label: l10n.linkAccountLinkBothButton,
@@ -134,10 +99,49 @@ class LinkExistingAccountPage extends StatelessWidget {
                   onPressed: () => context.go(UserRoutes.login),
                 ),
               ],
-            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Les deux comptes à relier, joints par un maillon.
+class _LinkedDiscs extends StatelessWidget {
+  const _LinkedDiscs({required this.providerLabel});
+
+  final String providerLabel;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: SizedBox(
+          height: 168,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  UltraDisc(
+                    color: ArenaColors.bone,
+                    name: providerLabel,
+                    size: 112,
+                  ),
+                  const SizedBox(width: ArenaSpacing.md),
+                  const UltraDisc(
+                    color: ArenaColors.signalBlue,
+                    name: 'ARENA',
+                    size: 112,
+                  ),
+                ],
+              ),
+              const CircleAvatar(
+                radius: 24,
+                backgroundColor: ArenaColors.void_,
+                child: Icon(Icons.link, color: ArenaColors.bone),
+              ),
+            ],
+          ),
+        ),
+      );
 }

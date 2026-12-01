@@ -18,20 +18,12 @@ class _PendingList extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          return Center(
-            child: Text(
-              'Aucun paiement à valider pour le moment.',
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 14,
-              ),
-            ),
+          return const DeskEmpty(
+            message: 'Aucun paiement à valider pour le moment.',
           );
         }
-        return ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+        return DeskGridList(
           itemCount: list.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (_, i) => _PendingCard(row: list[i]),
         );
       },
@@ -51,87 +43,73 @@ class _PendingCard extends ConsumerWidget {
     final urgent = age.inHours >= 1;
     final accent = urgent ? ArenaColors.statusWarn : ArenaColors.signalBlue;
 
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: accent.withValues(alpha: 0.4),
-      padding: const EdgeInsets.all(20),
+    final facts = DeskFacts([
+      ('Méthode', paymentMethodLabel(payment.payerMethod)),
+      ('Numéro payeur', payment.payerPhone ?? '—'),
+      (
+        'Reçu le',
+        DateFormat('dd/MM HH:mm').format(payment.createdAt.toLocal()),
+      ),
+      ('Référence', 'ARENA-${_shortId(payment.id)}'),
+    ]);
+
+    return DeskCard(
+      accent: accent,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              DesktopAvatar(name: row.username, color: accent, size: 52),
+              const SizedBox(width: ArenaSpacing.md),
               Expanded(
-                child: Text(
-                  row.username,
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.bone,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DeskName(row.username, size: 30),
+                    Text(row.competitionName, style: deskMuted),
+                  ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: accent.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  _ageLabel(age),
-                  style: GoogleFonts.spaceGrotesk(
-                    color: accent,
-                    fontSize: 12,
-                  ),
-                ),
-              ),
+              const SizedBox(width: ArenaSpacing.sm),
+              DeskBadge(_ageLabel(age), color: accent),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            row.competitionName,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _kv(
-            'Montant',
+          const SizedBox(height: ArenaSpacing.md),
+          Text('Montant', style: deskMuted),
+          DeskAmount(
             '${adminMoney(payment.amountLocal)} ${payment.currency}',
-            emphasize: true,
+            size: 64,
           ),
-          _kv('Méthode', paymentMethodLabel(payment.payerMethod)),
-          _kv('Numéro payeur', payment.payerPhone ?? '—'),
-          _kv(
-            'Reçu le',
-            DateFormat('dd/MM HH:mm').format(payment.createdAt.toLocal()),
-          ),
-          _kv(
-            'Référence',
-            'ARENA-${_shortId(payment.id)}',
-          ),
+          const SizedBox(height: ArenaSpacing.md),
+          facts,
           if (payment.hasProof) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: ArenaSpacing.md),
             _DesktopProofPreview(proofPath: payment.proofPath!),
           ],
-          const SizedBox(height: 16),
+          const Spacer(),
+          const SizedBox(height: ArenaSpacing.xl),
           Row(
             children: [
               Expanded(
-                child: Button(
+                child: DeskButton(
+                  label: 'Refuser',
+                  solid: false,
+                  large: true,
+                  expand: true,
                   onPressed: () => _reject(context, ref),
-                  child: const Text('Refuser'),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(
+                flex: 2,
+                child: DeskButton(
+                  label: 'Valider',
+                  icon: FluentIcons.check_mark,
+                  color: ArenaColors.statusOk,
+                  large: true,
+                  expand: true,
                   onPressed: () => _validate(context, ref),
-                  child: const Text('Valider'),
                 ),
               ),
             ],
@@ -147,6 +125,7 @@ class _PendingCard extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => ContentDialog(
+          style: deskDialogStyle,
         title: const Text('Valider le paiement ?'),
         content: Text(
           'Vérifiez sur votre compte ${paymentMethodLabel(row.payment.payerMethod)} '
@@ -267,6 +246,7 @@ class _PendingCard extends ConsumerWidget {
     final result = await showDialog<String>(
       context: context,
       builder: (ctx) => ContentDialog(
+          style: deskDialogStyle,
         title: const Text('Refuser le paiement ?'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -274,13 +254,13 @@ class _PendingCard extends ConsumerWidget {
           children: [
             Text(
               'Justification (affichée au joueur) :',
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 13,
-              ),
+              style: deskMuted,
             ),
             const SizedBox(height: 8),
             TextBox(
+              padding: kDesktopFieldPadding,
+              decoration: kDesktopFieldDecoration,
+              foregroundDecoration: kDesktopFieldBorder,
               controller: controller,
               maxLines: 3,
               autofocus: true,
@@ -308,34 +288,7 @@ class _PendingCard extends ConsumerWidget {
     return result;
   }
 
-  Widget _kv(String key, String value, {bool emphasize = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            key,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 13,
-            ),
-          ),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: GoogleFonts.spaceGrotesk(
-                color: emphasize ? ArenaColors.signalBlue : ArenaColors.bone,
-                fontSize: 13,
-                fontWeight: emphasize ? FontWeight.w700 : FontWeight.w400,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+
 
   static String _ageLabel(Duration d) {
     if (d.inMinutes < 1) return "à l'instant";
@@ -363,20 +316,12 @@ class _RefundList extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          return Center(
-            child: Text(
-              'Aucun remboursement à effectuer.',
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 14,
-              ),
-            ),
+          return const DeskEmpty(
+            message: 'Aucun remboursement à effectuer.',
           );
         }
-        return ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+        return DeskGridList(
           itemCount: list.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (_, i) => _RefundCard(row: list[i]),
         );
       },
@@ -392,41 +337,53 @@ class _RefundCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final payment = row.payment;
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: ArenaColors.statusWarn.withValues(alpha: 0.4),
-      padding: const EdgeInsets.all(20),
+    return DeskCard(
+      accent: ArenaColors.statusWarn,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            row.username,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.bone,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              DesktopAvatar(
+                name: row.username,
+                color: ArenaColors.statusWarn,
+                size: 52,
+              ),
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DeskName(row.username, size: 30),
+                    Text(
+                      '${row.competitionName} · compétition annulée',
+                      style: deskMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 4),
-          Text(
-            '${row.competitionName} · compétition annulée',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 12),
-          _refundKv(
-            'À rembourser',
+          const SizedBox(height: ArenaSpacing.md),
+          Text('À rembourser', style: deskMuted),
+          DeskAmount(
             '${adminMoney(payment.amountLocal)} ${payment.currency}',
-            emphasize: true,
+            color: ArenaColors.statusWarn,
+            size: 64,
           ),
-          _refundKv('Méthode', paymentMethodLabel(payment.payerMethod)),
-          _refundKv('Numéro payeur', payment.payerPhone ?? '—'),
-          const SizedBox(height: 16),
-          FilledButton(
+          const SizedBox(height: ArenaSpacing.md),
+          DeskFacts([
+            ('Méthode', paymentMethodLabel(payment.payerMethod)),
+            ('Numéro payeur', payment.payerPhone ?? '—'),
+          ]),
+          const Spacer(),
+          const SizedBox(height: ArenaSpacing.xl),
+          DeskButton(
+            label: 'Marquer remboursé',
+            color: ArenaColors.statusWarn,
+            large: true,
+            expand: true,
             onPressed: () => _refund(context, ref),
-            child: const Text('Marquer remboursé'),
           ),
         ],
       ),
@@ -439,6 +396,7 @@ class _RefundCard extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => ContentDialog(
+          style: deskDialogStyle,
         title: const Text('Marquer remboursé ?'),
         content: Text(
           'Confirme avoir reversé ${adminMoney(row.payment.amountLocal)} '
@@ -492,35 +450,6 @@ class _RefundCard extends ConsumerWidget {
       await _showResult(context, arenaErrorMessage(e), isError: true);
     }
   }
-
-  Widget _refundKv(String key, String value, {bool emphasize = false}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            key,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 13,
-            ),
-          ),
-          Flexible(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: GoogleFonts.spaceGrotesk(
-                color: emphasize ? ArenaColors.statusWarn : ArenaColors.bone,
-                fontSize: 13,
-                fontWeight: emphasize ? FontWeight.w700 : FontWeight.w400,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _HistoryList extends ConsumerWidget {
@@ -541,18 +470,12 @@ class _HistoryList extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          return Center(
-            child: Text(
-              "Pas encore d'historique.",
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 14,
-              ),
-            ),
+          return const DeskEmpty(
+            message: "Pas encore d'historique.",
           );
         }
         return ListView.separated(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: kDeskListPadding,
           itemCount: list.length,
           separatorBuilder: (_, __) => const SizedBox(height: 8),
           itemBuilder: (_, i) => _HistoryCard(row: list[i]),
@@ -575,71 +498,46 @@ class _HistoryCard extends StatelessWidget {
       'rejected' => ('REFUSÉ', ArenaColors.neonRed),
       _ => ('—', ArenaColors.silver),
     };
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    return DeskCard(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
+          DesktopAvatar(name: row.username, color: color, size: 44),
+          const SizedBox(width: ArenaSpacing.lg),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
                   row.username,
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.bone,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                  style: ArenaText.h3.copyWith(fontSize: 15),
+                ),
+                Text(
+                  '${row.competitionName} · '
+                  '${paymentMethodLabel(payment.payerMethod)}',
+                  style: deskMuted,
+                ),
+                if (payment.rejectionReason != null)
+                  Text(
+                    'Refus : ${payment.rejectionReason}',
+                    style: deskMuted.copyWith(color: deskLight(color)),
                   ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 3,
-                ),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: color.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  label,
-                  style: GoogleFonts.spaceGrotesk(
-                    color: color,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+                Text(
+                  DateFormat('dd/MM/yyyy HH:mm').format(
+                    (payment.validatedAt ?? payment.createdAt).toLocal(),
                   ),
+                  style: ArenaText.monoSmall.copyWith(fontSize: 11),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${row.competitionName} · ${adminMoney(payment.amountLocal)} '
-            '${payment.currency} · ${paymentMethodLabel(payment.payerMethod)}',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
+              ],
             ),
           ),
-          if (payment.rejectionReason != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              'Refus : ${payment.rejectionReason}',
-              style: GoogleFonts.spaceGrotesk(color: color, fontSize: 12),
-            ),
-          ],
-          const SizedBox(height: 4),
-          Text(
-            DateFormat('dd/MM/yyyy HH:mm').format(
-              (payment.validatedAt ?? payment.createdAt).toLocal(),
-            ),
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silverDim,
-              fontSize: 11,
-            ),
+          const SizedBox(width: ArenaSpacing.md),
+          DeskName(
+            '${adminMoney(payment.amountLocal)} ${payment.currency}',
+            size: 30,
           ),
+          const SizedBox(width: ArenaSpacing.lg),
+          DeskBadge(label, color: color),
         ],
       ),
     );
@@ -690,16 +588,13 @@ class _DesktopProofPreview extends ConsumerWidget {
           children: [
             Text(
               "Capture d'inscription (cliquer pour agrandir)",
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 11,
-              ),
+              style: deskMuted,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: ArenaSpacing.sm),
             GestureDetector(
               onTap: () => _showFull(context, url),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(ArenaRadius.lg),
                 child: Image.network(
                   url,
                   height: 120,
@@ -724,6 +619,7 @@ class _DesktopProofPreview extends ConsumerWidget {
     showDialog<void>(
       context: context,
       builder: (ctx) => ContentDialog(
+          style: deskDialogStyle,
         constraints: const BoxConstraints(maxWidth: 720),
         title: const Text("Capture d'inscription"),
         content: Image.network(url, fit: BoxFit.contain),

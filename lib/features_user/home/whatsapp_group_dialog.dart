@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/whatsapp_group_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
@@ -129,13 +131,9 @@ class _WhatsAppGroupDialogState extends ConsumerState<_WhatsAppGroupDialog> {
     return PopScope(
       canPop: false,
       child: Dialog(
-        backgroundColor: ArenaColors.carbon,
         insetPadding: const EdgeInsets.symmetric(
           horizontal: ArenaSpacing.md,
           vertical: ArenaSpacing.xl,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
         ),
         child: Padding(
           padding: const EdgeInsets.all(ArenaSpacing.xl),
@@ -146,17 +144,16 @@ class _WhatsAppGroupDialogState extends ConsumerState<_WhatsAppGroupDialog> {
               children: [
                 Row(
                   children: [
-                    const Icon(
-                      Icons.groups,
+                    const ArenaIconTile(
+                      icon: Icons.groups,
                       color: ArenaColors.success,
-                      size: 28,
+                      size: 52,
                     ),
-                    const SizedBox(width: ArenaSpacing.sm),
+                    const SizedBox(width: ArenaSpacing.md),
                     Expanded(
-                      child: Text(
+                      child: ArenaChromeText(
                         'Rejoins la communauté ARENA',
-                        style:
-                            ArenaText.h3.copyWith(fontWeight: FontWeight.w800),
+                        style: ArenaText.h1,
                       ),
                     ),
                   ],
@@ -165,7 +162,7 @@ class _WhatsAppGroupDialogState extends ConsumerState<_WhatsAppGroupDialog> {
                 Text(
                   'Pour continuer, rejoins notre groupe WhatsApp officiel : '
                   'annonces des tournois, résultats et entraide entre joueurs.',
-                  style: ArenaText.body.copyWith(color: ArenaColors.silver),
+                  style: ArenaTypography.bodyMedium,
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
                 const _Step(
@@ -204,7 +201,7 @@ class _WhatsAppGroupDialogState extends ConsumerState<_WhatsAppGroupDialog> {
                   const SizedBox(height: ArenaSpacing.sm),
                   Text(
                     _error!,
-                    style: ArenaText.small.copyWith(color: ArenaColors.neonRed),
+                    style: ArenaText.body.copyWith(color: ArenaColors.neonRed),
                   ),
                 ],
                 const SizedBox(height: ArenaSpacing.lg),
@@ -232,29 +229,17 @@ class _Step extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 22,
-          height: 22,
-          alignment: Alignment.center,
-          decoration: const BoxDecoration(
-            color: ArenaColors.success,
-            shape: BoxShape.circle,
-          ),
-          child: Text(
-            '$number',
-            style: ArenaText.small.copyWith(
-              color: ArenaColors.void_,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
+        ArenaChromeText(
+          '$number',
+          style: ArenaText.h1,
+          color: ArenaColors.success,
         ),
-        const SizedBox(width: ArenaSpacing.sm),
+        const SizedBox(width: ArenaSpacing.md),
         Expanded(
           child: Text(
             text,
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+            style: ArenaText.h3,
           ),
         ),
       ],

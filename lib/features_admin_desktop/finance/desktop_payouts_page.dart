@@ -1,17 +1,19 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/payout.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_payouts_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_scope_banner.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_totp_gate.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/admin/admin_formatters.dart';
 import 'package:arena/features_shared/admin/payout_checks.dart';
 import 'package:arena/features_shared/admin_sections.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Finance · Payouts (desktop) — file des payouts en attente de
 /// validation, avec un tableau par carte, statuts colorés et actions
@@ -27,21 +29,15 @@ class DesktopPayoutsPage extends ConsumerWidget {
     final payoutsAsync = ref.watch(adminPendingPayoutsProvider);
     final profile = ref.watch(currentProfileProvider).valueOrNull;
 
-    return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('PAYOUTS'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Actualiser'),
-              onPressed: () => ref.invalidate(adminPendingPayoutsProvider),
-            ),
-          ],
+    return DeskPage(
+      title: 'PAYOUTS',
+      orb: ArenaVisuals.winnings,
+      actions: [
+        DeskRefresh(
+          onPressed: () => ref.invalidate(adminPendingPayoutsProvider),
         ),
-      ),
-      content: Column(
+      ],
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (adminHasCountryScope(profile))
@@ -69,20 +65,19 @@ class DesktopPayoutsPage extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          return const _EmptyState(
+          return const DeskEmpty(
+            color: ArenaColors.statusOk,
             message: 'Aucun payout en attente de validation.',
           );
         }
         return ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
+          padding: kDeskListPadding,
           children: [
             _SummaryCard(payouts: list),
-            const SizedBox(height: 16),
-            for (final payout in list) ...[
-              _PayoutCard(payout: payout),
-              const SizedBox(height: 12),
-            ],
-            const SizedBox(height: 24),
+            const SizedBox(height: ArenaSpacing.xl),
+            DeskGrid(
+              children: [for (final p in list) _PayoutCard(payout: p)],
+            ),
           ],
         );
       },
@@ -98,45 +93,20 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = payouts.fold<double>(0, (acc, p) => acc + p.amountLocal);
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(20),
-      child: Row(
-        children: [
-          const Icon(FluentIcons.money, size: 22, color: ArenaColors.neonRed),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'À verser',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.silver,
-                    fontSize: 13,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${adminMoney(total)} XAF',
-                  style: GoogleFonts.bebasNeue(
-                    color: ArenaColors.neonRed,
-                    fontSize: 32,
-                    height: 1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Text(
-            '${payouts.length} en attente',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('À verser', style: deskMuted),
+        DeskAmount(
+          '${adminMoney(total)} XAF',
+          color: ArenaColors.tierGoldWarm,
+          size: 92,
+        ),
+        Text(
+          '${payouts.length} en attente',
+          style: ArenaText.h3.copyWith(fontSize: 15),
+        ),
+      ],
     );
   }
 }
@@ -152,114 +122,93 @@ class _PayoutCard extends ConsumerWidget {
     final accent = allOk ? ArenaColors.statusOk : ArenaColors.statusWarn;
     final checks = buildPayoutChecks(payout);
 
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: accent.withValues(alpha: 0.4),
-      padding: const EdgeInsets.all(20),
+    final idStyle = ArenaText.h3.copyWith(fontSize: 16);
+    return DeskCard(
+      accent: accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              DesktopAvatar(name: payout.userId, color: accent, size: 52),
+              const SizedBox(width: ArenaSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      'Joueur ${_shortId(payout.userId)}',
-                      style: GoogleFonts.spaceGrotesk(
-                        color: ArenaColors.bone,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
+                    Text('Joueur ${_shortId(payout.userId)}', style: idStyle),
                     Text(
                       'Compétition ${_shortId(payout.competitionId)}',
-                      style: GoogleFonts.spaceGrotesk(
-                        color: ArenaColors.silver,
-                        fontSize: 12,
-                      ),
+                      style: deskMuted,
                     ),
+                    Text(payout.payoutMethod ?? '—', style: deskMuted),
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${adminMoney(payout.amountLocal)} ${payout.currency}',
-                    style: GoogleFonts.spaceGrotesk(
-                      color: allOk ? ArenaColors.statusOk : ArenaColors.bone,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    payout.payoutMethod ?? '—',
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.silver,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: ArenaSpacing.sm),
+          DeskAmount(
+            '${adminMoney(payout.amountLocal)} ${payout.currency}',
+            color: allOk ? ArenaColors.statusOk : null,
+            size: 52,
+          ),
+          const SizedBox(height: ArenaSpacing.lg),
           Text(
             '${checks.length} CONTRÔLES AUTOMATIQUES',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 1,
-            ),
+            style: deskOverline,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: ArenaSpacing.sm),
           for (final c in checks)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
                 children: [
                   Icon(
-                    c.ok ? FluentIcons.completed : FluentIcons.warning,
-                    size: 14,
+                    c.ok ? FluentIcons.completed_solid : FluentIcons.warning,
+                    size: 18,
                     color: c.ok ? ArenaColors.statusOk : ArenaColors.neonRed,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: ArenaSpacing.md),
                   Expanded(
                     child: Text(
                       c.label,
-                      style: GoogleFonts.spaceGrotesk(
-                        color: c.ok ? ArenaColors.bone : ArenaColors.neonRed,
-                        fontSize: 13,
-                      ),
+                      style: c.ok
+                          ? deskBody
+                          : deskBody.copyWith(
+                              color: deskLight(ArenaColors.neonRed),
+                            ),
                     ),
                   ),
                 ],
               ),
             ),
-          const SizedBox(height: 16),
+          const Spacer(),
+          const SizedBox(height: ArenaSpacing.lg),
           Row(
             children: [
               Expanded(
-                child: Button(
+                flex: 2,
+                child: DeskButton(
+                  label: 'Refuser',
+                  solid: false,
+                  large: true,
+                  expand: true,
                   onPressed: () => _refuse(context, ref),
-                  child: const Text('Refuser'),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: FilledButton(
+                flex: 5,
+                child: DeskButton(
+                  label: allOk
+                      ? 'Valider · ${adminMoney(payout.amountLocal)} '
+                          '${payout.currency}'
+                      : 'Valider (revue manuelle)',
+                  color: accent,
+                  large: true,
+                  expand: true,
                   onPressed: () => _validate(context, ref),
-                  child: Text(
-                    allOk
-                        ? 'Valider · ${adminMoney(payout.amountLocal)} '
-                            '${payout.currency}'
-                        : 'Valider (revue manuelle)',
-                  ),
                 ),
               ),
             ],
@@ -351,35 +300,6 @@ class _PayoutCard extends ConsumerWidget {
   // _buildChecks / _labelFor / _Check → features_shared/admin/payout_checks.dart
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            FluentIcons.completed,
-            size: 40,
-            color: ArenaColors.statusOk,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            message,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 
 // ─────────────────────────────────────────────────────────────────────
@@ -395,15 +315,12 @@ Future<String?> _askJustification(
   final result = await showDialog<String>(
     context: context,
     builder: (ctx) => ContentDialog(
-      title: Text(
-        title,
-        style: GoogleFonts.bebasNeue(
-          color: ArenaColors.bone,
-          fontSize: 20,
-          letterSpacing: 1,
-        ),
-      ),
+          style: deskDialogStyle,
+      title: Text(title),
       content: TextBox(
+        padding: kDesktopFieldPadding,
+        decoration: kDesktopFieldDecoration,
+        foregroundDecoration: kDesktopFieldBorder,
         controller: controller,
         placeholder: hint,
         maxLines: 3,

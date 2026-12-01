@@ -8,6 +8,8 @@ import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_users_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_audience_filters.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_totp_gate.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/whatsapp_export.dart';
 import 'package:file_picker/file_picker.dart';
@@ -15,7 +17,6 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Super-admin · Utilisateurs (desktop) — tableau des utilisateurs avec
 /// recherche, filtres (statut, pays) et actions (bannir / débannir,
@@ -106,39 +107,36 @@ class _DesktopUsersPageState extends ConsumerState<DesktopUsersPage> {
     final usersAsync = ref.watch(adminUsersProvider(_filter));
     final compsAsync = ref.watch(filterableCompetitionsProvider);
 
-    return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('UTILISATEURS'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Actualiser'),
-              onPressed: () => ref.invalidate(adminUsersProvider),
-            ),
-            CommandBarButton(
-              icon: const Icon(FluentIcons.download),
-              label: const Text('Exporter WhatsApp'),
-              onPressed: _exporting ? null : _exportWhatsapp,
-            ),
-          ],
+    return DeskPage(
+      title: 'UTILISATEURS',
+      actions: [
+        DeskRefresh(onPressed: () => ref.invalidate(adminUsersProvider)),
+        DeskButton(
+          label: 'Exporter WhatsApp',
+          icon: FluentIcons.download,
+          solid: false,
+          color: ArenaColors.signalBlue,
+          onPressed: _exporting ? null : _exportWhatsapp,
         ),
-      ),
-      content: Column(
+      ],
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: DesktopAudienceFilters(
-              filter: _filter,
-              searchCtrl: _searchController,
-              competitions: compsAsync.valueOrNull ?? const [],
-              searchPlaceholder: 'Rechercher username, email…',
-              onFilterChanged: (f) => setState(() => _filter = f),
+          // Les filtres défilent seuls si la fenêtre est basse : la liste
+          // garde toujours la moitié de la hauteur.
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: DesktopAudienceFilters(
+                filter: _filter,
+                searchCtrl: _searchController,
+                competitions: compsAsync.valueOrNull ?? const [],
+                searchPlaceholder: 'Rechercher username, email…',
+                onFilterChanged: (f) => setState(() => _filter = f),
+              ),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: ArenaSpacing.lg),
           Expanded(
             child: usersAsync.when(
               loading: () => const Center(child: ProgressRing()),
@@ -152,20 +150,13 @@ class _DesktopUsersPageState extends ConsumerState<DesktopUsersPage> {
               ),
               data: (list) {
                 if (list.isEmpty) {
-                  return Center(
-                    child: Text(
-                      'Aucun utilisateur pour ces filtres.',
-                      style: GoogleFonts.spaceGrotesk(
-                        color: ArenaColors.silver,
-                        fontSize: 14,
-                      ),
-                    ),
+                  return const DeskEmpty(
+                    icon: FluentIcons.people,
+                    message: 'Aucun utilisateur pour ces filtres.',
                   );
                 }
-                return ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                return DeskGridList(
                   itemCount: list.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
                   itemBuilder: (_, i) => _UserCard(profile: list[i]),
                 );
               },
@@ -191,14 +182,9 @@ class _WhatsappLine extends StatelessWidget {
     // (ne pas re-préfixer l'indicatif, ça le doublerait).
     final e164 = profile.whatsappNumber?.trim() ?? '';
     if (e164.isEmpty) {
-      return Text(
-        'WhatsApp : —',
-        style: GoogleFonts.spaceGrotesk(
-          color: ArenaColors.silver,
-          fontSize: 12,
-        ),
-      );
+      return Text('WhatsApp : —', style: deskMuted);
     }
+
     return Tooltip(
       message: 'Cliquer pour copier',
       child: GestureDetector(
@@ -221,21 +207,17 @@ class _WhatsappLine extends StatelessWidget {
             children: [
               const Icon(
                 FluentIcons.phone,
-                size: 12,
+                size: 13,
                 color: ArenaColors.statusOk,
               ),
-              const SizedBox(width: 4),
-              Text(
-                e164,
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.statusOk,
-                  fontSize: 12,
-                ),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(e164, style: ArenaText.mono.copyWith(fontSize: 13)),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: 8),
               const Icon(
                 FluentIcons.copy,
-                size: 10,
+                size: 13,
                 color: ArenaColors.silver,
               ),
             ],
@@ -243,6 +225,7 @@ class _WhatsappLine extends StatelessWidget {
         ),
       ),
     );
+
   }
 }
 
@@ -260,7 +243,7 @@ class _UserCard extends ConsumerWidget {
         ? ArenaColors.neonRed
         : kycPending
             ? ArenaColors.statusWarn
-            : ArenaColors.border;
+            : null;
 
     final (badgeLabel, badgeColor) = permaBanned
         ? ('BANNI À VIE', ArenaColors.neonRed)
@@ -272,105 +255,81 @@ class _UserCard extends ConsumerWidget {
                     ? ('ADMIN', ArenaColors.signalBlue)
                     : ('ACTIF', ArenaColors.statusOk);
 
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: accent,
-      padding: const EdgeInsets.all(16),
+    return DeskCard(
+      accent: accent ?? (profile.isAdmin ? badgeColor : null),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              DesktopAvatar(
+                name: profile.username,
+                color: badgeColor,
+                size: 60,
+              ),
+              const SizedBox(width: ArenaSpacing.lg),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      profile.username,
-                      style: GoogleFonts.spaceGrotesk(
-                        color: ArenaColors.bone,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    DeskName(profile.username, size: 34),
+                    Text(profile.email ?? '—', style: deskMuted),
+                    const SizedBox(height: ArenaSpacing.xs),
+                    Wrap(
+                      spacing: ArenaSpacing.lg,
+                      runSpacing: ArenaSpacing.xs,
+                      children: [
+                        _WhatsappLine(profile: profile),
+                        if (profile.age != null)
+                          Text('🎂 ${profile.age} ans', style: deskMuted),
+                      ],
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      profile.email ?? '—',
-                      style: GoogleFonts.spaceGrotesk(
-                        color: ArenaColors.silver,
-                        fontSize: 12,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    _WhatsappLine(profile: profile),
-                    if (profile.age != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        '🎂 ${profile.age} ans',
-                        style: GoogleFonts.spaceGrotesk(
-                          color: ArenaColors.silver,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  badgeLabel,
-                  style: GoogleFonts.spaceGrotesk(
-                    color: badgeColor,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
+              const SizedBox(width: ArenaSpacing.sm),
+              DeskBadge(badgeLabel, color: badgeColor),
             ],
           ),
-          const SizedBox(height: 12),
+          const Spacer(),
+          const SizedBox(height: ArenaSpacing.lg),
           Row(
             children: [
               // Chat individuel admin→user (même flux que le bouton
               // chat_bubble du mobile) : ouvre /super/messages/<userId>.
-              Button(
-                onPressed: () => context.go(
-                  AdminDesktopRoutes.superChatThreadPath(profile.id),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(FluentIcons.chat, size: 12),
-                    SizedBox(width: 6),
-                    Text('Message'),
-                  ],
+              Expanded(
+                child: DeskButton(
+                  label: 'Message',
+                  icon: FluentIcons.chat,
+                  solid: false,
+                  color: ArenaColors.silver,
+                  expand: true,
+                  onPressed: () => context.go(
+                    AdminDesktopRoutes.superChatThreadPath(profile.id),
+                  ),
                 ),
               ),
-              const SizedBox(width: 8),
-              if (banned)
-                FilledButton(
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: DeskButton(
+                  label: banned ? 'Débannir' : 'Bannir',
+                  icon: banned ? FluentIcons.check_mark : FluentIcons.blocked2,
+                  color: banned ? ArenaColors.statusOk : ArenaColors.neonRed,
+                  expand: true,
                   onPressed: () => _toggleBan(context, ref),
-                  child: const Text('Débannir'),
-                )
-              else
-                Button(
-                  onPressed: () => _toggleBan(context, ref),
-                  child: const Text('Bannir'),
                 ),
+              ),
               if (kycPending) ...[
-                const SizedBox(width: 8),
-                Button(
-                  onPressed: () => _overrideKyc(context, ref, 'verified'),
-                  child: const Text('Valider KYC'),
+                const SizedBox(width: ArenaSpacing.md),
+                Expanded(
+                  child: DeskButton(
+                    label: 'Valider KYC',
+                    icon: FluentIcons.verified_brand,
+                    color: ArenaColors.statusOk,
+                    expand: true,
+                    onPressed: () => _overrideKyc(context, ref, 'verified'),
+                  ),
                 ),
               ],
             ],

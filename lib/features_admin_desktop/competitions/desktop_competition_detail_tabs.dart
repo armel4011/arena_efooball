@@ -60,6 +60,12 @@ class _ScheduleTab extends ConsumerWidget {
   }
 }
 
+const List<DesktopColumn> _rankingColumns = [
+  DesktopColumn('RANG', width: 72),
+  DesktopColumn('JOUEUR'),
+  DesktopColumn('', width: 140),
+];
+
 class _RankingTab extends ConsumerWidget {
   const _RankingTab({required this.competitionId});
 
@@ -67,8 +73,7 @@ class _RankingTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final async =
-        ref.watch(adminCompetitionRegistrantsProvider(competitionId));
+    final async = ref.watch(adminCompetitionRegistrantsProvider(competitionId));
     // Verrou serveur (audit 2026-07-07) : sur une compétition à prix CLÔTURÉE,
     // seul le super-admin modifie le classement final. On désactive la saisie
     // pour un admin simple (parité avec l'app mobile).
@@ -101,9 +106,7 @@ class _RankingTab extends ConsumerWidget {
             final ra = a.finalRank ?? 1 << 30;
             final rb = b.finalRank ?? 1 << 30;
             if (ra != rb) return ra.compareTo(rb);
-            return a.username
-                .toLowerCase()
-                .compareTo(b.username.toLowerCase());
+            return a.username.toLowerCase().compareTo(b.username.toLowerCase());
           });
         final ranked = list.where((r) => r.finalRank != null).length;
         return ListView(
@@ -120,89 +123,69 @@ class _RankingTab extends ConsumerWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                FilledButton(
+                DesktopCta(
+                  label: 'Recalculer',
+                  icon: FluentIcons.refresh,
                   onPressed: () => _autoRank(context, ref),
-                  child: const Text('Recalculer'),
                 ),
                 const SizedBox(width: 16),
                 Text(
                   '$ranked/${list.length} classé(s)',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.silver,
-                    fontSize: 12,
-                  ),
+                  style: ArenaText.bodyMuted.copyWith(fontSize: 13),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            Card(
-              backgroundColor: ArenaColors.carbon,
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  for (final r in sorted)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 10,
-                      ),
-                      decoration: const BoxDecoration(
-                        border: Border(
-                          bottom: BorderSide(color: ArenaColors.border),
+            DesktopTable(
+              columns: _rankingColumns,
+              rows: [
+                for (final r in sorted)
+                  DesktopTableRow(
+                    columns: _rankingColumns,
+                    accent:
+                        r.finalRank == null ? null : _rankColor(r.finalRank!),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 7,
+                    ),
+                    cells: [
+                      Text(
+                        r.finalRank == null ? '—' : '#${r.finalRank}',
+                        style: ArenaText.h1.copyWith(
+                          color: r.finalRank == null
+                              ? null
+                              : _rankColor(r.finalRank!),
                         ),
                       ),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 48,
-                            child: Text(
-                              r.finalRank == null ? '—' : '#${r.finalRank}',
-                              style: GoogleFonts.jetBrainsMono(
-                                color: ArenaColors.bone,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              r.username,
-                              style: GoogleFonts.spaceGrotesk(
-                                color: ArenaColors.bone,
-                                fontSize: 13,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          SizedBox(
-                            width: 140,
-                            child: ComboBox<int?>(
-                              value: r.finalRank,
-                              isExpanded: true,
-                              placeholder: const Text('Rang'),
-                              items: [
-                                const ComboBoxItem<int?>(child: Text('—')),
-                                for (var n = 1; n <= list.length; n++)
-                                  ComboBoxItem<int?>(
-                                    value: n,
-                                    child: Text('Rang $n'),
-                                  ),
-                              ],
-                              onChanged: finalRankLocked
-                                  ? null
-                                  : (rank) => _setRank(
-                                        context,
-                                        ref,
-                                        r.playerId,
-                                        rank,
-                                      ),
-                            ),
-                          ),
-                        ],
+                      Text(
+                        r.username,
+                        style: ArenaText.h3,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                ],
-              ),
+                      ComboBox<int?>(
+                        value: r.finalRank,
+                        isExpanded: true,
+                        placeholder: const Text('Rang'),
+                        items: [
+                          const ComboBoxItem<int?>(child: Text('—')),
+                          for (var n = 1; n <= list.length; n++)
+                            ComboBoxItem<int?>(
+                              value: n,
+                              child: Text('Rang $n'),
+                            ),
+                        ],
+                        onChanged: finalRankLocked
+                            ? null
+                            : (rank) => _setRank(
+                                  context,
+                                  ref,
+                                  r.playerId,
+                                  rank,
+                                ),
+                      ),
+                    ],
+                  ),
+              ],
             ),
             const SizedBox(height: 16),
           ],
@@ -210,6 +193,13 @@ class _RankingTab extends ConsumerWidget {
       },
     );
   }
+
+  static Color _rankColor(int rank) => switch (rank) {
+        1 => ArenaColors.tierGoldWarm,
+        2 => ArenaColors.silver,
+        3 => ArenaColors.tierBronze,
+        _ => ArenaColors.bone,
+      };
 
   Future<void> _autoRank(BuildContext context, WidgetRef ref) async {
     final ok = await showDialog<bool>(
@@ -223,13 +213,13 @@ class _RankingTab extends ConsumerWidget {
           'saisis manuellement.',
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Annuler',
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Annuler'),
           ),
-          FilledButton(
+          DesktopCta(
+            label: 'Calculer',
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Calculer'),
           ),
         ],
       ),
@@ -281,76 +271,81 @@ class _ActionsTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 16),
       children: [
-        _ActionButton(
-          icon: FluentIcons.edit,
-          label: 'Modifier la compétition',
-          onPressed: () => context.go(
-            AdminDesktopRoutes.competitionsCreate,
-            extra: c,
-          ),
-        ),
-        _ActionButton(
-          icon: FluentIcons.pinned,
-          label: c.isPinned
-              ? 'Désépingler (retirer de la une)'
-              : 'Épingler à la une',
-          onPressed: () => _togglePinned(context, ref),
-        ),
-        _ActionButton(
-          icon: FluentIcons.org,
-          label: 'Gérer le bracket',
-          onPressed: () =>
-              context.go(AdminDesktopRoutes.bracketPath(c.id)),
-        ),
-        if (canOpenRegistration)
-          _ActionButton(
-            icon: FluentIcons.play,
-            label: 'Ouvrir les inscriptions',
-            onPressed: () => _setStatus(
-              context,
-              ref,
-              CompetitionStatus.registrationOpen,
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            _ActionButton(
+              icon: FluentIcons.edit,
+              label: 'Modifier la compétition',
+              onPressed: () => context.go(
+                AdminDesktopRoutes.competitionsCreate,
+                extra: c,
+              ),
             ),
-          ),
-        if (c.status == CompetitionStatus.registrationOpen)
-          _ActionButton(
-            icon: FluentIcons.pause,
-            label: 'Fermer les inscriptions',
-            onPressed: () => _setStatus(
-              context,
-              ref,
-              CompetitionStatus.registrationClosed,
+            _ActionButton(
+              icon: FluentIcons.pinned,
+              label: c.isPinned
+                  ? 'Désépingler (retirer de la une)'
+                  : 'Épingler à la une',
+              onPressed: () => _togglePinned(context, ref),
             ),
-          ),
-        if (c.status == CompetitionStatus.toReprogram) ...[
-          _ActionButton(
-            icon: FluentIcons.calendar,
-            label: 'Reprogrammer (nouvelle date)',
-            onPressed: () => _reprogram(context, ref),
-          ),
-          _ActionButton(
-            icon: FluentIcons.play,
-            label: 'Démarrer avec les inscrits',
-            onPressed: () => _startNow(context, ref),
-          ),
-        ],
-        if (c.status == CompetitionStatus.completed)
-          _ActionButton(
-            icon: FluentIcons.refresh,
-            label: 'Régénérer la compétition',
-            onPressed: () => _regenerate(context, ref),
-          ),
-        _ActionButton(
-          icon: FluentIcons.cancel,
-          label: 'Annuler la compétition',
-          danger: true,
-          onPressed: () => _cancel(context, ref),
-        ),
-        _ActionButton(
-          icon: FluentIcons.delete,
-          label: 'Supprimer la compétition',
-          danger: true,
-          onPressed: () => _delete(context, ref),
+            _ActionButton(
+              icon: FluentIcons.org,
+              label: 'Gérer le bracket',
+              onPressed: () => context.go(AdminDesktopRoutes.bracketPath(c.id)),
+            ),
+            if (canOpenRegistration)
+              _ActionButton(
+                icon: FluentIcons.play,
+                label: 'Ouvrir les inscriptions',
+                onPressed: () => _setStatus(
+                  context,
+                  ref,
+                  CompetitionStatus.registrationOpen,
+                ),
+              ),
+            if (c.status == CompetitionStatus.registrationOpen)
+              _ActionButton(
+                icon: FluentIcons.pause,
+                label: 'Fermer les inscriptions',
+                onPressed: () => _setStatus(
+                  context,
+                  ref,
+                  CompetitionStatus.registrationClosed,
+                ),
+              ),
+            if (c.status == CompetitionStatus.toReprogram) ...[
+              _ActionButton(
+                icon: FluentIcons.calendar,
+                label: 'Reprogrammer (nouvelle date)',
+                onPressed: () => _reprogram(context, ref),
+              ),
+              _ActionButton(
+                icon: FluentIcons.play,
+                label: 'Démarrer avec les inscrits',
+                onPressed: () => _startNow(context, ref),
+              ),
+            ],
+            if (c.status == CompetitionStatus.completed)
+              _ActionButton(
+                icon: FluentIcons.refresh,
+                label: 'Régénérer la compétition',
+                onPressed: () => _regenerate(context, ref),
+              ),
+            _ActionButton(
+              icon: FluentIcons.cancel,
+              label: 'Annuler la compétition',
+              danger: true,
+              onPressed: () => _cancel(context, ref),
+            ),
+            _ActionButton(
+              icon: FluentIcons.delete,
+              label: 'Supprimer la compétition',
+              danger: true,
+              onPressed: () => _delete(context, ref),
+            ),
+          ],
         ),
       ],
     );
@@ -416,13 +411,13 @@ class _ActionsTab extends ConsumerWidget {
           '« ${competition.name} » reste inchangée.',
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Non',
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Non'),
           ),
-          FilledButton(
+          DesktopCta(
+            label: 'Régénérer',
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Régénérer'),
           ),
         ],
       ),
@@ -486,13 +481,13 @@ class _ActionsTab extends ConsumerWidget {
           'inscrits seront notifiés du démarrage.',
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Non',
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Non'),
           ),
-          FilledButton(
+          DesktopCta(
+            label: 'Oui, démarrer',
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Oui, démarrer'),
           ),
         ],
       ),
@@ -530,13 +525,13 @@ class _ActionsTab extends ConsumerWidget {
           'seront déclenchés ultérieurement.',
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Non',
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Non'),
           ),
-          FilledButton(
+          DesktopCta(
+            label: 'Oui, annuler',
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Oui, annuler'),
           ),
         ],
       ),
@@ -563,13 +558,13 @@ class _ActionsTab extends ConsumerWidget {
           'Cette action est IRRÉVERSIBLE.',
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Non',
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Non'),
           ),
-          FilledButton(
+          DesktopCta(
+            label: 'Oui, supprimer',
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Oui, supprimer'),
           ),
         ],
       ),
@@ -603,30 +598,35 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = danger ? ArenaColors.neonRed : ArenaColors.bone;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: SizedBox(
-        width: 320,
-        child: Button(
-          onPressed: onPressed,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              children: [
-                Icon(icon, size: 16, color: color),
-                const SizedBox(width: 12),
-                Text(
-                  label,
-                  style: GoogleFonts.spaceGrotesk(
-                    color: color,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+    final color = danger ? ArenaColors.neonRed : ArenaColors.signalBlue;
+    return SizedBox(
+      width: 380,
+      child: Button(
+        onPressed: onPressed,
+        style: ButtonStyle(
+          padding: const WidgetStatePropertyAll(EdgeInsets.all(12)),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: BorderSide(color: color.withValues(alpha: 0.4)),
             ),
           ),
+        ),
+        child: Row(
+          children: [
+            ArenaIconTile(icon: icon, color: color),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                textAlign: TextAlign.start,
+                style: ArenaText.h3.copyWith(
+                  fontSize: 14,
+                  color: danger ? color : null,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -697,13 +697,13 @@ class _ReprogramDialogState extends State<_ReprogramDialog> {
         ],
       ),
       actions: [
-        Button(
+        DesktopGhostButton(
+          label: 'Annuler',
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annuler'),
         ),
-        FilledButton(
+        DesktopCta(
+          label: 'Reprogrammer',
           onPressed: () => Navigator.of(context).pop(_selected),
-          child: const Text('Reprogrammer'),
         ),
       ],
     );

@@ -299,7 +299,7 @@ class ArenaText {
 
   /// Grand titre d'écran recomposé.
   static TextStyle display = GoogleFonts.bebasNeue(
-    fontSize: 64, height: 0.92, color: ArenaColors.bone,
+    fontSize: 64, height: 1.05, color: ArenaColors.bone,
   );
   // Styles cinématiques du splash (couleur appliquée par l'appelant via
   // copyWith — ces glyphes sont sur dégradé). Centralisés ici pour qu'aucun
@@ -587,6 +587,7 @@ ThemeData buildArenaTheme({Color primary = ArenaColors.signalBlue}) {
       type: BottomNavigationBarType.fixed,
     ),
     dividerColor: ArenaColors.border,
+    dividerTheme: const DividerThemeData(color: ArenaColors.border),
     tabBarTheme: TabBarThemeData(
       dividerColor: ArenaColors.border.withValues(alpha: 0),
       indicatorSize: TabBarIndicatorSize.tab,

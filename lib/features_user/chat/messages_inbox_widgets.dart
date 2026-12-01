@@ -22,110 +22,40 @@ class _MatchThreadRow extends StatelessWidget {
     final subtitle = _subtitleFor(match, l10n);
     final timeLabel = _timeLabelFor(match, l10n);
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => context.push(UserRoutes.matchChatPath(match.id)),
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: highlighted
-                ? ArenaColors.signalBlue.withValues(alpha: 0.08)
-                : ArenaColors.carbon2,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: highlighted ? ArenaColors.signalBlue : ArenaColors.border,
-            ),
-            boxShadow: highlighted
-                ? const [
-                    BoxShadow(
-                      color: ArenaColors.signalBlueGlow,
-                      blurRadius: 14,
-                      spreadRadius: -4,
-                    ),
-                  ]
-                : null,
+    return _ThreadRow(
+      onTap: () => context.push(UserRoutes.matchChatPath(match.id)),
+      accent: highlighted ? ArenaColors.signalBlue : null,
+      leading: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          ArenaAvatar(
+            initials: initials,
+            color: color,
+            size: ArenaAvatarSize.lg,
+            imageUrl: opponent?.avatarUrl,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Avatar + dot statut en bas-droite : vert si le match est
-              // "hot" (en cours ou imminent), sinon pas de dot. Reproduit
-              // `m-dot m-dot-online` de la maquette #15.
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  ArenaAvatar(
-                    initials: initials,
-                    color: color,
-                    imageUrl: opponent?.avatarUrl,
-                  ),
-                  if (highlighted)
-                    Positioned(
-                      right: -2,
-                      bottom: -2,
-                      child: Container(
-                        width: 11,
-                        height: 11,
-                        decoration: BoxDecoration(
-                          color: ArenaColors.statusOk,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: ArenaColors.carbon2,
-                            width: 2,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(width: ArenaSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            opponentName,
-                            style: ArenaText.small.copyWith(
-                              color: ArenaColors.bone,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        Text(
-                          timeLabel,
-                          style: ArenaText.small.copyWith(
-                            color: ArenaColors.silver,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: ArenaText.small.copyWith(
-                        color:
-                            highlighted ? ArenaColors.bone : ArenaColors.silver,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+          // Dot vert : match « hot » (en cours ou imminent).
+          if (highlighted)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Container(
+                width: 13,
+                height: 13,
+                decoration: BoxDecoration(
+                  color: ArenaColors.statusOk,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: ArenaColors.carbon2, width: 2),
                 ),
               ),
-              if (unread > 0) ...[
-                const SizedBox(width: 6),
-                _UnreadBadge(count: unread),
-              ],
-            ],
-          ),
-        ),
+            ),
+        ],
       ),
+      title: opponentName,
+      subtitle: subtitle,
+      time: timeLabel,
+      unread: unread,
+      strong: highlighted,
     );
   }
 
@@ -263,50 +193,24 @@ class _CompetitionThreadRow extends StatelessWidget {
       'cancelled' => l10n.inboxCompCancelled,
       _ => l10n.inboxCompDraft,
     };
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => context.push(UserRoutes.competitionPath(c.id)),
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon2,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: ArenaColors.border),
-          ),
-          child: Row(
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 22)),
-              const SizedBox(width: ArenaSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      c.name,
-                      style: ArenaText.small.copyWith(
-                        color: ArenaColors.bone,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${c.currentPlayers}/${c.maxPlayers} • $statusLabel',
-                      style: ArenaText.small.copyWith(
-                        color: ArenaColors.silver,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.chevron_right, color: ArenaColors.silver),
-            ],
+    return _ThreadRow(
+      onTap: () => context.push(UserRoutes.competitionPath(c.id)),
+      leading: SizedBox.square(
+        dimension: 52,
+        child: ArenaSurface(
+          radius: 16,
+          padding: EdgeInsets.zero,
+          child: SizedBox.square(
+            dimension: 52,
+            child: Center(
+              child: Text(emoji, style: const TextStyle(fontSize: 22)),
+            ),
           ),
         ),
       ),
+      title: c.name,
+      subtitle: '${c.currentPlayers}/${c.maxPlayers} • $statusLabel',
+      chevron: true,
     );
   }
 }
@@ -407,63 +311,18 @@ class _FriendThreadRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final username = peer?.username ?? l10n.inboxFriendDefaultName;
     final initials = username.isEmpty ? '?' : username[0].toUpperCase();
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () => context.push(UserRoutes.friendChatPath(friendshipId)),
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon2,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: ArenaColors.border),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              ArenaAvatar(
-                initials: initials,
-                color: inboxAvatarFor(username),
-                imageUrl: peer?.avatarUrl,
-              ),
-              const SizedBox(width: ArenaSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      username,
-                      style: ArenaText.small.copyWith(
-                        color: ArenaColors.bone,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.inboxChatWithFriend,
-                      style: ArenaText.small.copyWith(
-                        color: ArenaColors.silver,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-              if (unread > 0)
-                _UnreadBadge(count: unread)
-              else
-                const Icon(
-                  Icons.chevron_right,
-                  color: ArenaColors.silverDim,
-                  size: 20,
-                ),
-            ],
-          ),
-        ),
+    return _ThreadRow(
+      onTap: () => context.push(UserRoutes.friendChatPath(friendshipId)),
+      leading: ArenaAvatar(
+        initials: initials,
+        color: inboxAvatarFor(username),
+        size: ArenaAvatarSize.lg,
+        imageUrl: peer?.avatarUrl,
       ),
+      title: username,
+      subtitle: l10n.inboxChatWithFriend,
+      unread: unread,
+      chevron: true,
     );
   }
 }
@@ -487,98 +346,20 @@ class _ArenaTeamRow extends ConsumerWidget {
         final unread = msgs.where((m) => m.isUnread).length;
         final preview = _previewOf(last, l10n);
         final timeLabel = last == null ? '' : _relativeTime(last.sentAt, l10n);
-        return Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: () => context.push(UserRoutes.adminMessages),
-            borderRadius: BorderRadius.circular(14),
-            child: Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: ArenaColors.neonRed.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: ArenaColors.neonRed),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: ArenaColors.neonRed.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: ArenaColors.neonRed),
-                    ),
-                    child: const Icon(
-                      Icons.shield_outlined,
-                      color: ArenaColors.neonRed,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: ArenaSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              l10n.inboxArenaTeam,
-                              style: ArenaText.small.copyWith(
-                                color: ArenaColors.bone,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: ArenaColors.neonRed,
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                              child: Text(
-                                l10n.inboxArenaOfficialBadge,
-                                style: ArenaText.small.copyWith(
-                                  color: ArenaColors.bone,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 9,
-                                  letterSpacing: 0.6,
-                                ),
-                              ),
-                            ),
-                            const Spacer(),
-                            if (timeLabel.isNotEmpty)
-                              Text(
-                                timeLabel,
-                                style: ArenaText.small.copyWith(
-                                  color: ArenaColors.silver,
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          preview,
-                          style: ArenaText.small.copyWith(
-                            color: ArenaColors.silver,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (unread > 0) ...[
-                    const SizedBox(width: 6),
-                    _UnreadBadge(count: unread),
-                  ],
-                ],
-              ),
-            ),
+        return _ThreadRow(
+          onTap: () => context.push(UserRoutes.adminMessages),
+          accent: ArenaColors.signalBlue,
+          leading: const ArenaIconTile(
+            icon: Icons.support_agent_outlined,
+            size: 52,
           ),
+          title: l10n.inboxArenaTeam,
+          chromeTitle: true,
+          badge: l10n.inboxArenaOfficialBadge,
+          subtitle: preview,
+          time: timeLabel,
+          unread: unread,
+          chevron: true,
         );
       },
     );
@@ -602,6 +383,120 @@ class _ArenaTeamRow extends ConsumerWidget {
   }
 }
 
+/// Ligne de conversation : surface, tête, titre, aperçu, heure et non-lus.
+class _ThreadRow extends StatelessWidget {
+  const _ThreadRow({
+    required this.onTap,
+    required this.leading,
+    required this.title,
+    required this.subtitle,
+    this.accent,
+    this.time = '',
+    this.unread = 0,
+    this.badge,
+    this.chromeTitle = false,
+    this.chevron = false,
+    this.strong = false,
+  });
+
+  final VoidCallback onTap;
+  final Widget leading;
+  final String title;
+  final String subtitle;
+  final Color? accent;
+  final String time;
+  final int unread;
+  final String? badge;
+  final bool chromeTitle;
+
+  /// Chevron affiché quand il n'y a pas de message non lu.
+  final bool chevron;
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) {
+    return ArenaSurface(
+      accent: accent ?? (unread > 0 ? ArenaColors.signalBlue : null),
+      padding: const EdgeInsets.all(ArenaSpacing.md),
+      onTap: onTap,
+      child: Row(
+        children: [
+          leading,
+          const SizedBox(width: ArenaSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: ArenaSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (chromeTitle)
+                      ArenaChromeText(title, style: ArenaText.h2, maxLines: 1)
+                    else
+                      Text(
+                        title,
+                        style: ArenaTypography.titleMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    if (badge != null)
+                      ArenaBadge(
+                        label: badge!,
+                        variant: ArenaBadgeVariant.info,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: strong || unread > 0
+                      ? ArenaText.body
+                      : ArenaTypography.bodySmall,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          if (time.isNotEmpty || unread > 0) ...[
+            const SizedBox(width: ArenaSpacing.sm),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                if (time.isNotEmpty) Text(time, style: ArenaText.monoSmall),
+                if (time.isNotEmpty && unread > 0)
+                  const SizedBox(height: ArenaSpacing.xs),
+                if (unread > 0) _UnreadBadge(count: unread),
+              ],
+            ),
+          ],
+          if (chevron && unread == 0)
+            const Icon(
+              Icons.chevron_right,
+              color: ArenaColors.silver,
+              size: 20,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Fond révélé par le glissement « supprimer ».
+class _DeleteBackground extends StatelessWidget {
+  const _DeleteBackground();
+
+  @override
+  Widget build(BuildContext context) => const ArenaSurface(
+        accent: ArenaColors.neonRed,
+        child: Align(
+          alignment: Alignment.centerRight,
+          child: Icon(Icons.delete_outline, color: ArenaColors.bone),
+        ),
+      );
+}
+
 /// Badge "messages non-lus" style WhatsApp — bulle bleue avec compteur.
 /// Affiche "99+" pour count >= 100.
 class _UnreadBadge extends StatelessWidget {
@@ -615,19 +510,14 @@ class _UnreadBadge extends StatelessWidget {
     return Container(
       constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: const BoxDecoration(
-        color: ArenaColors.signalBlue,
-        shape: BoxShape.rectangle,
-        borderRadius: BorderRadius.all(Radius.circular(999)),
+      decoration: BoxDecoration(
+        gradient: ArenaUltra.button(ArenaColors.signalBlueDark),
+        borderRadius: BorderRadius.circular(ArenaRadius.round),
       ),
-      alignment: Alignment.center,
       child: Text(
         label,
-        style: ArenaText.small.copyWith(
-          color: ArenaColors.bone,
-          fontWeight: FontWeight.w700,
-          fontSize: 11,
-        ),
+        textAlign: TextAlign.center,
+        style: ArenaText.h3.copyWith(fontSize: 11),
       ),
     );
   }

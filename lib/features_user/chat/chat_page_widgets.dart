@@ -30,131 +30,75 @@ class _ChatAppBar extends StatelessWidget {
     final subtitleColor =
         peerOnline ? ArenaColors.statusOk : ArenaColors.silver;
 
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
-      decoration: const BoxDecoration(
-        color: ArenaColors.void_,
-        border: Border(bottom: BorderSide(color: ArenaColors.border)),
+    return ChatHeader(
+      title: username,
+      subtitle: subtitle,
+      subtitleStyle: ArenaText.bodyMuted.copyWith(
+        color: subtitleColor,
+        fontStyle: peerTyping ? FontStyle.italic : FontStyle.normal,
       ),
-      child: Row(
+      onBack: onBack,
+      // Phase 13 — tap sur l'identité du peer ouvre son profil public.
+      onIdentityTap: opponent == null
+          ? null
+          : () => context.push(
+                UserRoutes.publicProfilePath(opponent!.username),
+              ),
+      avatar: Stack(
         children: [
-          _CircleIconButton(icon: Icons.arrow_back, onTap: onBack),
-          const SizedBox(width: 10),
-          // Phase 13 — tap sur l'identité du peer ouvre son profil public.
-          Expanded(
-            child: InkWell(
-              onTap: opponent == null
-                  ? null
-                  : () => context.push(
-                        UserRoutes.publicProfilePath(opponent!.username),
-                      ),
-              borderRadius: BorderRadius.circular(8),
-              child: Row(
-                children: [
-                  Stack(
-                    children: [
-                      ArenaAvatar(
-                        initials: initials,
-                        color: inboxAvatarFor(username),
-                        size: ArenaAvatarSize.sm,
-                        imageUrl: opponent?.avatarUrl,
-                      ),
-                      if (peerOnline)
-                        Positioned(
-                          right: 0,
-                          bottom: 0,
-                          child: Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: ArenaColors.statusOk,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: ArenaColors.void_,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          username,
-                          style: ArenaText.small.copyWith(
-                            color: ArenaColors.bone,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          subtitle,
-                          style: ArenaText.small.copyWith(
-                            color: subtitleColor,
-                            fontStyle: peerTyping
-                                ? FontStyle.italic
-                                : FontStyle.normal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+          ArenaAvatar(
+            initials: initials,
+            color: inboxAvatarFor(username),
+            imageUrl: opponent?.avatarUrl,
+          ),
+          if (peerOnline)
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: ArenaColors.statusOk,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: ArenaColors.void_, width: 2),
+                ),
               ),
             ),
-          ),
-          _CircleIconButton(
-            icon: Icons.call_outlined,
-            onTap: () {
-              final peer = opponent;
-              if (peer == null) return;
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => CallScreen(
-                    scope: 'match',
-                    id: matchId,
-                    calleeId: peer.id,
-                    peerName: peer.username,
-                  ),
-                  fullscreenDialog: true,
-                ),
-              );
-            },
-          ),
         ],
       ),
+      onCall: () {
+        final peer = opponent;
+        if (peer == null) return;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => CallScreen(
+              scope: 'match',
+              id: matchId,
+              calleeId: peer.id,
+              peerName: peer.username,
+            ),
+            fullscreenDialog: true,
+          ),
+        );
+      },
     );
   }
 }
 
-class _CircleIconButton extends StatelessWidget {
-  const _CircleIconButton({required this.icon, required this.onTap});
+/// Petit avatar posé à gauche des bulles du correspondant.
+class ChatPeerAvatar extends StatelessWidget {
+  const ChatPeerAvatar({required this.peer, super.key});
 
-  final IconData icon;
-  final VoidCallback onTap;
+  final Profile peer;
 
   @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        width: 30,
-        height: 30,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: ArenaColors.carbon,
-        ),
-        child: Icon(icon, size: 16, color: ArenaColors.bone),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ArenaAvatar(
+        initials: peer.username.isEmpty ? '?' : peer.username[0].toUpperCase(),
+        color: inboxAvatarFor(peer.username),
+        size: ArenaAvatarSize.sm,
+        imageUrl: peer.avatarUrl,
+      );
 }
 
 /// Bubble unitaire d'un message — partagée entre [ChatPage] (match) et
@@ -165,12 +109,16 @@ class ChatBubble extends ConsumerWidget {
     required this.message,
     required this.isSelf,
     this.onLongPress,
+    this.avatar,
     super.key,
   });
 
   final ChatMessage message;
   final bool isSelf;
   final VoidCallback? onLongPress;
+
+  /// Avatar affiché à gauche de la bulle (messages du correspondant).
+  final Widget? avatar;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -182,62 +130,49 @@ class ChatBubble extends ConsumerWidget {
     final isDeleted = message.deletedAt != null;
     final hasMedia = !isDeleted && message.mediaUrl != null;
 
-    return GestureDetector(
-      onLongPress: isDeleted ? null : onLongPress,
-      child: Align(
-        alignment: isSelf ? Alignment.centerRight : Alignment.centerLeft,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.75,
+    final bubble = ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: MediaQuery.of(context).size.width * 0.75,
+      ),
+      child: CustomPaint(
+        foregroundPainter: ArenaEdgePainter(
+          gradient: isSelf
+              ? ArenaUltra.edge(ArenaColors.signalBlue)
+              : ArenaUltra.glassEdge,
+          radius: 18,
+        ),
+        child: DecoratedBox(
+          // Self → bleu plein ; correspondant → verre sombre (lisible
+          // au-dessus du visuel de fond).
+          decoration: BoxDecoration(
+            gradient: isSelf
+                ? const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      ArenaColors.signalBlue,
+                      ArenaColors.signalBlueDark,
+                    ],
+                  )
+                : ArenaUltra.glass,
+            borderRadius: BorderRadius.circular(18),
           ),
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 2),
+          child: Padding(
             padding: hasMedia
-                ? const EdgeInsets.all(4)
-                : const EdgeInsets.symmetric(
-                    horizontal: ArenaSpacing.md,
-                    vertical: ArenaSpacing.sm,
+                ? const EdgeInsets.all(ArenaSpacing.xs)
+                : const EdgeInsets.fromLTRB(
+                    ArenaSpacing.lg,
+                    ArenaSpacing.md,
+                    ArenaSpacing.lg,
+                    ArenaSpacing.sm,
                   ),
-            decoration: BoxDecoration(
-              // Reproduit la maquette #16 :
-              // * self → gradient signalBlue → signalBlueDark + shadow
-              //   signalBlueGlow, coin bottom-right "queue" (4 px).
-              // * peer → bone @ 6 % translucide, coin bottom-left "queue".
-              gradient: isSelf
-                  ? const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        ArenaColors.signalBlue,
-                        ArenaColors.signalBlueDark,
-                      ],
-                    )
-                  : null,
-              color: isSelf ? null : ArenaColors.bone.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(16),
-                topRight: const Radius.circular(16),
-                bottomLeft: Radius.circular(isSelf ? 16 : 4),
-                bottomRight: Radius.circular(isSelf ? 4 : 16),
-              ),
-              boxShadow: isSelf && !hasMedia
-                  ? const [
-                      BoxShadow(
-                        color: ArenaColors.signalBlueGlow,
-                        blurRadius: 18,
-                        spreadRadius: -2,
-                        offset: Offset(0, 4),
-                      ),
-                    ]
-                  : null,
-            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 if (isDeleted)
                   Text(
                     l10n.chatMessageDeleted,
-                    style: ArenaText.body.copyWith(
+                    style: ArenaTypography.bodyMedium.copyWith(
                       color: isSelf
                           ? ArenaColors.bone.withValues(alpha: 0.7)
                           : ArenaColors.silver,
@@ -262,7 +197,7 @@ class ChatBubble extends ConsumerWidget {
                           : EdgeInsets.zero,
                       child: Text(
                         message.content,
-                        style: ArenaText.body.copyWith(
+                        style: ArenaTypography.bodyMedium.copyWith(
                           color: ArenaColors.bone,
                         ),
                       ),
@@ -277,17 +212,38 @@ class ChatBubble extends ConsumerWidget {
                       : const EdgeInsets.only(top: 2),
                   child: Text(
                     _formatTimestamp(message.createdAt, isSelf: isSelf),
-                    style: ArenaText.small.copyWith(
-                      color: isSelf
-                          ? ArenaColors.bone.withValues(alpha: 0.75)
-                          : ArenaColors.silver,
-                      fontSize: 9,
+                    style: ArenaText.monoSmall.copyWith(
+                      color: isSelf ? ArenaColors.bone : null,
                     ),
                   ),
                 ),
               ],
             ),
           ),
+        ),
+      ),
+    );
+
+    return GestureDetector(
+      onLongPress: isDeleted ? null : onLongPress,
+      child: Align(
+        alignment: isSelf ? Alignment.centerRight : Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.xs),
+          child: avatar == null
+              ? bubble
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: ArenaSpacing.xs),
+                      child: avatar,
+                    ),
+                    const SizedBox(width: ArenaSpacing.sm),
+                    Flexible(child: bubble),
+                  ],
+                ),
         ),
       ),
     );
@@ -401,48 +357,36 @@ class _RoomCodeBubble extends StatelessWidget {
             ),
           );
         },
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 6),
-          padding: const EdgeInsets.symmetric(
-            horizontal: ArenaSpacing.md,
-            vertical: ArenaSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            color: ArenaColors.gameEfoot.withValues(alpha: 0.18),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: ArenaColors.gameEfoot),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    Icons.copy_outlined,
-                    size: 14,
-                    color: ArenaColors.gameEfoot,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    message.content,
-                    style: ArenaText.body.copyWith(
-                      color: ArenaColors.bone,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.5,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.sm),
+          child: ArenaSurface(
+            accent: ArenaColors.gameEfoot,
+            glow: true,
+            padding: const EdgeInsets.symmetric(
+              horizontal: ArenaSpacing.xl,
+              vertical: ArenaSpacing.md,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.copy_outlined,
+                      size: 18,
+                      color: ArenaColors.gameEfoot,
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                l10n.chatRoomCodeTapToCopy,
-                style: ArenaText.small.copyWith(
-                  color: ArenaColors.gameEfoot,
-                  fontSize: 9,
+                    const SizedBox(width: ArenaSpacing.sm),
+                    Flexible(
+                      child: Text(message.content, style: ArenaText.roomCode),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(l10n.chatRoomCodeTapToCopy, style: ArenaText.bodyMuted),
+              ],
+            ),
           ),
         ),
       ),
@@ -488,61 +432,73 @@ class ChatMessageInput extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          IconButton(
-            tooltip: emojiActive
-                ? l10n.chatInputTooltipKeyboard
-                : l10n.chatInputTooltipEmoji,
-            icon: Icon(
-              emojiActive
-                  ? Icons.keyboard_outlined
-                  : Icons.emoji_emotions_outlined,
-              color: emojiActive ? ArenaColors.signalBlue : ArenaColors.silver,
-            ),
-            onPressed: sending ? null : onToggleEmoji,
-          ),
-          IconButton(
-            tooltip: l10n.chatInputTooltipAttach,
-            icon: const Icon(
-              Icons.attach_file_outlined,
-              color: ArenaColors.silver,
-            ),
-            onPressed: sending ? null : onAttach,
-          ),
           Expanded(
-            child: ArenaTextField(
-              controller: controller,
-              hint: l10n.chatInputHint,
-              enabled: !sending,
-              minLines: 1,
-              maxLines: 4,
-              maxLength: 2000,
-              textInputAction: TextInputAction.newline,
+            child: ArenaSurface(
+              radius: 26,
+              padding: const EdgeInsets.only(
+                left: ArenaSpacing.xs,
+                right: ArenaSpacing.md,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _ComposerIcon(
+                    tooltip: emojiActive
+                        ? l10n.chatInputTooltipKeyboard
+                        : l10n.chatInputTooltipEmoji,
+                    icon: emojiActive
+                        ? Icons.keyboard_outlined
+                        : Icons.emoji_emotions_outlined,
+                    active: emojiActive,
+                    onPressed: sending ? null : onToggleEmoji,
+                  ),
+                  _ComposerIcon(
+                    tooltip: l10n.chatInputTooltipAttach,
+                    icon: Icons.photo_camera_outlined,
+                    onPressed: sending ? null : onAttach,
+                  ),
+                  Expanded(
+                    // Champ sans cadre : c'est la surface qui le porte.
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        inputDecorationTheme: const InputDecorationTheme(
+                          border: InputBorder.none,
+                          hintStyle: TextStyle(color: ArenaColors.silver),
+                          contentPadding: EdgeInsets.symmetric(vertical: 14),
+                        ),
+                      ),
+                      child: ArenaTextField(
+                        controller: controller,
+                        hint: l10n.chatInputHint,
+                        enabled: !sending,
+                        minLines: 1,
+                        maxLines: 4,
+                        maxLength: 2000,
+                        textInputAction: TextInputAction.newline,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(width: ArenaSpacing.sm),
           DecoratedBox(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              boxShadow: sending
-                  ? null
-                  : const [
-                      BoxShadow(
-                        color: ArenaColors.signalBlueGlow,
-                        blurRadius: 20,
-                        spreadRadius: -2,
-                      ),
-                    ],
-            ),
-            child: IconButton.filled(
-              onPressed: sending ? null : onSend,
-              style: IconButton.styleFrom(
-                backgroundColor: ArenaColors.signalBlue,
-                foregroundColor: ArenaColors.bone,
+              gradient: ArenaUltra.button(
+                sending ? ArenaColors.steel : ArenaColors.signalBlue,
               ),
+              boxShadow:
+                  sending ? null : ArenaUltra.glow(ArenaColors.signalBlue),
+            ),
+            child: IconButton(
+              onPressed: sending ? null : onSend,
+              color: ArenaColors.bone,
+              constraints: const BoxConstraints.tightFor(width: 52, height: 52),
               icon: sending
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
+                  ? const SizedBox.square(
+                      dimension: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.send),
@@ -552,4 +508,30 @@ class ChatMessageInput extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ComposerIcon extends StatelessWidget {
+  const _ComposerIcon({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+    this.active = false,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: tooltip,
+        onPressed: onPressed,
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 44, height: 52),
+        icon: Icon(
+          icon,
+          color: active ? ArenaColors.signalBlue : ArenaColors.silver,
+        ),
+      );
 }

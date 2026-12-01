@@ -1,8 +1,11 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_stepper.dart';
+import 'package:arena/features_user/payments/payment_ultra_widgets.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -56,27 +59,11 @@ class _PayoutKycPageState extends State<PayoutKycPage> {
               const SizedBox(height: ArenaSpacing.lg),
               ArenaStepper(totalSteps: _stepCount, currentStep: _step),
               const SizedBox(height: ArenaSpacing.sm),
-              Text(
+              ArenaChromeText(
                 'ÉTAPE ${(_step + 1).toString().padLeft(2, '0')}/$_stepCount · ${_stepTitles(l10n)[_step].toUpperCase()}',
-                style: ArenaText.monoSmall.copyWith(
-                  color: ArenaColors.statusWarn,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: ArenaText.section,
+                color: kMoneyGold,
               ),
-              const SizedBox(height: ArenaSpacing.lg),
-              Text(
-                l10n.payoutKycAcceptedDocsLabel,
-                style: ArenaText.monoSmall.copyWith(
-                  color: ArenaColors.silver,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: ArenaSpacing.sm),
-              const _AcceptedDocs()
-                  .animate(delay: 100.ms)
-                  .fadeIn(duration: ArenaDurations.medium),
               const SizedBox(height: ArenaSpacing.lg),
               _CaptureCard(
                 captured: _captured,
@@ -85,6 +72,12 @@ class _PayoutKycPageState extends State<PayoutKycPage> {
               ).animate(delay: 200.ms).fadeIn(
                     duration: ArenaDurations.medium,
                   ),
+              const SizedBox(height: ArenaSpacing.lg),
+              PaymentStepTitle(l10n.payoutKycAcceptedDocsLabel),
+              const SizedBox(height: ArenaSpacing.sm),
+              const _AcceptedDocs()
+                  .animate(delay: 100.ms)
+                  .fadeIn(duration: ArenaDurations.medium),
               const SizedBox(height: ArenaSpacing.md),
               const _SecurityNote(),
               const SizedBox(height: ArenaSpacing.xl),
@@ -123,23 +116,25 @@ class _PendingAmountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaWarningCardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.payoutKycPendingGain(_formatXaf(amountXaf)),
-            style: ArenaText.h3,
+    final amount = _formatXaf(amountXaf);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ExcludeSemantics(
+          child: ArenaBigValue(
+            amount,
+            color: kMoneyGold,
+            unit: 'XAF',
+            size: 92,
           ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            l10n.payoutKycPendingExplain,
-            style: ArenaText.body,
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: ArenaSpacing.sm),
+        ArenaNotice(
+          color: ArenaColors.statusWarn,
+          title: l10n.payoutKycPendingGain(amount),
+          message: l10n.payoutKycPendingExplain,
+        ),
+      ],
     );
   }
 }
@@ -157,29 +152,42 @@ class _AcceptedDocs extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final docs = _docs(l10n);
-    return Container(
-      decoration: arenaGlassDecoration(),
-      child: Column(
+    Widget emoji(String e) => Text(e, style: const TextStyle(fontSize: 24));
+    // Texte agrandi : trois colonnes couperaient les mots → lignes.
+    if (MediaQuery.textScalerOf(context).scale(10) > 12) {
+      return ArenaRowGroup(
         children: [
-          for (var i = 0; i < docs.length; i++)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ArenaSpacing.md,
-                vertical: 12,
-              ),
-              child: Row(
-                children: [
-                  Text(
-                    docs[i].$1,
-                    style: const TextStyle(fontSize: 18),
+          for (final (e, label) in docs)
+            ArenaListRow(leading: emoji(e), title: label),
+        ],
+      );
+    }
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, (e, label)) in docs.indexed) ...[
+            if (i > 0) const SizedBox(width: ArenaSpacing.sm),
+            Expanded(
+              child: ArenaSurface(
+                padding: const EdgeInsets.all(ArenaSpacing.sm),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Column(
+                    children: [
+                      emoji(e),
+                      const SizedBox(height: ArenaSpacing.sm),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: ArenaText.body,
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: ArenaSpacing.sm),
-                  Expanded(
-                    child: Text(docs[i].$2, style: ArenaText.body),
-                  ),
-                ],
+                ),
               ),
             ),
+          ],
         ],
       ),
     );
@@ -200,63 +208,94 @@ class _CaptureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    if (captured) {
-      return Container(
-        padding: const EdgeInsets.all(ArenaSpacing.lg),
-        decoration: arenaSuccessCardDecoration(),
-        child: Column(
-          children: [
-            const Icon(
-              Icons.check_circle,
-              size: 48,
-              color: ArenaColors.statusOk,
+    final accent = captured ? ArenaColors.statusOk : kMoneyGold;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ArenaSurface(
+          accent: accent,
+          padding: const EdgeInsets.all(ArenaSpacing.sm),
+          child: CustomPaint(
+            painter: _FramePainter(accent),
+            child: Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 180),
+              padding: const EdgeInsets.all(ArenaSpacing.xxl),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    captured ? Icons.check_circle : Icons.badge,
+                    size: 60,
+                    color: accent,
+                  ),
+                  const SizedBox(height: ArenaSpacing.sm),
+                  Text(
+                    captured
+                        ? l10n.payoutKycPhotoCaptured
+                        : l10n.payoutKycPhotographFront,
+                    textAlign: TextAlign.center,
+                    style: ArenaText.h1.copyWith(fontSize: 26),
+                  ),
+                  if (!captured) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.payoutKycCaptureHint,
+                      textAlign: TextAlign.center,
+                      style: ArenaText.body,
+                    ),
+                  ],
+                ],
+              ),
             ),
-            const SizedBox(height: ArenaSpacing.sm),
-            Text(l10n.payoutKycPhotoCaptured, style: ArenaText.h3),
-            const SizedBox(height: ArenaSpacing.sm),
-            ArenaButton(
-              label: l10n.payoutKycRetake,
-              variant: ArenaButtonVariant.secondary,
-              onPressed: onRetake,
-            ),
-          ],
-        ),
-      );
-    }
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.xl),
-      decoration: BoxDecoration(
-        color: ArenaColors.signalBlue.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: ArenaColors.signalBlue,
-          width: 2,
-          style: BorderStyle.solid,
-        ),
-      ),
-      child: Column(
-        children: [
-          const Text('📷', style: TextStyle(fontSize: 42)),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            l10n.payoutKycPhotographFront,
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(height: 4),
-          Text(
-            l10n.payoutKycCaptureHint,
-            textAlign: TextAlign.center,
-            style: ArenaText.bodyMuted,
-          ),
-          const SizedBox(height: ArenaSpacing.md),
+        ),
+        const SizedBox(height: ArenaSpacing.md),
+        if (captured)
+          ArenaButton(
+            label: l10n.payoutKycRetake,
+            variant: ArenaButtonVariant.secondary,
+            onPressed: onRetake,
+          )
+        else
           ArenaButton(
             label: l10n.payoutKycTakePhoto,
+            size: ArenaButtonSize.large,
             onPressed: onCapture,
           ),
-        ],
-      ),
+      ],
     );
   }
+}
+
+/// Repères de cadrage aux quatre coins de la zone de capture.
+class _FramePainter extends CustomPainter {
+  const _FramePainter(this.color);
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const l = 28.0;
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..color = color;
+    for (final (x, dx) in [(2.0, l), (size.width - 2, -l)]) {
+      for (final (y, dy) in [(2.0, l), (size.height - 2, -l)]) {
+        canvas.drawPath(
+          Path()
+            ..moveTo(x + dx, y)
+            ..lineTo(x, y)
+            ..lineTo(x, y + dy),
+          p,
+        );
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_FramePainter old) => old.color != color;
 }
 
 class _SecurityNote extends StatelessWidget {
@@ -265,21 +304,18 @@ class _SecurityNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlowCardDecoration(),
-      child: RichText(
-        text: TextSpan(
-          style: ArenaText.body,
+    return ArenaNotice(
+      color: ArenaColors.signalBlue,
+      icon: Icons.lock,
+      child: Text.rich(
+        TextSpan(
+          style: ArenaText.body.copyWith(fontSize: 13),
           children: [
-            const TextSpan(text: '🔒 '),
             TextSpan(
               text: l10n.payoutKycSecurityLabel,
-              style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+              style: ArenaText.h3,
             ),
-            TextSpan(
-              text: l10n.payoutKycSecurityNote,
-            ),
+            TextSpan(text: l10n.payoutKycSecurityNote),
           ],
         ),
       ),

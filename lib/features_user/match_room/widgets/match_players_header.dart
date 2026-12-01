@@ -1,22 +1,25 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/features_shared/widgets/arena_avatar.dart';
 import 'package:arena/features_user/match_room/match_room_page.dart'
     show MatchRole;
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-/// Header HOME/AWAY de la match room : deux PlayerSeat encadrant un VS
-/// central. Tap sur un seat ouvre le profil public (sauf "TOI").
+/// Bandeau duel HOME/AWAY de la match room : visuel plein cadre et deux
+/// PlayerSeat encadrant un VS central. Tap sur un seat ouvre le profil public (sauf "TOI").
 class PlayersHeader extends StatelessWidget {
   const PlayersHeader({
     required this.match,
     required this.role,
     required this.p1,
     required this.p2,
+    this.badge,
     super.key,
   });
 
@@ -24,6 +27,9 @@ class PlayersHeader extends StatelessWidget {
   final MatchRole role;
   final Profile? p1;
   final Profile? p2;
+
+  /// Pastille du jeu, en haut à droite du bandeau.
+  final Widget? badge;
 
   @override
   Widget build(BuildContext context) {
@@ -33,32 +39,73 @@ class PlayersHeader extends StatelessWidget {
     final p2IsHome = match.homePlayerId != null &&
         match.homePlayerId == match.player2Id;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Stack(
       children: [
-        Expanded(
-          child: _PlayerSeat(
-            profile: p1,
-            seatLabel: l10n.matchHeaderPlayer1,
-            isSelf: role == MatchRole.player1,
-            isHome: p1IsHome,
-            fallbackColor: ArenaAvatarColor.blue,
+        const Positioned.fill(
+          child: ArenaVisual(
+            asset: ArenaVisuals.duel,
+            veil: ArenaVeil.bottom,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.only(top: 14),
-          child: Text(
-            'VS',
-            style: ArenaText.h2.copyWith(color: ArenaColors.silverDim),
-          ),
-        ),
-        Expanded(
-          child: _PlayerSeat(
-            profile: p2,
-            seatLabel: l10n.matchHeaderPlayer2,
-            isSelf: role == MatchRole.player2,
-            isHome: p2IsHome,
-            fallbackColor: ArenaAvatarColor.green,
+        ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 224),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ArenaSpacing.lg,
+              ArenaSpacing.sm,
+              ArenaSpacing.lg,
+              ArenaSpacing.md,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: badge ?? const SizedBox(height: 26),
+                ),
+                const SizedBox(height: ArenaSpacing.sm),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: _PlayerSeat(
+                        profile: p1,
+                        seatLabel: l10n.matchHeaderPlayer1,
+                        isSelf: role == MatchRole.player1,
+                        isHome: p1IsHome,
+                        fallbackColor: ArenaAvatarColor.blue,
+                        nameColor: ArenaColors.signalBlue,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        ArenaSpacing.sm,
+                        0,
+                        ArenaSpacing.sm,
+                        56,
+                      ),
+                      child: ArenaChromeText(
+                        'VS',
+                        style:
+                            ArenaText.display.copyWith(fontSize: 54, height: 1),
+                      ),
+                    ),
+                    Expanded(
+                      child: _PlayerSeat(
+                        profile: p2,
+                        seatLabel: l10n.matchHeaderPlayer2,
+                        isSelf: role == MatchRole.player2,
+                        isHome: p2IsHome,
+                        fallbackColor: ArenaAvatarColor.green,
+                        nameColor: ArenaColors.neonRed,
+                        end: true,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -73,6 +120,8 @@ class _PlayerSeat extends StatelessWidget {
     required this.isSelf,
     required this.isHome,
     required this.fallbackColor,
+    required this.nameColor,
+    this.end = false,
   });
 
   final Profile? profile;
@@ -80,6 +129,10 @@ class _PlayerSeat extends StatelessWidget {
   final bool isSelf;
   final bool isHome;
   final ArenaAvatarColor fallbackColor;
+  final Color nameColor;
+
+  /// Aligné à droite (joueur 2).
+  final bool end;
 
   @override
   Widget build(BuildContext context) {
@@ -89,13 +142,15 @@ class _PlayerSeat extends StatelessWidget {
         username.isEmpty ? '?' : username.characters.first.toUpperCase();
     final color = profile == null
         ? fallbackColor
-        : _avatarColorFromHex(profile!.avatarColor) ?? fallbackColor;
+        : matchAvatarColorFromHex(profile!.avatarColor) ?? fallbackColor;
 
     // Phase 13 — tap sur le seat ouvre /profile/u/:username (sauf "TOI",
     // qui re-route déjà vers son propre profil via le bottom tab).
     final canOpenProfile = profile != null && !isSelf;
 
     final seat = Column(
+      crossAxisAlignment:
+          end ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
         ArenaAvatar(
           initials: initial,
@@ -105,58 +160,44 @@ class _PlayerSeat extends StatelessWidget {
           imageUrl: profile?.avatarUrl,
         ),
         const SizedBox(height: ArenaSpacing.sm),
-        Text(
+        ArenaChromeText(
           isSelf ? l10n.matchHeaderSelfSuffix(username) : username,
-          style: ArenaText.body.copyWith(
-            color: ArenaColors.bone,
-            fontWeight: FontWeight.w700,
-          ),
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
+          style: ArenaText.h1.copyWith(fontSize: 24, letterSpacing: 0.4),
+          color: nameColor,
+          textAlign: end ? TextAlign.end : TextAlign.start,
+          fit: true,
         ),
         const SizedBox(height: 6),
         if (isHome)
-          _SeatBadge(label: l10n.matchHeaderBadgeHome, color: ArenaColors.signalBlue)
+          MatchPill(
+            label: l10n.matchHeaderBadgeHome,
+            color: ArenaColors.signalBlue,
+          )
         else if (profile != null)
-          _SeatBadge(label: l10n.matchHeaderBadgeAway, color: ArenaColors.statusWarn),
+          MatchPill(
+            label: l10n.matchHeaderBadgeAway,
+            color: ArenaColors.statusWarn,
+            dark: true,
+          ),
       ],
     );
 
     if (!canOpenProfile) return seat;
-    return InkWell(
-      onTap: () =>
-          context.push(UserRoutes.publicProfilePath(profile!.username)),
-      borderRadius: BorderRadius.circular(12),
-      child: seat,
-    );
-  }
-}
-
-class _SeatBadge extends StatelessWidget {
-  const _SeatBadge({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: ArenaRadius.pill,
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Text(
-        label,
-        style: ArenaText.badge.copyWith(color: color, fontSize: 9),
+    return Material(
+      type: MaterialType.transparency,
+      child: InkWell(
+        onTap: () =>
+            context.push(UserRoutes.publicProfilePath(profile!.username)),
+        borderRadius: BorderRadius.circular(12),
+        child: seat,
       ),
     );
   }
 }
 
-ArenaAvatarColor? _avatarColorFromHex(String hex) {
-  final cleaned = hex.replaceAll('#', '').trim().toUpperCase();
+/// Couleur d'avatar choisie à l'inscription (`profiles.avatar_color`).
+ArenaAvatarColor? matchAvatarColorFromHex(String? hex) {
+  final cleaned = hex?.replaceAll('#', '').trim().toUpperCase();
   return switch (cleaned) {
     '4C7AFF' => ArenaAvatarColor.blue,
     'FF2D55' => ArenaAvatarColor.red,

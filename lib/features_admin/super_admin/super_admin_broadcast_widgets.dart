@@ -8,62 +8,26 @@ class _ModeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border.all(color: ArenaColors.border),
-        borderRadius: BorderRadius.circular(ArenaRadius.round),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _segment(
-              label: '📨 NOTIF PUSH',
-              active: mode == _BroadcastMode.push,
-              onTap: () => onChanged(_BroadcastMode.push),
-            ),
-          ),
-          Expanded(
-            child: _segment(
-              label: '💬 MESSAGE CHAT',
-              active: mode == _BroadcastMode.chat,
-              onTap: () => onChanged(_BroadcastMode.chat),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _segment({
-    required String label,
-    required bool active,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.round),
-      child: AnimatedContainer(
-        duration: ArenaDurations.short,
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: active
-              ? ArenaColors.signalBlue.withValues(alpha: 0.18)
-              : Colors.transparent,
-          borderRadius: BorderRadius.circular(ArenaRadius.round),
-        ),
-        child: Center(
-          child: Text(
-            label,
-            style: ArenaText.small.copyWith(
-              color: active ? ArenaColors.signalBlue : ArenaColors.silver,
-              fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-              letterSpacing: 0.8,
-            ),
+    return Row(
+      children: [
+        Expanded(
+          child: SuperPill(
+            label: '📨 NOTIF PUSH',
+            big: true,
+            selected: mode == _BroadcastMode.push,
+            onTap: () => onChanged(_BroadcastMode.push),
           ),
         ),
-      ),
+        const SizedBox(width: ArenaSpacing.sm),
+        Expanded(
+          child: SuperPill(
+            label: '💬 MESSAGE CHAT',
+            big: true,
+            selected: mode == _BroadcastMode.chat,
+            onTap: () => onChanged(_BroadcastMode.chat),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -73,29 +37,21 @@ class _LoadingFilterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ArenaSurface(
+      radius: ArenaRadius.xl,
       padding: const EdgeInsets.symmetric(
         horizontal: ArenaSpacing.md,
-        vertical: 8,
+        vertical: 10,
       ),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.round),
-        border: Border.all(color: ArenaColors.border),
-      ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: ArenaColors.silver,
-            ),
+          const SizedBox.square(
+            dimension: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
-          SizedBox(width: 6),
-          Text('Chargement…'),
+          const SizedBox(width: 6),
+          Text('Chargement…', style: ArenaText.body),
         ],
       ),
     );
@@ -128,13 +84,10 @@ class _ActiveCompetitionsBadges extends StatelessWidget {
   Widget _buildChip(String id, FilterableCompetition? c) {
     final label = c == null ? '🏆 Compétition ciblée' : '🏆 ${c.name}';
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ArenaSpacing.sm,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.only(left: ArenaSpacing.md),
       decoration: BoxDecoration(
-        color: ArenaColors.signalBlue.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(ArenaRadius.round),
+        gradient: ArenaUltra.tint(ArenaColors.signalBlue),
+        borderRadius: ArenaRadius.pill,
         border: Border.all(color: ArenaColors.signalBlue),
       ),
       child: Row(
@@ -143,20 +96,16 @@ class _ActiveCompetitionsBadges extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: ArenaText.small.copyWith(
-                color: ArenaColors.signalBlue,
-                fontWeight: FontWeight.w600,
-              ),
+              style: ArenaText.h3,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 4),
-          InkWell(
+          InkResponse(
             onTap: () => onClearOne(id),
-            child: const Icon(
-              Icons.close_rounded,
-              size: 14,
-              color: ArenaColors.signalBlue,
+            radius: 22,
+            child: const SizedBox.square(
+              dimension: 44,
+              child: Icon(Icons.close_rounded, size: 18),
             ),
           ),
         ],
@@ -171,15 +120,7 @@ class _RecipientCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border.all(color: ArenaColors.border),
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-      ),
-      child: child,
-    );
+    return ArenaSurface(child: child);
   }
 }
 
@@ -201,45 +142,13 @@ class _ImagePickerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (pickedImage == null) {
-      return InkWell(
+      return SuperDropZone(
+        label: 'Ajouter une image (PNG / JPG / WebP · 5 MB max)',
         onTap: onPick,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        child: Container(
-          padding: const EdgeInsets.all(ArenaSpacing.lg),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            border: Border.all(
-              color: ArenaColors.silverDim,
-              style: BorderStyle.solid,
-              width: 1.5,
-            ),
-            borderRadius: BorderRadius.circular(ArenaRadius.md),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.add_photo_alternate_outlined,
-                color: ArenaColors.silver,
-              ),
-              const SizedBox(width: ArenaSpacing.sm),
-              Expanded(
-                child: Text(
-                  'Ajouter une image (PNG / JPG / WebP · 5 MB max)',
-                  style: ArenaText.bodyMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
       );
     }
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.sm),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border.all(color: ArenaColors.border),
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-      ),
+    return ArenaSurface(
+      padding: const EdgeInsets.all(ArenaSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -247,7 +156,7 @@ class _ImagePickerCard extends StatelessWidget {
             borderRadius: BorderRadius.circular(ArenaRadius.sm),
             child: Image.file(
               pickedImage!,
-              height: 140,
+              height: 180,
               fit: BoxFit.cover,
             ),
           ),
@@ -275,7 +184,7 @@ class _ImagePickerCard extends StatelessWidget {
                       : (uploadedUrl != null
                           ? 'Image prête à envoyer'
                           : "Échec d'upload"),
-                  style: ArenaText.small,
+                  style: ArenaText.body,
                 ),
               ),
               TextButton(

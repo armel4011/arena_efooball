@@ -1,17 +1,19 @@
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_users_repository.dart';
 import 'package:arena/features_admin/auth_admin/widgets/totp_gate.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/whatsapp_export.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_avatar.dart';
-import 'package:arena/features_shared/widgets/arena_badge.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_filter_menu.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
@@ -96,57 +98,62 @@ class _SuperAdminUsersState extends ConsumerState<SuperAdminUsers> {
     final compsAsync = ref.watch(filterableCompetitionsProvider);
 
     return Scaffold(
-      appBar: ArenaAppBar(
-        title: 'UTILISATEURS',
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.mark_email_unread_outlined,
-              color: ArenaColors.bone,
-            ),
-            tooltip: 'Arena Requête',
-            onPressed: () => context.go(AdminRoutes.superReintegration),
-          ),
-          IconButton(
-            icon: const Icon(
-              Icons.support_agent_outlined,
-              color: ArenaColors.bone,
-            ),
-            tooltip: 'Support',
-            onPressed: () => context.go(AdminRoutes.superSupport),
-          ),
-          IconButton(
-            icon: const Icon(
-              Icons.system_update_alt,
-              color: ArenaColors.bone,
-            ),
-            tooltip: 'Mise à jour app',
-            onPressed: () => context.go(AdminRoutes.superAppUpdate),
-          ),
-          IconButton(
-            icon: const Icon(
-              Icons.campaign_outlined,
-              color: ArenaColors.bone,
-            ),
-            tooltip: 'Notif broadcast',
-            onPressed: () => context.go(AdminRoutes.superBroadcast),
-          ),
-          IconButton(
-            icon: const Icon(
-              Icons.download_outlined,
-              color: ArenaColors.bone,
-            ),
-            tooltip: 'Exporter les numéros WhatsApp (CSV)',
-            onPressed: _exporting ? null : _exportWhatsapp,
-          ),
-        ],
-      ),
+      appBar: const ArenaAppBar(title: 'UTILISATEURS'),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
         child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: _ActionTile(
+                      label: 'Requêtes',
+                      icon: Icons.mark_email_unread_outlined,
+                      tooltip: 'Arena Requête',
+                      onTap: () => context.go(AdminRoutes.superReintegration),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _ActionTile(
+                      label: 'Support',
+                      icon: Icons.support_agent_outlined,
+                      tooltip: 'Support',
+                      onTap: () => context.go(AdminRoutes.superSupport),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _ActionTile(
+                      label: 'MAJ app',
+                      icon: Icons.system_update_alt,
+                      tooltip: 'Mise à jour app',
+                      onTap: () => context.go(AdminRoutes.superAppUpdate),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _ActionTile(
+                      label: 'Notif',
+                      icon: Icons.campaign_outlined,
+                      tooltip: 'Notif broadcast',
+                      onTap: () => context.go(AdminRoutes.superBroadcast),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _ActionTile(
+                      label: 'CSV',
+                      icon: Icons.download_outlined,
+                      tooltip: 'Exporter les numéros WhatsApp (CSV)',
+                      onTap: _exporting ? null : _exportWhatsapp,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: ArenaSpacing.md),
               ArenaTextField(
                 controller: _searchCtrl,
                 hint: '🔍 Rechercher username, email…',
@@ -185,9 +192,7 @@ class _SuperAdminUsersState extends ConsumerState<SuperAdminUsers> {
                       onPressed: _resetAll,
                       child: Text(
                         'Réinitialiser',
-                        style: ArenaText.small.copyWith(
-                          color: ArenaColors.signalBlue,
-                        ),
+                        style: ArenaText.h3,
                       ),
                     ),
                 ],
@@ -225,7 +230,7 @@ class _SuperAdminUsersState extends ConsumerState<SuperAdminUsers> {
                         children: [
                           for (final u in list) ...[
                             _UserCard(profile: u),
-                            const SizedBox(height: ArenaSpacing.sm),
+                            const SizedBox(height: ArenaSpacing.md),
                           ],
                         ],
                       ),
@@ -379,34 +384,70 @@ class _SuperAdminUsersState extends ConsumerState<SuperAdminUsers> {
   }
 }
 
+/// Raccourci vers un outil (icône + libellé court).
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.label,
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = onTap == null ? ArenaColors.silverDim : ArenaColors.bone;
+    return Tooltip(
+      message: tooltip,
+      child: ArenaSurface(
+        radius: ArenaRadius.lg,
+        padding: const EdgeInsets.symmetric(
+          horizontal: ArenaSpacing.xs,
+          vertical: ArenaSpacing.md,
+        ),
+        onTap: onTap,
+        child: Center(
+          heightFactor: 1,
+          child: Column(
+            children: [
+              Icon(icon, color: c, size: 24),
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, style: ArenaText.body.copyWith(color: c)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _LoadingFilterButton extends StatelessWidget {
   const _LoadingFilterButton();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ArenaSurface(
+      radius: ArenaRadius.xl,
       padding: const EdgeInsets.symmetric(
         horizontal: ArenaSpacing.md,
-        vertical: 8,
+        vertical: 10,
       ),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.round),
-        border: Border.all(color: ArenaColors.border),
-      ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: 14,
-            height: 14,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: ArenaColors.silver,
-            ),
+          const SizedBox.square(
+            dimension: 14,
+            child: CircularProgressIndicator(strokeWidth: 2),
           ),
-          SizedBox(width: 6),
-          Text('Chargement…'),
+          const SizedBox(width: 6),
+          Text('Chargement…', style: ArenaText.body),
         ],
       ),
     );
@@ -439,13 +480,10 @@ class _ActiveCompetitionsBadges extends StatelessWidget {
   Widget _buildChip(String id, FilterableCompetition? c) {
     final label = c == null ? '🏆 Compétition ciblée' : '🏆 ${c.name}';
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ArenaSpacing.sm,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.only(left: ArenaSpacing.md),
       decoration: BoxDecoration(
-        color: ArenaColors.signalBlue.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(ArenaRadius.round),
+        gradient: ArenaUltra.tint(ArenaColors.signalBlue),
+        borderRadius: ArenaRadius.pill,
         border: Border.all(color: ArenaColors.signalBlue),
       ),
       child: Row(
@@ -454,20 +492,16 @@ class _ActiveCompetitionsBadges extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              style: ArenaText.small.copyWith(
-                color: ArenaColors.signalBlue,
-                fontWeight: FontWeight.w600,
-              ),
+              style: ArenaText.h3,
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          const SizedBox(width: 4),
-          InkWell(
+          InkResponse(
             onTap: () => onClearOne(id),
-            child: const Icon(
-              Icons.close_rounded,
-              size: 14,
-              color: ArenaColors.signalBlue,
+            radius: 22,
+            child: const SizedBox.square(
+              dimension: 44,
+              child: Icon(Icons.close_rounded, size: 18),
             ),
           ),
         ],
@@ -490,7 +524,7 @@ class _WhatsappLine extends StatelessWidget {
     // (ne pas re-préfixer l'indicatif, ça le doublerait).
     final e164 = profile.whatsappNumber?.trim() ?? '';
     if (e164.isEmpty) {
-      return Text('WhatsApp : —', style: ArenaText.small);
+      return Text('WhatsApp : —', style: ArenaText.mono);
     }
     return InkWell(
       onTap: () async {
@@ -500,29 +534,34 @@ class _WhatsappLine extends StatelessWidget {
           SnackBar(content: Text('Numéro copié : $e164')),
         );
       },
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(
-            Icons.phone_outlined,
-            size: 14,
-            color: ArenaColors.statusOk,
-          ),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              e164,
-              style: ArenaText.small.copyWith(color: ArenaColors.statusOk),
-              overflow: TextOverflow.ellipsis,
+      borderRadius: BorderRadius.circular(ArenaRadius.md),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.phone_outlined,
+              size: 18,
+              color: ArenaColors.statusOk,
             ),
-          ),
-          const SizedBox(width: 4),
-          const Icon(
-            Icons.copy_outlined,
-            size: 12,
-            color: ArenaColors.textMuted,
-          ),
-        ],
+            const SizedBox(width: ArenaSpacing.sm),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  e164,
+                  style: ArenaText.mono.copyWith(fontSize: 13),
+                ),
+              ),
+            ),
+            const SizedBox(width: ArenaSpacing.md),
+            const Icon(
+              Icons.copy_outlined,
+              size: 16,
+              color: ArenaColors.textMuted,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -537,116 +576,73 @@ class _UserCard extends ConsumerWidget {
     final banned = !profile.isActive;
     final permaBanned = profile.permanentBan;
     final kycPending = profile.kycStatus == 'pending';
-    final borderColor = banned
-        ? ArenaColors.neonRed
-        : kycPending
-            ? ArenaColors.statusWarn
-            : ArenaColors.border;
+    final (String badge, Color accent, ArenaAvatarColor avatar) = permaBanned
+        ? ('BANNI À VIE', ArenaColors.neonRed, ArenaAvatarColor.red)
+        : banned
+            ? ('BANNI', ArenaColors.neonRed, ArenaAvatarColor.red)
+            : kycPending
+                ? ('KYC', ArenaColors.statusWarn, ArenaAvatarColor.orange)
+                : profile.isAdmin
+                    ? ('ADMIN', ArenaColors.signalBlue, ArenaAvatarColor.blue)
+                    : ('ACTIF', ArenaColors.statusOk, ArenaAvatarColor.green);
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border(
-          top: const BorderSide(color: ArenaColors.border),
-          right: const BorderSide(color: ArenaColors.border),
-          bottom: const BorderSide(color: ArenaColors.border),
-          left: BorderSide(color: borderColor, width: 3),
-        ),
-      ),
+    return ArenaCard(
+      borderColor: accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SuperHead(
+            avatar: ArenaAvatar(
+              initials: profile.username.isEmpty
+                  ? '?'
+                  : profile.username[0].toUpperCase(),
+              color: avatar,
+              size: ArenaAvatarSize.lg,
+            ),
+            tag: SuperTag(badge, color: accent),
+            children: [
+              SuperName(profile.username, maxLines: null),
+              Text(profile.email ?? '—', style: ArenaText.bodyMuted),
+              if (profile.age != null)
+                Text(
+                  '🎂 ${profile.age} ans',
+                  style: ArenaText.bodyMuted,
+                ),
+            ],
+          ),
           Row(
             children: [
-              ArenaAvatar(
-                initials: profile.username.isEmpty
-                    ? '?'
-                    : profile.username[0].toUpperCase(),
-                color: ArenaAvatarColor.blue,
-                size: ArenaAvatarSize.sm,
-              ),
-              const SizedBox(width: ArenaSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      profile.username,
-                      style:
-                          ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(profile.email ?? '—', style: ArenaText.bodyMuted),
-                    const SizedBox(height: 2),
-                    _WhatsappLine(profile: profile),
-                    if (profile.age != null) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        '🎂 ${profile.age} ans',
-                        style: ArenaText.small.copyWith(
-                          color: ArenaColors.silver,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+              Expanded(child: _WhatsappLine(profile: profile)),
               IconButton(
                 tooltip: 'Envoyer un message',
                 icon: const Icon(
                   Icons.chat_bubble_outline,
-                  color: ArenaColors.signalBlue,
+                  color: ArenaColors.bone,
                 ),
                 onPressed: () =>
                     context.go(AdminRoutes.superChatThreadPath(profile.id)),
               ),
-              if (permaBanned)
-                const ArenaBadge(
-                  label: 'BANNI À VIE',
-                  variant: ArenaBadgeVariant.danger,
-                )
-              else if (banned)
-                const ArenaBadge(
-                  label: 'BANNI',
-                  variant: ArenaBadgeVariant.danger,
-                )
-              else if (kycPending)
-                const ArenaBadge(
-                  label: 'KYC',
-                  variant: ArenaBadgeVariant.warn,
-                )
-              else if (profile.isAdmin)
-                const ArenaBadge(
-                  label: 'ADMIN',
-                  variant: ArenaBadgeVariant.info,
-                )
-              else
-                const ArenaBadge(
-                  label: 'ACTIF',
-                  variant: ArenaBadgeVariant.success,
-                ),
             ],
           ),
-          const SizedBox(height: ArenaSpacing.sm),
+          const SizedBox(height: ArenaSpacing.xs),
           Row(
             children: [
               Expanded(
                 child: ArenaButton(
                   label: banned ? '✓ DÉBANNIR' : '🚫 BANNIR',
                   variant: banned
-                      ? ArenaButtonVariant.primary
+                      ? ArenaButtonVariant.success
                       : ArenaButtonVariant.danger,
                   fullWidth: true,
                   onPressed: () => _toggleBan(context, ref),
                 ),
               ),
               if (kycPending) ...[
-                const SizedBox(width: 4),
+                const SizedBox(width: ArenaSpacing.sm),
                 Expanded(
                   child: ArenaButton(
                     label: '✅ KYC OK',
-                    variant: ArenaButtonVariant.secondary,
+                    variant: ArenaButtonVariant.success,
                     fullWidth: true,
                     onPressed: () => _overrideKyc(context, ref, 'verified'),
                   ),

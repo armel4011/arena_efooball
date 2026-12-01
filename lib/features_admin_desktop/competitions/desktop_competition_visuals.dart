@@ -1,8 +1,8 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/models/match_status.dart';
 import 'package:fluent_ui/fluent_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 // competitionFormatLabel vit désormais dans features_shared/admin — ré-exporté
 // ici pour que les appelants desktop existants restent inchangés.
@@ -100,6 +100,14 @@ DesktopStatusVisual matchStatusVisual(MatchStatus status) {
   }
 }
 
+/// Visuel d'ambiance d'un jeu.
+String desktopGameVisual(GameType game) => switch (game) {
+      GameType.efootball => ArenaVisuals.football,
+      GameType.draughts => ArenaVisuals.draughts,
+      GameType.eaSportsFc => ArenaVisuals.mobileFc,
+      GameType.dreamLeague => ArenaVisuals.dreamLeague,
+    };
+
 /// Petit badge coloré (pastille + libellé) réutilisé dans les tableaux
 /// desktop pour signaler le statut d'une ligne.
 class DesktopStatusBadge extends StatelessWidget {
@@ -109,36 +117,28 @@ class DesktopStatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final filled = _filled;
+    final c = visual.color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: visual.color.withValues(alpha: 0.14),
+        color: filled ? null : ArenaColors.blackPure.withValues(alpha: 0.45),
+        gradient: filled ? ArenaUltra.button(c) : null,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: visual.color.withValues(alpha: 0.4)),
+        border: filled ? null : Border.all(color: c.withValues(alpha: 0.75)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(
-              color: visual.color,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            visual.label,
-            style: GoogleFonts.spaceGrotesk(
-              color: visual.color,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.5,
-            ),
-          ),
-        ],
+      child: Text(
+        visual.label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: ArenaText.badge.copyWith(
+          color: filled ? ArenaColors.bone : c,
+          fontSize: 10.5,
+        ),
       ),
     );
   }
+
+  /// Un statut « en direct » est plein, les autres sont au trait.
+  bool get _filled => visual.label == 'LIVE' || visual.label == 'EN COURS';
 }

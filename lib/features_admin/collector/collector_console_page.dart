@@ -1,4 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/admin/payment_collectors_repository.dart';
 import 'package:arena/data/repositories/auth_repository.dart'
@@ -51,7 +55,10 @@ class CollectorConsolePage extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.all(ArenaSpacing.lg),
               children: [
-                Text('MON QUOTA', style: ArenaText.inputLabel),
+                const ArenaSectionTitle(
+                  'MON QUOTA',
+                  color: ArenaColors.tierGoldWarm,
+                ),
                 const SizedBox(height: ArenaSpacing.sm),
                 accounts.when(
                   loading: () =>
@@ -78,7 +85,10 @@ class CollectorConsolePage extends ConsumerWidget {
                         ),
                 ),
                 const SizedBox(height: ArenaSpacing.lg),
-                Text('PAIEMENTS À VALIDER', style: ArenaText.inputLabel),
+                const ArenaSectionTitle(
+                  'PAIEMENTS À VALIDER',
+                  color: ArenaColors.tierGoldWarm,
+                ),
                 const SizedBox(height: ArenaSpacing.sm),
                 pending.when(
                   loading: () =>
@@ -141,8 +151,7 @@ class CollectorConsolePage extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Refuser le paiement', style: ArenaText.body),
+        title: const Text('Refuser le paiement'),
         content: ArenaTextField(controller: ctrl, hint: 'Motif (ex. non reçu)'),
         actions: [
           TextButton(
@@ -211,9 +220,8 @@ class CollectorConsolePage extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text(title, style: ArenaText.body),
-        content: Text(body, style: ArenaText.bodyMuted),
+        title: Text(title),
+        content: Text(body),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -244,52 +252,95 @@ class _QuotaCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = collector;
     final color = c.isBlocked ? ArenaColors.neonRed : ArenaColors.statusOk;
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (c.isBlocked)
-            Text(
-              'QUOTA ATTEINT — reverse pour rouvrir les paiements',
-              style: ArenaText.small.copyWith(
-                  color: ArenaColors.neonRed, fontWeight: FontWeight.w800),
-            ),
-          if (c.isBlocked) const SizedBox(height: ArenaSpacing.xs),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: c.usageRatio,
-              minHeight: 10,
-              backgroundColor: ArenaColors.void_,
-              valueColor: AlwaysStoppedAnimation(color),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (c.isBlocked) ...[
+          ArenaNotice(
+            color: color,
+            icon: Icons.lock_outline,
+            message: 'QUOTA ATTEINT — reverse pour rouvrir les paiements',
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Encaissé ${_money.format(c.outstandingLocal)} / '
-            '${_money.format(c.quotaLocal)}  ·  reste '
-            '${_money.format(c.remaining)}',
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          ArenaButton(
-            label: 'DÉCLARER UN VERSEMENT',
-            fullWidth: true,
-            variant: c.isBlocked
-                ? ArenaButtonVariant.primary
-                : ArenaButtonVariant.secondary,
-            onPressed: c.outstandingLocal > 0 ? onDeclare : null,
-          ),
+          const SizedBox(height: ArenaSpacing.md),
         ],
-      ),
+        Center(
+          child: CustomPaint(
+            painter: _QuotaRing(ratio: c.usageRatio, color: color),
+            child: SizedBox.square(
+              dimension: 200,
+              child: Padding(
+                padding: const EdgeInsets.all(40),
+                child: Center(
+                  child: ArenaChromeText(
+                    '${(c.usageRatio * 100).floor()}%',
+                    style: ArenaText.display.copyWith(fontSize: 72),
+                    textAlign: TextAlign.center,
+                    fit: true,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: ArenaSpacing.md),
+        ArenaChromeText(
+          'Encaissé ${_money.format(c.outstandingLocal)} / '
+          '${_money.format(c.quotaLocal)}',
+          style: ArenaText.h1,
+          textAlign: TextAlign.center,
+          fit: true,
+        ),
+        Text(
+          'reste ${_money.format(c.remaining)}',
+          textAlign: TextAlign.center,
+          style: ArenaText.h3.copyWith(color: color),
+        ),
+        const SizedBox(height: ArenaSpacing.md),
+        ArenaButton(
+          label: 'DÉCLARER UN VERSEMENT',
+          icon: Icons.account_balance,
+          fullWidth: true,
+          size: ArenaButtonSize.large,
+          variant: c.isBlocked
+              ? ArenaButtonVariant.primary
+              : ArenaButtonVariant.secondary,
+          onPressed: c.outstandingLocal > 0 ? onDeclare : null,
+        ),
+        const SizedBox(height: ArenaSpacing.sm),
+      ],
     );
   }
+}
+
+/// Jauge circulaire du quota consommé.
+class _QuotaRing extends CustomPainter {
+  const _QuotaRing({required this.ratio, required this.color});
+
+  final double ratio;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(14);
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 20;
+    canvas
+      ..drawOval(rect, stroke..color = ArenaColors.steel)
+      ..drawArc(
+        rect,
+        -math.pi / 2,
+        2 * math.pi * ratio.clamp(0.0, 1.0),
+        false,
+        stroke
+          ..color = color
+          ..shader = ArenaUltra.button(color).createShader(rect),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_QuotaRing old) =>
+      old.ratio != ratio || old.color != color;
 }
 
 class _PaymentCard extends StatelessWidget {
@@ -306,16 +357,19 @@ class _PaymentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = payment;
-    return Container(
+    return ArenaSurface(
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '${_money.format(p.amountLocal)} ${p.currency}',
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w800),
+          ArenaBigValue(
+            _money.format(p.amountLocal),
+            unit: p.currency,
+            color: ArenaColors.tierGoldWarm,
+            size: 56,
           ),
+          if (p.competitionName != null)
+            Text(p.competitionName!, style: ArenaText.h3),
           const SizedBox(height: 2),
           Text(
             [
@@ -323,29 +377,29 @@ class _PaymentCard extends StatelessWidget {
               if (p.payerPhone != null) p.payerPhone!,
               _time.format(p.createdAt.toLocal()),
             ].join('  ·  '),
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaText.bodyMuted,
           ),
-          if (p.competitionName != null) ...[
-            const SizedBox(height: 2),
-            Text(p.competitionName!,
-                style: ArenaText.small.copyWith(color: ArenaColors.silver)),
-          ],
-          const SizedBox(height: ArenaSpacing.sm),
+          const SizedBox(height: ArenaSpacing.md),
           Row(
             children: [
               Expanded(
+                flex: 5,
                 child: ArenaButton(
                   label: 'VALIDER',
+                  icon: Icons.check,
                   variant: ArenaButtonVariant.success,
+                  size: ArenaButtonSize.large,
                   fullWidth: true,
                   onPressed: onValidate,
                 ),
               ),
-              const SizedBox(width: ArenaSpacing.xs),
+              const SizedBox(width: ArenaSpacing.sm),
               Expanded(
+                flex: 4,
                 child: ArenaButton(
                   label: 'REFUSER',
                   variant: ArenaButtonVariant.danger,
+                  size: ArenaButtonSize.large,
                   fullWidth: true,
                   onPressed: onReject,
                 ),

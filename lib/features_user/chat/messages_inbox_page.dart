@@ -1,5 +1,7 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/competition.dart';
@@ -14,6 +16,7 @@ import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_avatar.dart';
+import 'package:arena/features_shared/widgets/arena_badge.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/features_user/home/widgets/tutorial_video_section.dart';
@@ -98,7 +101,7 @@ class InboxComposeAction extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return IconButton(
       tooltip: l10n.inboxComposeTooltip,
-      icon: const Icon(Icons.edit_outlined, color: ArenaColors.gameEfoot),
+      icon: const Icon(Icons.edit_outlined, color: ArenaColors.signalBlue),
       onPressed: () => context.push(UserRoutes.friendsSearch),
     );
   }
@@ -113,17 +116,11 @@ class _InboxTabs extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         ArenaSpacing.lg,
-        0,
+        ArenaSpacing.sm,
         ArenaSpacing.lg,
         ArenaSpacing.md,
       ),
       child: TabBar(
-        labelStyle: ArenaText.button,
-        unselectedLabelStyle: ArenaText.button,
-        labelColor: ArenaColors.bone,
-        unselectedLabelColor: ArenaColors.silver,
-        indicatorColor: ArenaColors.signalBlue,
-        indicatorWeight: 2,
         tabs: [
           Tab(text: l10n.inboxTabDirect),
           Tab(text: l10n.inboxTabTournaments),
@@ -260,9 +257,7 @@ class _DirectTab extends ConsumerWidget {
                       ),
                       child: Text(
                         l10n.inboxEmptyHint,
-                        style: ArenaText.small.copyWith(
-                          color: ArenaColors.silver,
-                        ),
+                        style: ArenaTypography.bodySmall,
                         textAlign: TextAlign.center,
                       ),
                     );
@@ -273,14 +268,7 @@ class _DirectTab extends ConsumerWidget {
                         top: i == 0 ? 0 : ArenaSpacing.sm,
                         bottom: 4,
                       ),
-                      child: Text(
-                        it.headerLabel!,
-                        style: ArenaText.small.copyWith(
-                          color: ArenaColors.silver,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
-                        ),
-                      ),
+                      child: ArenaSectionTitle(it.headerLabel!),
                     );
                   }
                   if (it.kind == _InboxItemKind.friend) {
@@ -288,18 +276,7 @@ class _DirectTab extends ConsumerWidget {
                     return Dismissible(
                       key: ValueKey('inbox_friend_${fc.channelId}'),
                       direction: DismissDirection.endToStart,
-                      background: Container(
-                        alignment: Alignment.centerRight,
-                        padding: const EdgeInsets.only(right: ArenaSpacing.lg),
-                        decoration: BoxDecoration(
-                          color: ArenaColors.neonRed.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Icon(
-                          Icons.delete_outline,
-                          color: ArenaColors.neonRed,
-                        ),
-                      ),
+                      background: const _DeleteBackground(),
                       // Tout dans confirmDismiss : confirm + delete +
                       // invalidate AVANT le return true, sinon
                       // "Dismissible widget still part of the tree".
@@ -320,18 +297,7 @@ class _DirectTab extends ConsumerWidget {
                   return Dismissible(
                     key: ValueKey('inbox_match_${m.id}'),
                     direction: DismissDirection.endToStart,
-                    background: Container(
-                      alignment: Alignment.centerRight,
-                      padding: const EdgeInsets.only(right: ArenaSpacing.lg),
-                      decoration: BoxDecoration(
-                        color: ArenaColors.neonRed.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.delete_outline,
-                        color: ArenaColors.neonRed,
-                      ),
-                    ),
+                    background: const _DeleteBackground(),
                     confirmDismiss: (_) => _confirmAndDeleteMatchConversation(
                       ctx,
                       ref,
@@ -359,7 +325,6 @@ class _DirectTab extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title: Text(l10n.inboxDeleteDialogTitle),
         content: Text(l10n.inboxDeleteDialogContent),
         actions: [

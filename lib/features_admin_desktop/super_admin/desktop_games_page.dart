@@ -1,7 +1,9 @@
-import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/game_settings_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -66,85 +68,102 @@ class _DesktopGamesPageState extends ConsumerState<DesktopGamesPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldPage(
-      header: const PageHeader(title: Text('JEUX')),
-      content: _loading
+    return DeskPage(
+      title: 'JEUX',
+      child: _loading
           ? const Center(child: ProgressRing())
-          : Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ArenaDesktop.pagePadding,
-              ),
-              child: ListView(
-                children: [
-                  const Text(
-                    'Un jeu désactivé ne peut plus accueillir de nouvelle '
-                    'compétition et n’apparaît plus côté joueurs (onglets, jeux '
-                    'd’intérêt). Les compétitions déjà créées continuent '
-                    'normalement. Au moins un jeu reste actif.',
-                    style: TextStyle(color: ArenaColors.silver),
+          : ListView(
+              padding: kDeskListPadding,
+              children: [
+                Text(
+                  'Un jeu désactivé ne peut plus accueillir de nouvelle '
+                  'compétition et n’apparaît plus côté joueurs (onglets, jeux '
+                  'd’intérêt). Les compétitions déjà créées continuent '
+                  'normalement. Au moins un jeu reste actif.',
+                  style: deskMuted,
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  InfoBar(
+                    title: const Text('Erreur'),
+                    content: Text(_error!),
+                    severity: InfoBarSeverity.error,
                   ),
-                  const SizedBox(height: 16),
-                  for (final s in _settings)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Card(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    s.game.label,
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${s.isEnabled ? 'Actif' : 'Désactivé'} · '
-                                    '${s.activeCompetitions} compétition(s) en '
-                                    'cours',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: s.isEnabled
-                                          ? ArenaColors.success
-                                          : ArenaColors.silver,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            ToggleSwitch(
-                              checked: s.isEnabled,
-                              onChanged: _busyGame != null
-                                  ? null
-                                  : (v) => _toggle(s, v),
-                            ),
-                          ],
-                        ),
-                      ),
+                ],
+                if (_success != null) ...[
+                  const SizedBox(height: 12),
+                  InfoBar(
+                    title: const Text('OK'),
+                    content: Text(_success!),
+                    severity: InfoBarSeverity.success,
+                  ),
+                ],
+                const SizedBox(height: ArenaSpacing.xl),
+                DeskGrid(
+                  minTile: 180,
+                  maxCols: 4,
+                  children: [for (final s in _settings) _gameCard(s)],
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _gameCard(GameSetting s) {
+    final on = s.isEnabled;
+    return DesktopUltraCard(
+      accent: on ? deskGameColor(s.game) : null,
+      glow: on,
+      padding: EdgeInsets.zero,
+      child: SizedBox(
+        height: 430,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: Opacity(
+                opacity: on ? 1 : 0.4,
+                child: ArenaVisual(
+                  asset: deskGameVisual(s.game),
+                  veil: ArenaVeil.bottom,
+                ),
+              ),
+            ),
+            Positioned(
+              top: 18,
+              right: 18,
+              child: ToggleSwitch(
+                checked: on,
+                semanticLabel: s.game.label,
+                onChanged: _busyGame != null ? null : (v) => _toggle(s, v),
+              ),
+            ),
+            Positioned(
+              left: 18,
+              right: 18,
+              bottom: 20,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ArenaChromeText(
+                    s.game.label,
+                    style: ArenaText.display.copyWith(fontSize: 44),
+                    fit: true,
+                  ),
+                  const SizedBox(height: ArenaSpacing.sm),
+                  Text(
+                    '${on ? 'Actif' : 'Désactivé'} · '
+                    '${s.activeCompetitions} compétition(s) en '
+                    'cours',
+                    style: ArenaText.h3.copyWith(
+                      color: on ? ArenaColors.success : ArenaColors.silver,
                     ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    InfoBar(
-                      title: const Text('Erreur'),
-                      content: Text(_error!),
-                      severity: InfoBarSeverity.error,
-                    ),
-                  ],
-                  if (_success != null) ...[
-                    const SizedBox(height: 12),
-                    InfoBar(
-                      title: const Text('OK'),
-                      content: Text(_success!),
-                      severity: InfoBarSeverity.success,
-                    ),
-                  ],
-                  const SizedBox(height: 24),
+                  ),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
     );
   }
 }

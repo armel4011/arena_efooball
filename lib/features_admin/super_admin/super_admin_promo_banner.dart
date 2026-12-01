@@ -1,11 +1,14 @@
 import 'dart:io';
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/promo_banner.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/data/repositories/promo_banner_repository.dart';
 import 'package:arena/features_admin/auth_admin/widgets/totp_gate.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
@@ -224,7 +227,10 @@ class _SuperAdminPromoBannerState
           child: ListView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             children: [
-              Text('BANNIÈRE ACTUELLE', style: ArenaText.inputLabel),
+              const ArenaSectionTitle(
+                'BANNIÈRE ACTUELLE',
+                color: ArenaColors.tierGold,
+              ),
               const SizedBox(height: ArenaSpacing.sm),
               current.when(
                 loading: () => const Center(
@@ -244,7 +250,7 @@ class _SuperAdminPromoBannerState
                 ),
               ),
               const SizedBox(height: ArenaSpacing.lg),
-              Text('NOUVELLE BANNIÈRE', style: ArenaText.h3),
+              const ArenaSectionTitle('NOUVELLE BANNIÈRE'),
               const SizedBox(height: ArenaSpacing.sm),
 
               // ─── Image ────────────────────────────────────────────────
@@ -273,10 +279,10 @@ class _SuperAdminPromoBannerState
               _targetField(),
               const SizedBox(height: ArenaSpacing.lg),
 
-              ArenaButton(
+              SuperSolidButton(
                 label: _saving ? 'PUBLICATION…' : '🚀 PUBLIER LA BANNIÈRE',
-                fullWidth: true,
-                size: ArenaButtonSize.large,
+                color: ArenaColors.signalBlue,
+                large: true,
                 isLoading: _saving,
                 onPressed: _canSave ? _publish : null,
               ),
@@ -308,18 +314,32 @@ class _SuperAdminPromoBannerState
           onChanged: (r) => setState(() => _selectedRoute = r),
         );
       case PromoRedirectType.webLink:
-        return ArenaTextField(
-          controller: _webCtrl,
-          hint: 'https://exemple.com/promo',
-          helper: 'Lien web ouvert dans le navigateur externe.',
-          onChanged: (_) => setState(() {}),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ArenaTextField(
+              controller: _webCtrl,
+              hint: 'https://exemple.com/promo',
+              onChanged: (_) => setState(() {}),
+            ),
+            const SuperHelp(
+              'Lien web ouvert dans le navigateur externe.',
+            ),
+          ],
         );
       case PromoRedirectType.whatsapp:
-        return ArenaTextField(
-          controller: _whatsappCtrl,
-          hint: 'Ex. +237 6XX XX XX XX',
-          helper: 'Numéro WhatsApp — ouvre une discussion (wa.me).',
-          onChanged: (_) => setState(() {}),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ArenaTextField(
+              controller: _whatsappCtrl,
+              hint: 'Ex. +237 6XX XX XX XX',
+              onChanged: (_) => setState(() {}),
+            ),
+            const SuperHelp(
+              'Numéro WhatsApp — ouvre une discussion (wa.me).',
+            ),
+          ],
         );
     }
   }
@@ -334,13 +354,11 @@ class _CurrentBannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (banner == null || !banner!.isActive) {
-      return Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: arenaGlassDecoration(),
-        child: Text(
-          'Aucune bannière active — la section pub est masquée sur la home.',
-          style: ArenaText.bodyMuted,
-        ),
+      return const ArenaNotice(
+        color: ArenaColors.silver,
+        icon: Icons.visibility_off_outlined,
+        message:
+            'Aucune bannière active — la section pub est masquée sur la home.',
       );
     }
     final b = banner!;
@@ -349,18 +367,16 @@ class _CurrentBannerCard extends StatelessWidget {
       PromoRedirectType.webLink => 'Lien web',
       PromoRedirectType.whatsapp => 'WhatsApp',
     };
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.sm),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.statusOk),
-      ),
+    return ArenaSurface(
+      accent: ArenaColors.statusOk,
+      edgeWidth: 2,
+      glow: true,
+      padding: const EdgeInsets.all(ArenaSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(ArenaRadius.sm),
+            borderRadius: BorderRadius.circular(ArenaRadius.lg),
             child: AspectRatio(
               aspectRatio: 16 / 9,
               child: CachedNetworkImage(
@@ -378,9 +394,9 @@ class _CurrentBannerCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: ArenaSpacing.sm),
-          Text('🟢 Active · $typeLabel', style: ArenaText.body),
+          Text('🟢 Active · $typeLabel', style: ArenaText.section),
           const SizedBox(height: 2),
-          Text(b.redirectTarget, style: ArenaText.bodyMuted),
+          Text(b.redirectTarget, style: ArenaText.body),
           const SizedBox(height: ArenaSpacing.sm),
           ArenaButton(
             label: 'RETIRER DE LA HOME',
@@ -408,7 +424,7 @@ class _TypeDropdown extends StatelessWidget {
         isExpanded: true,
         underline: const SizedBox.shrink(),
         dropdownColor: ArenaColors.carbon,
-        style: ArenaText.body,
+        style: ArenaText.body.copyWith(fontSize: 14),
         items: const [
           DropdownMenuItem(
             value: PromoRedirectType.internalPage,
@@ -448,7 +464,7 @@ class _RouteDropdown extends StatelessWidget {
         isExpanded: true,
         underline: const SizedBox.shrink(),
         dropdownColor: ArenaColors.carbon,
-        style: ArenaText.body,
+        style: ArenaText.body.copyWith(fontSize: 14),
         items: [
           for (final p in pages)
             DropdownMenuItem(value: p.route, child: Text(p.label)),
@@ -465,9 +481,11 @@ class _DropdownFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.lg,
+        vertical: ArenaSpacing.xs,
+      ),
       child: child,
     );
   }
@@ -493,47 +511,20 @@ class _ImagePickerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (pickedImage == null) {
-      return InkWell(
+      return SuperDropZone(
+        label: 'Ajouter une image (PNG / JPG / WebP · 5 MB max · '
+            'format 16:9 conseillé)',
         onTap: onPick,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        child: Container(
-          padding: const EdgeInsets.all(ArenaSpacing.lg),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            border: Border.all(color: ArenaColors.silverDim, width: 1.5),
-            borderRadius: BorderRadius.circular(ArenaRadius.md),
-          ),
-          child: Row(
-            children: [
-              const Icon(
-                Icons.add_photo_alternate_outlined,
-                color: ArenaColors.silver,
-              ),
-              const SizedBox(width: ArenaSpacing.sm),
-              Expanded(
-                child: Text(
-                  'Ajouter une image (PNG / JPG / WebP · 5 MB max · format 16:9 conseillé)',
-                  style: ArenaText.bodyMuted,
-                ),
-              ),
-            ],
-          ),
-        ),
       );
     }
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.sm),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border.all(color: ArenaColors.border),
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-      ),
+    return ArenaSurface(
+      padding: const EdgeInsets.all(ArenaSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(ArenaRadius.sm),
-            child: Image.file(pickedImage!, height: 140, fit: BoxFit.cover),
+            child: Image.file(pickedImage!, height: 180, fit: BoxFit.cover),
           ),
           const SizedBox(height: ArenaSpacing.sm),
           Row(
@@ -559,7 +550,7 @@ class _ImagePickerCard extends StatelessWidget {
                       : (uploadedUrl != null
                           ? 'Image prête'
                           : "Échec d'upload"),
-                  style: ArenaText.small,
+                  style: ArenaText.body,
                 ),
               ),
               TextButton(

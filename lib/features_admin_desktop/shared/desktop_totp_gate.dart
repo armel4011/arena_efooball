@@ -2,11 +2,11 @@ import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Step-up TOTP gate (version desktop Fluent) pour les actions admin
 /// sensibles : validation de paiement, résolution de litige, ban, etc.
@@ -76,11 +76,7 @@ class _DesktopTotpDialogState extends ConsumerState<_DesktopTotpDialog> {
       constraints: const BoxConstraints(maxWidth: 420),
       title: Text(
         'VÉRIFICATION 2FA',
-        style: GoogleFonts.bebasNeue(
-          color: ArenaColors.bone,
-          fontSize: 22,
-          letterSpacing: 1.2,
-        ),
+        style: ArenaText.h1,
       ),
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,10 +84,7 @@ class _DesktopTotpDialogState extends ConsumerState<_DesktopTotpDialog> {
         children: [
           Text(
             widget.reason,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 13,
-            ),
+            style: ArenaText.bodyMuted.copyWith(fontSize: 13),
           ),
           const SizedBox(height: 16),
           InfoLabel(
@@ -102,6 +95,14 @@ class _DesktopTotpDialogState extends ConsumerState<_DesktopTotpDialog> {
               enabled: !isLoading,
               autofocus: true,
               maxLength: 6,
+              textAlign: TextAlign.center,
+              style: ArenaText.totpDigit.copyWith(
+                fontSize: 26,
+                letterSpacing: 12,
+              ),
+              padding: kDesktopFieldPadding,
+              decoration: kDesktopFieldDecoration,
+              foregroundDecoration: kDesktopFieldBorder,
               keyboardType: TextInputType.number,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
@@ -121,24 +122,19 @@ class _DesktopTotpDialogState extends ConsumerState<_DesktopTotpDialog> {
         ],
       ),
       actions: [
-        Button(
+        DesktopGhostButton(
+          label: 'Annuler',
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Annuler'),
         ),
         if (backendDown && kDebugMode)
           Button(
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('Continuer (DEV)'),
           ),
-        FilledButton(
+        DesktopCta(
+          label: 'Confirmer',
+          busy: isLoading,
           onPressed: isLoading ? null : _submit,
-          child: isLoading
-              ? const SizedBox(
-                  height: 16,
-                  width: 16,
-                  child: ProgressRing(strokeWidth: 2.5),
-                )
-              : const Text('Confirmer'),
         ),
       ],
     );

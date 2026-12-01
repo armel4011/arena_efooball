@@ -4,6 +4,7 @@ import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/models/tutorial_video.dart';
 import 'package:arena/data/repositories/onboarding_flags_repository.dart';
 import 'package:arena/data/repositories/tutorial_video_repository.dart';
+import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_youtube_player.dart';
 import 'package:arena/features_user/match_room/match_room_page.dart'
     show MatchRole;
@@ -173,7 +174,7 @@ class _MatchRoleIntroDialogState extends ConsumerState<_MatchRoleIntroDialog> {
         backgroundColor: ArenaColors.bone,
         title: Text(
           isHome ? l10n.roleIntroHomeTitle : l10n.roleIntroAwayTitle,
-          style: ArenaText.h3.copyWith(color: ArenaColors.carbon),
+          style: ArenaText.h1.copyWith(color: ArenaColors.carbon),
         ),
         content: SizedBox(
           width: double.maxFinite,
@@ -189,23 +190,11 @@ class _MatchRoleIntroDialogState extends ConsumerState<_MatchRoleIntroDialog> {
                 ),
                 if (hasVideo) ...[
                   const SizedBox(height: ArenaSpacing.md),
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () => openFullscreenYoutube(context, videoUrl),
-                      icon: const Icon(Icons.play_circle_outline, size: 20),
-                      label: const Text('Regarder le guide vidéo'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: ArenaColors.signalBlue,
-                        side: const BorderSide(color: ArenaColors.signalBlue),
-                        padding: const EdgeInsets.symmetric(
-                          vertical: ArenaSpacing.md,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(ArenaRadius.md),
-                        ),
-                      ),
-                    ),
+                  ArenaButton(
+                    label: 'Regarder le guide vidéo',
+                    icon: Icons.play_circle_outline,
+                    fullWidth: true,
+                    onPressed: () => openFullscreenYoutube(context, videoUrl),
                   ),
                 ],
                 const SizedBox(height: ArenaSpacing.md),
@@ -247,17 +236,11 @@ class _MatchRoleIntroDialogState extends ConsumerState<_MatchRoleIntroDialog> {
           ),
         ),
         actions: [
-          TextButton(
+          ArenaButton(
+            label: l10n.roleIntroGotIt,
+            fullWidth: true,
             // Désactivé tant que la case n'est pas cochée.
-            onPressed:
-                _confirmed ? () => Navigator.of(context).pop() : null,
-            child: Text(
-              l10n.roleIntroGotIt,
-              style: ArenaText.body.copyWith(
-                color:
-                    _confirmed ? ArenaColors.signalBlue : ArenaColors.silverDim,
-              ),
-            ),
+            onPressed: _confirmed ? () => Navigator.of(context).pop() : null,
           ),
         ],
       ),

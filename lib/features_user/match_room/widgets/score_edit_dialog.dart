@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -12,6 +13,8 @@ class ScoreField extends StatelessWidget {
     required this.controller,
     required this.enabled,
     required this.action,
+    this.accent = ArenaColors.signalBlue,
+    this.fontSize = 48,
     super.key,
   });
 
@@ -19,31 +22,55 @@ class ScoreField extends StatelessWidget {
   final TextEditingController controller;
   final bool enabled;
   final TextInputAction action;
+  final Color accent;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: ArenaText.inputLabel),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          enabled: enabled,
-          keyboardType: TextInputType.number,
-          textInputAction: action,
-          maxLength: 2,
-          textAlign: TextAlign.center,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          style: ArenaText.h2,
-          decoration: const InputDecoration(
-            hintText: '0',
-            counterText: '',
-            filled: true,
-            fillColor: ArenaColors.carbon,
+    return ArenaSurface(
+      accent: accent,
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.sm,
+        vertical: ArenaSpacing.md,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              style: ArenaText.inputLabel.copyWith(color: ArenaColors.bone),
+            ),
           ),
-        ),
-      ],
+          TextField(
+            controller: controller,
+            enabled: enabled,
+            keyboardType: TextInputType.number,
+            textInputAction: action,
+            maxLength: 2,
+            textAlign: TextAlign.center,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            style: ArenaText.display.copyWith(fontSize: fontSize, height: 1.1),
+            decoration: InputDecoration(
+              hintText: '0',
+              hintStyle: ArenaText.display.copyWith(
+                fontSize: fontSize,
+                height: 1.1,
+                color: ArenaColors.silverDim,
+              ),
+              counterText: '',
+              filled: false,
+              isDense: true,
+              contentPadding: EdgeInsets.zero,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              disabledBorder: InputBorder.none,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -156,8 +183,8 @@ class _EditScoreDialogState extends State<EditScoreDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
-      backgroundColor: ArenaColors.surface,
-      title: Text(l10n.scoreEditDialogTitle, style: ArenaText.h2),
+      scrollable: true,
+      title: Text(l10n.scoreEditDialogTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -177,6 +204,7 @@ class _EditScoreDialogState extends State<EditScoreDialog> {
                 child: ScoreField(
                   label: l10n.scoreEditOpponentLabel,
                   controller: _oppCtrl,
+                  accent: ArenaColors.neonRed,
                   enabled: true,
                   action: widget.knockout
                       ? TextInputAction.next
@@ -209,6 +237,7 @@ class _EditScoreDialogState extends State<EditScoreDialog> {
                     child: ScoreField(
                       label: l10n.scoreEditOppPenLabel,
                       controller: _oppPenCtrl,
+                  accent: ArenaColors.neonRed,
                       enabled: true,
                       action: TextInputAction.done,
                     ),
@@ -220,7 +249,7 @@ class _EditScoreDialogState extends State<EditScoreDialog> {
             const SizedBox(height: ArenaSpacing.sm),
             Text(
               _error!,
-              style: ArenaText.small.copyWith(color: ArenaColors.neonRed),
+              style: ArenaText.body.copyWith(color: ArenaColors.neonRed),
             ),
           ],
         ],

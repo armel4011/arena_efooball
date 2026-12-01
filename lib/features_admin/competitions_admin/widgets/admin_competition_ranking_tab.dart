@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/admin/admin_competitions_repository.dart';
 import 'package:arena/data/repositories/competition_repository.dart';
 import 'package:arena/data/repositories/payout_repository.dart';
@@ -75,7 +76,7 @@ class AdminCompetitionRankingTab extends ConsumerWidget {
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             itemCount: sorted.length + 1,
             separatorBuilder: (_, __) =>
-                const SizedBox(height: ArenaSpacing.xs),
+                const SizedBox(height: ArenaSpacing.sm),
             itemBuilder: (_, i) {
               if (i == 0) {
                 return Padding(
@@ -94,13 +95,13 @@ class AdminCompetitionRankingTab extends ConsumerWidget {
                         'Le classement final est publié automatiquement à la '
                         'fin de la compétition. Ce bouton le recalcule à la '
                         'demande (même logique) ; ajustable manuellement ensuite.',
-                        style: ArenaText.small,
+                        style: ArenaTypography.bodySmall,
                       ),
-                      const SizedBox(height: ArenaSpacing.sm),
-                      Text(
+                      const SizedBox(height: ArenaSpacing.lg),
+                      ArenaSectionTitle(
                         '$ranked/${list.length} '
                         'classé${ranked > 1 ? "s" : ""}',
-                        style: ArenaText.inputLabel,
+                        color: ArenaColors.neonRed,
                       ),
                       // Lien direct classement → versements : une fois le
                       // classement publié, le super-admin génère les gains sans
@@ -134,13 +135,12 @@ class AdminCompetitionRankingTab extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Calculer le classement ?', style: ArenaText.h3),
+        title: const Text('Calculer le classement ?'),
         content: Text(
           'Les rangs seront recalculés côté serveur — le même classement que '
           'celui publié automatiquement à la clôture de la compétition. Cela '
           'écrase les rangs déjà saisis manuellement.',
-          style: ArenaText.bodyMuted,
+          style: ArenaTypography.bodyMedium,
         ),
         actions: [
           TextButton(
@@ -172,12 +172,11 @@ class AdminCompetitionRankingTab extends ConsumerWidget {
         final gen = await showDialog<bool>(
           context: context,
           builder: (c) => AlertDialog(
-            backgroundColor: ArenaColors.carbon,
-            title: Text('Générer les versements ?', style: ArenaText.h3),
+            title: const Text('Générer les versements ?'),
             content: Text(
               'Le classement est publié. Tu peux générer les versements des '
               'gagnants maintenant (uniquement si la compétition est terminée).',
-              style: ArenaText.bodyMuted,
+              style: ArenaTypography.bodyMedium,
             ),
             actions: [
               TextButton(
@@ -252,17 +251,19 @@ class _RankingRow extends ConsumerWidget {
     final initials = registrant.username.isNotEmpty
         ? registrant.username.substring(0, 1).toUpperCase()
         : '?';
-    return Container(
+    return ArenaSurface(
+      accent: rank != null && rank <= 3 ? ArenaColors.gold : null,
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
       child: Row(
         children: [
           SizedBox(
-            width: 28,
-            child: Text(
-              rank == null ? '—' : prizeRankEmoji(rank - 1),
-              style: ArenaText.body,
-              textAlign: TextAlign.center,
+            width: 36,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                rank == null ? '—' : prizeRankEmoji(rank - 1),
+                style: ArenaText.h1,
+              ),
             ),
           ),
           const SizedBox(width: ArenaSpacing.xs),
@@ -275,7 +276,7 @@ class _RankingRow extends ConsumerWidget {
           Expanded(
             child: Text(
               registrant.username,
-              style: ArenaText.body,
+              style: ArenaText.h3.copyWith(fontSize: 14),
               overflow: TextOverflow.ellipsis,
             ),
           ),

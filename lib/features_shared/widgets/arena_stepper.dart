@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 ///
 /// Maps to `.stepper` / `.step` / `.step.active` / `.step.done` in
 /// `arena_v2.html`. Each step is a flex 1 bar (4 dp tall) coloured by status
-/// — active step glows in `signalBlue`, completed step is `statusOk`, todo
+/// — active step glows in the theme primary, completed step is `statusOk`, todo
 /// step is `carbon2`.
 class ArenaStepper extends StatelessWidget {
   const ArenaStepper({
@@ -26,11 +26,12 @@ class ArenaStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final active = Theme.of(context).colorScheme.primary;
     return Row(
       children: [
         for (var i = 0; i < totalSteps; i++) ...[
           if (i > 0) const SizedBox(width: 5),
-          Expanded(child: _bar(_status(i))),
+          Expanded(child: _bar(_status(i), active)),
         ],
       ],
     );
@@ -42,21 +43,21 @@ class ArenaStepper extends StatelessWidget {
     return _StepStatus.todo;
   }
 
-  Widget _bar(_StepStatus status) {
+  Widget _bar(_StepStatus status, Color active) {
     return AnimatedContainer(
       duration: ArenaDurations.short,
       height: 6,
       decoration: BoxDecoration(
         color: switch (status) {
           _StepStatus.todo => ArenaColors.carbon2,
-          _StepStatus.active => ArenaColors.signalBlue,
+          _StepStatus.active => active,
           _StepStatus.done => ArenaColors.statusOk,
         },
         borderRadius: BorderRadius.circular(3),
         boxShadow: status == _StepStatus.active
             ? [
                 BoxShadow(
-                  color: ArenaColors.signalBlue.withValues(alpha: 0.4),
+                  color: active.withValues(alpha: 0.4),
                   blurRadius: 8,
                 ),
               ]

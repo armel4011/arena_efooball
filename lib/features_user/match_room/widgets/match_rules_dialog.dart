@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_youtube_player.dart';
 import 'package:flutter/material.dart';
 
@@ -62,7 +63,7 @@ class _MatchRulesDialogState extends State<_MatchRulesDialog> {
         backgroundColor: ArenaColors.bone,
         title: Text(
           'Prolongations & tirs au but',
-          style: ArenaText.h3.copyWith(color: ArenaColors.carbon),
+          style: ArenaText.h1.copyWith(color: ArenaColors.carbon),
         ),
         content: SingleChildScrollView(
           child: Column(
@@ -110,24 +111,11 @@ class _MatchRulesDialogState extends State<_MatchRulesDialog> {
               // ouvert en PLEIN ÉCRAN, comme l'intro de rôle.
               if (ArenaYoutubePlayer.maybe(widget.videoUrl) != null) ...[
                 const SizedBox(height: ArenaSpacing.md),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () =>
-                        openFullscreenYoutube(context, widget.videoUrl),
-                    icon: const Icon(Icons.play_circle_outline, size: 20),
-                    label: const Text('Regarder le guide vidéo'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: ArenaColors.signalBlue,
-                      side: const BorderSide(color: ArenaColors.signalBlue),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: ArenaSpacing.md,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(ArenaRadius.md),
-                      ),
-                    ),
-                  ),
+                ArenaButton(
+                  label: 'Regarder le guide vidéo',
+                  icon: Icons.play_circle_outline,
+                  fullWidth: true,
+                  onPressed: () => openFullscreenYoutube(context, widget.videoUrl),
                 ),
               ],
               const SizedBox(height: ArenaSpacing.md),
@@ -165,17 +153,11 @@ class _MatchRulesDialogState extends State<_MatchRulesDialog> {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: _confirmed ? () => Navigator.of(context).pop(true) : null,
-            child: Text(
-              'OK',
-              style: ArenaText.body.copyWith(
-                color: _confirmed
-                    ? ArenaColors.signalBlue
-                    : ArenaColors.silverDim,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+          ArenaButton(
+            label: 'OK',
+            fullWidth: true,
+            onPressed:
+                _confirmed ? () => Navigator.of(context).pop(true) : null,
           ),
         ],
       ),

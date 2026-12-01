@@ -1,10 +1,10 @@
-import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/whatsapp_group_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Écran super-admin desktop : groupes WhatsApp obligatoires en nombre
 /// illimité (« Nouveau groupe »), bascule automatique à 1020 validations.
@@ -91,6 +91,7 @@ class _DesktopWhatsAppGroupPageState
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => ContentDialog(
+          style: deskDialogStyle,
           title: const Text('Supprimer ce groupe ?'),
           content: Text(
             '$members joueur(s) l’ont validé. Ils restent validés, mais ne '
@@ -154,109 +155,103 @@ class _DesktopWhatsAppGroupPageState
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldPage(
-      header: const PageHeader(title: Text('GROUPES WHATSAPP')),
-      content: _loading
+    return DeskPage(
+      title: 'GROUPES WHATSAPP',
+      actions: [
+        if (!_loading)
+          DeskButton(
+            label: '+ Nouveau groupe',
+            solid: false,
+            color: ArenaColors.success,
+            onPressed: _saving ? null : _addGroup,
+          ),
+      ],
+      child: _loading
           ? const Center(child: ProgressRing())
-          : Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ArenaDesktop.pagePadding,
-              ),
-              child: ListView(
-                children: [
-                  Text(
-                    'Tout joueur doit rejoindre l’un de ces groupes puis saisir '
-                    'son nom. Les nouveaux reçoivent le lien du premier groupe '
-                    'non plein (${WhatsAppGroupRepository.defaultCapacity} '
-                    'validations), puis du suivant. Le remplissage compte les '
-                    'joueurs ARENA ayant validé (WhatsApp ne communique pas son '
-                    'nombre de membres).',
-                    style: GoogleFonts.spaceGrotesk(color: ArenaColors.silver),
-                  ),
-                  if (_allFull) ...[
-                    const SizedBox(height: 12),
-                    const InfoBar(
-                      title: Text('Tous les groupes sont pleins'),
-                      content: Text(
-                        'Les nouveaux joueurs ne sont plus bloqués. Ajoute un '
-                        'groupe.',
-                      ),
-                      severity: InfoBarSeverity.warning,
+          : ListView(
+              padding: kDeskListPadding,
+              children: [
+                Text(
+                  'Tout joueur doit rejoindre l’un de ces groupes puis saisir '
+                  'son nom. Les nouveaux reçoivent le lien du premier groupe '
+                  'non plein (${WhatsAppGroupRepository.defaultCapacity} '
+                  'validations), puis du suivant. Le remplissage compte les '
+                  'joueurs ARENA ayant validé (WhatsApp ne communique pas son '
+                  'nombre de membres).',
+                  style: deskMuted,
+                ),
+                if (_allFull) ...[
+                  const SizedBox(height: 12),
+                  const InfoBar(
+                    title: Text('Tous les groupes sont pleins'),
+                    content: Text(
+                      'Les nouveaux joueurs ne sont plus bloqués. Ajoute un '
+                      'groupe.',
                     ),
-                  ],
-                  const SizedBox(height: 16),
-                  if (_drafts.isEmpty)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 12),
-                      child: Text(
+                    severity: InfoBarSeverity.warning,
+                  ),
+                ],
+                const SizedBox(height: ArenaSpacing.xl),
+                if (_drafts.isEmpty)
+                  const DeskEmpty(
+                    icon: FluentIcons.group,
+                    message:
                         'Aucun groupe : l’étape est inactive. Ajoute un groupe '
                         'pour l’activer.',
-                        style: TextStyle(color: ArenaColors.silver),
-                      ),
-                    ),
-                  for (var i = 0; i < _drafts.length; i++)
-                    _groupCard(i + 1, _drafts[i], () => _removeGroup(i)),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Button(
-                      onPressed: _saving ? null : _addGroup,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          vertical: 6,
-                          horizontal: 12,
-                        ),
-                        child: Text('+ Nouveau groupe'),
-                      ),
-                    ),
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    InfoBar(
-                      title: const Text('Erreur'),
-                      content: Text(_error!),
-                      severity: InfoBarSeverity.error,
-                    ),
-                  ],
-                  if (_success != null) ...[
-                    const SizedBox(height: 12),
-                    InfoBar(
-                      title: const Text('OK'),
-                      content: Text(_success!),
-                      severity: InfoBarSeverity.success,
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                  Row(
+                  )
+                else
+                  DeskGrid(
+                    minTile: 250,
+                    maxCols: 3,
                     children: [
-                      FilledButton(
+                      for (var i = 0; i < _drafts.length; i++)
+                        _groupCard(i + 1, _drafts[i], () => _removeGroup(i)),
+                    ],
+                  ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  InfoBar(
+                    title: const Text('Erreur'),
+                    content: Text(_error!),
+                    severity: InfoBarSeverity.error,
+                  ),
+                ],
+                if (_success != null) ...[
+                  const SizedBox(height: 12),
+                  InfoBar(
+                    title: const Text('OK'),
+                    content: Text(_success!),
+                    severity: InfoBarSeverity.success,
+                  ),
+                ],
+                const SizedBox(height: ArenaSpacing.xl),
+                Row(
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: DeskButton(
+                        label: _saving ? 'Enregistrement…' : 'Enregistrer',
+                        color: ArenaColors.success,
+                        large: true,
+                        expand: true,
                         onPressed: _saving ? null : _save,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 6,
-                            horizontal: 12,
-                          ),
-                          child:
-                              Text(_saving ? 'Enregistrement…' : 'Enregistrer'),
-                        ),
                       ),
-                      const SizedBox(width: 12),
-                      Button(
+                    ),
+                    const SizedBox(width: ArenaSpacing.lg),
+                    Expanded(
+                      child: DeskButton(
+                        label: "Désactiver l'étape",
+                        solid: false,
+                        large: true,
+                        expand: true,
                         onPressed: _saving || _drafts.isEmpty
                             ? null
                             : () => _save(disable: true),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
-                            vertical: 6,
-                            horizontal: 12,
-                          ),
-                          child: Text("Désactiver l'étape"),
-                        ),
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
     );
   }
@@ -270,60 +265,85 @@ class _DesktopWhatsAppGroupPageState
             : stats.isFull
                 ? ('PLEIN', ArenaColors.neonRed)
                 : ('EN ATTENTE', ArenaColors.silver);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Card(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Groupe $number',
-                    style: GoogleFonts.spaceGrotesk(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+    final percent = stats == null
+        ? 0.0
+        : (stats.members / stats.capacity * 100).clamp(0, 100).toDouble();
+    return DeskCard(
+      key: ObjectKey(draft),
+      accent: color,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Groupe $number',
+                  style: ArenaText.h3.copyWith(fontSize: 17),
                 ),
-                Text(
-                  badge,
-                  style: TextStyle(color: color, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  icon: const Icon(FluentIcons.delete),
-                  onPressed: _saving ? null : onRemove,
-                ),
-              ],
-            ),
-            if (stats != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                '${stats.members} / ${stats.capacity} validés',
-                style: const TextStyle(color: ArenaColors.silver, fontSize: 12),
               ),
-              const SizedBox(height: 4),
-              ProgressBar(
-                value: (stats.members / stats.capacity * 100)
-                    .clamp(0, 100)
-                    .toDouble(),
+              DeskBadge(badge, color: color),
+              const SizedBox(width: ArenaSpacing.sm),
+              DeskIconButton(
+                icon: FluentIcons.delete,
+                color: ArenaColors.neonRed,
+                onPressed: _saving ? null : onRemove,
               ),
             ],
-            const SizedBox(height: 10),
-            TextBox(
-              controller: draft.url,
-              placeholder: 'https://chat.whatsapp.com/…',
-              enabled: !_saving,
+          ),
+          const SizedBox(height: ArenaSpacing.xl),
+          Center(
+            child: SizedBox.square(
+              dimension: 140,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ProgressRing(
+                    value: percent,
+                    strokeWidth: 13,
+                    activeColor: color,
+                    backgroundColor: ArenaColors.steel,
+                  ),
+                  Center(
+                    child: DeskName(
+                      stats == null ? '—' : '${percent.floor()}%',
+                      size: 48,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 8),
-            TextBox(
-              controller: draft.name,
-              placeholder: 'Nom exact du groupe',
-              enabled: !_saving,
+          ),
+          const SizedBox(height: ArenaSpacing.md),
+          Text(
+            stats == null ? '' : '${stats.members} / ${stats.capacity} validés',
+            textAlign: TextAlign.center,
+            style: ArenaText.mono.copyWith(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: ArenaSpacing.md),
+          TextBox(
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
+            controller: draft.url,
+            placeholder: 'https://chat.whatsapp.com/…',
+            prefix: const DesktopFieldIcon(FluentIcons.link),
+            enabled: !_saving,
+          ),
+          const SizedBox(height: ArenaSpacing.md),
+          TextBox(
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
+            controller: draft.name,
+            placeholder: 'Nom exact du groupe',
+            prefix: const DesktopFieldIcon(FluentIcons.group),
+            enabled: !_saving,
+          ),
+        ],
       ),
     );
   }

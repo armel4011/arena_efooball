@@ -1,9 +1,13 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/data/repositories/admin/payment_collectors_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:flutter/material.dart';
@@ -65,15 +69,20 @@ class _SuperAdminCollectorsPageState
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             children: [
               // ─── Versements à valider ─────────────────────────────────
-              Text('VERSEMENTS À VALIDER', style: ArenaText.inputLabel),
+              const ArenaSectionTitle(
+                'VERSEMENTS À VALIDER',
+                color: ArenaColors.tierGold,
+              ),
               const SizedBox(height: ArenaSpacing.sm),
               remittances.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) =>
                     Text('Erreur : $e', style: ArenaText.bodyMuted),
                 data: (list) => list.isEmpty
-                    ? Text('Aucun versement en attente.',
-                        style: ArenaText.bodyMuted)
+                    ? Text(
+                        'Aucun versement en attente.',
+                        style: ArenaText.bodyMuted,
+                      )
                     : Column(
                         children: [
                           for (final r in list) ...[
@@ -90,15 +99,17 @@ class _SuperAdminCollectorsPageState
               const SizedBox(height: ArenaSpacing.lg),
 
               // ─── Collecteurs ──────────────────────────────────────────
-              Text('COLLECTEURS', style: ArenaText.inputLabel),
+              const ArenaSectionTitle('COLLECTEURS'),
               const SizedBox(height: ArenaSpacing.sm),
               collectors.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
                 error: (e, _) =>
                     Text('Erreur : $e', style: ArenaText.bodyMuted),
                 data: (list) => list.isEmpty
-                    ? Text('Aucun collecteur configuré.',
-                        style: ArenaText.bodyMuted)
+                    ? Text(
+                        'Aucun collecteur configuré.',
+                        style: ArenaText.bodyMuted,
+                      )
                     : Column(
                         children: [
                           for (final c in list) ...[
@@ -115,7 +126,7 @@ class _SuperAdminCollectorsPageState
               const SizedBox(height: ArenaSpacing.lg),
 
               // ─── Ajouter / configurer ─────────────────────────────────
-              Text('+ AFFECTER UN COLLECTEUR', style: ArenaText.inputLabel),
+              const ArenaSectionTitle('+ AFFECTER UN COLLECTEUR'),
               const SizedBox(height: ArenaSpacing.sm),
               profiles.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
@@ -145,14 +156,13 @@ class _SuperAdminCollectorsPageState
             ? selected.allowedCountries.first
             : null);
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaGlassDecoration(),
+    return ArenaSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           DropdownButtonFormField<String>(
             initialValue: _newProfileId,
+            isExpanded: true,
             dropdownColor: ArenaColors.carbon,
             decoration: const InputDecoration(labelText: 'Collecteur'),
             items: [
@@ -167,6 +177,7 @@ class _SuperAdminCollectorsPageState
           const SizedBox(height: ArenaSpacing.sm),
           DropdownButtonFormField<String>(
             initialValue: suggestedCountry,
+            isExpanded: true,
             dropdownColor: ArenaColors.carbon,
             decoration: const InputDecoration(labelText: 'Pays'),
             items: [
@@ -185,9 +196,10 @@ class _SuperAdminCollectorsPageState
             keyboardType: TextInputType.number,
           ),
           const SizedBox(height: ArenaSpacing.md),
-          ArenaButton(
+          SuperSolidButton(
             label: 'AFFECTER',
-            fullWidth: true,
+            color: ArenaColors.signalBlue,
+            large: true,
             isLoading: _submitting,
             onPressed: () => _submitAdd(suggestedCountry),
           ),
@@ -229,9 +241,8 @@ class _SuperAdminCollectorsPageState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title:
-            Text('Quota — ${c.username ?? c.profileId}', style: ArenaText.body),
+            Text('Quota — ${c.username ?? c.profileId}'),
         content: ArenaTextField(
           controller: ctrl,
           hint: 'Nouveau quota',
@@ -304,8 +315,7 @@ class _SuperAdminCollectorsPageState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Refuser le versement', style: ArenaText.body),
+        title: const Text('Refuser le versement'),
         content: ArenaTextField(controller: ctrl, hint: 'Motif'),
         actions: [
           TextButton(
@@ -336,9 +346,8 @@ class _SuperAdminCollectorsPageState
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text(title, style: ArenaText.body),
-        content: Text(body, style: ArenaText.bodyMuted),
+        title: Text(title),
+        content: Text(body),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -385,47 +394,47 @@ class _CollectorCard extends StatelessWidget {
             ? 'BLOQUÉ (quota atteint)'
             : 'ACTIF';
 
-    return Container(
+    return ArenaCard(
+      borderColor: statusColor,
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: statusColor.withValues(alpha: 0.5)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SuperTag(statusLabel, color: statusColor),
+          const SizedBox(height: ArenaSpacing.sm),
           Row(
             children: [
+              SuperRing(
+                ratio: c.usageRatio,
+                value: '${(c.usageRatio * 100).round()}%',
+                color: statusColor,
+                size: 76,
+              ),
+              const SizedBox(width: ArenaSpacing.md),
               Expanded(
-                child: Text(
-                  '${c.username ?? c.profileId}  ·  ${_countryLabel(c.countryCode)}',
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SuperName(c.username ?? c.profileId, maxLines: null),
+                    Text(
+                      _countryLabel(c.countryCode),
+                      style: ArenaText.bodyMuted,
+                    ),
+                    Text(
+                      'Encours ${_money.format(c.outstandingLocal)} / quota '
+                      '${_money.format(c.quotaLocal)}',
+                      style: ArenaText.h3,
+                    ),
+                    Text(
+                      'reste ${_money.format(c.remaining)}',
+                      style: ArenaText.h3,
+                    ),
+                  ],
                 ),
               ),
-              Text(statusLabel,
-                  style: ArenaText.small.copyWith(
-                      color: statusColor, fontWeight: FontWeight.w800)),
             ],
           ),
-          const SizedBox(height: ArenaSpacing.sm),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: c.usageRatio,
-              minHeight: 8,
-              backgroundColor: ArenaColors.void_,
-              valueColor: AlwaysStoppedAnimation(statusColor),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Encours ${_money.format(c.outstandingLocal)} / quota '
-            '${_money.format(c.quotaLocal)}  ·  reste '
-            '${_money.format(c.remaining)}',
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
+          const SizedBox(height: ArenaSpacing.md),
           Row(
             children: [
               Expanded(
@@ -436,7 +445,7 @@ class _CollectorCard extends StatelessWidget {
                   onPressed: onEditQuota,
                 ),
               ),
-              const SizedBox(width: ArenaSpacing.xs),
+              const SizedBox(width: ArenaSpacing.sm),
               Expanded(
                 child: ArenaButton(
                   label: c.isActive ? 'DÉSACTIVER' : 'ACTIVER',
@@ -469,26 +478,22 @@ class _RemittanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final r = remittance;
-    return Container(
+    return ArenaCard(
+      borderColor: ArenaColors.tierGold,
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.tierGold.withValues(alpha: 0.5)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${_money.format(r.amountLocal)}  ·  ${r.username ?? '—'}'
+            '${r.username ?? '—'}'
             '${r.countryCode != null ? '  ·  ${_countryLabel(r.countryCode!)}' : ''}',
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+            style: ArenaText.h3,
           ),
           if (r.note != null && r.note!.isNotEmpty) ...[
             const SizedBox(height: 2),
-            Text(r.note!,
-                style: ArenaText.small.copyWith(color: ArenaColors.silver)),
+            Text(r.note!, style: ArenaText.body),
           ],
+          ArenaBigValue(_money.format(r.amountLocal), color: null, size: 76),
           const SizedBox(height: ArenaSpacing.sm),
           Row(
             children: [
@@ -500,7 +505,7 @@ class _RemittanceCard extends StatelessWidget {
                   onPressed: onValidate,
                 ),
               ),
-              const SizedBox(width: ArenaSpacing.xs),
+              const SizedBox(width: ArenaSpacing.sm),
               Expanded(
                 child: ArenaButton(
                   label: 'REFUSER',

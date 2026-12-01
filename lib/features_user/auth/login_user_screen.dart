@@ -8,6 +8,7 @@ import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_shared/widgets/google_sign_in_button.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/auth/widgets/auth_error_banner.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -77,12 +78,12 @@ class _LoginUserScreenState extends ConsumerState<LoginUserScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  ArenaChromeText(l10n.loginTitle, style: ArenaTypography.displayLarge),
+                  UltraTitle(l10n.loginTitle),
                   const SizedBox(height: ArenaSpacing.sm),
                   Text(
                     l10n.loginSubtitle,
                     style: ArenaTypography.bodyMedium.copyWith(
-                      color: ArenaColors.textMuted,
+                      color: ArenaColors.pearl,
                     ),
                   ),
                   const SizedBox(height: ArenaSpacing.xl),
@@ -151,7 +152,7 @@ class _LoginUserScreenState extends ConsumerState<LoginUserScreen> {
                       Text(
                         l10n.loginNoAccount,
                         style: ArenaTypography.bodyMedium.copyWith(
-                          color: ArenaColors.textMuted,
+                          color: ArenaColors.pearl,
                         ),
                       ),
                       GestureDetector(

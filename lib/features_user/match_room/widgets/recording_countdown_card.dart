@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:arena/core/services/recording_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -53,31 +54,27 @@ class _RecordingCountdownCardState
     final warning = remaining <= const Duration(seconds: 30);
     final accent = warning ? ArenaColors.statusWarn : ArenaColors.danger;
 
-    return Container(
+    return ArenaSurface(
+      accent: accent,
       padding: const EdgeInsets.symmetric(
         horizontal: ArenaSpacing.lg,
         vertical: ArenaSpacing.md,
       ),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: accent.withValues(alpha: 0.4)),
-      ),
       child: Row(
         children: [
-          Icon(Icons.timer_outlined, color: accent, size: 18),
-          const SizedBox(width: ArenaSpacing.sm),
+          Icon(Icons.timer_outlined, color: accent, size: 24),
+          const SizedBox(width: ArenaSpacing.md),
           Expanded(
             child: Text(
               'Enregistrement — temps restant',
-              style: ArenaText.body.copyWith(
-                color: ArenaColors.bone,
-                fontWeight: FontWeight.w600,
-              ),
+              style: ArenaText.h3,
             ),
           ),
-          Text(_format(remaining),
-              style: ArenaText.monoLg.copyWith(color: accent),),
+          const SizedBox(width: ArenaSpacing.sm),
+          Text(
+            _format(remaining),
+            style: ArenaText.display.copyWith(fontSize: 38, height: 1),
+          ),
         ],
       ),
     );

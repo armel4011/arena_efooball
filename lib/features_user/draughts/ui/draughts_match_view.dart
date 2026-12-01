@@ -13,11 +13,13 @@
 import 'dart:async';
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/draughts_game_row.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/draughts_repository.dart';
 import 'package:arena/data/repositories/match_repository.dart';
+import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_user/draughts/engine/draughts_engine.dart';
 import 'package:arena/features_user/draughts/ui/draughts_board_view.dart';
 import 'package:arena/features_user/draughts/ui/draughts_clock.dart';
@@ -76,37 +78,56 @@ class _DraughtsLobbyViewState extends ConsumerState<DraughtsLobbyView> {
     final bothHere = selfId != null && bothPlayersPresent(present, widget.match);
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.xl),
+      padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.md),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.grid_on, size: 48, color: ArenaColors.gameDraughts),
-          const SizedBox(height: ArenaSpacing.md),
-          Text('Partie de dames', style: ArenaText.h3),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            'Plateau 10×10 · 20 pions · cadence rapide.\n'
-            'La partie démarre quand les deux joueurs ont rejoint la salle.',
-            textAlign: TextAlign.center,
-            style: ArenaText.bodyMuted,
+          ArenaSurface(
+            accent: ArenaColors.gameDraughts,
+            image: ArenaVisuals.draughts,
+            padding: const EdgeInsets.all(ArenaSpacing.xl),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ArenaChromeText(
+                  'Partie de dames',
+                  style: ArenaText.display.copyWith(fontSize: 46),
+                  fit: true,
+                ),
+                const SizedBox(height: ArenaSpacing.sm),
+                Text(
+                  'Plateau 10×10 · 20 pions · cadence rapide.\n'
+                  'La partie démarre quand les deux joueurs ont rejoint la '
+                  'salle.',
+                  style: ArenaText.body.copyWith(fontSize: 13),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: ArenaSpacing.lg),
           if (!bothHere) ...[
-            const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
+            const Center(
+              child: SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
             ),
             const SizedBox(height: ArenaSpacing.sm),
             Text(
               "En attente de l'adversaire…",
-              style: ArenaText.small,
+              textAlign: TextAlign.center,
+              style: ArenaText.bodyMuted,
             ),
           ],
-          const SizedBox(height: ArenaSpacing.sm),
-          FilledButton.icon(
+          const SizedBox(height: ArenaSpacing.md),
+          ArenaButton(
+            label: _starting ? 'Démarrage…' : 'Démarrer la partie',
+            icon: Icons.play_arrow_rounded,
+            variant: ArenaButtonVariant.danger,
+            size: ArenaButtonSize.large,
+            fullWidth: true,
             onPressed: (_starting || !bothHere) ? null : _start,
-            icon: const Icon(Icons.play_arrow_rounded),
-            label: Text(_starting ? 'Démarrage…' : 'Démarrer la partie'),
           ),
         ],
       ),
@@ -301,7 +322,7 @@ class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
               clockMs: _displayMs(game, Side.black),
               low: (_displayMs(game, Side.black) ?? 99999) <= 30000,
             ),
-            const SizedBox(height: ArenaSpacing.sm),
+            const SizedBox(height: ArenaSpacing.lg),
             AspectRatio(
               aspectRatio: 1,
               child: DraughtsBoardView(
@@ -311,7 +332,7 @@ class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
                 onMove: _onMove,
               ),
             ),
-            const SizedBox(height: ArenaSpacing.sm),
+            const SizedBox(height: ArenaSpacing.lg),
             DraughtsPlayerBar(
               name: whiteName,
               isWhite: true,
@@ -328,7 +349,8 @@ class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
                       : myColor == null
                           ? 'Partie en cours'
                           : "En attente de l'adversaire…",
-                  style: ArenaText.small,
+                  textAlign: TextAlign.center,
+                  style: ArenaText.section,
                 ),
               ),
           ],

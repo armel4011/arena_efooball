@@ -1,14 +1,17 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/payout_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/admin/admin_formatters.dart';
 import 'package:arena/features_shared/admin/payment_labels.dart';
 import 'package:arena/features_shared/admin_sections.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/admin_scope_banner.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_badge.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -39,6 +42,7 @@ class SuperAdminPayoutsPage extends ConsumerWidget {
         appBar: const ArenaAppBar(title: 'Versements'),
         body: ArenaScreenBackground(
           accent: ArenaColors.tierGoldWarm,
+          image: ArenaVisuals.winnings,
           child: SafeArea(
             child: Column(
               children: [
@@ -52,15 +56,9 @@ class SuperAdminPayoutsPage extends ConsumerWidget {
                     ),
                     child: AdminScopeBanner(profile: profile),
                   ),
-                const TabBar(
-                  labelColor: ArenaColors.bone,
-                  unselectedLabelColor: ArenaColors.silver,
-                  indicatorColor: ArenaColors.signalBlue,
-                  indicatorWeight: 2,
-                  tabs: [
-                    Tab(text: 'À VERSER'),
-                    Tab(text: 'À GÉNÉRER'),
-                  ],
+                const SuperTabBar(
+                  color: ArenaColors.tierGoldWarm,
+                  labels: ['À VERSER', 'À GÉNÉRER'],
                 ),
                 Expanded(
                   child: TabBarView(
@@ -89,7 +87,6 @@ class SuperAdminPayoutsPage extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title: const Text('Confirmer le versement ?'),
         content: Text(
           'Confirme avoir versé $amount ${payout.currency} sur le '
@@ -136,7 +133,6 @@ class SuperAdminPayoutsPage extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title: const Text('Générer les versements ?'),
         content: Text(
           'Crée une ligne de versement pour chaque gagnant de « ${comp.name} » '
@@ -205,7 +201,10 @@ class _ToPayList extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          return _empty('💰', 'Aucun versement en attente.');
+          return const SuperEmpty(
+            emoji: '💰',
+            label: 'Aucun versement en attente.',
+          );
         }
         return RefreshIndicator(
           onRefresh: () async => ref.invalidate(pendingPayoutsProvider),
@@ -213,7 +212,7 @@ class _ToPayList extends ConsumerWidget {
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             itemCount: list.length,
             separatorBuilder: (_, __) =>
-                const SizedBox(height: ArenaSpacing.sm),
+                const SizedBox(height: ArenaSpacing.md),
             itemBuilder: (_, i) =>
                 _PayoutCard(payout: list[i], onPaid: () => onPaid(list[i])),
           ),
@@ -241,7 +240,10 @@ class _ToGenerateList extends ConsumerWidget {
       ),
       data: (list) {
         if (list.isEmpty) {
-          return _empty('✅', 'Toutes les compétitions sont réglées.');
+          return const SuperEmpty(
+            emoji: '✅',
+            label: 'Toutes les compétitions sont réglées.',
+          );
         }
         return RefreshIndicator(
           onRefresh: () async =>
@@ -250,7 +252,7 @@ class _ToGenerateList extends ConsumerWidget {
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             itemCount: list.length,
             separatorBuilder: (_, __) =>
-                const SizedBox(height: ArenaSpacing.sm),
+                const SizedBox(height: ArenaSpacing.md),
             itemBuilder: (_, i) => _CompetitionToSettleCard(
               comp: list[i],
               onGenerate: () => onGenerate(list[i]),
@@ -260,22 +262,6 @@ class _ToGenerateList extends ConsumerWidget {
       },
     );
   }
-}
-
-Widget _empty(String emoji, String label) {
-  return Center(
-    child: Padding(
-      padding: const EdgeInsets.all(ArenaSpacing.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(emoji, style: ArenaText.h1.copyWith(fontSize: 48)),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(label, style: ArenaText.body, textAlign: TextAlign.center),
-        ],
-      ),
-    ),
-  );
 }
 
 class _PayoutCard extends StatelessWidget {
@@ -291,76 +277,97 @@ class _PayoutCard extends StatelessWidget {
     final overdue = claimed &&
         payout.claimedAt != null &&
         DateTime.now().difference(payout.claimedAt!).inDays >= _slaOverdueDays;
-    final color = claimed ? ArenaColors.statusOk : ArenaColors.silver;
-    return Container(
+    return ArenaCard(
+      borderColor: overdue
+          ? ArenaColors.neonRed
+          : claimed
+              ? ArenaColors.statusOk
+              : ArenaColors.statusWarn,
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(
-          color: (overdue ? ArenaColors.neonRed : color)
-              .withValues(alpha: 0.4),
-        ),
-      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
+                child: SuperName(
                   payout.competitionName ??
                       'Compétition ${payout.competitionId.substring(0, 8)}',
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+                  size: 24,
+                  maxLines: null,
                 ),
               ),
-              if (overdue) ...[
-                const ArenaBadge(
-                  label: '⏱ RETARD',
-                  variant: ArenaBadgeVariant.danger,
-                ),
-                const SizedBox(width: ArenaSpacing.xs),
-              ],
-              ArenaBadge(
-                label: claimed ? 'À PAYER' : 'NON RÉCLAMÉ',
-                variant:
-                    claimed ? ArenaBadgeVariant.success : ArenaBadgeVariant.warn,
+              const SizedBox(width: ArenaSpacing.sm),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (overdue) ...[
+                    const SuperTag('⏱ RETARD', color: ArenaColors.neonRed),
+                    const SizedBox(height: ArenaSpacing.xs),
+                  ],
+                  SuperTag(
+                    claimed ? 'À PAYER' : 'NON RÉCLAMÉ',
+                    color: claimed
+                        ? ArenaColors.statusOk
+                        : ArenaColors.statusWarn,
+                  ),
+                ],
               ),
             ],
           ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Container(
-            padding: const EdgeInsets.all(ArenaSpacing.sm),
-            decoration: BoxDecoration(
-              color: ArenaColors.surface,
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-            ),
+          MergeSemantics(
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _kv('Montant', '$amount ${payout.currency}', emphasize: true),
-                if (payout.rank != null) _kv('Rang', '${payout.rank}'),
-                _kv('Méthode', paymentMethodLabel(payout.payeeMethod)),
-                _kv('Numéro retrait', payout.payeePhone ?? '—', mono: true),
-                if (claimed && payout.claimedAt != null)
-                  _kv(
-                    'Réclamé le',
-                    DateFormat('dd/MM/yyyy').format(payout.claimedAt!.toLocal()),
-                  ),
-                _kv(
-                  'Référence',
-                  'PAYOUT-${payout.id.substring(0, 8).toUpperCase()}',
-                  mono: true,
+                Text('Montant', style: ArenaText.bodyMuted),
+                ArenaBigValue(
+                  amount,
+                  unit: payout.currency,
+                  color: ArenaColors.tierGoldWarm,
+                  size: 76,
                 ),
               ],
             ),
           ),
           const SizedBox(height: ArenaSpacing.sm),
+          ArenaRowGroup(
+            children: [
+              if (payout.rank != null)
+                ArenaFactRow(label: 'Rang', value: '${payout.rank}'),
+              ArenaFactRow(
+                label: 'Méthode',
+                value: paymentMethodLabel(payout.payeeMethod),
+              ),
+              ArenaFactRow(
+                label: 'Numéro retrait',
+                value: payout.payeePhone ?? '—',
+              ),
+              if (claimed && payout.claimedAt != null)
+                ArenaFactRow(
+                  label: 'Réclamé le',
+                  value: DateFormat('dd/MM/yyyy')
+                      .format(payout.claimedAt!.toLocal()),
+                ),
+              ArenaFactRow(
+                label: 'Référence',
+                value: 'PAYOUT-${payout.id.substring(0, 8).toUpperCase()}',
+              ),
+            ],
+          ),
+          const SizedBox(height: ArenaSpacing.md),
           if (claimed)
-            ArenaButton(label: '✓ MARQUER PAYÉ', fullWidth: true, onPressed: onPaid)
+            ArenaButton(
+              label: '✓ MARQUER PAYÉ',
+              variant: ArenaButtonVariant.success,
+              size: ArenaButtonSize.large,
+              fullWidth: true,
+              onPressed: onPaid,
+            )
           else
             Text(
               'En attente que le gagnant réclame (saisie de son numéro).',
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
+              style: ArenaText.body,
             ),
         ],
       ),
@@ -376,63 +383,37 @@ class _CompetitionToSettleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ArenaCard(
+      borderColor: ArenaColors.tierGoldWarm,
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border:
-            Border.all(color: ArenaColors.tierGoldWarm.withValues(alpha: 0.4)),
-      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            comp.name,
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Cagnotte : ${adminMoney(comp.prizePoolLocal)} ${comp.currency}',
-            style: ArenaText.bodyMuted,
-          ),
+          SuperName(comp.name, maxLines: null),
           const SizedBox(height: ArenaSpacing.sm),
-          ArenaButton(
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Cagnotte :', style: ArenaText.bodyMuted),
+                ArenaBigValue(
+                  adminMoney(comp.prizePoolLocal),
+                  unit: comp.currency,
+                  color: ArenaColors.tierGoldWarm,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: ArenaSpacing.md),
+          SuperSolidButton(
             label: '💰 GÉNÉRER LES VERSEMENTS',
-            fullWidth: true,
+            color: ArenaColors.tierGoldWarm,
             onPressed: onGenerate,
           ),
         ],
       ),
     );
   }
-}
-
-Widget _kv(
-  String key,
-  String value, {
-  bool mono = false,
-  bool emphasize = false,
-}) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(key, style: ArenaText.bodyMuted),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: (mono ? ArenaText.mono : ArenaText.body).copyWith(
-              color: emphasize ? ArenaColors.tierGoldWarm : null,
-              fontWeight: emphasize ? FontWeight.w700 : null,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 // _fmt → adminMoney (features_shared/admin/admin_formatters.dart)

@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/competition_payment_option.dart';
 import 'package:arena/features_shared/payment_operator_slug.dart';
 import 'package:flutter/material.dart';
@@ -102,7 +103,10 @@ class PaymentOperator {
   }
 
   /// Couleur de texte sur le badge coloré.
-  Color get foreground => ArenaColors.bone;
+  Color get foreground =>
+      brandColor.computeLuminance() > 0.25
+          ? ArenaColors.void_
+          : ArenaColors.bone;
 
   /// Dérive un slug MAJUSCULE depuis un libellé libre. Délègue à l'util partagé
   /// [operatorSlugForLabel] (source unique, réutilisée aussi côté admin).
@@ -130,18 +134,19 @@ class PaymentOperatorLogo extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: operator.brandColor,
+        gradient: ArenaUltra.button(operator.brandColor),
         borderRadius: BorderRadius.circular(size / 4.5),
       ),
       alignment: Alignment.center,
-      child: Text(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
         operator.badge,
-        style: ArenaText.h3.copyWith(
+        style: ArenaText.cta.copyWith(
           color: operator.foreground,
-          fontSize: size * 0.36,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1,
+          fontSize: size * 0.44,
         ),
+      ),
       ),
     );
   }

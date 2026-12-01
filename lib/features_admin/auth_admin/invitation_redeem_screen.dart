@@ -1,5 +1,6 @@
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
 import 'package:arena/features_admin/auth_admin/totp_setup_screen.dart'
@@ -138,28 +139,17 @@ class _InvitationRedeemScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const SizedBox(height: ArenaSpacing.sm),
-                  const Center(
-                    child: Text('🎟️', style: TextStyle(fontSize: 54)),
+                  const _InvitationPreviewCard(
+                    role: 'Modérateur',
+                    sender: 'super@arena.app',
+                    expiresOn: '16/05/2026',
+                  ),
+                  const SizedBox(height: ArenaSpacing.lg),
+                  Text(
+                    "SAISIS LE CODE D'INVITATION REÇU PAR EMAIL",
+                    style: ArenaText.body,
                   ),
                   const SizedBox(height: ArenaSpacing.md),
-                  Center(
-                    child: Text(
-                      'DEVENIR ADMIN',
-                      style: ArenaText.h1,
-                    ),
-                  ),
-                  const SizedBox(height: ArenaSpacing.sm),
-                  Center(
-                    child: Text(
-                      "SAISIS LE CODE D'INVITATION REÇU PAR EMAIL",
-                      style: ArenaText.monoSmall.copyWith(
-                        color: ArenaColors.neonRed,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(height: ArenaSpacing.xl),
                   ArenaTextField(
                     label: 'CODE INVITATION',
                     hint: 'ARENA-XXXX-XXXX-XXXX',
@@ -182,12 +172,6 @@ class _InvitationRedeemScreenState
                   Text(
                     'Format : ARENA-XXXX-XXXX-XXXX (auto-formaté)',
                     style: ArenaText.small,
-                  ),
-                  const SizedBox(height: ArenaSpacing.md),
-                  const _InvitationPreviewCard(
-                    role: 'Modérateur',
-                    sender: 'super@arena.app',
-                    expiresOn: '16/05/2026',
                   ),
                   const SizedBox(height: ArenaSpacing.md),
                   ArenaTextField(
@@ -249,16 +233,19 @@ class _InvitationRedeemScreenState
                     ),
                   ),
                   const SizedBox(height: ArenaSpacing.md),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: _cguChecked,
-                    onChanged: isLoading
-                        ? null
-                        : (v) => setState(() => _cguChecked = v ?? false),
-                    title: const Text(
-                      "J'accepte les CGU admin (responsabilité accrue,"
-                      ' audit, accès données joueurs).',
+                  ArenaSurface(
+                    padding: EdgeInsets.zero,
+                    child: CheckboxListTile(
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _cguChecked,
+                      onChanged: isLoading
+                          ? null
+                          : (v) => setState(() => _cguChecked = v ?? false),
+                      title: Text(
+                        "J'accepte les CGU admin (responsabilité accrue,"
+                        ' audit, accès données joueurs).',
+                        style: ArenaText.body,
+                      ),
                     ),
                   ),
                   if (errorMessage != null) ...[
@@ -285,11 +272,16 @@ class _InvitationRedeemScreenState
                         ),
                         GestureDetector(
                           onTap: () => _showContactHint(context),
-                          child: Text(
-                            'Contacter le super-admin',
-                            style: ArenaText.bodyMuted.copyWith(
-                              color: ArenaColors.neonRed,
-                              fontWeight: FontWeight.w600,
+                          behavior: HitTestBehavior.opaque,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: ArenaSpacing.md,
+                            ),
+                            child: Text(
+                              'Contacter le super-admin',
+                              style: ArenaText.h3.copyWith(
+                                color: ArenaColors.signalBlue,
+                              ),
                             ),
                           ),
                         ),
@@ -335,30 +327,31 @@ class _InvitationPreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.neonRed.withValues(alpha: 0.08),
-        borderRadius: ArenaRadius.button,
-        border: Border.all(
-          color: ArenaColors.neonRed.withValues(alpha: 0.25),
+    return ArenaSurface(
+      accent: Theme.of(context).colorScheme.primary,
+      image: ArenaVisuals.shield,
+      edgeWidth: 2,
+      glow: true,
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ArenaChromeText(
+              'DEVENIR ADMIN',
+              style: ArenaText.display.copyWith(fontSize: 48),
+              fit: true,
+            ),
+            const SizedBox(height: ArenaSpacing.md),
+            Text('📧 Tu as reçu', style: ArenaText.body),
+            Text('Invitation $role', style: ArenaText.h3),
+            const SizedBox(height: 4),
+            Text(
+              'De : $sender · Expire le $expiresOn',
+              style: ArenaText.body,
+            ),
+          ],
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('📧 Tu as reçu', style: ArenaText.h3),
-          const SizedBox(height: 4),
-          Text(
-            'Invitation $role',
-            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'De : $sender · Expire le $expiresOn',
-            style: ArenaText.small,
-          ),
-        ],
       ),
     );
   }

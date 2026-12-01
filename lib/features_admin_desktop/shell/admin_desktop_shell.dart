@@ -1,15 +1,16 @@
 import 'package:arena/core/router/admin_desktop_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/features_admin_desktop/notifications/desktop_notification_bell.dart';
 import 'package:arena/features_admin_desktop/notifications/desktop_notification_service.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_window_controls.dart';
 import 'package:arena/features_shared/admin_sections.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:window_manager/window_manager.dart';
 
 /// Entrée du menu latéral desktop.
@@ -201,6 +202,8 @@ class AdminDesktopShell extends ConsumerWidget {
     super.key,
   });
 
+  static const double _paneWidth = 240;
+
   /// Contenu de la route active (injecté par le ShellRoute).
   final Widget child;
 
@@ -259,13 +262,19 @@ class AdminDesktopShell extends ConsumerWidget {
       ...visibleMain.map((e) => _paneItem(context, e)),
       if (isSuperAdmin && visibleSuper.isNotEmpty) ...[
         PaneItemSeparator(),
-        PaneItemHeader(
-          header: Text(
-            'SUPER ADMIN',
-            style: GoogleFonts.bebasNeue(
-              color: ArenaColors.tierGold,
-              fontSize: 14,
-              letterSpacing: 1.5,
+        // `PaneItemHeader` n'est jamais dessiné en mode étendu par
+        // fluent_ui 4.15 : on passe par un adaptateur.
+        PaneItemWidgetAdapter(
+          applyPadding: false,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 2, 0, 6),
+            child: Text(
+              'SUPER ADMIN',
+              style: ArenaText.monoSmall.copyWith(
+                color: ArenaColors.tierGold,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1,
+              ),
             ),
           ),
         ),
@@ -273,7 +282,61 @@ class AdminDesktopShell extends ConsumerWidget {
       ],
     ];
 
+    final theme = FluentTheme.of(context);
+    final navText = ArenaText.body.copyWith(fontSize: 13, height: 1.2);
+
+    return DesktopUltraBackground(
+      child: Stack(
+        children: [
+          // Colonne de navigation, sur toute la hauteur de la fenêtre.
+          const Positioned(
+            left: 0,
+            top: 0,
+            bottom: 0,
+            width: _paneWidth,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: ArenaUltra.glass,
+                border: Border(right: BorderSide(color: ArenaColors.borderHi)),
+              ),
+            ),
+          ),
+          FluentTheme(
+            // Densité resserrée et pilule rouge : pour la navigation seulement,
+            // le contenu retrouve le thème d'origine (`paneBodyBuilder`).
+            data: theme.copyWith(
+              visualDensity: const VisualDensity(vertical: -4),
+              scaffoldBackgroundColor: kDesktopClear,
+              navigationPaneTheme: NavigationPaneThemeData(
+                backgroundColor: kDesktopClear,
+                highlightColor: kDesktopClear,
+                selectedTextStyle: WidgetStatePropertyAll(
+                  navText.copyWith(fontWeight: FontWeight.w700),
+                ),
+                unselectedTextStyle: WidgetStateProperty.resolveWith(
+                  (states) => navText.copyWith(
+                    color: states.isHovered ? null : ArenaColors.silver,
+                  ),
+                ),
+              ),
+            ),
+            child: _navigation(context, ref, profile, selected, items),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _navigation(
+    BuildContext context,
+    WidgetRef ref,
+    Profile? profile,
+    int? selected,
+    List<NavigationPaneItem> items,
+  ) {
+    final theme = FluentTheme.of(context);
     return NavigationView(
+      contentShape: const RoundedRectangleBorder(),
       titleBar: TitleBar(
         isBackButtonVisible: false,
         // Barre native masquée (TitleBarStyle.hidden) → cette barre Fluent
@@ -281,28 +344,12 @@ class AdminDesktopShell extends ConsumerWidget {
         onDragStarted: windowManager.startDragging,
         onDoubleTap: toggleMaximize,
         captionControls: const DesktopWindowCaption(),
-        title: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'ARENA',
-              style: GoogleFonts.bebasNeue(
-                color: ArenaColors.bone,
-                fontSize: 22,
-                letterSpacing: 2,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              'ADMIN',
-              style: GoogleFonts.bebasNeue(
-                color: ArenaColors.neonRed,
-                fontSize: 22,
-                letterSpacing: 2,
-              ),
-            ),
-          ],
+        title: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 12),
+          child: DesktopBrand(),
         ),
+        // Un contenu, même vide, donne à la barre sa hauteur confortable (48).
+        content: const SizedBox.shrink(),
         endHeader: Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Row(
@@ -313,10 +360,7 @@ class AdminDesktopShell extends ConsumerWidget {
                   padding: const EdgeInsets.only(right: 12),
                   child: Text(
                     profile.username,
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.silver,
-                      fontSize: 13,
-                    ),
+                    style: ArenaText.bodyMuted.copyWith(fontSize: 13),
                   ),
                 ),
               const DesktopNotificationBell(),
@@ -339,7 +383,7 @@ class AdminDesktopShell extends ConsumerWidget {
       pane: NavigationPane(
         selected: selected,
         displayMode: PaneDisplayMode.expanded,
-        size: const NavigationPaneSize(openWidth: 240),
+        size: const NavigationPaneSize(openWidth: _paneWidth),
         items: items,
         footerItems: [
           PaneItemSeparator(),
@@ -350,18 +394,38 @@ class AdminDesktopShell extends ConsumerWidget {
               icon: FluentIcons.contact_card,
               label: 'Mon profil',
             ),
+            leading: DesktopAvatar(
+              name: profile?.username ?? '',
+              color: theme.accentColor.normal,
+              size: 22,
+            ),
           ),
         ],
       ),
-      paneBodyBuilder: (item, body) => child,
+      paneBodyBuilder: (item, body) => FluentTheme(data: theme, child: child),
     );
   }
 
-  PaneItem _paneItem(BuildContext context, _NavEntry entry) {
+  PaneItem _paneItem(
+    BuildContext context,
+    _NavEntry entry, {
+    Widget? leading,
+  }) {
+    final red = FluentTheme.of(context).accentColor;
     return PaneItem(
-      icon: Icon(entry.icon, size: 18),
+      icon: leading ?? Icon(entry.icon),
       title: Text(entry.label),
       body: const SizedBox.shrink(),
+      tileColor: WidgetStateProperty.resolveWith(
+        (states) => states.isHovered || states.isPressed
+            ? red.normal.withValues(alpha: 0.16)
+            : leading == null
+                ? kDesktopClear
+                : ArenaColors.carbon2,
+      ),
+      selectedTileColor: WidgetStateProperty.resolveWith(
+        (states) => states.isPressed ? red.dark : red.normal,
+      ),
       onTap: () => context.go(entry.route),
     );
   }

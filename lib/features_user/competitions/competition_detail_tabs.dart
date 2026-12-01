@@ -17,17 +17,12 @@ class _DetailBody extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _PremiumBanner(competition: competition),
-          _BannerBadges(competition: competition),
           const SizedBox(height: ArenaSpacing.sm),
           TabBar(
             isScrollable: true,
             tabAlignment: TabAlignment.start,
             labelStyle: ArenaText.button,
             unselectedLabelStyle: ArenaText.button,
-            labelColor: ArenaColors.bone,
-            unselectedLabelColor: ArenaColors.silver,
-            indicatorColor: ArenaColors.signalBlue,
-            indicatorWeight: 2,
             tabs: [
               Tab(text: l10n.compDetailTabInfos),
               Tab(text: l10n.compDetailTabParticipants),
@@ -100,48 +95,68 @@ class _InfosTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(ArenaSpacing.lg),
       children: [
-        _InfoRow(
-          emoji: '💰',
-          label: l10n.compDetailInfoPrizeLabel,
-          value: prizeLabel,
-          valueColor: c.prizePoolLocal > 0 ? ArenaColors.tierGoldWarm : null,
-          mono: true,
-        ),
-        _InfoRow(
-          emoji: '💸',
-          label: l10n.compDetailInfoFeeLabel,
-          value: feeLabel,
-          valueColor: c.registrationFee == 0 ? ArenaColors.statusOk : null,
-          mono: c.registrationFee != 0,
-        ),
-        _InfoRow(
-          emoji: '🎮',
-          label: l10n.compDetailInfoFormatLabel,
-          value: _formatLabel(c.format, l10n),
-        ),
-        _InfoRow(
-          emoji: '📅',
-          label: l10n.compDetailInfoStartLabel,
-          value: dateLabel,
-        ),
-        _InfoRow(
-          emoji: '🏟',
-          label: l10n.compDetailInfoCapacityLabel,
-          value: '${c.currentPlayers}/${c.maxPlayers}'
-              '${l10n.compDetailInfoCapacitySuffix}',
-        ),
-        if (hasDescription) ...[
-          const SizedBox(height: ArenaSpacing.md),
-          Text(
-            l10n.compDetailDescriptionHeader,
-            style: ArenaText.monoSmall.copyWith(
-              color: ArenaColors.silver,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w700,
+        if (c.prizePoolLocal > 0)
+          ArenaSurface(
+            accent: ArenaColors.tierGoldWarm,
+            image: ArenaVisuals.trophy,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  '💰 ${l10n.compDetailInfoPrizeLabel}',
+                  style: ArenaText.section,
+                ),
+                ArenaBigValue(
+                  prizeLabel,
+                  color: ArenaColors.tierGoldWarm,
+                  size: 56,
+                ),
+              ],
             ),
           ),
+        const SizedBox(height: ArenaSpacing.md),
+        ArenaRowGroup(
+          children: [
+            if (c.prizePoolLocal <= 0)
+              _InfoRow(
+                emoji: '💰',
+                label: l10n.compDetailInfoPrizeLabel,
+                value: prizeLabel,
+                mono: true,
+              ),
+            _InfoRow(
+              emoji: '💸',
+              label: l10n.compDetailInfoFeeLabel,
+              value: feeLabel,
+              valueColor: c.registrationFee == 0 ? ArenaColors.statusOk : null,
+              mono: c.registrationFee != 0,
+            ),
+            _InfoRow(
+              emoji: '🎮',
+              label: l10n.compDetailInfoFormatLabel,
+              value: _formatLabel(c.format, l10n),
+            ),
+            _InfoRow(
+              emoji: '📅',
+              label: l10n.compDetailInfoStartLabel,
+              value: dateLabel,
+            ),
+            _InfoRow(
+              emoji: '🏟',
+              label: l10n.compDetailInfoCapacityLabel,
+              value: '${c.currentPlayers}/${c.maxPlayers}'
+                  '${l10n.compDetailInfoCapacitySuffix}',
+            ),
+          ],
+        ),
+        if (hasDescription) ...[
+          const SizedBox(height: ArenaSpacing.lg),
+          ArenaSectionTitle(l10n.compDetailDescriptionHeader),
           const SizedBox(height: ArenaSpacing.xs),
-          Text(c.description!.trim(), style: ArenaText.body),
+          Text(
+            c.description!.trim(),
+            style: ArenaText.body.copyWith(fontSize: 13),
+          ),
         ],
       ],
     );
@@ -151,9 +166,7 @@ class _InfosTab extends StatelessWidget {
       NumberFormat.decimalPattern('fr').format(v).replaceAll(',', ' ');
 }
 
-/// Une ligne clé/valeur du tab INFOS — emoji marker + label silver +
-/// valeur bone (ou colorée si valueColor) bold. Border bottom 6 %
-/// translucide pour séparer visuellement les lignes sans trop charger.
+/// Une ligne clé/valeur du tab INFOS : emoji, libellé, valeur en gras.
 class _InfoRow extends StatelessWidget {
   const _InfoRow({
     required this.emoji,
@@ -171,34 +184,31 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.sm),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: ArenaColors.bone.withValues(alpha: 0.06),
-          ),
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.md),
       child: Row(
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 16)),
+          Text(emoji, style: const TextStyle(fontSize: 18)),
           const SizedBox(width: ArenaSpacing.sm),
           Expanded(
+            flex: 4,
             child: Text(
               label,
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
+              style: ArenaText.bodyMuted,
             ),
           ),
           const SizedBox(width: ArenaSpacing.sm),
-          Text(
-            value,
-            style: (mono ? ArenaText.mono : ArenaText.body).copyWith(
-              color: valueColor ?? ArenaColors.bone,
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              style: (mono ? ArenaText.mono : ArenaText.body).copyWith(
+                color: valueColor,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+              textAlign: TextAlign.end,
             ),
-            textAlign: TextAlign.end,
           ),
         ],
       ),
@@ -265,40 +275,37 @@ class _ParticipantRow extends StatelessWidget {
     final hasProfile = name.isNotEmpty && name != '—';
     final initials = hasProfile ? name.substring(0, 1).toUpperCase() : '?';
 
-    return InkWell(
+    return ArenaSurface(
       // Phase 13 — tap → profil public du joueur.
       onTap: hasProfile
           ? () => context.push(UserRoutes.publicProfilePath(name))
           : null,
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: arenaGlassDecoration(),
-        child: Row(
-          children: [
-            ArenaAvatar(
-              initials: initials,
-              color: _avatarColorForSeed(name),
-              size: ArenaAvatarSize.sm,
-              imageUrl: participant.avatarUrl,
+      radius: ArenaRadius.lg,
+      padding: const EdgeInsets.all(ArenaSpacing.md),
+      child: Row(
+        children: [
+          ArenaAvatar(
+            initials: initials,
+            color: _avatarColorForSeed(name),
+            size: ArenaAvatarSize.sm,
+            imageUrl: participant.avatarUrl,
+          ),
+          const SizedBox(width: ArenaSpacing.sm),
+          Expanded(
+            child: Text(
+              name,
+              style: ArenaText.h3.copyWith(fontSize: 14),
+              overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(width: ArenaSpacing.sm),
-            Expanded(
-              child: Text(
-                name,
-                style: ArenaText.body,
-                overflow: TextOverflow.ellipsis,
-              ),
+          ),
+          // Inscription non encore confirmée (paiement/validation en attente).
+          if (!participant.isConfirmed)
+            const Icon(
+              Icons.schedule,
+              size: 16,
+              color: ArenaColors.silver,
             ),
-            // Inscription non encore confirmée (paiement/validation en attente).
-            if (!participant.isConfirmed)
-              const Icon(
-                Icons.schedule,
-                size: 16,
-                color: ArenaColors.silver,
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -391,62 +398,59 @@ class _RankingEntryRow extends StatelessWidget {
         ? entry.username.substring(0, 1).toUpperCase()
         : '?';
 
-    return InkWell(
+    return ArenaSurface(
       // Phase 13 — tap → /profile/u/<username> (profil public du joueur).
       onTap: entry.username.isEmpty
           ? null
           : () => context.push(UserRoutes.publicProfilePath(entry.username)),
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: arenaGlassDecoration(),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 30,
-              child: Text(
-                rank == null ? '—' : prizeRankEmoji(rank - 1),
-                style: ArenaText.body.copyWith(fontSize: 18),
-                textAlign: TextAlign.center,
-              ),
+      radius: ArenaRadius.lg,
+      padding: const EdgeInsets.all(ArenaSpacing.md),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 30,
+            child: Text(
+              rank == null ? '—' : prizeRankEmoji(rank - 1),
+              style: ArenaText.body.copyWith(fontSize: 18),
+              textAlign: TextAlign.center,
             ),
-            const SizedBox(width: ArenaSpacing.xs),
-            ArenaAvatar(
-              initials: initials,
-              color: _avatarColorForSeed(entry.username),
-              size: ArenaAvatarSize.sm,
-              imageUrl: entry.avatarUrl,
+          ),
+          const SizedBox(width: ArenaSpacing.xs),
+          ArenaAvatar(
+            initials: initials,
+            color: _avatarColorForSeed(entry.username),
+            size: ArenaAvatarSize.sm,
+            imageUrl: entry.avatarUrl,
+          ),
+          const SizedBox(width: ArenaSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.username,
+                  style: ArenaText.h3.copyWith(fontSize: 14),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  rank == null
+                      ? l10n.compDetailRankingUnranked
+                      : '${prizeRankLabel(rank - 1)}'
+                          '${l10n.compDetailRankingPlaceSuffix}',
+                  style: ArenaText.bodyMuted,
+                ),
+              ],
             ),
+          ),
+          if (prize != null) ...[
             const SizedBox(width: ArenaSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    entry.username,
-                    style: ArenaText.body,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    rank == null
-                        ? l10n.compDetailRankingUnranked
-                        : '${prizeRankLabel(rank - 1)}'
-                            '${l10n.compDetailRankingPlaceSuffix}',
-                    style: ArenaText.bodyMuted,
-                  ),
-                ],
-              ),
+            Text(
+              '${_formatMoney(prize)} $currency',
+              style: ArenaText.statValue.copyWith(color: ArenaColors.statusOk),
             ),
-            if (prize != null) ...[
-              const SizedBox(width: ArenaSpacing.sm),
-              Text(
-                '${_formatMoney(prize)} $currency',
-                style: ArenaText.mono.copyWith(color: ArenaColors.statusOk),
-              ),
-            ],
           ],
-        ),
+        ],
       ),
     );
   }
@@ -474,7 +478,7 @@ class _RankingPodium extends StatelessWidget {
               ? const SizedBox.shrink()
               : _PodiumPlace(
                   entry: second,
-                  blockHeight: 54,
+                  blockHeight: 72,
                   competition: competition,
                 ),
         ),
@@ -484,7 +488,7 @@ class _RankingPodium extends StatelessWidget {
               ? const SizedBox.shrink()
               : _PodiumPlace(
                   entry: first,
-                  blockHeight: 84,
+                  blockHeight: 108,
                   competition: competition,
                 ),
         ),
@@ -494,7 +498,7 @@ class _RankingPodium extends StatelessWidget {
               ? const SizedBox.shrink()
               : _PodiumPlace(
                   entry: third,
-                  blockHeight: 38,
+                  blockHeight: 52,
                   competition: competition,
                 ),
         ),
@@ -523,11 +527,7 @@ class _PodiumPlace extends StatelessWidget {
     final prize = hasPrize ? dist[rank - 1] : null;
     final currency =
         competition.prizePoolCurrency ?? competition.registrationCurrency;
-    final medal = switch (rank) {
-      1 => ArenaColors.gold,
-      2 => ArenaColors.silver,
-      _ => ArenaColors.tierBronze,
-    };
+    final medal = _medalColor(rank);
     final initials = entry.username.isNotEmpty
         ? entry.username.substring(0, 1).toUpperCase()
         : '?';
@@ -557,27 +557,35 @@ class _PodiumPlace extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: ArenaText.bodyMuted,
+            style: ArenaText.h3,
           ),
           if (prize != null)
-            Text(
-              '${_formatMoney(prize)} $currency',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ArenaText.monoSmall.copyWith(color: ArenaColors.statusOk),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                '${_formatMoney(prize)} $currency',
+                style: ArenaText.statValue.copyWith(
+                  color: ArenaColors.statusOk,
+                ),
+              ),
             ),
           const SizedBox(height: ArenaSpacing.xs),
-          Container(
-            height: blockHeight,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: medal.withValues(alpha: 0.18),
-              borderRadius:
-                  const BorderRadius.vertical(top: Radius.circular(ArenaRadius.sm)),
-              border: Border.all(color: medal.withValues(alpha: 0.5)),
+          ArenaSurface(
+            accent: medal,
+            padding: EdgeInsets.zero,
+            radius: ArenaRadius.lg,
+            glow: rank == 1,
+            child: SizedBox(
+              height: blockHeight,
+              width: double.infinity,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '$rank',
+                  style: ArenaText.display.copyWith(color: medal),
+                ),
+              ),
             ),
-            alignment: Alignment.center,
-            child: Text('$rank', style: ArenaText.h2.copyWith(color: medal)),
           ),
         ],
       ),

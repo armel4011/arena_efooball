@@ -1,5 +1,7 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -18,10 +20,6 @@ Future<void> showSupportOptionsSheet(BuildContext context) {
   final l10n = AppLocalizations.of(context);
   return showModalBottomSheet<void>(
     context: context,
-    backgroundColor: ArenaColors.carbon,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
     builder: (sheetCtx) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -31,7 +29,7 @@ Future<void> showSupportOptionsSheet(BuildContext context) {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: ArenaColors.border,
+              color: ArenaColors.steel,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -44,18 +42,15 @@ Future<void> showSupportOptionsSheet(BuildContext context) {
             ),
             child: Align(
               alignment: Alignment.centerLeft,
-              child: Text(l10n.supportOptionsTitle, style: ArenaText.h3),
+              child: ArenaSectionTitle(l10n.supportOptionsTitle),
             ),
           ),
           ListTile(
-            leading: const Icon(
-              Icons.forum_outlined,
-              color: ArenaColors.signalBlue,
-            ),
+            leading: const ArenaIconTile(icon: Icons.forum_outlined),
             title: Text(l10n.supportOptionChat),
             subtitle: Text(
               l10n.supportOptionChatSubtitle,
-              style: ArenaText.small.copyWith(color: ArenaColors.textMuted),
+              style: ArenaText.bodyMuted,
             ),
             onTap: () {
               Navigator.of(sheetCtx).pop();
@@ -63,14 +58,14 @@ Future<void> showSupportOptionsSheet(BuildContext context) {
             },
           ),
           ListTile(
-            leading: const Icon(
-              Icons.mail_outline,
+            leading: const ArenaIconTile(
+              icon: Icons.mail_outline,
               color: ArenaColors.silver,
             ),
             title: Text(l10n.supportOptionEmail),
             subtitle: Text(
               supportEmail,
-              style: ArenaText.small.copyWith(color: ArenaColors.textMuted),
+              style: ArenaText.bodyMuted,
             ),
             onTap: () async {
               Navigator.of(sheetCtx).pop();

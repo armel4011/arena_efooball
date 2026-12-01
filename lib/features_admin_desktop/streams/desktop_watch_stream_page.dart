@@ -2,14 +2,16 @@ import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:arena/core/router/admin_desktop_router.dart';
 import 'package:arena/core/services/agora_multi_streaming_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/match_stream_repository.dart';
 import 'package:arena/features_admin/streams_admin/admin_multi_stream_controller.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// VAGUE 5 · Visionnage plein-écran d'un stream live (desktop).
 ///
@@ -105,6 +107,7 @@ class _DesktopWatchStreamPageState
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => ContentDialog(
+          style: deskDialogStyle,
         title: const Text('Couper ce stream ?'),
         content: const Text(
           'Le stream sera retiré de la liste publique et les viewers '
@@ -197,52 +200,48 @@ class _Video extends StatelessWidget {
         ),
       );
     }
-    return Center(
-      child: switch (t) {
-        MultiTileFailed(reason: final r) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                FluentIcons.error_badge,
-                size: 48,
-                color: ArenaColors.neonRed,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Échec de connexion au stream',
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.bone,
-                  fontSize: 15,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ArenaVisual(asset: ArenaVisuals.live, veil: ArenaVeil.screen),
+        Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 96),
+            child: switch (t) {
+              MultiTileFailed(reason: final r) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const ArenaIconTile(
+                      icon: FluentIcons.error_badge,
+                      color: ArenaColors.neonRed,
+                      size: 96,
+                    ),
+                    const SizedBox(height: ArenaSpacing.lg),
+                    const DeskTitle('Échec de connexion au stream', size: 34),
+                    const SizedBox(height: ArenaSpacing.xs),
+                    Text(r, style: deskBody, textAlign: TextAlign.center),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                r,
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silver,
-                  fontSize: 12,
+              _ => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const SizedBox.square(
+                      dimension: 110,
+                      child: ProgressRing(strokeWidth: 5),
+                    ),
+                    const SizedBox(height: ArenaSpacing.xxl),
+                    DeskTitle(
+                      t is MultiTileJoined
+                          ? 'Attente du broadcaster…'
+                          : 'Connexion au stream…',
+                      size: 36,
+                    ),
+                  ],
                 ),
-                textAlign: TextAlign.center,
-              ),
-            ],
+            },
           ),
-        _ => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const ProgressRing(),
-              const SizedBox(height: 16),
-              Text(
-                t is MultiTileJoined
-                    ? 'Attente du broadcaster…'
-                    : 'Connexion au stream…',
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silver,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-      },
+        ),
+      ],
     );
   }
 }
@@ -268,43 +267,14 @@ class _TopBar extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         child: Row(
           children: [
-            IconButton(
-              icon: const Icon(
-                FluentIcons.back,
-                color: ArenaColors.bone,
-                size: 18,
-              ),
-              onPressed: onBack,
-            ),
-            const SizedBox(width: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: ArenaColors.neonRed,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                'LIVE',
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.bone,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              'M-$short',
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.bone,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            DeskIconButton(icon: FluentIcons.back, onPressed: onBack),
+            const SizedBox(width: ArenaSpacing.lg),
+            const DeskBadge('LIVE', color: ArenaColors.neonRed),
+            const SizedBox(width: ArenaSpacing.lg),
+            Expanded(child: DeskTitle('M-$short', size: 40)),
           ],
         ),
       ),
@@ -337,70 +307,28 @@ class _BottomActions extends StatelessWidget {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        padding: const EdgeInsets.all(24),
+        child: Wrap(
+          alignment: WrapAlignment.center,
+          spacing: ArenaSpacing.xl,
+          runSpacing: ArenaSpacing.md,
           children: [
-            _ActionButton(
+            DeskButton(
               icon: isAudioFocused ? FluentIcons.volume3 : FluentIcons.volume0,
               label: isAudioFocused ? 'Audio activé' : 'Audio coupé',
-              accent: isAudioFocused
-                  ? ArenaColors.signalBlue
-                  : ArenaColors.silver,
-              onTap: onToggleAudio,
+              color: ArenaColors.signalBlue,
+              solid: isAudioFocused,
+              large: true,
+              onPressed: onToggleAudio,
             ),
-            const SizedBox(width: 16),
-            _ActionButton(
+            DeskButton(
               icon: FluentIcons.blocked2,
               label: 'Couper le stream',
-              accent: ArenaColors.neonRed,
-              onTap: onCut,
+              large: true,
+              onPressed: onCut,
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
-    required this.label,
-    required this.accent,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color accent;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Button(
-      onPressed: onTap,
-      style: ButtonStyle(
-        backgroundColor:
-            WidgetStateProperty.all(ArenaColors.carbon.withValues(alpha: 0.9)),
-        padding: WidgetStateProperty.all(
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: accent, size: 18),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: GoogleFonts.spaceGrotesk(
-              color: accent,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
       ),
     );
   }

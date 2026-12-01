@@ -1,11 +1,15 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/models/standings.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/data/repositories/standings_repository.dart';
+import 'package:arena/features_shared/widgets/arena_avatar.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/features_shared/widgets/error_state.dart';
+import 'package:arena/features_user/match_room/widgets/match_players_header.dart';
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,23 +92,25 @@ class _GroupTable extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            bucket.group.name.toUpperCase(),
-            style: ArenaTypography.headlineMedium,
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Container(
-            decoration: BoxDecoration(
-              color: ArenaColors.surface,
-              borderRadius: ArenaRadius.card,
-              border: Border.all(color: ArenaColors.border),
+          if (bucket.rows.length >= 3)
+            _Podium(bucket: bucket, peers: peers)
+          else
+            ArenaChromeText(
+              bucket.group.name.toUpperCase(),
+              style: ArenaText.display.copyWith(fontSize: 42),
+              fit: true,
             ),
+          const SizedBox(height: ArenaSpacing.sm),
+          ArenaSurface(
+            padding: EdgeInsets.zero,
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
-              child: DataTable(
-                headingRowHeight: 36,
-                dataRowMinHeight: 36,
-                dataRowMaxHeight: 40,
+              child: DividerTheme(
+                data: const DividerThemeData(color: ArenaColors.border),
+                child: DataTable(
+                headingRowHeight: 40,
+                dataRowMinHeight: 52,
+                dataRowMaxHeight: 56,
                 columnSpacing: 12,
                 horizontalMargin: 12,
                 headingTextStyle: ArenaTypography.labelLarge.copyWith(
@@ -153,6 +159,7 @@ class _GroupTable extends StatelessWidget {
                     _row(r, bucket.rows.length, l10n),
                 ],
               ),
+              ),
             ),
           ),
         ],
@@ -168,13 +175,17 @@ class _GroupTable extends StatelessWidget {
     final pos = r.position ?? bucket.rows.indexOf(r) + 1;
     final isLeader = pos == 1;
     return DataRow(
+      color: isLeader
+          ? WidgetStatePropertyAll(
+              ArenaColors.warning.withValues(alpha: 0.14),
+            )
+          : null,
       cells: [
         DataCell(
           Text(
             '$pos',
-            style: ArenaTypography.labelLarge.copyWith(
-              color: isLeader ? ArenaColors.warning : ArenaColors.textMuted,
-              fontSize: 12,
+            style: ArenaText.statValue.copyWith(
+              color: isLeader ? ArenaColors.warning : ArenaColors.bone,
             ),
           ),
         ),
@@ -213,12 +224,127 @@ class _GroupTable extends StatelessWidget {
         DataCell(
           Text(
             '${r.points}',
-            style: ArenaTypography.bodyMedium.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+            style: ArenaText.statValue.copyWith(color: ArenaColors.bone),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Trois premiers du groupe sur le visuel du podium.
+class _Podium extends StatelessWidget {
+  const _Podium({required this.bucket, required this.peers});
+
+  final StandingsBucket bucket;
+  final Map<String, Profile> peers;
+
+  @override
+  Widget build(BuildContext context) {
+    int rank(GroupStandingRow r) => r.position ?? bucket.rows.indexOf(r) + 1;
+    final rows = [...bucket.rows]
+      ..sort((a, b) => rank(a).compareTo(rank(b)));
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(ArenaUltra.cardRadius),
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: ArenaVisual(
+              asset: ArenaVisuals.podium,
+              veil: ArenaVeil.screen,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(ArenaSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ArenaChromeText(
+                  bucket.group.name.toUpperCase(),
+                  style: ArenaText.display.copyWith(fontSize: 42),
+                  fit: true,
+                ),
+                const SizedBox(height: ArenaSpacing.lg),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    for (final i in const [1, 0, 2])
+                      Expanded(
+                        child: _PodiumSeat(
+                          row: rows[i],
+                          rank: rank(rows[i]),
+                          peer: peers[rows[i].profileId],
+                          first: i == 0,
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PodiumSeat extends StatelessWidget {
+  const _PodiumSeat({
+    required this.row,
+    required this.rank,
+    required this.peer,
+    required this.first,
+  });
+
+  final GroupStandingRow row;
+  final int rank;
+  final Profile? peer;
+  final bool first;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = peer?.username ?? '';
+    final color = switch (rank) {
+      1 => ArenaColors.warning,
+      2 => ArenaColors.signalBlue,
+      _ => ArenaColors.danger,
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 2),
+            ),
+            child: ArenaAvatar(
+              initials: name.isEmpty ? '?' : name.characters.first,
+              color: matchAvatarColorFromHex(peer?.avatarColor) ??
+                  ArenaAvatarColor.blue,
+              size: first ? ArenaAvatarSize.xl : ArenaAvatarSize.lg,
+              imageUrl: peer?.avatarUrl,
+            ),
+          ),
+          const SizedBox(height: ArenaSpacing.xs),
+          MatchPill(label: '$rank', color: color, dark: rank == 1),
+          if (name.isNotEmpty)
+            Text(
+              name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ArenaText.h3,
+            ),
+          // Points : même libellé que la colonne du tableau.
+          Text(
+            '${row.points} '
+            '${AppLocalizations.of(context).groupStandingsColPoints}',
+            textAlign: TextAlign.center,
+            style: ArenaText.statValue.copyWith(color: ArenaColors.bone),
+          ),
+        ],
+      ),
     );
   }
 }

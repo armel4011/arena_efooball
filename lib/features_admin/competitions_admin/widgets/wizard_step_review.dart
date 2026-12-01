@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/competition_form_widgets.dart';
 import 'package:arena/features_shared/admin/competition_labels.dart';
@@ -65,49 +67,56 @@ class WizardStepReview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('Récap', style: ArenaText.h3),
+        const ArenaSectionTitle(
+          'Récap',
+          color: ArenaColors.neonRed,
+        ),
         const SizedBox(height: ArenaSpacing.md),
-        ReviewRow(label: 'Nom', value: name),
-        ReviewRow(label: 'Jeu', value: gameLabel),
-        ReviewRow(label: 'Format', value: competitionFormatLabel(format)),
-        ReviewRow(label: 'Joueurs', value: '$maxPlayers max'),
-        ReviewRow(
-          label: 'Date',
-          value: startDate == null
-              ? '—'
-              : DateFormat('dd/MM/yyyy HH:mm').format(startDate!),
+        ArenaRowGroup(
+          children: [
+            ReviewRow(label: 'Nom', value: name),
+            ReviewRow(label: 'Jeu', value: gameLabel),
+            ReviewRow(label: 'Format', value: competitionFormatLabel(format)),
+            ReviewRow(label: 'Joueurs', value: '$maxPlayers max'),
+            ReviewRow(
+              label: 'Date',
+              value: startDate == null
+                  ? '—'
+                  : DateFormat('dd/MM/yyyy HH:mm').format(startDate!),
+            ),
+            ReviewRow(
+              label: 'Inscription',
+              value: fee == 0 ? 'Gratuit' : '${fmt.format(fee.round())} $currency',
+            ),
+            ReviewRow(
+              label: 'Cagnotte (somme des récompenses)',
+              value: '${fmt.format(pool.round())} $currency',
+            ),
+            ReviewRow(
+              label: 'Commission ARENA',
+              value: '${fmt.format(commissionXaf.round())} $currency',
+            ),
+            ReviewRow(
+              label: 'Bracket auto',
+              value:
+                  autoGenerateBracket ? 'Oui — au quota atteint' : 'Non — manuel',
+            ),
+            ReviewRow(
+              label: 'Intervalle entre rounds',
+              value: _matchIntervalLabel(matchIntervalMinutes),
+            ),
+            if (format != TournamentFormat.roundRobin)
+              ReviewRow(
+                label: 'Match de classement (3e place)',
+                value: thirdPlaceMatch ? 'Oui' : 'Non',
+              ),
+            if (referralQuota > 0)
+              ReviewRow(
+                label: 'Parrainages requis',
+                value: '$referralQuota ami(s) via code ARN-XXXX',
+              ),
+          ],
         ),
-        ReviewRow(
-          label: 'Inscription',
-          value: fee == 0 ? 'Gratuit' : '${fmt.format(fee.round())} $currency',
-        ),
-        ReviewRow(
-          label: 'Cagnotte (somme des récompenses)',
-          value: '${fmt.format(pool.round())} $currency',
-        ),
-        ReviewRow(
-          label: 'Commission ARENA',
-          value: '${fmt.format(commissionXaf.round())} $currency',
-        ),
-        ReviewRow(
-          label: 'Bracket auto',
-          value:
-              autoGenerateBracket ? 'Oui — au quota atteint' : 'Non — manuel',
-        ),
-        ReviewRow(
-          label: 'Intervalle entre rounds',
-          value: _matchIntervalLabel(matchIntervalMinutes),
-        ),
-        if (format != TournamentFormat.roundRobin)
-          ReviewRow(
-            label: 'Match de classement (3e place)',
-            value: thirdPlaceMatch ? 'Oui' : 'Non',
-          ),
-        if (referralQuota > 0)
-          ReviewRow(
-            label: 'Parrainages requis',
-            value: '$referralQuota ami(s) via code ARN-XXXX',
-          ),
         const SizedBox(height: ArenaSpacing.lg),
         if (!isEditing)
           PublishToggleCard(

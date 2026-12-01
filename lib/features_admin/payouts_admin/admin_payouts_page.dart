@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/payout.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
@@ -52,6 +54,7 @@ class _AdminPayoutsPageState extends ConsumerState<AdminPayoutsPage> {
       appBar: const ArenaAppBar(title: 'PAYOUTS ⚠'),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
+        image: ArenaVisuals.winnings,
         child: SafeArea(
           child: payouts.when(
             loading: () => const Center(child: CircularProgressIndicator()),
@@ -86,16 +89,21 @@ class _AdminPayoutsPageState extends ConsumerState<AdminPayoutsPage> {
                   )
                 else ...[
                   for (var i = 0; i < list.length; i++) ...[
-                    Text(
+                    ArenaSectionTitle(
                       'PAYOUT ${i + 1}/${list.length}',
-                      style: ArenaText.inputLabel,
+                      color: list[i].allAutoChecksPassed
+                          ? ArenaColors.statusOk
+                          : ArenaColors.statusWarn,
                     ),
                     const SizedBox(height: ArenaSpacing.sm),
                     _PayoutCard(payout: list[i]),
-                    const SizedBox(height: ArenaSpacing.md),
+                    const SizedBox(height: ArenaSpacing.lg),
                   ],
                   if (_mode == _PayoutMode.batch) ...[
-                    Text('MODE BATCH', style: ArenaText.inputLabel),
+                    const ArenaSectionTitle(
+                      'MODE BATCH',
+                      color: ArenaColors.statusWarn,
+                    ),
                     const SizedBox(height: ArenaSpacing.sm),
                     _BatchCard(
                       controller: _batchCtrl,
@@ -131,54 +139,47 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = payouts.fold<double>(0, (a, p) => a + p.amountLocal);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaDangerCardDecoration(),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('À verser', style: ArenaText.bodyMuted),
-                const SizedBox(height: 4),
-                Text(
-                  '${adminMoney(total)} XAF',
-                  style: ArenaText.bigNumber.copyWith(
-                    color: ArenaColors.neonRed,
-                    fontSize: 28,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  '${payouts.length} payouts pending',
-                  style: ArenaText.bodyMuted,
-                ),
-              ],
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              ArenaButton(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('À verser', style: ArenaText.h3),
+        ArenaBigValue(
+          adminMoney(total),
+          unit: 'XAF',
+          color: ArenaColors.tierGoldWarm,
+          size: 92,
+        ),
+        Text(
+          '${payouts.length} payouts pending',
+          style: ArenaText.mono.copyWith(color: ArenaColors.tierGoldWarm),
+        ),
+        const SizedBox(height: ArenaSpacing.lg),
+        Row(
+          children: [
+            Expanded(
+              child: ArenaButton(
                 label: '📦 BATCH',
+                fullWidth: true,
                 variant: mode == _PayoutMode.batch
                     ? ArenaButtonVariant.primary
                     : ArenaButtonVariant.secondary,
                 onPressed: () => onModeChanged(_PayoutMode.batch),
               ),
-              const SizedBox(height: 4),
-              ArenaButton(
+            ),
+            const SizedBox(width: ArenaSpacing.sm),
+            Expanded(
+              child: ArenaButton(
                 label: '1×1',
+                fullWidth: true,
                 variant: mode == _PayoutMode.oneByOne
                     ? ArenaButtonVariant.primary
                     : ArenaButtonVariant.secondary,
                 onPressed: () => onModeChanged(_PayoutMode.oneByOne),
               ),
-            ],
-          ),
-        ],
-      ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -190,16 +191,11 @@ class _PayoutCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final allOk = payout.allAutoChecksPassed;
-    final border = allOk ? ArenaColors.statusOk : ArenaColors.neonRed;
+    final accent = allOk ? ArenaColors.statusOk : ArenaColors.statusWarn;
     final checks = buildPayoutChecks(payout, emptyLabel: 'Aucun contrôle auto');
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: border),
-      ),
+    return ArenaSurface(
+      accent: accent,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -207,83 +203,64 @@ class _PayoutCard extends ConsumerWidget {
             children: [
               ArenaAvatar(
                 initials: payout.userId.substring(0, 1).toUpperCase(),
-                color: ArenaAvatarColor.blue,
-                size: ArenaAvatarSize.sm,
+                color:
+                    allOk ? ArenaAvatarColor.green : ArenaAvatarColor.orange,
               ),
-              const SizedBox(width: ArenaSpacing.sm),
+              const SizedBox(width: ArenaSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'User ${payout.userId.substring(0, 8)}',
-                      style:
-                          ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+                      style: ArenaText.h3,
                     ),
-                    const SizedBox(height: 2),
                     Text(
                       'Compétition ${payout.competitionId.substring(0, 8)}',
-                      style: ArenaText.bodyMuted,
+                      style: ArenaText.body,
                     ),
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    '${adminMoney(payout.amountLocal)} ${payout.currency}',
-                    style: ArenaText.mono.copyWith(
-                      color: allOk ? ArenaColors.statusOk : ArenaColors.silver,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    payout.payoutMethod ?? '—',
-                    style: ArenaText.bodyMuted,
-                  ),
-                ],
-              ),
             ],
           ),
           const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            '${checks.length} CONTRÔLES AUTO',
-            style: ArenaText.inputLabel,
+          ArenaBigValue(
+            adminMoney(payout.amountLocal),
+            unit: payout.currency,
+            color: allOk ? accent : null,
+            size: 56,
           ),
-          const SizedBox(height: ArenaSpacing.xs),
+          Text(payout.payoutMethod ?? '—', style: ArenaText.mono),
+          const SizedBox(height: ArenaSpacing.sm),
+          Text('${checks.length} CONTRÔLES AUTO', style: ArenaText.inputLabel),
           for (final c in checks)
             Padding(
-              padding: const EdgeInsets.only(bottom: 4),
+              padding: const EdgeInsets.only(top: ArenaSpacing.sm),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    c.ok ? '✓' : '✗',
-                    style: ArenaText.body.copyWith(
-                      color: c.ok ? ArenaColors.statusOk : ArenaColors.neonRed,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Icon(
+                    c.ok ? Icons.check_circle : Icons.cancel,
+                    size: 20,
+                    semanticLabel: c.ok ? '✓' : '✗',
+                    color: c.ok ? ArenaColors.statusOk : ArenaColors.neonRed,
                   ),
                   const SizedBox(width: ArenaSpacing.sm),
                   Expanded(
                     child: Text(
                       c.label,
-                      style: ArenaText.body.copyWith(
-                        color: c.ok ? ArenaColors.bone : ArenaColors.neonRed,
-                        fontWeight: c.ok ? null : FontWeight.w700,
-                      ),
+                      style: c.ok ? ArenaText.body : ArenaText.h3,
                     ),
                   ),
                 ],
               ),
             ),
-          const SizedBox(height: ArenaSpacing.sm),
+          const SizedBox(height: ArenaSpacing.lg),
           if (allOk)
             ArenaButton(
               label: '✅ VALIDER · ${adminMoney(payout.amountLocal)} ${payout.currency}',
-              variant: ArenaButtonVariant.primary,
+              variant: ArenaButtonVariant.success,
+              size: ArenaButtonSize.large,
               fullWidth: true,
               onPressed: () => _validate(context, ref),
             )
@@ -291,6 +268,7 @@ class _PayoutCard extends ConsumerWidget {
             ArenaButton(
               label: '⚠ REVUE MANUELLE',
               variant: ArenaButtonVariant.secondary,
+              size: ArenaButtonSize.large,
               fullWidth: true,
               onPressed: () => _manualReview(context, ref),
             ),
@@ -347,12 +325,10 @@ class _PayoutCard extends ConsumerWidget {
     final action = await showDialog<_PayoutAction>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Revue manuelle', style: ArenaText.h3),
-        content: Text(
+        title: const Text('Revue manuelle'),
+        content: const Text(
           'Au moins une vérification automatique a échoué. Tu peux quand '
           'même valider après revue, ou refuser le payout.',
-          style: ArenaText.bodyMuted,
         ),
         actions: [
           TextButton(
@@ -442,8 +418,7 @@ class _PayoutCard extends ConsumerWidget {
     final result = await showDialog<String>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text(title, style: ArenaText.h3),
+        title: Text(title),
         content: ArenaTextField(controller: ctrl, hint: hint, maxLines: 3),
         actions: [
           TextButton(
@@ -495,14 +470,13 @@ class _BatchCard extends ConsumerWidget {
     final typed = int.tryParse(controller.text.replaceAll(' ', '')) ?? 0;
     final enabled = eligible.isNotEmpty && typed == expectedTotal.round();
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaWarningCardDecoration(),
+    return ArenaSurface(
+      accent: ArenaColors.statusWarn,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          RichText(
-            text: TextSpan(
+          Text.rich(
+            TextSpan(
               style: ArenaText.body,
               children: [
                 const TextSpan(text: '⚠ '),
@@ -520,7 +494,7 @@ class _BatchCard extends ConsumerWidget {
           const SizedBox(height: ArenaSpacing.sm),
           Text(
             'Total attendu : ${adminMoney(expectedTotal)} XAF',
-            style: ArenaText.inputLabel,
+            style: ArenaText.section,
           ),
           const SizedBox(height: ArenaSpacing.xs),
           ArenaTextField(
@@ -536,6 +510,7 @@ class _BatchCard extends ConsumerWidget {
           ArenaButton(
             label: '🔒 VALIDER ${eligible.length} PAYOUTS',
             variant: ArenaButtonVariant.danger,
+            size: ArenaButtonSize.large,
             fullWidth: true,
             onPressed: enabled ? () => _runBatch(context, ref, eligible) : null,
           ),
