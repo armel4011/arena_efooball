@@ -19,6 +19,7 @@ import 'package:arena/features_shared/widgets/free_reward_credits_card.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/home/widgets/tutorial_video_section.dart';
+import 'package:arena/features_user/profile/free_credits_gift_dialog.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

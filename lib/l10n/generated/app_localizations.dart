@@ -6359,13 +6359,13 @@ abstract class AppLocalizations {
   /// No description provided for @freeCreditsHowTo.
   ///
   /// In fr, this message translates to:
-  /// **'Chaque inscription payante validée t\'en rapporte : +1 par tranche de 500 F CFA de frais.'**
+  /// **'Gagne-en : +1 par tranche de 500 F CFA à chaque inscription payante validée, et +1 par filleul qui joue son premier match.'**
   String get freeCreditsHowTo;
 
   /// No description provided for @freeCreditsEmpty.
   ///
   /// In fr, this message translates to:
-  /// **'Tu n\'as plus de compétition gratuite avec récompense. Inscris-toi à une compétition payante pour en regagner : +1 par tranche de 500 F CFA de frais.'**
+  /// **'Tu n\'as plus de compétition gratuite avec récompense. Pour en regagner : inscris-toi à une compétition payante (+1 par tranche de 500 F CFA), parraine un ami qui joue (+1), ou demande à un ami de t\'en offrir.'**
   String get freeCreditsEmpty;
 
   /// No description provided for @freeCreditsWillConsume.
@@ -6385,6 +6385,42 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{Une fois ton paiement validé, tu gagnes +1 compétition gratuite avec récompense.} other{Une fois ton paiement validé, tu gagnes +{count} compétitions gratuites avec récompense.}}'**
   String freeCreditsPaidGain(int count);
+
+  /// No description provided for @freeCreditsGiftButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offrir à un ami'**
+  String get freeCreditsGiftButton;
+
+  /// No description provided for @freeCreditsGiftTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offrir des compétitions gratuites'**
+  String get freeCreditsGiftTitle;
+
+  /// No description provided for @freeCreditsGiftNoFriends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute des amis pour pouvoir leur en offrir.'**
+  String get freeCreditsGiftNoFriends;
+
+  /// No description provided for @freeCreditsGiftAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre à offrir : {count}'**
+  String freeCreditsGiftAmount(int count);
+
+  /// No description provided for @freeCreditsGiftConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'OFFRIR'**
+  String get freeCreditsGiftConfirm;
+
+  /// No description provided for @freeCreditsGiftDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 compétition gratuite offerte à {name}.} other{{count} compétitions gratuites offertes à {name}.}}'**
+  String freeCreditsGiftDone(int count, String name);
 }
 
 class _AppLocalizationsDelegate

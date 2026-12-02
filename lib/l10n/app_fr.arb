@@ -1595,8 +1595,8 @@
       }
     }
   },
-  "freeCreditsHowTo": "Chaque inscription payante validée t'en rapporte : +1 par tranche de 500 F CFA de frais.",
-  "freeCreditsEmpty": "Tu n'as plus de compétition gratuite avec récompense. Inscris-toi à une compétition payante pour en regagner : +1 par tranche de 500 F CFA de frais.",
+  "freeCreditsHowTo": "Gagne-en : +1 par tranche de 500 F CFA à chaque inscription payante validée, et +1 par filleul qui joue son premier match.",
+  "freeCreditsEmpty": "Tu n'as plus de compétition gratuite avec récompense. Pour en regagner : inscris-toi à une compétition payante (+1 par tranche de 500 F CFA), parraine un ami qui joue (+1), ou demande à un ami de t'en offrir.",
   "freeCreditsWillConsume": "Cette inscription utilise 1 de tes compétitions gratuites avec récompense.",
   "freeCreditsCtaEmpty": "PLUS DE COMPÉTITION GRATUITE",
   "freeCreditsPaidGain": "{count, plural, =1{Une fois ton paiement validé, tu gagnes +1 compétition gratuite avec récompense.} other{Une fois ton paiement validé, tu gagnes +{count} compétitions gratuites avec récompense.}}",
@@ -1606,5 +1606,13 @@
         "type": "int"
       }
     }
-  }
+  },
+  "freeCreditsGiftButton": "Offrir à un ami",
+  "freeCreditsGiftTitle": "Offrir des compétitions gratuites",
+  "freeCreditsGiftNoFriends": "Ajoute des amis pour pouvoir leur en offrir.",
+  "freeCreditsGiftAmount": "Nombre à offrir : {count}",
+  "@freeCreditsGiftAmount": {"placeholders": {"count": {"type": "int"}}},
+  "freeCreditsGiftConfirm": "OFFRIR",
+  "freeCreditsGiftDone": "{count, plural, =1{1 compétition gratuite offerte à {name}.} other{{count} compétitions gratuites offertes à {name}.}}",
+  "@freeCreditsGiftDone": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}}
 }

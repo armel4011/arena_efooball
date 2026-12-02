@@ -196,7 +196,10 @@ class _FreeRewardCreditsSection extends ConsumerWidget {
     if (balance == null) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: ArenaSpacing.lg),
-      child: FreeRewardCreditsCard(balance: balance),
+      child: FreeRewardCreditsCard(
+        balance: balance,
+        onGift: () => showFreeCreditsGiftDialog(context, balance: balance),
+      ),
     );
   }
 }

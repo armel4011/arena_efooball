@@ -3485,11 +3485,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get freeCreditsHowTo =>
-      'Cada inscrição paga validada dá-te mais: +1 por cada 500 francos CFA de taxa.';
+      'Ganha mais: +1 por cada 500 francos CFA em cada inscrição paga validada, e +1 por cada afilhado que jogue o primeiro jogo.';
 
   @override
   String get freeCreditsEmpty =>
-      'Já não tens competições gratuitas com prémio. Inscreve-te numa competição paga para ganhar mais: +1 por cada 500 francos CFA de taxa.';
+      'Já não tens competições gratuitas com prémio. Para ganhar mais: inscreve-te numa competição paga (+1 por cada 500 francos CFA), convida um amigo que jogue (+1) ou pede a um amigo que te ofereça.';
 
   @override
   String get freeCreditsWillConsume =>
@@ -3507,6 +3507,35 @@ class AppLocalizationsPt extends AppLocalizations {
           'Quando o teu pagamento for validado, ganhas +$count competições gratuitas com prémio.',
       one:
           'Quando o teu pagamento for validado, ganhas +1 competição gratuita com prémio.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get freeCreditsGiftButton => 'Oferecer a um amigo';
+
+  @override
+  String get freeCreditsGiftTitle => 'Oferecer competições gratuitas';
+
+  @override
+  String get freeCreditsGiftNoFriends =>
+      'Adiciona amigos para lhes poderes oferecer.';
+
+  @override
+  String freeCreditsGiftAmount(int count) {
+    return 'Número a oferecer: $count';
+  }
+
+  @override
+  String get freeCreditsGiftConfirm => 'OFERECER';
+
+  @override
+  String freeCreditsGiftDone(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count competições gratuitas oferecidas a $name.',
+      one: '1 competição gratuita oferecida a $name.',
     );
     return '$_temp0';
   }

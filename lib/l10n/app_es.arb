@@ -1042,9 +1042,15 @@
   "adminScopeOutOfPerimeter": "Acción fuera de tu alcance.",
   "freeCreditsTitle": "Competiciones gratuitas con premio",
   "freeCreditsBalance": "{count, plural, =0{No te queda ninguna} =1{Te queda 1} other{Te quedan {count}}}",
-  "freeCreditsHowTo": "Cada inscripción de pago validada te da más: +1 por cada 500 francos CFA de cuota.",
-  "freeCreditsEmpty": "Ya no te quedan competiciones gratuitas con premio. Inscríbete en una competición de pago para ganar más: +1 por cada 500 francos CFA de cuota.",
+  "freeCreditsHowTo": "Gana más: +1 por cada 500 francos CFA en cada inscripción de pago validada, y +1 por cada ahijado que juegue su primer partido.",
+  "freeCreditsEmpty": "Ya no te quedan competiciones gratuitas con premio. Para ganar más: inscríbete en una competición de pago (+1 por cada 500 francos CFA), apadrina a un amigo que juegue (+1) o pide a un amigo que te regale.",
   "freeCreditsWillConsume": "Esta inscripción usa 1 de tus competiciones gratuitas con premio.",
   "freeCreditsCtaEmpty": "SIN COMPETICIONES GRATUITAS",
-  "freeCreditsPaidGain": "{count, plural, =1{Cuando se valide tu pago, ganas +1 competición gratuita con premio.} other{Cuando se valide tu pago, ganas +{count} competiciones gratuitas con premio.}}"
+  "freeCreditsPaidGain": "{count, plural, =1{Cuando se valide tu pago, ganas +1 competición gratuita con premio.} other{Cuando se valide tu pago, ganas +{count} competiciones gratuitas con premio.}}",
+  "freeCreditsGiftButton": "Regalar a un amigo",
+  "freeCreditsGiftTitle": "Regalar competiciones gratuitas",
+  "freeCreditsGiftNoFriends": "Añade amigos para poder regalarles.",
+  "freeCreditsGiftAmount": "Número a regalar: {count}",
+  "freeCreditsGiftConfirm": "REGALAR",
+  "freeCreditsGiftDone": "{count, plural, =1{1 competición gratuita regalada a {name}.} other{{count} competiciones gratuitas regaladas a {name}.}}"
 }

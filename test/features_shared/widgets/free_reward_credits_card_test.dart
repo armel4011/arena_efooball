@@ -38,4 +38,20 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('bouton « Offrir à un ami » si solde > 0', (tester) async {
+    var tapped = false;
+    await tester.pumpWidget(
+      _wrap(FreeRewardCreditsCard(balance: 2, onGift: () => tapped = true)),
+    );
+    await tester.tap(find.text('Offrir à un ami'));
+    expect(tapped, isTrue);
+  });
+
+  testWidgets("pas de bouton d'offre à 0", (tester) async {
+    await tester.pumpWidget(
+      _wrap(FreeRewardCreditsCard(balance: 0, onGift: () {})),
+    );
+    expect(find.text('Offrir à un ami'), findsNothing);
+  });
 }

@@ -1,6 +1,7 @@
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
+import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -13,11 +14,15 @@ class FreeRewardCreditsCard extends StatelessWidget {
   const FreeRewardCreditsCard({
     required this.balance,
     this.consumeHint = false,
+    this.onGift,
     super.key,
   });
 
   final int balance;
   final bool consumeHint;
+
+  /// Bouton « Offrir à un ami » (affiché si non null et solde > 0).
+  final VoidCallback? onGift;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +66,15 @@ class FreeRewardCreditsCard extends StatelessWidget {
                     : l10n.freeCreditsHowTo,
             style: ArenaText.bodyMuted,
           ),
+          if (onGift != null && !empty) ...[
+            const SizedBox(height: ArenaSpacing.md),
+            ArenaButton(
+              label: l10n.freeCreditsGiftButton,
+              variant: ArenaButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: onGift,
+            ),
+          ],
         ],
       ),
     );

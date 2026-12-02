@@ -3445,11 +3445,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get freeCreditsHowTo =>
-      'Chaque inscription payante validée t\'en rapporte : +1 par tranche de 500 F CFA de frais.';
+      'Gagne-en : +1 par tranche de 500 F CFA à chaque inscription payante validée, et +1 par filleul qui joue son premier match.';
 
   @override
   String get freeCreditsEmpty =>
-      'Tu n\'as plus de compétition gratuite avec récompense. Inscris-toi à une compétition payante pour en regagner : +1 par tranche de 500 F CFA de frais.';
+      'Tu n\'as plus de compétition gratuite avec récompense. Pour en regagner : inscris-toi à une compétition payante (+1 par tranche de 500 F CFA), parraine un ami qui joue (+1), ou demande à un ami de t\'en offrir.';
 
   @override
   String get freeCreditsWillConsume =>
@@ -3467,6 +3467,35 @@ class AppLocalizationsAr extends AppLocalizations {
           'Une fois ton paiement validé, tu gagnes +$count compétitions gratuites avec récompense.',
       one:
           'Une fois ton paiement validé, tu gagnes +1 compétition gratuite avec récompense.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get freeCreditsGiftButton => 'Offrir à un ami';
+
+  @override
+  String get freeCreditsGiftTitle => 'Offrir des compétitions gratuites';
+
+  @override
+  String get freeCreditsGiftNoFriends =>
+      'Ajoute des amis pour pouvoir leur en offrir.';
+
+  @override
+  String freeCreditsGiftAmount(int count) {
+    return 'Nombre à offrir : $count';
+  }
+
+  @override
+  String get freeCreditsGiftConfirm => 'OFFRIR';
+
+  @override
+  String freeCreditsGiftDone(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count compétitions gratuites offertes à $name.',
+      one: '1 compétition gratuite offerte à $name.',
     );
     return '$_temp0';
   }

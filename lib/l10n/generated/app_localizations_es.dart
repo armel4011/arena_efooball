@@ -3480,11 +3480,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get freeCreditsHowTo =>
-      'Cada inscripción de pago validada te da más: +1 por cada 500 francos CFA de cuota.';
+      'Gana más: +1 por cada 500 francos CFA en cada inscripción de pago validada, y +1 por cada ahijado que juegue su primer partido.';
 
   @override
   String get freeCreditsEmpty =>
-      'Ya no te quedan competiciones gratuitas con premio. Inscríbete en una competición de pago para ganar más: +1 por cada 500 francos CFA de cuota.';
+      'Ya no te quedan competiciones gratuitas con premio. Para ganar más: inscríbete en una competición de pago (+1 por cada 500 francos CFA), apadrina a un amigo que juegue (+1) o pide a un amigo que te regale.';
 
   @override
   String get freeCreditsWillConsume =>
@@ -3502,6 +3502,34 @@ class AppLocalizationsEs extends AppLocalizations {
           'Cuando se valide tu pago, ganas +$count competiciones gratuitas con premio.',
       one:
           'Cuando se valide tu pago, ganas +1 competición gratuita con premio.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get freeCreditsGiftButton => 'Regalar a un amigo';
+
+  @override
+  String get freeCreditsGiftTitle => 'Regalar competiciones gratuitas';
+
+  @override
+  String get freeCreditsGiftNoFriends => 'Añade amigos para poder regalarles.';
+
+  @override
+  String freeCreditsGiftAmount(int count) {
+    return 'Número a regalar: $count';
+  }
+
+  @override
+  String get freeCreditsGiftConfirm => 'REGALAR';
+
+  @override
+  String freeCreditsGiftDone(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count competiciones gratuitas regaladas a $name.',
+      one: '1 competición gratuita regalada a $name.',
     );
     return '$_temp0';
   }

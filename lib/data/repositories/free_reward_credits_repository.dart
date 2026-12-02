@@ -47,6 +47,16 @@ class FreeRewardCreditsRepository {
         params: {'p_initial': initial, 'p_cap': cap},
       );
 
+  /// Offre [amount] crédits à l'ami [friendId]. Le serveur vérifie l'amitié,
+  /// le solde et le plafond du destinataire. Renvoie le solde restant.
+  Future<int?> transfer({required String friendId, required int amount}) async {
+    final res = await _client.rpc<dynamic>(
+      'transfer_free_reward_credits',
+      params: {'p_to': friendId, 'p_amount': amount},
+    );
+    return (res as num?)?.toInt();
+  }
+
   /// Super-admin : corrige le solde d'un joueur (delta signé). Renvoie le
   /// nouveau solde.
   Future<int?> adjust({
