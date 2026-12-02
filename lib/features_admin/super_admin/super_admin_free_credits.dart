@@ -9,9 +9,60 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Fiche joueur super-admin : solde « compétitions gratuites avec récompense »
-/// + correction manuelle (RPC `admin_adjust_free_reward_credits`, tracée dans
-/// l'historique des mouvements). Rien n'est affiché si le solde est inconnu.
+/// Lit la saisie d'un nombre de crédits. [addOnly] : entier > 0 uniquement
+/// (ajout) ; sinon entier signé non nul (correction). `null` si invalide.
+int? parseFreeCreditsInput(String raw, {required bool addOnly}) {
+  final v = int.tryParse(raw.trim().replaceAll('+', ''));
+  if (v == null || v == 0 || v.abs() > 1000) return null;
+  if (addOnly && v < 0) return null;
+  return v;
+}
+
+/// Flux super-admin commun : saisie → 2FA → RPC
+/// `admin_adjust_free_reward_credits` (tracé dans l'historique) → rafraîchit
+/// solde et historique du joueur.
+Future<void> adjustFreeCreditsFlow(
+  BuildContext context,
+  WidgetRef ref, {
+  required String playerId,
+  required String username,
+  required bool addOnly,
+}) async {
+  final delta = await showDialog<int>(
+    context: context,
+    builder: (_) => FreeCreditsAdjustDialog(addOnly: addOnly),
+  );
+  if (delta == null || !context.mounted) return;
+  final totpOk = await TotpGate.confirm(
+    context,
+    ref,
+    reason: 'Crédits gratuits ${delta > 0 ? '+' : ''}$delta pour $username',
+  );
+  if (!totpOk || !context.mounted) return;
+  try {
+    final next = await ref.read(freeRewardCreditsRepositoryProvider).adjust(
+          playerId: playerId,
+          delta: delta,
+          note: addOnly ? 'ajout super-admin' : 'correction super-admin',
+        );
+    ref
+      ..invalidate(playerFreeRewardCreditsProvider(playerId))
+      ..invalidate(playerFreeRewardCreditMovesProvider(playerId));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$username : solde $next.')),
+    );
+  } catch (e) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Échec : ${arenaErrorMessage(e)}')),
+    );
+  }
+}
+
+/// Fiche joueur super-admin : solde « compétitions gratuites avec récompense »,
+/// bouton « + AJOUTER », historique et correction (±). Rien n'est affiché si
+/// le solde est inconnu.
 class SuperAdminFreeCreditsLine extends ConsumerWidget {
   const SuperAdminFreeCreditsLine({
     required this.playerId,
@@ -27,74 +78,73 @@ class SuperAdminFreeCreditsLine extends ConsumerWidget {
     final balance =
         ref.watch(playerFreeRewardCreditsProvider(playerId)).valueOrNull;
     if (balance == null) return const SizedBox.shrink();
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Text(
-            '🎁 Gratuites avec récompense : $balance',
-            style: ArenaText.bodyMuted.copyWith(
-              color:
-                  balance > 0 ? ArenaColors.statusOk : ArenaColors.statusWarn,
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '🎁 Gratuites avec récompense : $balance',
+                style: ArenaText.bodyMuted.copyWith(
+                  color: balance > 0
+                      ? ArenaColors.statusOk
+                      : ArenaColors.statusWarn,
+                ),
+              ),
             ),
+            IconButton(
+              tooltip: 'Historique',
+              icon: const Icon(Icons.history, color: ArenaColors.bone),
+              onPressed: () => context.push(
+                AdminRoutes.superFreeCreditsHistoryPath(playerId, username),
+              ),
+            ),
+            IconButton(
+              tooltip: 'Corriger le solde',
+              icon: const Icon(Icons.edit_outlined, color: ArenaColors.bone),
+              onPressed: () => adjustFreeCreditsFlow(
+                context,
+                ref,
+                playerId: playerId,
+                username: username,
+                addOnly: false,
+              ),
+            ),
+          ],
+        ),
+        ArenaButton(
+          label: '+ AJOUTER DES CRÉDITS',
+          variant: ArenaButtonVariant.success,
+          fullWidth: true,
+          onPressed: () => adjustFreeCreditsFlow(
+            context,
+            ref,
+            playerId: playerId,
+            username: username,
+            addOnly: true,
           ),
         ),
-        IconButton(
-          tooltip: 'Historique',
-          icon: const Icon(Icons.history, color: ArenaColors.bone),
-          onPressed: () => context.push(
-            AdminRoutes.superFreeCreditsHistoryPath(playerId, username),
-          ),
-        ),
-        IconButton(
-          tooltip: 'Corriger le solde',
-          icon: const Icon(Icons.edit_outlined, color: ArenaColors.bone),
-          onPressed: () => _adjust(context, ref),
-        ),
+        const SizedBox(height: ArenaSpacing.xs),
       ],
     );
   }
-
-  Future<void> _adjust(BuildContext context, WidgetRef ref) async {
-    final delta = await showDialog<int>(
-      context: context,
-      builder: (_) => const _AdjustDialog(),
-    );
-    if (delta == null || delta == 0 || !context.mounted) return;
-    final totpOk = await TotpGate.confirm(
-      context,
-      ref,
-      reason: 'Crédits gratuits ${delta > 0 ? '+' : ''}$delta pour $username',
-    );
-    if (!totpOk || !context.mounted) return;
-    try {
-      final next = await ref.read(freeRewardCreditsRepositoryProvider).adjust(
-            playerId: playerId,
-            delta: delta,
-            note: 'correction super-admin',
-          );
-      ref.invalidate(playerFreeRewardCreditsProvider(playerId));
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$username : solde $next.')),
-      );
-    } catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Échec : ${arenaErrorMessage(e)}')),
-      );
-    }
-  }
 }
 
-class _AdjustDialog extends StatefulWidget {
-  const _AdjustDialog();
+/// Saisie du nombre de crédits : ajout (> 0) ou correction (±).
+class FreeCreditsAdjustDialog extends StatefulWidget {
+  const FreeCreditsAdjustDialog({required this.addOnly, super.key});
+
+  final bool addOnly;
 
   @override
-  State<_AdjustDialog> createState() => _AdjustDialogState();
+  State<FreeCreditsAdjustDialog> createState() =>
+      _FreeCreditsAdjustDialogState();
 }
 
-class _AdjustDialogState extends State<_AdjustDialog> {
+class _FreeCreditsAdjustDialogState extends State<FreeCreditsAdjustDialog> {
   final _ctrl = TextEditingController();
+  String? _error;
 
   @override
   void dispose() {
@@ -102,15 +152,36 @@ class _AdjustDialogState extends State<_AdjustDialog> {
     super.dispose();
   }
 
+  void _submit() {
+    final v = parseFreeCreditsInput(_ctrl.text, addOnly: widget.addOnly);
+    if (v == null) {
+      setState(
+        () => _error = widget.addOnly
+            ? 'Entre un nombre entre 1 et 1000.'
+            : 'Entre un nombre non nul entre -1000 et 1000.',
+      );
+      return;
+    }
+    Navigator.of(context).pop(v);
+  }
+
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
       backgroundColor: ArenaColors.surface,
-      title: Text('Corriger le solde', style: ArenaText.h3),
+      title: Text(
+        widget.addOnly ? 'Ajouter des crédits' : 'Corriger le solde',
+        style: ArenaText.h3,
+      ),
       content: ArenaTextField(
         controller: _ctrl,
-        label: 'Ajout (+3) ou retrait (-2)',
-        keyboardType: const TextInputType.numberWithOptions(signed: true),
+        label: widget.addOnly
+            ? 'Nombre de compétitions gratuites à ajouter'
+            : 'Ajout (+3) ou retrait (-2)',
+        errorText: _error,
+        keyboardType: TextInputType.numberWithOptions(
+          signed: !widget.addOnly,
+        ),
       ),
       actions: [
         ArenaButton(
@@ -119,9 +190,8 @@ class _AdjustDialogState extends State<_AdjustDialog> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         ArenaButton(
-          label: 'Valider',
-          onPressed: () => Navigator.of(context)
-              .pop(int.tryParse(_ctrl.text.trim().replaceAll('+', ''))),
+          label: widget.addOnly ? 'Ajouter' : 'Valider',
+          onPressed: _submit,
         ),
       ],
     );

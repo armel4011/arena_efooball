@@ -1,6 +1,8 @@
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/data/repositories/free_reward_credits_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_free_credits.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
+import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/free_credit_move_tile.dart';
 import 'package:flutter/material.dart';
@@ -35,7 +37,21 @@ class SuperAdminFreeCreditsHistory extends ConsumerWidget {
               await ref
                   .read(playerFreeRewardCreditMovesProvider(userId).future);
             },
-            child: FreeCreditsHistoryList(userId: userId),
+            child: FreeCreditsHistoryList(
+              userId: userId,
+              header: ArenaButton(
+                label: '+ AJOUTER DES CRÉDITS',
+                variant: ArenaButtonVariant.success,
+                fullWidth: true,
+                onPressed: () => adjustFreeCreditsFlow(
+                  context,
+                  ref,
+                  playerId: userId,
+                  username: username ?? 'ce joueur',
+                  addOnly: true,
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -45,10 +61,18 @@ class SuperAdminFreeCreditsHistory extends ConsumerWidget {
 
 /// Liste partagée (admin mobile + console Windows) : solde puis mouvements.
 class FreeCreditsHistoryList extends ConsumerWidget {
-  const FreeCreditsHistoryList({required this.userId, this.padding, super.key});
+  const FreeCreditsHistoryList({
+    required this.userId,
+    this.padding,
+    this.header,
+    super.key,
+  });
 
   final String userId;
   final EdgeInsets? padding;
+
+  /// Action affichée sous le solde (ex. « Ajouter des crédits »).
+  final Widget? header;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,6 +90,10 @@ class FreeCreditsHistoryList extends ConsumerWidget {
                   balance > 0 ? ArenaColors.statusOk : ArenaColors.statusWarn,
             ),
           ),
+          const SizedBox(height: ArenaSpacing.lg),
+        ],
+        if (header != null) ...[
+          header!,
           const SizedBox(height: ArenaSpacing.lg),
         ],
         ...movesAsync.when(

@@ -9,6 +9,8 @@ import 'package:arena/data/repositories/admin/admin_users_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_audience_filters.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_totp_gate.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_free_credits_history_page.dart'
+    show DeskFreeCreditsBadge;
 import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/whatsapp_export.dart';
@@ -225,7 +227,6 @@ class _WhatsappLine extends StatelessWidget {
         ),
       ),
     );
-
   }
 }
 
@@ -283,6 +284,7 @@ class _UserCard extends ConsumerWidget {
                         _WhatsappLine(profile: profile),
                         if (profile.age != null)
                           Text('🎂 ${profile.age} ans', style: deskMuted),
+                        DeskFreeCreditsBadge(playerId: profile.id),
                       ],
                     ),
                   ],
