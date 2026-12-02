@@ -15,8 +15,8 @@ mixin _StepBuildersB
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _SectionTitle('Répartition des récompenses'),
-        Card(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        DesktopUltraCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           child: Row(
             children: [
               const Expanded(
@@ -68,42 +68,51 @@ mixin _StepBuildersB
             ),
           ),
           const SizedBox(height: 16),
-          for (var i = 0; i < topCount; i++) ...[
-            InfoLabel(
-              label: '${prizeRankEmoji(i)} ${prizeRankLabel(i)} place',
-              child: _amountBox(_topShareCtrls[i], 'Montant'),
-            ),
-            const SizedBox(height: 12),
-          ],
-          for (var b = 0; b < prizeBlocks.length; b++)
-            if (_rewardedCount >= prizeBlocks[b].lastRank) ...[
-              InfoLabel(
-                label: '🏅 ${prizeBlocks[b].label} — par place',
-                child: _amountBox(_blockShareCtrls[b], 'Montant par place'),
-              ),
-              const SizedBox(height: 12),
-            ],
+          // Deux montants par ligne.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final width = (constraints.maxWidth - 16) / 2;
+              return Wrap(
+                spacing: 16,
+                runSpacing: 12,
+                children: [
+                  for (var i = 0; i < topCount; i++)
+                    SizedBox(
+                      width: width,
+                      child: InfoLabel(
+                        label:
+                            '${prizeRankEmoji(i)} ${prizeRankLabel(i)} place',
+                        child: _amountBox(_topShareCtrls[i], 'Montant'),
+                      ),
+                    ),
+                  for (var b = 0; b < prizeBlocks.length; b++)
+                    if (_rewardedCount >= prizeBlocks[b].lastRank)
+                      SizedBox(
+                        width: width,
+                        child: InfoLabel(
+                          label: '🏅 ${prizeBlocks[b].label} — par place',
+                          child: _amountBox(
+                            _blockShareCtrls[b],
+                            'Montant par place',
+                          ),
+                        ),
+                      ),
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 12),
           const SizedBox(height: 8),
-          Card(
-            backgroundColor: ArenaColors.statusOk.withValues(alpha: 0.08),
+          DesktopUltraCard(
+            accent: ArenaColors.statusOk,
             child: Row(
               children: [
-                Expanded(
-                  child: Text(
-                    'Cagnotte totale',
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.bone,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Text(
-                  '${NumberFormat('#,###', 'fr').format(_shareTotal())} '
-                  '$_currency',
-                  style: GoogleFonts.jetBrainsMono(
-                    color: ArenaColors.statusOk,
-                    fontWeight: FontWeight.w700,
-                  ),
+                const Expanded(child: Text('Cagnotte totale')),
+                ArenaBigValue(
+                  NumberFormat('#,###', 'fr').format(_shareTotal()),
+                  color: ArenaColors.statusOk,
+                  size: 48,
+                  unit: _currency,
                 ),
               ],
             ),
@@ -111,9 +120,9 @@ mixin _StepBuildersB
           const SizedBox(height: 12),
           Row(
             children: [
-              Button(
+              DesktopGhostButton(
+                label: 'Enregistrer ce barème',
                 onPressed: _savePrizeTemplate,
-                child: const Text('Enregistrer ce barème'),
               ),
               const SizedBox(width: 8),
               Builder(
@@ -124,9 +133,9 @@ mixin _StepBuildersB
                           ?.saved
                           .length ??
                       0;
-                  return Button(
+                  return DesktopGhostButton(
+                    label: 'Mes barèmes ($n)',
                     onPressed: n > 0 ? _openPrizeTemplates : null,
-                    child: Text('Mes barèmes ($n)'),
                   );
                 },
               ),
@@ -187,9 +196,9 @@ mixin _StepBuildersB
           ),
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Fermer',
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Fermer'),
           ),
         ],
       ),
@@ -213,6 +222,9 @@ mixin _StepBuildersB
 
   Widget _amountBox(TextEditingController ctrl, String placeholder) {
     return TextBox(
+      padding: kDesktopFieldPadding,
+      decoration: kDesktopFieldDecoration,
+      foregroundDecoration: kDesktopFieldBorder,
       controller: ctrl,
       placeholder: placeholder,
       inputFormatters: [
@@ -252,6 +264,9 @@ mixin _StepBuildersB
                 label: "Frais d'inscription",
                 child: _lockable(
                   TextBox(
+                    padding: kDesktopFieldPadding,
+                    decoration: kDesktopFieldDecoration,
+                    foregroundDecoration: kDesktopFieldBorder,
                     controller: _entryFeeCtrl,
                     placeholder: '0',
                     inputFormatters: [_singleDecimalFormatter],
@@ -284,6 +299,9 @@ mixin _StepBuildersB
         InfoLabel(
           label: 'Commission ARENA ($_currency, jamais affichée au joueur)',
           child: TextBox(
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
             controller: _commissionXafCtrl,
             placeholder: '0',
             inputFormatters: [
@@ -298,6 +316,9 @@ mixin _StepBuildersB
           InfoLabel(
             label: 'Nombre de parrainages requis avant inscription',
             child: TextBox(
+              padding: kDesktopFieldPadding,
+              decoration: kDesktopFieldDecoration,
+              foregroundDecoration: kDesktopFieldBorder,
               controller: _referralQuotaCtrl,
               placeholder: '0',
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
@@ -394,16 +415,10 @@ mixin _StepBuildersB
         ],
         Align(
           alignment: Alignment.centerLeft,
-          child: Button(
+          child: DesktopGhostButton(
+            label: 'Ajouter un pays',
+            icon: FluentIcons.add,
             onPressed: _addPaymentCountry,
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(FluentIcons.add, size: 14),
-                SizedBox(width: 6),
-                Text('Ajouter un pays'),
-              ],
-            ),
           ),
         ),
       ],
@@ -412,8 +427,7 @@ mixin _StepBuildersB
 
   Widget _buildCountryCard(int ci, int templateCount) {
     final country = _paymentCountries[ci];
-    return Card(
-      backgroundColor: ArenaColors.carbon,
+    return DesktopUltraCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -458,31 +472,19 @@ mixin _StepBuildersB
           ],
           Row(
             children: [
-              Button(
+              DesktopGhostButton(
+                label: 'Opérateur',
+                icon: FluentIcons.add,
                 onPressed: () => setState(
                   () => country.operators.add(PaymentDraftOperator()),
                 ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(FluentIcons.add, size: 14),
-                    SizedBox(width: 6),
-                    Text('Opérateur'),
-                  ],
-                ),
               ),
               const SizedBox(width: 8),
-              Button(
+              DesktopGhostButton(
+                label: 'Mes opérateurs ($templateCount)',
+                icon: FluentIcons.library,
                 onPressed:
                     templateCount > 0 ? () => _openOperatorTemplates(ci) : null,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(FluentIcons.library, size: 14),
-                    const SizedBox(width: 6),
-                    Text('Mes opérateurs ($templateCount)'),
-                  ],
-                ),
               ),
             ],
           ),
@@ -510,6 +512,9 @@ mixin _StepBuildersB
               child: InfoLabel(
                 label: "Nom de l'opérateur",
                 child: TextBox(
+                  padding: kDesktopFieldPadding,
+                  decoration: kDesktopFieldDecoration,
+                  foregroundDecoration: kDesktopFieldBorder,
                   controller: op.labelCtrl,
                   placeholder: 'ex. Orange Money',
                   onChanged: (_) => setState(() {}),
@@ -521,6 +526,9 @@ mixin _StepBuildersB
               child: InfoLabel(
                 label: 'Code de transfert',
                 child: TextBox(
+                  padding: kDesktopFieldPadding,
+                  decoration: kDesktopFieldDecoration,
+                  foregroundDecoration: kDesktopFieldBorder,
                   controller: op.codeCtrl,
                   placeholder: 'ex. *126*1*001234#',
                   onChanged: (_) => setState(() {}),
@@ -532,6 +540,9 @@ mixin _StepBuildersB
               child: InfoLabel(
                 label: 'Numéro à payer (CEMAC)',
                 child: TextBox(
+                  padding: kDesktopFieldPadding,
+                  decoration: kDesktopFieldDecoration,
+                  foregroundDecoration: kDesktopFieldBorder,
                   controller: op.numberCtrl,
                   placeholder: 'optionnel',
                   onChanged: (_) => setState(() {}),
@@ -654,9 +665,9 @@ mixin _StepBuildersB
           ),
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Fermer',
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Fermer'),
           ),
         ],
       ),
@@ -673,57 +684,55 @@ mixin _StepBuildersB
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const _SectionTitle('Récapitulatif'),
-        Card(
-          backgroundColor: ArenaColors.carbon,
-          child: Column(
-            children: [
-              _ReviewRow(label: 'Nom', value: _nameCtrl.text.trim()),
-              _ReviewRow(label: 'Jeu', value: _game.label),
+        ArenaRowGroup(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
+          children: [
+            _ReviewRow(label: 'Nom', value: _nameCtrl.text.trim()),
+            _ReviewRow(label: 'Jeu', value: _game.label),
+            _ReviewRow(
+              label: 'Format',
+              value: competitionFormatLabel(_format),
+            ),
+            _ReviewRow(label: 'Joueurs', value: '$_maxPlayers max'),
+            _ReviewRow(
+              label: 'Date',
+              value: _startDate == null
+                  ? '—'
+                  : DateFormat('dd/MM/yyyy HH:mm', 'fr').format(_startDate!),
+            ),
+            _ReviewRow(
+              label: 'Inscription',
+              value: fee == 0
+                  ? 'Gratuit'
+                  : '${fmt.format(fee.round())} $_currency',
+            ),
+            _ReviewRow(
+              label: 'Cagnotte',
+              value: '${fmt.format(pool.round())} $_currency',
+            ),
+            _ReviewRow(
+              label: 'Commission ARENA',
+              value: '${fmt.format(_commissionXaf().round())} $_currency',
+            ),
+            _ReviewRow(
+              label: 'Bracket auto',
+              value: _autoGenerateBracket ? 'Oui' : 'Non — manuel',
+            ),
+            _ReviewRow(
+              label: 'Intervalle rounds',
+              value: _intervalLabel(_matchIntervalMinutes),
+            ),
+            if (_format != TournamentFormat.roundRobin)
               _ReviewRow(
-                label: 'Format',
-                value: competitionFormatLabel(_format),
+                label: 'Match 3e place',
+                value: _thirdPlaceMatch ? 'Oui' : 'Non',
               ),
-              _ReviewRow(label: 'Joueurs', value: '$_maxPlayers max'),
+            if (_referralQuota() > 0)
               _ReviewRow(
-                label: 'Date',
-                value: _startDate == null
-                    ? '—'
-                    : DateFormat('dd/MM/yyyy HH:mm', 'fr').format(_startDate!),
+                label: 'Parrainages requis',
+                value: '${_referralQuota()} ami(s)',
               ),
-              _ReviewRow(
-                label: 'Inscription',
-                value: fee == 0
-                    ? 'Gratuit'
-                    : '${fmt.format(fee.round())} $_currency',
-              ),
-              _ReviewRow(
-                label: 'Cagnotte',
-                value: '${fmt.format(pool.round())} $_currency',
-              ),
-              _ReviewRow(
-                label: 'Commission ARENA',
-                value: '${fmt.format(_commissionXaf().round())} $_currency',
-              ),
-              _ReviewRow(
-                label: 'Bracket auto',
-                value: _autoGenerateBracket ? 'Oui' : 'Non — manuel',
-              ),
-              _ReviewRow(
-                label: 'Intervalle rounds',
-                value: _intervalLabel(_matchIntervalMinutes),
-              ),
-              if (_format != TournamentFormat.roundRobin)
-                _ReviewRow(
-                  label: 'Match 3e place',
-                  value: _thirdPlaceMatch ? 'Oui' : 'Non',
-                ),
-              if (_referralQuota() > 0)
-                _ReviewRow(
-                  label: 'Parrainages requis',
-                  value: '${_referralQuota()} ami(s)',
-                ),
-            ],
-          ),
+          ],
         ),
         if (!_isEditing) ...[
           const SizedBox(height: 16),

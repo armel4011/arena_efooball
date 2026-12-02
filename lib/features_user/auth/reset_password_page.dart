@@ -1,5 +1,6 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_shared/auth_common/auth_failure_message.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
@@ -9,6 +10,7 @@ import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/auth/reset_password_code_page.dart'
     show ResetPasswordCodePage;
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/auth/widgets/auth_error_banner.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -79,25 +81,22 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
       // recovery déjà consommée.
       appBar: const ArenaAppBar(title: '', showBack: false),
       body: ArenaScreenBackground(
+        image: ArenaVisuals.hero,
         child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(ArenaSpacing.lg),
-            child: passwordChanged
+          child: passwordChanged
                 ? const _SuccessView()
                 : Form(
                     key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                    child: UltraFillScroll(
                       children: [
-                        Text(
-                          l10n.resetPwTitle,
-                          style: ArenaTypography.displayMedium,
-                        ),
+                        const SizedBox(height: ArenaSpacing.xxxl * 3),
+                        const Spacer(),
+                        UltraTitle(l10n.resetPwTitle),
                         const SizedBox(height: ArenaSpacing.sm),
                         Text(
                           l10n.resetPwSubtitle,
                           style: ArenaTypography.bodyMedium.copyWith(
-                            color: ArenaColors.textMuted,
+                            color: ArenaColors.pearl,
                           ),
                         ),
                         const SizedBox(height: ArenaSpacing.xl),
@@ -148,6 +147,7 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                           const SizedBox(height: ArenaSpacing.sm),
                           AuthErrorBanner(message: errorMessage),
                         ],
+                        const Spacer(),
                         const SizedBox(height: ArenaSpacing.lg),
                         ArenaButton(
                           label: l10n.resetPwUpdateButton,
@@ -159,7 +159,6 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
                       ],
                     ),
                   ),
-          ),
         ),
       ),
     );
@@ -172,39 +171,28 @@ class _SuccessView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return UltraFillScroll(
       children: [
-        const SizedBox(height: ArenaSpacing.xl),
-        Center(
-          child: Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: ArenaColors.success.withValues(alpha: 0.12),
-            ),
-            child: const Icon(
-              Icons.lock_open_outlined,
-              color: ArenaColors.success,
-              size: 48,
-            ),
-          ),
+        const Spacer(),
+        const UltraPulse(
+          icon: Icons.lock_open_outlined,
+          color: ArenaColors.success,
         ),
         const SizedBox(height: ArenaSpacing.lg),
-        Text(
+        UltraTitle(
           l10n.resetPwSuccessTitle,
-          style: ArenaTypography.displayMedium,
+          color: ArenaColors.success,
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: ArenaSpacing.sm),
         Text(
           l10n.resetPwSuccessSubtitle,
           style: ArenaTypography.bodyMedium.copyWith(
-            color: ArenaColors.textMuted,
+            color: ArenaColors.pearl,
           ),
           textAlign: TextAlign.center,
         ),
+        const Spacer(),
         const SizedBox(height: ArenaSpacing.xl),
         ArenaButton(
           label: l10n.resetPwLoginButton,

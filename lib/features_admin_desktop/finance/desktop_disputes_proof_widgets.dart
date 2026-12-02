@@ -24,10 +24,7 @@ class _ProofsSection extends ConsumerWidget {
         if (list.isEmpty) {
           return Text(
             'Aucune preuve soumise',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 13,
-            ),
+            style: deskMuted,
           );
         }
         final match = ref.watch(matchByIdProvider(matchId)).valueOrNull;
@@ -55,7 +52,8 @@ class _ProofTile extends StatelessWidget {
   final String? homeId;
   final String? awayId;
 
-  static const double _size = 110;
+  static const double _width = 200;
+  static const double _height = 130;
 
   @override
   Widget build(BuildContext context) {
@@ -65,17 +63,14 @@ class _ProofTile extends StatelessWidget {
         _thumb(context),
         const SizedBox(height: 4),
         SizedBox(
-          width: _size,
+          width: _width,
           child: Text(
             _disputePlayerRoleShort(
               proof.playerId,
               homeId: homeId,
               awayId: awayId,
             ),
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 11,
-            ),
+            style: ArenaText.h3.copyWith(fontSize: 14),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -88,18 +83,11 @@ class _ProofTile extends StatelessWidget {
   Widget _thumb(BuildContext context) {
     if (proof.isVideo) {
       return SizedBox(
-        width: _size,
-        height: _size,
-        child: Button(
+        width: _width,
+        height: _height,
+        child: DeskVideoTile(
+          label: 'Vidéo',
           onPressed: () => _openVideo(context),
-          child: const Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(FluentIcons.play, size: 24),
-              SizedBox(height: 6),
-              Text('Vidéo'),
-            ],
-          ),
         ),
       );
     }
@@ -108,21 +96,21 @@ class _ProofTile extends StatelessWidget {
       child: GestureDetector(
         onTap: () => ArenaImageViewer.show(context, imageUrl: proof.url),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(ArenaRadius.xl),
           child: CachedNetworkImage(
             imageUrl: proof.url,
-            width: _size,
-            height: _size,
+            width: _width,
+            height: _height,
             fit: BoxFit.cover,
             placeholder: (_, __) => Container(
-              width: _size,
-              height: _size,
+              width: _width,
+              height: _height,
               color: ArenaColors.carbon,
               child: const Center(child: ProgressRing()),
             ),
             errorWidget: (_, __, ___) => Container(
-              width: _size,
-              height: _size,
+              width: _width,
+              height: _height,
               color: ArenaColors.carbon,
               child: const Icon(FluentIcons.photo_error),
             ),
@@ -154,64 +142,54 @@ class _AnticheatPlanSection extends ConsumerWidget {
       loading: () => const Center(child: ProgressRing()),
       error: (e, _) => Text(
         'Erreur de chargement du plan : ${arenaErrorMessage(e)}',
-        style: GoogleFonts.spaceGrotesk(color: ArenaColors.silver),
+        style: deskMuted,
       ),
       data: (p) {
         if (p == null) {
           return Text(
             'Aucun plan serveur assigné (provider natif ou match hors tiering).',
-            style: GoogleFonts.spaceGrotesk(color: ArenaColors.silver),
+            style: deskMuted,
           );
         }
         final livekit = p.isLivekit;
         final color = livekit ? ArenaColors.signalBlue : ArenaColors.silver;
         final who = p.recordedPlayerId;
-        return Card(
-          backgroundColor: ArenaColors.carbon,
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        return DesktopUltraCard(
+          accent: livekit ? color : null,
+          padding: const EdgeInsets.all(ArenaSpacing.lg),
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Icon(
-                    livekit ? FluentIcons.cloud : FluentIcons.fingerprint,
-                    color: color,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    p.tier.label,
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.bone,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+              ArenaIconTile(
+                icon: livekit ? FluentIcons.cloud : FluentIcons.fingerprint,
+                color: color,
+                size: 44,
+              ),
+              const SizedBox(width: ArenaSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.tier.label,
+                      style: ArenaText.h3.copyWith(fontSize: 15),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Raison : ${anticheatReasonLabel(p.reason)}',
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silver,
-                  fontSize: 12,
+                    Text(
+                      'Raison : ${anticheatReasonLabel(p.reason)}',
+                      style: deskMuted,
+                    ),
+                    if (livekit && who != null && who.isNotEmpty)
+                      Text(
+                        'Joueur egressé : '
+                        '${who.substring(0, who.length < 6 ? who.length : 6).toUpperCase()}',
+                        style: deskMuted,
+                      ),
+                  ],
                 ),
               ),
-              if (livekit && who != null && who.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  'Joueur egressé : '
-                  '${who.substring(0, who.length < 6 ? who.length : 6).toUpperCase()}',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.silver,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
             ],
           ),
         );
+
       },
     );
   }
@@ -242,10 +220,7 @@ class _RecordingsSection extends ConsumerWidget {
         if (list.isEmpty) {
           return Text(
             'Aucun enregistrement automatique',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 13,
-            ),
+            style: deskMuted,
           );
         }
         final match = ref.watch(matchByIdProvider(matchId)).valueOrNull;
@@ -273,7 +248,8 @@ class _RecordingTile extends StatelessWidget {
   final String? homeId;
   final String? awayId;
 
-  static const double _size = 110;
+  static const double _width = 200;
+  static const double _height = 130;
 
   @override
   Widget build(BuildContext context) {
@@ -281,33 +257,23 @@ class _RecordingTile extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
-          width: _size,
-          height: _size,
-          child: Button(
+          width: _width,
+          height: _height,
+          child: DeskVideoTile(
+            label: recording.isLiveKit ? 'LiveKit' : 'Natif',
             onPressed: () => _openVideo(context),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(FluentIcons.play, size: 24),
-                const SizedBox(height: 6),
-                Text(recording.isLiveKit ? 'LiveKit' : 'Natif'),
-              ],
-            ),
           ),
         ),
         const SizedBox(height: 4),
         SizedBox(
-          width: _size,
+          width: _width,
           child: Text(
             _disputePlayerRoleShort(
               recording.playerId,
               homeId: homeId,
               awayId: awayId,
             ),
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 11,
-            ),
+            style: ArenaText.h3.copyWith(fontSize: 14),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

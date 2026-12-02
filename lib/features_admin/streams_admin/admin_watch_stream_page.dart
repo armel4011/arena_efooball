@@ -2,6 +2,7 @@ import 'package:agora_rtc_engine/agora_rtc_engine.dart';
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/services/agora_multi_streaming_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/match_stream_repository.dart';
 import 'package:arena/features_admin/streams_admin/admin_multi_stream_controller.dart';
@@ -107,38 +108,56 @@ class _AdminWatchStreamPageState extends ConsumerState<AdminWatchStreamPage> {
         ),
       );
     }
-    return Center(
-      child: switch (tile) {
-        MultiTileFailed(reason: final r) => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 48,
-                color: ArenaColors.danger,
-              ),
-              const SizedBox(height: ArenaSpacing.sm),
-              Text(
-                'Échec join : $r',
-                style: ArenaText.bodyMuted,
-                textAlign: TextAlign.center,
-              ),
-            ],
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ArenaVisual(asset: ArenaVisuals.live, veil: ArenaVeil.full),
+        Center(
+          child: Padding(
+            padding: const EdgeInsets.all(ArenaSpacing.lg),
+            child: switch (tile) {
+              MultiTileFailed(reason: final r) => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      size: 64,
+                      color: ArenaColors.danger,
+                    ),
+                    const SizedBox(height: ArenaSpacing.md),
+                    Text(
+                      'Échec join : $r',
+                      style: ArenaText.section,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              _ => Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const CustomPaint(
+                      painter: _WavesPainter(),
+                      child: SizedBox.square(
+                        dimension: 180,
+                        child: Center(
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: ArenaSpacing.lg),
+                    ArenaChromeText(
+                      tile is MultiTileJoined
+                          ? 'Attente du broadcaster…'
+                          : 'Connexion au stream…',
+                      style: ArenaText.h1,
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+            },
           ),
-        _ => Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircularProgressIndicator(strokeWidth: 2),
-              const SizedBox(height: ArenaSpacing.md),
-              Text(
-                tile is MultiTileJoined
-                    ? 'Attente du broadcaster…'
-                    : 'Connexion au stream…',
-                style: ArenaText.bodyMuted,
-              ),
-            ],
-          ),
-      },
+        ),
+      ],
     );
   }
 
@@ -156,12 +175,10 @@ class _AdminWatchStreamPageState extends ConsumerState<AdminWatchStreamPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Couper ce stream ?', style: ArenaText.h3),
-        content: Text(
+        title: const Text('Couper ce stream ?'),
+        content: const Text(
           'Le stream sera retiré de la liste publique et les viewers '
           'seront déconnectés.',
-          style: ArenaText.bodyMuted,
         ),
         actions: [
           TextButton(
@@ -236,9 +253,12 @@ class _TopBar extends StatelessWidget {
               variant: ArenaBadgeVariant.live,
             ),
             const SizedBox(width: ArenaSpacing.sm),
-            Text(
-              'M-${matchId.substring(0, 8)}',
-              style: ArenaText.mono.copyWith(color: ArenaColors.bone),
+            Expanded(
+              child: Text(
+                'M-${matchId.substring(0, 8)}',
+                textAlign: TextAlign.end,
+                style: ArenaText.h1.copyWith(fontSize: 26),
+              ),
             ),
           ],
         ),
@@ -279,21 +299,26 @@ class _BottomActions extends StatelessWidget {
           vertical: ArenaSpacing.lg,
         ),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            _ActionButton(
-              icon: isAudioFocused ? Icons.volume_up : Icons.volume_off,
-              label: isAudioFocused ? 'AUDIO ON' : 'AUDIO OFF',
-              accent: isAudioFocused
-                  ? ArenaColors.signalBlue
-                  : ArenaColors.silver,
-              onTap: onToggleAudio,
+            Expanded(
+              child: _ActionButton(
+                icon: isAudioFocused ? Icons.volume_up : Icons.volume_off,
+                label: isAudioFocused ? 'AUDIO ON' : 'AUDIO OFF',
+                accent: isAudioFocused
+                    ? ArenaColors.signalBlue
+                    : ArenaColors.silver,
+                onTap: onToggleAudio,
+              ),
             ),
-            _ActionButton(
-              icon: Icons.stop_circle_outlined,
-              label: 'COUPER',
-              accent: ArenaColors.neonRed,
-              onTap: onCut,
+            const SizedBox(width: ArenaSpacing.sm),
+            Expanded(
+              child: _ActionButton(
+                icon: Icons.stop_circle,
+                label: 'COUPER',
+                accent: ArenaColors.neonRed,
+                solid: true,
+                onTap: onCut,
+              ),
             ),
           ],
         ),
@@ -308,35 +333,67 @@ class _ActionButton extends StatelessWidget {
     required this.label,
     required this.accent,
     required this.onTap,
+    this.solid = false,
   });
 
   final IconData icon;
   final String label;
   final Color accent;
   final VoidCallback onTap;
+  final bool solid;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.md,
-          vertical: ArenaSpacing.sm,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, color: accent, size: 28),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: ArenaText.monoSmall.copyWith(color: accent),
+    return Semantics(
+      button: true,
+      child: ArenaSurface(
+        accent: accent,
+        glow: solid,
+        padding: EdgeInsets.zero,
+        onTap: onTap,
+        child: Ink(
+          decoration: BoxDecoration(
+            gradient: solid ? ArenaUltra.button(accent) : null,
+          ),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(ArenaSpacing.lg),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, color: solid ? null : accent, size: 38),
+                const SizedBox(height: ArenaSpacing.sm),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(label, style: ArenaText.section),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Ondes concentriques de l'attente du direct.
+class _WavesPainter extends CustomPainter {
+  const _WavesPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 1; i <= 3; i++) {
+      canvas.drawCircle(
+        size.center(Offset.zero),
+        size.shortestSide / 2 * (0.4 + i * 0.2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = ArenaColors.bone.withValues(alpha: 0.75 - i * 0.2),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WavesPainter old) => false;
 }

@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/competition_form_widgets.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:flutter/material.dart';
@@ -47,24 +49,14 @@ class WizardStepFees extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.signalBlue.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(ArenaRadius.md),
-            border: Border.all(
-              color: ArenaColors.signalBlue.withValues(alpha: 0.3),
-            ),
-          ),
-          child: Text(
-            "ℹ Frais d'inscription = 0 → compétition GRATUITE (badge sur la "
-            'carte + bypass paiement). Sinon le joueur paie en P2P : les codes '
-            "marchands par pays/opérateur se configurent à l'étape « Pays ».",
-            style: ArenaText.body,
-          ),
+        const ArenaNotice(
+          color: ArenaColors.signalBlue,
+          message: "ℹ Frais d'inscription = 0 → compétition GRATUITE (badge sur la "
+              'carte + bypass paiement). Sinon le joueur paie en P2P : les codes '
+              "marchands par pays/opérateur se configurent à l'étape « Pays ».",
         ),
         const SizedBox(height: ArenaSpacing.md),
-        Text("Frais d'inscription", style: ArenaText.inputLabel),
+        Text("Frais d'inscription", style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         Row(
           children: [
@@ -94,12 +86,12 @@ class WizardStepFees extends StatelessWidget {
           ],
         ),
         const SizedBox(height: ArenaSpacing.md),
-        Text('Commission ARENA (montant)', style: ArenaText.inputLabel),
+        Text('Commission ARENA (montant)', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         Text(
           'Saisi en $currency, jamais affiché côté joueur. '
           "C'est ce que l'équipe ARENA conserve, séparé de la cagnotte distribuée.",
-          style: ArenaText.small,
+          style: ArenaTypography.bodySmall,
         ),
         const SizedBox(height: ArenaSpacing.xs),
         Row(
@@ -118,30 +110,18 @@ class WizardStepFees extends StatelessWidget {
             ),
             const SizedBox(width: ArenaSpacing.xs),
             Expanded(
-              child: Container(
-                alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: ArenaColors.carbon,
-                  borderRadius: BorderRadius.circular(ArenaRadius.md),
-                  border: Border.all(color: ArenaColors.border),
-                ),
-                child: Text(currency, style: ArenaText.body),
+              child: Text(
+                currency,
+                textAlign: TextAlign.center,
+                style: ArenaText.section,
               ),
             ),
           ],
         ),
         if (!isPaid) ...[
           const SizedBox(height: ArenaSpacing.lg),
-          Container(
-            padding: const EdgeInsets.all(ArenaSpacing.md),
-            decoration: BoxDecoration(
-              color: ArenaColors.tierGoldWarm.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(
-                color: ArenaColors.tierGoldWarm.withValues(alpha: 0.4),
-              ),
-            ),
+          ArenaSurface(
+            accent: ArenaColors.tierGoldWarm,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -155,7 +135,7 @@ class WizardStepFees extends StatelessWidget {
                   "(ARN-XXXX) avant de pouvoir s'inscrire. Pertinent pour "
                   'les compétitions gratuites avec récompense. 0 = pas de '
                   'gating.',
-                  style: ArenaText.small,
+                  style: ArenaTypography.bodySmall,
                 ),
                 const SizedBox(height: ArenaSpacing.sm),
                 Row(
@@ -174,15 +154,10 @@ class WizardStepFees extends StatelessWidget {
                     ),
                     const SizedBox(width: ArenaSpacing.xs),
                     Expanded(
-                      child: Container(
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          color: ArenaColors.carbon,
-                          borderRadius: BorderRadius.circular(ArenaRadius.md),
-                          border: Border.all(color: ArenaColors.border),
-                        ),
-                        child: Text('amis', style: ArenaText.body),
+                      child: Text(
+                        'amis',
+                        textAlign: TextAlign.center,
+                        style: ArenaText.section,
                       ),
                     ),
                   ],
@@ -192,7 +167,7 @@ class WizardStepFees extends StatelessWidget {
                   Text(
                     'Tout invité actif compte vers le quota '
                     '(création de compte suffisante).',
-                    style: ArenaText.small,
+                    style: ArenaTypography.bodySmall,
                   ),
                 ],
               ],

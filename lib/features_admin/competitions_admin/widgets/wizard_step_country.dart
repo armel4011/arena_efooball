@@ -1,8 +1,11 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/data/repositories/admin/payment_collectors_repository.dart'
     show PaymentCollector;
 import 'package:arena/features_shared/payment_option_draft.dart';
+import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -69,26 +72,19 @@ class WizardStepCountry extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.countryOrganizerLabel, style: ArenaText.inputLabel),
+        Text(l10n.countryOrganizerLabel, style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         _CountryDropdown(
           value: organizerCountry,
           onChanged: onOrganizerChanged,
         ),
         const SizedBox(height: ArenaSpacing.xs),
-        Text(l10n.countryOrganizerHint, style: ArenaText.small),
+        Text(l10n.countryOrganizerHint, style: ArenaTypography.bodySmall),
         const SizedBox(height: ArenaSpacing.lg),
         if (!isPaid)
-          Container(
-            padding: const EdgeInsets.all(ArenaSpacing.md),
-            decoration: BoxDecoration(
-              color: ArenaColors.signalBlue.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(
-                color: ArenaColors.signalBlue.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Text(l10n.countryFreeNote, style: ArenaText.body),
+          ArenaNotice(
+            color: ArenaColors.signalBlue,
+            message: l10n.countryFreeNote,
           )
         else if (loading)
           const Padding(
@@ -149,15 +145,17 @@ class _PaymentEditor extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: arenaWarningCardDecoration(),
+        ArenaSurface(
+          accent: ArenaColors.statusWarn,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.countryPaymentSectionTitle, style: ArenaText.h3),
+              ArenaSectionTitle(
+                l10n.countryPaymentSectionTitle,
+                color: ArenaColors.neonRed,
+              ),
               const SizedBox(height: ArenaSpacing.xs),
-              Text(l10n.countryPaymentSectionHint, style: ArenaText.small),
+              Text(l10n.countryPaymentSectionHint, style: ArenaTypography.bodySmall),
             ],
           ),
         ),
@@ -217,13 +215,7 @@ class _CountryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.border),
-      ),
+    return ArenaSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -270,6 +262,7 @@ class _CountryCard extends StatelessWidget {
                   onPressed: onAddOperator,
                 ),
               ),
+              const SizedBox(width: ArenaSpacing.sm),
               Expanded(
                 child: _TextButtonRow(
                   icon: Icons.folder_open_outlined,
@@ -317,12 +310,11 @@ class _OperatorRow extends StatelessWidget {
             Expanded(
               child: Text(
                 l10n.countryOperatorNameLabel,
-                style: ArenaText.inputLabel,
+                style: ArenaTypography.labelMedium,
               ),
             ),
             IconButton(
               tooltip: l10n.countrySaveOperator,
-              visualDensity: VisualDensity.compact,
               icon: const Icon(
                 Icons.bookmark_add_outlined,
                 size: 18,
@@ -333,7 +325,6 @@ class _OperatorRow extends StatelessWidget {
             if (canRemove)
               IconButton(
                 tooltip: l10n.countryRemoveOperator,
-                visualDensity: VisualDensity.compact,
                 icon: const Icon(
                   Icons.close,
                   size: 18,
@@ -350,7 +341,7 @@ class _OperatorRow extends StatelessWidget {
           onChanged: (_) => onChanged(),
         ),
         const SizedBox(height: ArenaSpacing.xs),
-        Text(l10n.countryTransferCodeLabel, style: ArenaText.inputLabel),
+        Text(l10n.countryTransferCodeLabel, style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         ArenaTextField(
           controller: operator.codeCtrl,
@@ -360,7 +351,7 @@ class _OperatorRow extends StatelessWidget {
         const SizedBox(height: ArenaSpacing.xs),
         Text(
           'Numéro à payer (optionnel — zone CEMAC)',
-          style: ArenaText.inputLabel,
+          style: ArenaTypography.labelMedium,
         ),
         const SizedBox(height: ArenaSpacing.xs),
         ArenaTextField(
@@ -370,13 +361,13 @@ class _OperatorRow extends StatelessWidget {
           onChanged: (_) => onChanged(),
         ),
         const SizedBox(height: ArenaSpacing.xs),
-        Text('Collecteur (quota)', style: ArenaText.inputLabel),
+        Text('Collecteur (quota)', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         if (countryCollectors.isEmpty)
           Text(
             'Aucun collecteur actif pour ce pays — numéro libre (sans quota). '
             "Crée un collecteur depuis l'écran « Collecteurs ».",
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaTypography.bodySmall,
           )
         else
           DropdownButtonFormField<String?>(
@@ -392,22 +383,6 @@ class _OperatorRow extends StatelessWidget {
                     : null,
             isExpanded: true,
             dropdownColor: ArenaColors.carbon,
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: ArenaColors.carbon,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: ArenaSpacing.md,
-                vertical: 12,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(ArenaRadius.md),
-                borderSide: const BorderSide(color: ArenaColors.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(ArenaRadius.md),
-                borderSide: const BorderSide(color: ArenaColors.border),
-              ),
-            ),
             style: ArenaText.body,
             items: [
               const DropdownMenuItem(
@@ -442,22 +417,6 @@ class _CountryDropdown extends StatelessWidget {
     return DropdownButtonFormField<String>(
       initialValue: value,
       isExpanded: true,
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: ArenaColors.carbon,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.md,
-          vertical: 12,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          borderSide: const BorderSide(color: ArenaColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          borderSide: const BorderSide(color: ArenaColors.border),
-        ),
-      ),
       dropdownColor: ArenaColors.carbon,
       style: ArenaText.body,
       items: [
@@ -475,7 +434,7 @@ class _CountryDropdown extends StatelessWidget {
 }
 
 /// Bouton texte + icône compact (ajouter pays / opérateur / ouvrir modèles).
-/// `onPressed` nul → désactivé (grisé automatiquement par [TextButton]).
+/// `onPressed` nul → désactivé (grisé par [ArenaButton]).
 class _TextButtonRow extends StatelessWidget {
   const _TextButtonRow({
     required this.icon,
@@ -489,10 +448,12 @@ class _TextButtonRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton.icon(
+    return ArenaButton(
+      label: label,
+      icon: icon,
+      variant: ArenaButtonVariant.secondary,
+      fullWidth: true,
       onPressed: onPressed,
-      icon: Icon(icon, size: 18),
-      label: Text(label, overflow: TextOverflow.ellipsis),
     );
   }
 }

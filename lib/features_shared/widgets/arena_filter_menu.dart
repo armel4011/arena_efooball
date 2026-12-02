@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
 
 /// Lot C — Widget filtre déroulant générique (item 1 du prompt utilisateur).
@@ -69,9 +70,9 @@ class ArenaFilterMenu extends StatelessWidget {
           vertical: 8,
         ),
         decoration: BoxDecoration(
-          color: activeCount > 0
-              ? ArenaColors.signalBlue.withValues(alpha: 0.15)
-              : ArenaColors.carbon,
+          gradient: activeCount > 0
+              ? ArenaUltra.tint(ArenaColors.signalBlue)
+              : ArenaUltra.glass,
           borderRadius: BorderRadius.circular(ArenaRadius.round),
           border: Border.all(
             color: activeCount > 0
@@ -266,7 +267,7 @@ class _ArenaFilterSheetState extends State<_ArenaFilterSheet> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text('Filtres', style: ArenaText.h3),
+                  child: Text('Filtres', style: ArenaText.h1),
                 ),
                 TextButton(
                   onPressed: _reset,
@@ -357,9 +358,9 @@ class _OptionChip extends StatelessWidget {
           vertical: 8,
         ),
         decoration: BoxDecoration(
-          color: active
-              ? ArenaColors.signalBlue.withValues(alpha: 0.15)
-              : ArenaColors.carbon,
+          gradient: active
+              ? ArenaUltra.button(ArenaColors.signalBlue)
+              : ArenaUltra.glass,
           borderRadius: BorderRadius.circular(ArenaRadius.round),
           border: Border.all(
             color: active ? ArenaColors.signalBlue : ArenaColors.border,
@@ -368,7 +369,7 @@ class _OptionChip extends StatelessWidget {
         child: Text(
           label,
           style: ArenaText.body.copyWith(
-            color: active ? ArenaColors.signalBlue : ArenaColors.silver,
+            color: active ? ArenaColors.bone : ArenaColors.silver,
             fontWeight: active ? FontWeight.w600 : FontWeight.w500,
           ),
         ),

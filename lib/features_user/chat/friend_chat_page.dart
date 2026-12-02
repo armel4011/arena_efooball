@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/chat_channel.dart';
 import 'package:arena/data/models/chat_message.dart';
@@ -11,10 +12,12 @@ import 'package:arena/data/repositories/chat_repository.dart';
 import 'package:arena/data/repositories/friends_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_shared/widgets/arena_avatar.dart';
+import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/features_shared/widgets/error_state.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/chat/call_screen.dart';
+import 'package:arena/features_user/chat/chat_header.dart';
 import 'package:arena/features_user/chat/chat_page.dart';
 import 'package:arena/features_user/chat/messages_inbox_page.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -132,30 +135,9 @@ class _FriendChatPageState extends ConsumerState<FriendChatPage> {
     final l10n = AppLocalizations.of(context);
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
-      backgroundColor: ArenaColors.carbon,
-      builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(
-                Icons.photo_library_outlined,
-                color: ArenaColors.signalBlue,
-              ),
-              title: Text(l10n.friendChatAttachGallery),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
-            ),
-            ListTile(
-              leading: const Icon(
-                Icons.photo_camera_outlined,
-                color: ArenaColors.signalBlue,
-              ),
-              title: Text(l10n.friendChatAttachCamera),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera),
-            ),
-            const SizedBox(height: ArenaSpacing.sm),
-          ],
-        ),
+      builder: (_) => ChatAttachSheet(
+        galleryLabel: l10n.friendChatAttachGallery,
+        cameraLabel: l10n.friendChatAttachCamera,
       ),
     );
     if (source == null) return;
@@ -184,7 +166,6 @@ class _FriendChatPageState extends ConsumerState<FriendChatPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
         title: Text(l10n.friendChatDeleteDialogTitle),
         content: Text(l10n.friendChatDeleteDialogContent),
         actions: [
@@ -218,40 +199,44 @@ class _FriendChatPageState extends ConsumerState<FriendChatPage> {
     final channelAsync = ref.watch(_friendChannelProvider(widget.friendshipId));
     final peerAsync = ref.watch(_friendPeerProvider(widget.friendshipId));
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            _FriendChatAppBar(
-              friendshipId: widget.friendshipId,
-              peer: peerAsync.valueOrNull,
-              onBack: () {
-                if (context.canPop()) {
-                  context.pop();
-                } else {
-                  context.go(UserRoutes.home);
-                }
-              },
-            ),
-            Expanded(
-              child: channelAsync.when(
-                loading: () =>
-                    const Center(child: CircularProgressIndicator()),
-                error: (e, _) => ErrorState(
-                  description: e.toString(),
-                  onRetry: () => ref.invalidate(
-                    _friendChannelProvider(widget.friendshipId),
-                  ),
-                ),
-                data: _buildBody,
+      body: ArenaScreenBackground(
+        image: ArenaVisuals.hero,
+        child: SafeArea(
+          child: Column(
+            children: [
+              _FriendChatAppBar(
+                friendshipId: widget.friendshipId,
+                peer: peerAsync.valueOrNull,
+                onBack: () {
+                  if (context.canPop()) {
+                    context.pop();
+                  } else {
+                    context.go(UserRoutes.home);
+                  }
+                },
               ),
-            ),
-          ],
+              Expanded(
+                child: channelAsync.when(
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (e, _) => ErrorState(
+                    description: e.toString(),
+                    onRetry: () => ref.invalidate(
+                      _friendChannelProvider(widget.friendshipId),
+                    ),
+                  ),
+                  data: (channel) =>
+                      _buildBody(channel, peerAsync.valueOrNull),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildBody(ChatChannel channel) {
+  Widget _buildBody(ChatChannel channel, Profile? peer) {
     final l10n = AppLocalizations.of(context);
     final selfId = ref.watch(currentSessionProvider)?.user.id;
     final msgsAsync = ref.watch(channelMessagesProvider(channel.id));
@@ -277,17 +262,21 @@ class _FriendChatPageState extends ConsumerState<FriendChatPage> {
                           m,
                     ];
               if (messages.isEmpty) {
-                return EmptyState(
-                  icon: Icons.chat_bubble_outline,
-                  title: l10n.friendChatEmptyTitle,
-                  description: l10n.friendChatEmptyDescription,
+                return Center(
+                  child: SingleChildScrollView(
+                    child: EmptyState(
+                      icon: Icons.chat_bubble_outline,
+                      title: l10n.friendChatEmptyTitle,
+                      description: l10n.friendChatEmptyDescription,
+                    ),
+                  ),
                 );
               }
               return ListView.builder(
                 reverse: true,
                 controller: _scrollCtrl,
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
+                  horizontal: ArenaSpacing.lg,
                   vertical: ArenaSpacing.md,
                 ),
                 itemCount: messages.length,
@@ -297,6 +286,9 @@ class _FriendChatPageState extends ConsumerState<FriendChatPage> {
                   return ChatBubble(
                     message: msg,
                     isSelf: isSelf,
+                    avatar: isSelf || peer == null
+                        ? null
+                        : ChatPeerAvatar(peer: peer),
                     onLongPress:
                         isSelf ? () => _confirmAndDelete(msg) : null,
                   );
@@ -305,7 +297,6 @@ class _FriendChatPageState extends ConsumerState<FriendChatPage> {
             },
           ),
         ),
-        const Divider(height: 1, color: ArenaColors.border),
         ChatMessageInput(
           controller: _inputCtrl,
           sending: _sending || _uploading,
@@ -393,107 +384,36 @@ class _FriendChatAppBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final username = peer?.username ?? l10n.friendChatUsernameFallback;
     final initials = username.isEmpty ? '?' : username[0].toUpperCase();
-    return Container(
-      height: 56,
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
-      decoration: const BoxDecoration(
-        color: ArenaColors.void_,
-        border: Border(bottom: BorderSide(color: ArenaColors.border)),
+    return ChatHeader(
+      title: username,
+      subtitle: l10n.friendChatSubtitleFriend,
+      subtitleStyle: ArenaText.body,
+      onBack: onBack,
+      onIdentityTap: peer == null
+          ? null
+          : () => context.push(
+                UserRoutes.publicProfilePath(peer!.username),
+              ),
+      avatar: ArenaAvatar(
+        initials: initials,
+        color: inboxAvatarFor(username),
+        imageUrl: peer?.avatarUrl,
       ),
-      child: Row(
-        children: [
-          InkWell(
-            onTap: onBack,
-            borderRadius: BorderRadius.circular(999),
-            child: Container(
-              width: 30,
-              height: 30,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: ArenaColors.carbon,
-              ),
-              child: const Icon(
-                Icons.arrow_back,
-                size: 16,
-                color: ArenaColors.bone,
-              ),
+      onCall: () {
+        final callee = peer;
+        if (callee == null) return;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => CallScreen(
+              scope: 'friend',
+              id: friendshipId,
+              calleeId: callee.id,
+              peerName: callee.username,
             ),
+            fullscreenDialog: true,
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: InkWell(
-              onTap: peer == null
-                  ? null
-                  : () => context.push(
-                        UserRoutes.publicProfilePath(peer!.username),
-                      ),
-              borderRadius: BorderRadius.circular(8),
-              child: Row(
-                children: [
-                  ArenaAvatar(
-                    initials: initials,
-                    color: inboxAvatarFor(username),
-                    size: ArenaAvatarSize.sm,
-                    imageUrl: peer?.avatarUrl,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          username,
-                          style: ArenaText.small.copyWith(
-                            color: ArenaColors.bone,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        Text(
-                          l10n.friendChatSubtitleFriend,
-                          style: ArenaText.small.copyWith(
-                            color: ArenaColors.silver,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          InkWell(
-            onTap: peer == null
-                ? null
-                : () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => CallScreen(
-                          scope: 'friend',
-                          id: friendshipId,
-                          calleeId: peer!.id,
-                          peerName: peer!.username,
-                        ),
-                        fullscreenDialog: true,
-                      ),
-                    ),
-            borderRadius: BorderRadius.circular(999),
-            child: Container(
-              width: 30,
-              height: 30,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: ArenaColors.carbon,
-              ),
-              child: const Icon(
-                Icons.call_outlined,
-                size: 16,
-                color: ArenaColors.bone,
-              ),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

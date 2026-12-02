@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/core/utils/youtube_url.dart';
@@ -7,12 +8,13 @@ import 'package:arena/data/models/tutorial_video.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/tutorial_video_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_totp_gate.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/payment_operator_slug.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Langues supportées par l'app (fr/en/es/pt) + « Toutes langues » (null).
 const Map<String, String> _kVideoLocales = {
@@ -41,21 +43,16 @@ class DesktopTutorialBannersPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bannersAsync = ref.watch(allTutorialBannersProvider);
 
-    return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('BANNIÈRES TUTO'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.add),
-              label: const Text('Ajouter une bannière'),
-              onPressed: () => _openForm(context, ref, existing: null),
-            ),
-          ],
+    return DeskPage(
+      title: 'BANNIÈRES TUTO',
+      actions: [
+        DeskButton(
+          label: 'Ajouter une bannière',
+          icon: FluentIcons.add,
+          onPressed: () => _openForm(context, ref, existing: null),
         ),
-      ),
-      content: bannersAsync.when(
+      ],
+      child: bannersAsync.when(
         loading: () => const Center(child: ProgressRing()),
         error: (e, _) => Padding(
           padding: const EdgeInsets.all(24),
@@ -67,33 +64,16 @@ class DesktopTutorialBannersPage extends ConsumerWidget {
         ),
         data: (list) {
           if (list.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(
-                    FluentIcons.video,
-                    size: 40,
-                    color: ArenaColors.silver,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Aucune bannière. Cliquez sur « Ajouter une bannière » '
-                    'pour en créer une.',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.silver,
-                      fontSize: 14,
-                    ),
-                  ),
-                ],
-              ),
+            return const DeskEmpty(
+              icon: FluentIcons.video,
+              message: 'Aucune bannière. Cliquez sur « Ajouter une bannière » '
+                  'pour en créer une.',
             );
           }
-          return ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+          return DeskGridList(
+            minTile: 250,
+            maxCols: 3,
             itemCount: list.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
             itemBuilder: (_, i) => _BannerCard(banner: list[i]),
           );
         },
@@ -144,90 +124,119 @@ class _BannerCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final active = banner.isActive;
-    final accent = active ? ArenaColors.statusOk : ArenaColors.silverDim;
+    const accent = _on;
 
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: accent.withValues(alpha: 0.4),
-      padding: const EdgeInsets.all(20),
+    return DeskCard(
+      fill: false,
+      accent: active ? accent : null,
+      padding: EdgeInsets.zero,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  banner.title,
-                  style: GoogleFonts.spaceGrotesk(
+          SizedBox(
+            height: 200,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: ArenaVisual(asset: _visual, veil: ArenaVeil.bottom),
+                ),
+                const Center(
+                  child: Icon(
+                    FluentIcons.play_solid,
+                    size: 44,
                     color: ArenaColors.bone,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: accent.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  active ? 'ACTIVE' : 'INACTIVE',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: accent,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            banner.videoUrl,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '${banner.targetPage.labelFr}  ·  ${_bannerContextLabel(banner)}',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silverDim,
-              fontSize: 12,
+                Positioned(
+                  top: 18,
+                  left: 18,
+                  child: DeskBadge(
+                    active ? 'ACTIVE' : 'INACTIVE',
+                    color: active ? accent : ArenaColors.silver,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Button(
-                onPressed: () => _openForm(context, ref, existing: banner),
-                child: const Text('Modifier'),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  DeskName(banner.title, size: 32, maxLines: 2),
+                  const SizedBox(height: ArenaSpacing.sm),
+                  Text(
+                    '${banner.targetPage.labelFr}  ·  ${_bannerContextLabel(banner)}',
+                    style: deskBody.copyWith(fontSize: 13),
+                  ),
+                  Text(
+                    banner.videoUrl,
+                    style: ArenaText.monoSmall.copyWith(fontSize: 11),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const Spacer(),
+                  const SizedBox(height: ArenaSpacing.lg),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: DeskButton(
+                          label: 'Modifier',
+                          solid: false,
+                          color: ArenaColors.silver,
+                          expand: true,
+                          onPressed: () =>
+                              _openForm(context, ref, existing: banner),
+                        ),
+                      ),
+                      const SizedBox(width: ArenaSpacing.sm),
+                      Expanded(
+                        child: DeskButton(
+                          label: active ? 'Désactiver' : 'Activer',
+                          solid: !active,
+                          color: active ? ArenaColors.silver : _on,
+                          expand: true,
+                          onPressed: () => _toggleActive(context, ref, banner),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: ArenaSpacing.xs),
+                  Center(
+                    child: HyperlinkButton(
+                      onPressed: () => _delete(context, ref, banner),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Text(
+                          'Supprimer',
+                          style: ArenaText.h3.copyWith(
+                            color: deskLight(ArenaColors.neonRed),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Button(
-                onPressed: () => _toggleActive(context, ref, banner),
-                child: Text(active ? 'Désactiver' : 'Activer'),
-              ),
-              const SizedBox(width: 8),
-              Button(
-                onPressed: () => _delete(context, ref, banner),
-                child: const Text('Supprimer'),
-              ),
-            ],
+            ),
           ),
         ],
       ),
     );
+  }
+
+  static const Color _on = ArenaColors.statusOk;
+
+  /// Illustration : le jeu ciblé, le paiement, sinon l'ambiance générale.
+  String get _visual {
+    final game = banner.gameType;
+    if (banner.targetPage.needsGame && game != null) {
+      return deskGameVisual(game);
+    }
+    return banner.targetPage.needsCountry
+        ? ArenaVisuals.winnings
+        : ArenaVisuals.hero;
   }
 
   Future<void> _toggleActive(
@@ -281,6 +290,7 @@ class _BannerCard extends ConsumerWidget {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => ContentDialog(
+          style: deskDialogStyle,
         title: const Text('Supprimer la bannière ?'),
         content: Text(
           'La bannière « ${banner.title} » sera supprimée définitivement. '
@@ -564,14 +574,10 @@ class _BannerFormDialogState extends ConsumerState<_BannerFormDialog> {
         _daysCtrl.text.trim().isNotEmpty && _displayDays == null;
 
     return ContentDialog(
+          style: deskDialogStyle,
       constraints: const BoxConstraints(maxWidth: 520),
       title: Text(
         _isEdit ? 'MODIFIER LA BANNIÈRE' : 'NOUVELLE BANNIÈRE',
-        style: GoogleFonts.bebasNeue(
-          color: ArenaColors.bone,
-          fontSize: 22,
-          letterSpacing: 1.2,
-        ),
       ),
       content: SingleChildScrollView(
         child: Column(
@@ -581,6 +587,9 @@ class _BannerFormDialogState extends ConsumerState<_BannerFormDialog> {
             InfoLabel(
               label: 'Titre',
               child: TextBox(
+                padding: kDesktopFieldPadding,
+                decoration: kDesktopFieldDecoration,
+                foregroundDecoration: kDesktopFieldBorder,
                 controller: _titleCtrl,
                 placeholder: 'Ex. Comment créer ta première compétition',
                 autofocus: true,
@@ -592,6 +601,9 @@ class _BannerFormDialogState extends ConsumerState<_BannerFormDialog> {
             InfoLabel(
               label: 'Lien vidéo',
               child: TextBox(
+                padding: kDesktopFieldPadding,
+                decoration: kDesktopFieldDecoration,
+                foregroundDecoration: kDesktopFieldBorder,
                 controller: _urlCtrl,
                 placeholder: 'https://youtu.be/…',
                 enabled: !_saving,
@@ -603,10 +615,7 @@ class _BannerFormDialogState extends ConsumerState<_BannerFormDialog> {
               _page.isInApp
                   ? "Lien YouTube lu DANS l'app (youtu.be / watch?v=…)."
                   : 'Lien http/https ouvert dans le navigateur externe.',
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silverDim,
-                fontSize: 11,
-              ),
+              style: ArenaText.bodyMuted,
             ),
             if (showUrlError) ...[
               const SizedBox(height: 8),
@@ -678,6 +687,9 @@ class _BannerFormDialogState extends ConsumerState<_BannerFormDialog> {
                 InfoLabel(
                   label: 'Opérateur (optionnel)',
                   child: TextBox(
+                    padding: kDesktopFieldPadding,
+                    decoration: kDesktopFieldDecoration,
+                    foregroundDecoration: kDesktopFieldBorder,
                     controller: _operatorCtrl,
                     placeholder: 'Orange Money, MTN MoMo, Wave…',
                     enabled: !_saving,
@@ -689,16 +701,16 @@ class _BannerFormDialogState extends ConsumerState<_BannerFormDialog> {
                   'Laisse vide pour une vidéo valable pour TOUS les opérateurs '
                   'du pays. Renseigne un opérateur pour une vidéo qui ne '
                   'concerne que lui.',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.silverDim,
-                    fontSize: 11,
-                  ),
+                  style: ArenaText.bodyMuted,
                 ),
               ],
             ] else ...[
               InfoLabel(
                 label: "Durée d'affichage pour les nouveaux (jours)",
                 child: TextBox(
+                  padding: kDesktopFieldPadding,
+                  decoration: kDesktopFieldDecoration,
+                  foregroundDecoration: kDesktopFieldBorder,
                   controller: _daysCtrl,
                   placeholder: '7',
                   enabled: !_saving,
@@ -715,10 +727,7 @@ class _BannerFormDialogState extends ConsumerState<_BannerFormDialog> {
                 "La bannière s'affiche à chaque nouvel utilisateur pendant ce "
                 'nombre de jours après sa 1re impression (1 à 365), puis '
                 'disparaît.',
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silverDim,
-                  fontSize: 11,
-                ),
+                style: ArenaText.bodyMuted,
               ),
               if (showDaysError) ...[
                 const SizedBox(height: 8),

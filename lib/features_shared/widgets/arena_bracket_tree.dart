@@ -371,7 +371,8 @@ class _MatchCard extends StatelessWidget {
             : null,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      child: Column(
+      // Cases à hauteur fixe : l'agrandissement du texte y est plafonné.
+      child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.1, child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -400,7 +401,7 @@ class _MatchCard extends StatelessWidget {
           const SizedBox(height: 3),
           _MatchSlotLine(scheduledAt: match.scheduledAt, fg: fg),
         ],
-      ),
+      ),),
     );
 
     if (onTap == null) return card;

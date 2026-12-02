@@ -1,5 +1,6 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/match_status.dart';
 import 'package:arena/data/models/profile.dart';
@@ -27,7 +28,7 @@ class UpcomingMatchesScroller extends ConsumerWidget {
     final matchesAsync = ref.watch(myActiveMatchesProvider);
 
     return SizedBox(
-      height: 110,
+      height: 148,
       child: matchesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => HomeErrorRow(message: l10n.upcomingMatchesError(e)),
@@ -185,20 +186,17 @@ class _UpcomingMatchCard extends StatelessWidget {
         : _avatarFromHex(opponent!.avatarColor);
     final phaseLabel = _phaseLabel(match, l10n);
 
-    return InkWell(
-      onTap: () => context.push(UserRoutes.matchPath(match.id)),
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Container(
-        width: fullWidth ? double.infinity : 200,
-        padding: const EdgeInsets.all(ArenaSpacing.sm),
-        decoration: glow
-            ? arenaGlowCardDecoration()
-            : BoxDecoration(
-                color: ArenaColors.carbon,
-                borderRadius: BorderRadius.circular(ArenaRadius.lg),
-                border: Border.all(color: ArenaColors.border),
-              ),
+    return SizedBox(
+      width: fullWidth ? double.infinity : 290,
+      child: ArenaSurface(
+        accent: ArenaColors.signalBlue,
+        glow: glow,
+        edgeWidth: glow ? 1.5 : 1,
+        image: ArenaVisuals.duel,
+        padding: const EdgeInsets.all(ArenaSpacing.md),
+        onTap: () => context.push(UserRoutes.matchPath(match.id)),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -221,16 +219,14 @@ class _UpcomingMatchCard extends StatelessWidget {
                 ArenaAvatar(
                   initials: opponentInitial,
                   color: opponentColor,
-                  size: ArenaAvatarSize.sm,
                   imageUrl: opponent?.avatarUrl,
                 ),
-                const SizedBox(width: ArenaSpacing.xs),
+                const SizedBox(width: ArenaSpacing.md),
                 Expanded(
-                  child: Text(
+                  child: ArenaChromeText(
                     l10n.upcomingMatchVsOpponent(opponentName),
-                    style: ArenaText.body
-                        .copyWith(fontWeight: FontWeight.w600),
-                    overflow: TextOverflow.ellipsis,
+                    style: ArenaText.h1,
+                    fit: true,
                   ),
                 ),
               ],
@@ -303,11 +299,7 @@ class _ScrollerEmpty extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
       child: Container(
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(color: ArenaColors.border),
-        ),
+        decoration: arenaGlassDecoration(),
         padding: const EdgeInsets.symmetric(
           horizontal: ArenaSpacing.lg,
           vertical: ArenaSpacing.md,

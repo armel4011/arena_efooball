@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/app_update_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -98,38 +99,44 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
     final changelog = cfg.changelog?.trim();
 
     return AlertDialog(
-      backgroundColor: ArenaColors.carbon,
-      title: Text(l10n.updateTitle, style: ArenaText.h3),
+      scrollable: true,
+      title: Text(l10n.updateTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l10n.updateMessage(cfg.latestVersion), style: ArenaText.body),
+          Text(
+            l10n.updateMessage(cfg.latestVersion),
+            style: ArenaTypography.bodyMedium,
+          ),
           if (changelog != null && changelog.isNotEmpty) ...[
             const SizedBox(height: ArenaSpacing.md),
-            Text(
-              l10n.updateChangelogLabel,
-              style: ArenaText.small.copyWith(
-                color: ArenaColors.silver,
-                fontWeight: FontWeight.w700,
+            ArenaSurface(
+              padding: const EdgeInsets.all(ArenaSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ArenaSectionTitle(l10n.updateChangelogLabel),
+                  const SizedBox(height: ArenaSpacing.sm),
+                  Text(changelog, style: ArenaText.body),
+                ],
               ),
             ),
-            const SizedBox(height: 4),
-            Text(changelog, style: ArenaText.bodyMuted),
           ],
           if (_busy) ...[
             const SizedBox(height: ArenaSpacing.lg),
             LinearProgressIndicator(
               value: _progress,
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(ArenaRadius.round),
               backgroundColor: ArenaColors.void_,
-              color: ArenaColors.signalBlue,
             ),
             const SizedBox(height: 6),
             Text(
               _progress == null
                   ? l10n.updateDownloading
                   : '${l10n.updateDownloading} ${(_progress! * 100).round()}%',
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
+              style: ArenaText.monoSmall,
             ),
           ],
         ],
@@ -138,10 +145,7 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
         if (!widget.status.mandatory)
           TextButton(
             onPressed: _busy ? null : () => Navigator.of(context).pop(),
-            child: Text(
-              l10n.updateLater,
-              style: ArenaText.body.copyWith(color: ArenaColors.silver),
-            ),
+            child: Text(l10n.updateLater),
           ),
         ArenaButton(
           label: l10n.updateNow,

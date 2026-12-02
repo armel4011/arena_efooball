@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/admin/admin_competitions_repository.dart';
@@ -29,9 +31,9 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(ArenaSpacing.lg),
       children: [
-        Text(
+        const ArenaSectionTitle(
           '⚡ ACTIONS ADMIN',
-          style: ArenaText.inputLabel.copyWith(color: ArenaColors.neonRed),
+          color: ArenaColors.neonRed,
         ),
         const SizedBox(height: ArenaSpacing.sm),
         ArenaButton(
@@ -43,7 +45,7 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
             extra: competition,
           ),
         ),
-        const SizedBox(height: ArenaSpacing.xs),
+        const SizedBox(height: ArenaSpacing.md),
         ArenaButton(
           label: competition.isPinned
               ? '📌 DÉSÉPINGLER (RETIRER DE LA UNE)'
@@ -52,7 +54,7 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
           fullWidth: true,
           onPressed: () => _togglePinned(context, ref),
         ),
-        const SizedBox(height: ArenaSpacing.xs),
+        const SizedBox(height: ArenaSpacing.md),
         ArenaButton(
           label: '🏆 GÉRER LE BRACKET',
           fullWidth: true,
@@ -60,7 +62,7 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
             AdminRoutes.bracketPath(competition.id),
           ),
         ),
-        const SizedBox(height: ArenaSpacing.xs),
+        const SizedBox(height: ArenaSpacing.md),
         if (competition.status == CompetitionStatus.draft ||
             competition.status == CompetitionStatus.registrationOpen)
           ArenaButton(
@@ -83,19 +85,20 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
           ),
         if (competition.status == CompetitionStatus.toReprogram) ...[
           const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            '⏳ À REPROGRAMMER — la date de début est passée sans faire le '
-            'plein. Choisis la suite (les inscrits seront notifiés '
-            'automatiquement) :',
-            style: ArenaText.bodyMuted.copyWith(color: ArenaColors.statusWarn),
+          const ArenaNotice(
+            color: ArenaColors.statusWarn,
+            message:
+                '⏳ À REPROGRAMMER — la date de début est passée sans faire le '
+                'plein. Choisis la suite (les inscrits seront notifiés '
+                'automatiquement) :',
           ),
-          const SizedBox(height: ArenaSpacing.xs),
+          const SizedBox(height: ArenaSpacing.md),
           ArenaButton(
             label: '📅 REPROGRAMMER (NOUVELLE DATE)',
             fullWidth: true,
             onPressed: () => _reprogram(context, ref),
           ),
-          const SizedBox(height: ArenaSpacing.xs),
+          const SizedBox(height: ArenaSpacing.md),
           ArenaButton(
             label: '🚀 DÉMARRER AVEC LES INSCRITS',
             variant: ArenaButtonVariant.secondary,
@@ -105,14 +108,14 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
         ],
         if (competition.status == CompetitionStatus.completed) ...[
           if (isSuperAdmin) ...[
-            const SizedBox(height: ArenaSpacing.xs),
+            const SizedBox(height: ArenaSpacing.md),
             ArenaButton(
               label: '💰 GÉNÉRER LES VERSEMENTS',
               fullWidth: true,
               onPressed: () => _generatePayouts(context, ref),
             ),
           ],
-          const SizedBox(height: ArenaSpacing.xs),
+          const SizedBox(height: ArenaSpacing.md),
           ArenaButton(
             label: '🔄 RÉGÉNÉRER LA COMPÉTITION',
             variant: ArenaButtonVariant.secondary,
@@ -120,7 +123,7 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
             onPressed: () => _regenerate(context, ref),
           ),
         ],
-        const SizedBox(height: ArenaSpacing.xs),
+        const SizedBox(height: ArenaSpacing.md),
         ArenaButton(
           label: '🚫 ANNULER LA COMPÉTITION',
           variant: ArenaButtonVariant.danger,
@@ -190,14 +193,13 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Régénérer la compétition ?', style: ArenaText.h3),
+        title: const Text('Régénérer la compétition ?'),
         content: Text(
           'Une nouvelle compétition est créée avec la même configuration '
           '(jeu, format, frais, récompenses…). Les inscriptions repartent '
           'à zéro et la date de début est fixée à J+7 — modifiable ensuite. '
           '« ${competition.name} » reste inchangée.',
-          style: ArenaText.bodyMuted,
+          style: ArenaTypography.bodyMedium,
         ),
         actions: [
           TextButton(
@@ -237,14 +239,13 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Générer les versements ?', style: ArenaText.h3),
+        title: const Text('Générer les versements ?'),
         content: Text(
           'Crée une ligne de versement pour chaque gagnant selon le classement '
           'final et la répartition des prix. Les gagnants sont notifiés et '
           'pourront réclamer leur gain (numéro Mobile Money). Action sans effet '
           'si les versements ont déjà été générés.',
-          style: ArenaText.bodyMuted,
+          style: ArenaTypography.bodyMedium,
         ),
         actions: [
           TextButton(
@@ -340,14 +341,13 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Démarrer avec les inscrits ?', style: ArenaText.h3),
+        title: const Text('Démarrer avec les inscrits ?'),
         content: Text(
           'La compétition démarre avec les joueurs actuellement inscrits '
           '(${competition.currentPlayers}/${competition.maxPlayers}). Le bracket '
           'est généré et les inscriptions sont définitivement closes. Les '
           'inscrits seront notifiés du démarrage.',
-          style: ArenaText.bodyMuted,
+          style: ArenaTypography.bodyMedium,
         ),
         actions: [
           TextButton(
@@ -386,13 +386,12 @@ class AdminCompetitionActionsTab extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Annuler la compétition ?', style: ArenaText.h3),
+        title: const Text('Annuler la compétition ?'),
         content: Text(
           "L'opération est irréversible côté joueurs. Les joueurs ayant payé "
           'leur inscription seront notifiés et remboursés manuellement '
           '(Mobile Money) par le staff.',
-          style: ArenaText.bodyMuted,
+          style: ArenaTypography.bodyMedium,
         ),
         actions: [
           TextButton(

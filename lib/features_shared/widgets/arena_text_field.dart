@@ -92,6 +92,8 @@ class ArenaTextField extends StatelessWidget {
             hintText: hint,
             errorText: errorText,
             helperText: helper,
+            helperMaxLines: 4,
+            errorMaxLines: 4,
             counterText: '',
             prefixIcon: prefixIcon == null
                 ? null

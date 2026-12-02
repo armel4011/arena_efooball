@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/match_status.dart';
 import 'package:arena/data/repositories/match_repository.dart';
@@ -10,6 +11,7 @@ import 'package:arena/features_user/match_room/match_room_page.dart'
 import 'package:arena/features_user/match_room/match_room_providers.dart';
 import 'package:arena/features_user/match_room/widgets/cyan_dashed_container.dart';
 import 'package:arena/features_user/match_room/widgets/match_rules_dialog.dart';
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/features_user/match_room/widgets/open_chat_link.dart';
 import 'package:arena/features_user/match_room/widgets/opponent_team_banner.dart';
 import 'package:arena/features_user/match_room/widgets/start_game_first_card.dart';
@@ -166,38 +168,32 @@ class _RoomReadyViewState extends ConsumerState<RoomReadyView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.roomReadyCodeLabel,
-          style: ArenaText.inputLabel,
-        ),
-        const SizedBox(height: ArenaSpacing.sm),
         CyanDashedContainer(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: SelectableText(
-                      code ?? '—',
-                      textAlign: TextAlign.center,
-                      style: ArenaText.roomCode.copyWith(fontSize: 28),
-                    ),
-                  ),
-                  if (code != null)
-                    IconButton(
-                      icon: const Icon(Icons.copy_outlined, size: 18),
-                      tooltip: l10n.roomReadyCopyTooltip,
-                      color: ArenaColors.silver,
-                      onPressed: () => _copyCode(code),
-                    ),
-                ],
+              Text(
+                l10n.roomReadyCodeLabel,
+                textAlign: TextAlign.center,
+                style: ArenaText.section,
               ),
               const SizedBox(height: ArenaSpacing.sm),
+              MatchCodeTiles(code: code ?? '—', color: ArenaColors.gameEfoot),
+              if (code != null) ...[
+                const SizedBox(height: ArenaSpacing.md),
+                ArenaButton(
+                  label: l10n.roomReadyCopyTooltip,
+                  icon: Icons.copy_outlined,
+                  variant: ArenaButtonVariant.secondary,
+                  fullWidth: true,
+                  onPressed: () => _copyCode(code),
+                ),
+              ],
+              const SizedBox(height: ArenaSpacing.md),
               Text(
                 hint,
                 textAlign: TextAlign.center,
-                style: ArenaText.small.copyWith(color: ArenaColors.silver),
+                style: ArenaText.bodyMuted,
               ),
             ],
           ),
@@ -210,19 +206,22 @@ class _RoomReadyViewState extends ConsumerState<RoomReadyView> {
             StartGameFirstCard(matchId: widget.match.id),
             const SizedBox(height: ArenaSpacing.md),
             OpponentTeamBanner(match: widget.match, isPlayer1: _isPlayer1),
-            Text(l10n.roomReadyTeamNameLabel, style: ArenaText.inputLabel),
+            ArenaSectionTitle(l10n.roomReadyTeamNameLabel),
             const SizedBox(height: ArenaSpacing.sm),
             ArenaTextField(
               controller: _teamCtrl,
+              prefixIcon: Icons.shield,
               hint: l10n.roomReadyTeamNameHint,
               maxLength: 40,
-              helper: l10n.roomReadyTeamNameHelper,
               onChanged: (_) => setState(() {}),
             ),
+            const SizedBox(height: ArenaSpacing.xs),
+            Text(l10n.roomReadyTeamNameHelper, style: ArenaText.bodyMuted),
             const SizedBox(height: ArenaSpacing.md),
             ArenaButton(
               label: l10n.commonContinue,
               icon: Icons.arrow_forward_rounded,
+              size: ArenaButtonSize.large,
               fullWidth: true,
               onPressed: _teamCtrl.text.trim().isEmpty ? null : _onContinue,
             ),
@@ -230,14 +229,13 @@ class _RoomReadyViewState extends ConsumerState<RoomReadyView> {
             // Étape 2 — activation de l'enregistrement. Le bouton persiste le
             // nom d'équipe (→ selfJoined) : c'est ICI que la permission de
             // capture est demandée.
-            Text(l10n.startRecordingActivateTitle, style: ArenaText.inputLabel),
-            const SizedBox(height: ArenaSpacing.sm),
-            CyanDashedContainer(
-              child: Text(
-                l10n.startRecordingActivateDesc,
-                textAlign: TextAlign.center,
-                style: ArenaText.small.copyWith(color: ArenaColors.silver),
-              ),
+            const MatchRingIcon(
+              icon: Icons.videocam,
+              color: ArenaColors.neonRed,
+            ),
+            MatchStepTitle(
+              title: l10n.startRecordingActivateTitle,
+              description: l10n.startRecordingActivateDesc,
             ),
             const SizedBox(height: ArenaSpacing.md),
             StartGameFirstCard(matchId: widget.match.id),
@@ -245,6 +243,8 @@ class _RoomReadyViewState extends ConsumerState<RoomReadyView> {
             ArenaButton(
               label: l10n.roomReadyJoinedButton,
               icon: Icons.fiber_manual_record,
+              variant: ArenaButtonVariant.danger,
+              size: ArenaButtonSize.large,
               fullWidth: true,
               isLoading: _submitting,
               onPressed: _markStarted,

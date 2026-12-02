@@ -20,25 +20,18 @@ class _EmptyStateState extends ConsumerState<_EmptyState> {
     return ListView(
       padding: const EdgeInsets.all(ArenaSpacing.lg),
       children: [
-        Container(
-          padding: const EdgeInsets.all(ArenaSpacing.lg),
-          decoration: arenaGlowCardDecoration(),
-          child: Column(
-            children: [
-              Text(
-                'Aucun bracket pour cette compétition.',
-                style: ArenaText.body,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: ArenaSpacing.xs),
-              Text(
-                'Format : ${competitionFormatLabel(widget.competition.format)} · '
-                'Inscrits ${widget.competition.currentPlayers}/${widget.competition.maxPlayers}',
-                style: ArenaText.bodyMuted,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+        const SizedBox(height: 140),
+        ArenaChromeText(
+          'Aucun bracket pour cette compétition.',
+          style: ArenaText.display.copyWith(fontSize: 40),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: ArenaSpacing.sm),
+        Text(
+          'Format : ${competitionFormatLabel(widget.competition.format)} · '
+          'Inscrits ${widget.competition.currentPlayers}/${widget.competition.maxPlayers}',
+          style: ArenaTypography.bodyMedium,
+          textAlign: TextAlign.center,
         ),
         const SizedBox(height: ArenaSpacing.lg),
         if (_generating)
@@ -47,18 +40,16 @@ class _EmptyStateState extends ConsumerState<_EmptyState> {
           ArenaButton(
             label: '🏆 GÉNÉRER LE BRACKET',
             fullWidth: true,
+            size: ArenaButtonSize.large,
             onPressed: _confirmGenerate,
           ),
         const SizedBox(height: ArenaSpacing.md),
-        Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: arenaWarningCardDecoration(),
-          child: Text(
-            "L'opération est irréversible côté joueurs : les matchs "
-            'seront créés et chaque joueur inscrit reçoit son premier '
-            'adversaire.',
-            style: ArenaText.body,
-          ),
+        const ArenaNotice(
+          color: ArenaColors.statusWarn,
+          icon: Icons.warning_amber_rounded,
+          message: "L'opération est irréversible côté joueurs : les matchs "
+              'seront créés et chaque joueur inscrit reçoit son premier '
+              'adversaire.',
         ),
       ],
     );
@@ -92,12 +83,11 @@ class _EmptyStateState extends ConsumerState<_EmptyState> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Générer le bracket ?', style: ArenaText.h3),
+        title: const Text('Générer le bracket ?'),
         content: Text(
           'Crée le bracket avec ${players.length} joueurs. '
           'Action irréversible.',
-          style: ArenaText.bodyMuted,
+          style: ArenaTypography.bodyMedium,
         ),
         actions: [
           TextButton(
@@ -151,8 +141,7 @@ class _EmptyStateState extends ConsumerState<_EmptyState> {
     final out = await showDialog<GroupsConfig>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Config poules', style: ArenaText.h3),
+        title: const Text('Config poules'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

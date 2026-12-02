@@ -1,4 +1,6 @@
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
 
 /// Branded surface container.
@@ -28,29 +30,42 @@ class ArenaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = color ?? (elevated ? ArenaColors.surfaceLight : ArenaColors.surface);
+    final radius = BorderRadius.circular(ArenaUltra.cardRadius);
+    final bg = color ?? (elevated ? ArenaColors.surfaceLight : null);
+    final accent = borderColor;
 
-    final card = Container(
+    return ArenaReveal(
+      child: ArenaPress(
+        enabled: onTap != null,
+        scale: 0.975,
+        child: DecoratedBox(
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: ArenaRadius.card,
-        border: borderColor == null
-            ? null
-            : Border.all(color: borderColor!),
+        gradient: bg == null ? ArenaUltra.glass : null,
+        borderRadius: radius,
+        boxShadow: ArenaUltra.relief,
       ),
-      padding: padding,
-      child: child,
-    );
-
-    if (onTap == null) return card;
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: ArenaRadius.card,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: ArenaRadius.card,
-        child: card,
+      child: CustomPaint(
+        foregroundPainter: ArenaEdgePainter(
+          gradient: accent == null
+              ? ArenaUltra.glassEdge
+              : ArenaUltra.edge(accent),
+          radius: ArenaUltra.cardRadius,
+        ),
+        // Le Material donne sa surface d'encre aux ListTile et InkWell enfants.
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: radius,
+          clipBehavior: Clip.antiAlias,
+          child: onTap == null
+              ? Padding(padding: padding, child: child)
+              : InkWell(
+                  onTap: onTap,
+                  child: Padding(padding: padding, child: child),
+                ),
+        ),
+      ),
+    ),
       ),
     );
   }

@@ -1,8 +1,11 @@
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/dispute.dart';
 import 'package:arena/data/repositories/admin/admin_disputes_repository.dart';
+import 'package:arena/features_admin/matches_admin/admin_status_pill.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_badge.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
@@ -28,6 +31,7 @@ class AdminDisputesListPage extends ConsumerWidget {
       appBar: const ArenaAppBar(title: 'LITIGES'),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
+        image: ArenaVisuals.duel,
         child: SafeArea(
           child: disputes.when(
             loading: () =>
@@ -54,10 +58,19 @@ class AdminDisputesListPage extends ConsumerWidget {
               }
               return ListView.separated(
                 padding: const EdgeInsets.all(ArenaSpacing.lg),
-                itemCount: list.length,
+                itemCount: list.length + 1,
                 separatorBuilder: (_, __) =>
-                    const SizedBox(height: ArenaSpacing.sm),
-                itemBuilder: (context, i) => _DisputeTile(dispute: list[i]),
+                    const SizedBox(height: ArenaSpacing.md),
+                itemBuilder: (context, i) => i == 0
+                    ? Align(
+                        alignment: Alignment.centerLeft,
+                        child: ArenaBigValue(
+                          '${list.length}',
+                          color: null,
+                          size: 120,
+                        ),
+                      )
+                    : _DisputeTile(dispute: list[i - 1]),
               );
             },
           ),
@@ -77,55 +90,46 @@ class _DisputeTile extends StatelessWidget {
     final matchShort =
         'M-${dispute.matchId.substring(0, 6).toUpperCase()}';
     final escalated = dispute.status == 'escalated';
-    return InkWell(
-      onTap: () => context.push(AdminRoutes.disputePath(dispute.matchId)),
-      borderRadius: BorderRadius.circular(ArenaRadius.md),
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(color: ArenaColors.borderHi),
-        ),
-        child: Row(
+    return Semantics(
+      button: true,
+      child: ArenaSurface(
+        accent: escalated ? ArenaColors.neonRed : ArenaColors.statusWarn,
+        onTap: () => context.push(AdminRoutes.disputePath(dispute.matchId)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        matchShort,
-                        style: ArenaText.body.copyWith(
-                          color: ArenaColors.bone,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(width: ArenaSpacing.sm),
-                      ArenaBadge(
-                        label: escalated ? 'ESCALADÉ' : 'OUVERT',
-                        variant: escalated
-                            ? ArenaBadgeVariant.danger
-                            : ArenaBadgeVariant.warn,
-                      ),
-                    ],
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (escalated)
+                  const ArenaBadge(
+                    label: 'ESCALADÉ',
+                    variant: ArenaBadgeVariant.live,
+                  )
+                else
+                  const AdminStatusPill(
+                    label: 'OUVERT',
+                    color: ArenaColors.statusWarn,
                   ),
-                  if (dispute.reason != null &&
-                      dispute.reason!.isNotEmpty) ...[
-                    const SizedBox(height: ArenaSpacing.xs),
-                    Text(
-                      dispute.reason!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: ArenaText.bodyMuted
-                          .copyWith(color: ArenaColors.silver),
-                    ),
-                  ],
-                ],
-              ),
+                Text(matchShort, style: ArenaText.mono),
+              ],
             ),
-            const Icon(Icons.chevron_right, color: ArenaColors.silver),
+            const SizedBox(height: ArenaSpacing.md),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    dispute.reason ?? '',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: ArenaText.h1.copyWith(fontSize: 26),
+                  ),
+                ),
+                const SizedBox(width: ArenaSpacing.sm),
+                const Icon(Icons.arrow_forward, color: ArenaColors.bone),
+              ],
+            ),
           ],
         ),
       ),

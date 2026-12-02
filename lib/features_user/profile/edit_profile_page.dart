@@ -1,13 +1,15 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_shared/avatar_palette.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
-import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -124,7 +126,6 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         profile?.avatarUrl != null && profile!.avatarUrl!.isNotEmpty;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: ArenaColors.surface,
       builder: (ctx) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -241,23 +242,15 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final profile = ref.watch(currentProfileProvider).valueOrNull;
-    final initial = (profile?.username.isNotEmpty ?? false)
-        ? profile!.username[0].toUpperCase()
-        : '?';
     final avatarColor = AvatarPalette.colorFromHex(_avatarColor);
     final photoUrl = profile?.avatarUrl;
-    final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
 
     return Scaffold(
       appBar: ArenaAppBar(
         title: l10n.editProfileAppBarTitle,
         actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.check,
-              color: ArenaColors.statusOk,
-              size: 22,
-            ),
+          UltraBarButton(
+            icon: Icons.check,
             tooltip: l10n.editProfileSaveTooltip,
             onPressed: _saving ? null : _save,
           ),
@@ -270,92 +263,16 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
             child: ListView(
               padding: const EdgeInsets.all(ArenaSpacing.lg),
               children: [
-                // Avatar preview centré — reflète en live le _avatarColor
-                // sélectionné dans le _ColorPicker. La maquette montre un
-                // lien "Change avatar ›" en signalBlue ; on remappe ce lien
-                // sur la section couleur en dessous (scroll au lieu de
-                // bottom-sheet pour rester simple en V1).
-                Center(
-                  child: GestureDetector(
-                    onTap: _avatarBusy ? null : _openAvatarSheet,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                            color: hasPhoto ? null : avatarColor,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: avatarColor.withValues(alpha: 0.55),
-                                blurRadius: 28,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                            image: hasPhoto
-                                ? DecorationImage(
-                                    image: NetworkImage(photoUrl),
-                                    fit: BoxFit.cover,
-                                  )
-                                : null,
-                          ),
-                          alignment: Alignment.center,
-                          child: _avatarBusy
-                              ? const SizedBox(
-                                  width: 26,
-                                  height: 26,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : hasPhoto
-                                  ? null
-                                  : Text(
-                                      initial,
-                                      style: ArenaText.h1.copyWith(
-                                        color: ArenaColors.bone,
-                                        fontSize: 34,
-                                      ),
-                                    ),
-                        ),
-                        Positioned(
-                          right: -2,
-                          bottom: -2,
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: ArenaColors.signalBlue,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: ArenaColors.surface,
-                                width: 2,
-                              ),
-                            ),
-                            alignment: Alignment.center,
-                            child: const Icon(
-                              Icons.camera_alt,
-                              color: ArenaColors.bone,
-                              size: 14,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                // Aperçu géant : reflète en direct la couleur choisie plus bas.
+                _AvatarStage(
+                  color: avatarColor,
+                  name: profile?.username ?? '',
+                  photoUrl: photoUrl,
+                  busy: _avatarBusy,
+                  label: l10n.editProfileAvatarChangeHint,
+                  onTap: _avatarBusy ? null : _openAvatarSheet,
                 ),
-                const SizedBox(height: 6),
-                Center(
-                  child: Text(
-                    l10n.editProfileAvatarChangeHint,
-                    style: ArenaText.small.copyWith(
-                      color: ArenaColors.signalBlue,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: ArenaSpacing.lg),
+                const SizedBox(height: ArenaSpacing.xl),
                 _Caption(l10n.editProfileUsernameCaption),
                 const SizedBox(height: ArenaSpacing.xs),
                 ArenaTextField(
@@ -376,17 +293,19 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                 const SizedBox(height: ArenaSpacing.lg),
                 _Caption(l10n.editProfileCountryCaption),
                 const SizedBox(height: ArenaSpacing.xs),
-                ArenaCard(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: ArenaSpacing.md,
-                    vertical: 4,
+                InputDecorator(
+                  decoration: const InputDecoration(
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: ArenaSpacing.lg,
+                      vertical: 2,
+                    ),
                   ),
                   child: DropdownButtonHideUnderline(
                     child: DropdownButton<String>(
                       value: _countryCode,
                       isExpanded: true,
                       dropdownColor: ArenaColors.surface,
-                      style: ArenaTypography.bodyMedium,
+                      style: ArenaTypography.bodyLarge,
                       items: [
                         for (final c in kSupportedCountries)
                           DropdownMenuItem(
@@ -424,17 +343,17 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
                 ),
                 if (_error != null) ...[
                   const SizedBox(height: ArenaSpacing.md),
-                  Text(
-                    _error!,
-                    style: ArenaTypography.bodySmall.copyWith(
-                      color: ArenaColors.danger,
-                    ),
+                  ArenaNotice(
+                    color: ArenaColors.danger,
+                    icon: Icons.error_outline,
+                    message: _error,
                   ),
                 ],
                 const SizedBox(height: ArenaSpacing.xl),
                 ArenaButton(
                   label: l10n.editProfileSaveButton,
                   isLoading: _saving,
+                  size: ArenaButtonSize.large,
                   fullWidth: true,
                   onPressed: _saving ? null : _save,
                 ),
@@ -447,25 +366,65 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   }
 }
 
-/// Caption mono small au-dessus de chaque champ — reproduit
-/// `m-text-caption` de la maquette #25 (USERNAME / COUNTRY / AVATAR
-/// COLOR / BIO).
+/// Scène de l'avatar : photo plein cadre (ou disque géant), bouton photo.
+class _AvatarStage extends StatelessWidget {
+  const _AvatarStage({
+    required this.color,
+    required this.name,
+    required this.photoUrl,
+    required this.busy,
+    required this.label,
+    required this.onTap,
+  });
+
+  final Color color;
+  final String name;
+  final String? photoUrl;
+  final bool busy;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => ArenaSurface(
+        accent: color,
+        glow: true,
+        padding: const EdgeInsets.all(ArenaSpacing.lg),
+        child: Column(
+          children: [
+            GestureDetector(
+              onTap: onTap,
+              child: UltraDisc(
+                color: color,
+                name: name,
+                photoUrl: photoUrl,
+                size: 148,
+                child: busy
+                    ? const CircularProgressIndicator(strokeWidth: 2)
+                    : null,
+              ),
+            ),
+            const SizedBox(height: ArenaSpacing.lg),
+            ArenaButton(
+              label: label,
+              icon: Icons.camera_alt,
+              variant: ArenaButtonVariant.secondary,
+              fullWidth: true,
+              onPressed: onTap,
+            ),
+          ],
+        ),
+      );
+}
+
+/// Libellé au-dessus de chaque champ.
 class _Caption extends StatelessWidget {
   const _Caption(this.label);
 
   final String label;
 
   @override
-  Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: ArenaText.monoSmall.copyWith(
-        color: ArenaColors.silver,
-        letterSpacing: 1.5,
-        fontWeight: FontWeight.w700,
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      Text(label, style: ArenaTypography.labelMedium);
 }
 
 class _ColorPicker extends StatelessWidget {
@@ -483,31 +442,16 @@ class _ColorPicker extends StatelessWidget {
         for (final hex in AvatarPalette.colors)
           GestureDetector(
             onTap: () => onChanged(hex),
-            child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: AvatarPalette.colorFromHex(hex),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color:
-                      hex == selected ? ArenaColors.text : ArenaColors.border,
-                  width: hex == selected ? 3 : 1,
-                ),
-                boxShadow: hex == selected
-                    ? [
-                        BoxShadow(
-                          color: AvatarPalette.colorFromHex(hex)
-                              .withValues(alpha: 0.65),
-                          blurRadius: 18,
-                          spreadRadius: -2,
-                        ),
-                      ]
-                    : null,
-              ),
+            child: UltraDisc(
+              color: AvatarPalette.colorFromHex(hex),
+              size: 46,
               child: hex == selected
-                  ? const Icon(Icons.check, color: Colors.white, size: 22)
-                  : null,
+                  ? Icon(
+                      Icons.check,
+                      color: UltraDisc.on(AvatarPalette.colorFromHex(hex)),
+                      size: 24,
+                    )
+                  : const SizedBox.shrink(),
             ),
           ),
       ],

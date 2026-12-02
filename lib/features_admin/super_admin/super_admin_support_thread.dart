@@ -1,10 +1,11 @@
 import 'dart:io';
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/chat_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_shared/widgets/empty_state.dart';
@@ -119,6 +120,7 @@ class _SuperAdminSupportThreadState
       appBar: ArenaAppBar(title: widget.username),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
+        image: ArenaVisuals.hero,
         child: SafeArea(
           child: Column(
             children: [
@@ -158,38 +160,24 @@ class _SuperAdminSupportThreadState
                   },
                 ),
               ),
-              const Divider(height: 1, color: ArenaColors.border),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(ArenaSpacing.sm),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Envoyer une image',
-                        onPressed: busy ? null : _pickAndSendImage,
-                        icon: const Icon(
-                          Icons.add_photo_alternate_outlined,
-                          color: ArenaColors.silver,
-                        ),
-                      ),
-                      Expanded(
-                        child: ArenaTextField(
-                          controller: _ctrl,
-                          hint: 'Ta réponse…',
-                          enabled: !busy,
-                          minLines: 1,
-                          maxLines: 4,
-                          maxLength: 2000,
-                        ),
-                      ),
-                      const SizedBox(width: ArenaSpacing.sm),
-                      ArenaButton(
-                        label: busy ? '…' : 'ENVOYER',
-                        onPressed: busy ? null : _sendText,
-                        isLoading: busy,
-                      ),
-                    ],
+              SuperComposer(
+                sendLabel: 'ENVOYER',
+                busy: busy,
+                onSend: _sendText,
+                field: ArenaTextField(
+                  controller: _ctrl,
+                  hint: 'Ta réponse…',
+                  enabled: !busy,
+                  minLines: 1,
+                  maxLines: 4,
+                  maxLength: 2000,
+                  suffixIcon: IconButton(
+                    tooltip: 'Envoyer une image',
+                    onPressed: busy ? null : _pickAndSendImage,
+                    icon: const Icon(
+                      Icons.add_photo_alternate_outlined,
+                      color: ArenaColors.silver,
+                    ),
                   ),
                 ),
               ),

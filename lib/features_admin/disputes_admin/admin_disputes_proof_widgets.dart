@@ -24,12 +24,11 @@ class _ProofsSection extends ConsumerWidget {
           return Text('Aucune preuve soumise', style: ArenaText.bodyMuted);
         }
         final match = ref.watch(matchByIdProvider(matchId)).valueOrNull;
-        return Wrap(
-          spacing: ArenaSpacing.sm,
-          runSpacing: ArenaSpacing.sm,
-          children: [
+        return _TileGrid(
+          builder: (size) => [
             for (final p in list)
               _ProofTile(
+                size: size,
                 proof: p,
                 homeId: match?.player1Id,
                 awayId: match?.player2Id,
@@ -42,13 +41,18 @@ class _ProofsSection extends ConsumerWidget {
 }
 
 class _ProofTile extends StatelessWidget {
-  const _ProofTile({required this.proof, this.homeId, this.awayId});
+  const _ProofTile({
+    required this.proof,
+    required this.size,
+    this.homeId,
+    this.awayId,
+  });
 
   final SignedDisputeProof proof;
   final String? homeId;
   final String? awayId;
 
-  static const double _size = 96;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -58,14 +62,14 @@ class _ProofTile extends StatelessWidget {
         _thumb(context),
         const SizedBox(height: 3),
         SizedBox(
-          width: _size,
+          width: size,
           child: Text(
             _disputePlayerRoleShort(
               proof.playerId,
               homeId: homeId,
               awayId: awayId,
             ),
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaText.h3,
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -77,51 +81,31 @@ class _ProofTile extends StatelessWidget {
 
   Widget _thumb(BuildContext context) {
     if (proof.isVideo) {
-      return InkWell(
+      return _VideoThumb(
+        size: size,
+        label: 'Vidéo',
         onTap: () => _openVideo(context),
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        child: Container(
-          width: _size,
-          height: _size,
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.md),
-            border: Border.all(color: ArenaColors.border),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.play_circle_outline,
-                color: ArenaColors.neonRed,
-                size: 32,
-              ),
-              const SizedBox(height: ArenaSpacing.xs),
-              Text('Vidéo', style: ArenaText.bodyMuted),
-            ],
-          ),
-        ),
       );
     }
     return InkWell(
       onTap: () => ArenaImageViewer.show(context, imageUrl: proof.url),
-      borderRadius: BorderRadius.circular(ArenaRadius.md),
+      borderRadius: BorderRadius.circular(ArenaRadius.xl),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
+        borderRadius: BorderRadius.circular(ArenaRadius.xl),
         child: CachedNetworkImage(
           imageUrl: proof.url,
-          width: _size,
-          height: _size,
+          width: size,
+          height: size,
           fit: BoxFit.cover,
           placeholder: (_, __) => Container(
-            width: _size,
-            height: _size,
+            width: size,
+            height: size,
             color: ArenaColors.carbon,
             child: const Center(child: CircularProgressIndicator()),
           ),
           errorWidget: (_, __, ___) => Container(
-            width: _size,
-            height: _size,
+            width: size,
+            height: size,
             color: ArenaColors.carbon,
             child: const Icon(
               Icons.broken_image_outlined,
@@ -178,46 +162,35 @@ class _AnticheatPlanSection extends ConsumerWidget {
         final livekit = p.isLivekit;
         final color = livekit ? ArenaColors.signalBlue : ArenaColors.silver;
         final who = p.recordedPlayerId;
-        return Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.lg),
-            border: Border.all(color: ArenaColors.border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        return ArenaSurface(
+          accent: color,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Icon(
-                    livekit ? Icons.cloud_done_outlined : Icons.fingerprint,
-                    color: color,
-                    size: 18,
-                  ),
-                  const SizedBox(width: ArenaSpacing.sm),
-                  Expanded(
-                    child: Text(
-                      p.tier.label,
-                      style:
-                          ArenaText.body.copyWith(fontWeight: FontWeight.w700),
+              ArenaIconTile(
+                icon: livekit ? Icons.cloud_done_outlined : Icons.fingerprint,
+                color: color,
+                size: 42,
+              ),
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(p.tier.label, style: ArenaText.section),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Raison : ${anticheatReasonLabel(p.reason)}',
+                      style: ArenaText.body,
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Raison : ${anticheatReasonLabel(p.reason)}',
-                style: ArenaText.small.copyWith(color: ArenaColors.silver),
-              ),
-              if (livekit && who != null && who.isNotEmpty) ...[
-                const SizedBox(height: 2),
-                Text(
-                  'Joueur egressé : '
-                  '${who.substring(0, who.length < 6 ? who.length : 6).toUpperCase()}',
-                  style: ArenaText.small.copyWith(color: ArenaColors.silver),
+                    if (livekit && who != null && who.isNotEmpty)
+                      Text(
+                        'Joueur egressé : '
+                        '${who.substring(0, who.length < 6 ? who.length : 6).toUpperCase()}',
+                        style: ArenaText.body,
+                      ),
+                  ],
                 ),
-              ],
+              ),
             ],
           ),
         );
@@ -254,12 +227,11 @@ class _RecordingsSection extends ConsumerWidget {
           );
         }
         final match = ref.watch(matchByIdProvider(matchId)).valueOrNull;
-        return Wrap(
-          spacing: ArenaSpacing.sm,
-          runSpacing: ArenaSpacing.sm,
-          children: [
+        return _TileGrid(
+          builder: (size) => [
             for (final r in list)
               _RecordingTile(
+                size: size,
                 recording: r,
                 homeId: match?.player1Id,
                 awayId: match?.player2Id,
@@ -272,59 +244,39 @@ class _RecordingsSection extends ConsumerWidget {
 }
 
 class _RecordingTile extends StatelessWidget {
-  const _RecordingTile({required this.recording, this.homeId, this.awayId});
+  const _RecordingTile({
+    required this.recording,
+    required this.size,
+    this.homeId,
+    this.awayId,
+  });
 
   final SignedMatchRecording recording;
   final String? homeId;
   final String? awayId;
 
-  static const double _size = 96;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        InkWell(
+        _VideoThumb(
+          size: size,
+          label: recording.isLiveKit ? 'LiveKit' : 'Natif',
           onTap: () => _openVideo(context),
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          child: Container(
-            width: _size,
-            height: _size,
-            padding: const EdgeInsets.all(ArenaSpacing.xs),
-            decoration: BoxDecoration(
-              color: ArenaColors.carbon,
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(color: ArenaColors.border),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.play_circle_outline,
-                  color: ArenaColors.neonRed,
-                  size: 30,
-                ),
-                const SizedBox(height: ArenaSpacing.xs),
-                Text(
-                  recording.isLiveKit ? 'LiveKit' : 'Natif',
-                  style: ArenaText.bodyMuted,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
-          ),
         ),
         const SizedBox(height: 3),
         SizedBox(
-          width: _size,
+          width: size,
           child: Text(
             _disputePlayerRoleShort(
               recording.playerId,
               homeId: homeId,
               awayId: awayId,
             ),
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaText.h3,
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -345,5 +297,77 @@ class _RecordingTile extends StatelessWidget {
         const SnackBar(content: Text('Impossible d’ouvrir la vidéo.')),
       );
     }
+  }
+}
+
+/// Deux vignettes par ligne.
+class _TileGrid extends StatelessWidget {
+  const _TileGrid({required this.builder});
+
+  final List<Widget> Function(double size) builder;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          final size = (box.maxWidth - ArenaSpacing.sm) / 2;
+          return Wrap(
+            spacing: ArenaSpacing.sm,
+            runSpacing: ArenaSpacing.md,
+            children: builder(size > 200 ? 200 : size.floorToDouble()),
+          );
+        },
+      );
+}
+
+/// Vignette vidéo : visuel, bouton lecture et étiquette.
+class _VideoThumb extends StatelessWidget {
+  const _VideoThumb({
+    required this.size,
+    required this.label,
+    required this.onTap,
+  });
+
+  final double size;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return Semantics(
+      button: true,
+      child: SizedBox.square(
+        dimension: size,
+        child: ArenaSurface(
+          image: ArenaVisuals.duel,
+          padding: EdgeInsets.zero,
+          onTap: onTap,
+          child: SizedBox.square(
+            dimension: size,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: ArenaUltra.button(accent),
+                    boxShadow: ArenaUltra.glow(accent),
+                  ),
+                  child: const Icon(Icons.play_arrow, size: 32),
+                ),
+                const SizedBox(height: ArenaSpacing.sm),
+                Text(
+                  label,
+                  style: ArenaText.section,
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

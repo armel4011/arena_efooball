@@ -1,13 +1,14 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/match_status.dart';
 import 'package:arena/data/repositories/match_stats_repository.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_avatar.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/features_shared/widgets/error_state.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -63,20 +64,19 @@ class _MatchHistoryPageState extends ConsumerState<MatchHistoryPage> {
             ),
             data: (matches) {
               final counts = _countByFilter(matches, profile.id);
-              return Column(
-                children: [
-                  const SizedBox(height: ArenaSpacing.sm),
-                  _FilterChips(
-                    current: _filter,
-                    counts: counts,
-                    onChanged: (f) => setState(() => _filter = f),
-                  ),
-                  const SizedBox(height: ArenaSpacing.sm),
-                  Expanded(
-                    child: _MatchList(
-                      matches: _applyFilter(matches, profile.id, _filter),
-                      selfId: profile.id,
+              return CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(child: _Scoreboard(counts: counts)),
+                  SliverToBoxAdapter(
+                    child: _FilterChips(
+                      current: _filter,
+                      counts: counts,
+                      onChanged: (f) => setState(() => _filter = f),
                     ),
+                  ),
+                  _MatchList(
+                    matches: _applyFilter(matches, profile.id, _filter),
+                    selfId: profile.id,
                   ),
                 ],
               );
@@ -147,6 +147,54 @@ class _MatchHistoryPageState extends ConsumerState<MatchHistoryPage> {
   }
 }
 
+String _labelFor(_Filter f, AppLocalizations l10n) => switch (f) {
+      _Filter.all => l10n.matchHistoryFilterAll,
+      _Filter.wins => l10n.matchHistoryFilterWins,
+      _Filter.losses => l10n.matchHistoryFilterLosses,
+      _Filter.ongoing => l10n.matchHistoryFilterOngoing,
+    };
+
+/// Bilan géant (victoires, défaites, en cours) sur le visuel de duel.
+class _Scoreboard extends StatelessWidget {
+  const _Scoreboard({required this.counts});
+
+  final Map<_Filter, int> counts;
+
+  static const _columns = <(_Filter, Color)>[
+    (_Filter.wins, ArenaColors.statusOk),
+    (_Filter.losses, ArenaColors.neonRed),
+    (_Filter.ongoing, ArenaColors.statusWarn),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Stack(
+      children: [
+        const Positioned.fill(
+          child: ArenaVisual(asset: ArenaVisuals.duel, veil: ArenaVeil.screen),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(ArenaSpacing.lg),
+          child: Row(
+            children: [
+              for (final (f, color) in _columns)
+                Expanded(
+                  child: UltraStat(
+                    value: '${counts[f] ?? 0}',
+                    label: _labelFor(f, l10n),
+                    color: color,
+                    size: 80,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _FilterChips extends StatelessWidget {
   const _FilterChips({
     required this.current,
@@ -158,97 +206,27 @@ class _FilterChips extends StatelessWidget {
   final Map<_Filter, int> counts;
   final ValueChanged<_Filter> onChanged;
 
-  static const _options = <(_Filter, Color)>[
-    (_Filter.all, ArenaColors.signalBlue),
-    (_Filter.wins, ArenaColors.statusOk),
-    (_Filter.losses, ArenaColors.neonRed),
-    (_Filter.ongoing, ArenaColors.statusWarn),
-  ];
-
-  String _labelFor(_Filter f, AppLocalizations l10n) => switch (f) {
-        _Filter.all => l10n.matchHistoryFilterAll,
-        _Filter.wins => l10n.matchHistoryFilterWins,
-        _Filter.losses => l10n.matchHistoryFilterLosses,
-        _Filter.ongoing => l10n.matchHistoryFilterOngoing,
-      };
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SizedBox(
-      height: 36,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
-        children: [
-          for (final (f, accent) in _options) ...[
-            _Chip(
-              label: _labelFor(f, l10n),
-              count: counts[f] ?? 0,
-              accent: accent,
-              active: f == current,
-              onTap: () => onChanged(f),
-            ),
-            const SizedBox(width: ArenaSpacing.sm),
-          ],
-        ],
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(
+        horizontal: ArenaSpacing.lg,
+        vertical: ArenaSpacing.sm,
       ),
-    );
-  }
-}
-
-/// Chip de filtre avec count `· N` (style maquette `ALL · 54`). Quand
-/// actif : fond `accent @ 18 %` + border accent, sinon carbon neutre.
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.count,
-    required this.accent,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final int count;
-  final Color accent;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.round),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: active ? accent.withValues(alpha: 0.18) : ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.round),
-          border: Border.all(
-            color: active ? accent : ArenaColors.border,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              label,
-              style: ArenaText.button.copyWith(
-                color: active ? accent : ArenaColors.silver,
-                fontSize: 12,
+      child: Row(
+        children: [
+          for (final f in _Filter.values)
+            Padding(
+              padding: const EdgeInsets.only(right: ArenaSpacing.sm),
+              child: UltraPill(
+                label: '${_labelFor(f, l10n)} · ${counts[f] ?? 0}',
+                active: f == current,
+                onTap: () => onChanged(f),
               ),
             ),
-            const SizedBox(width: 6),
-            Text(
-              '· $count',
-              style: ArenaText.mono.copyWith(
-                color: active ? accent : ArenaColors.silver,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -264,30 +242,33 @@ class _MatchList extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     if (matches.isEmpty) {
-      return EmptyState(
-        title: l10n.matchHistoryEmptyTitle,
-        description: l10n.matchHistoryEmptyDescription,
-        icon: Icons.history,
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: EmptyState(
+          title: l10n.matchHistoryEmptyTitle,
+          description: l10n.matchHistoryEmptyDescription,
+          icon: Icons.history,
+        ),
       );
     }
-    return ListView.separated(
+    return SliverPadding(
       padding: const EdgeInsets.symmetric(
         horizontal: ArenaSpacing.lg,
         vertical: ArenaSpacing.sm,
       ),
+      sliver: SliverList.separated(
       itemCount: matches.length,
       separatorBuilder: (_, __) => const SizedBox(height: ArenaSpacing.sm),
       itemBuilder: (_, i) => _MatchCard(match: matches[i], selfId: selfId)
           .animate(delay: (i * 40).ms)
           .fadeIn(duration: ArenaDurations.short),
+      ),
     );
   }
 }
 
-/// Card de match dans l'historique — reproduit `.m-card-success` /
-/// `.m-card-danger` de la maquette : fond `accent @ 6 %`, border
-/// `accent @ 35 %`, avatar adversaire + nom + jeu/date à gauche, score
-/// final en `bigNumber` à droite (couleur accent). Quand le match n'est
+/// Card de match dans l'historique : contour et filet couleur du résultat,
+/// disque adversaire + nom + date à gauche, score géant à droite. Quand le match n'est
 /// pas terminé, l'icône horloge remplace le score.
 class _MatchCard extends StatelessWidget {
   const _MatchCard({required this.match, required this.selfId});
@@ -330,39 +311,29 @@ class _MatchCard extends StatelessWidget {
     final scores = _scores;
     final accent = _accent;
     final opponentLabel = _opponentLabel(l10n);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.06),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: accent.withValues(alpha: 0.35)),
-      ),
+    return UltraEdgeCard(
+      accent: accent,
       child: Row(
         children: [
-          ArenaAvatar(
-            initials: opponentLabel.length >= 2
-                ? opponentLabel.substring(0, 2).toUpperCase()
-                : 'A',
-            size: ArenaAvatarSize.sm,
+          UltraDisc(
+            color: ArenaColors.signalBlue,
+            name: opponentLabel,
+            size: 46,
           ),
-          const SizedBox(width: ArenaSpacing.sm),
+          const SizedBox(width: ArenaSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'vs $opponentLabel',
-                  style: ArenaText.body.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
+                  style: ArenaText.section.copyWith(fontSize: 20),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 2),
                 Text(
                   _formatDate(match.scheduledAt ?? match.createdAt),
-                  style: ArenaText.small.copyWith(color: ArenaColors.silver),
+                  style: ArenaText.mono.copyWith(color: ArenaColors.pearl),
                 ),
               ],
             ),
@@ -371,18 +342,10 @@ class _MatchCard extends StatelessWidget {
           if (scores != null)
             Text(
               '${scores.self}-${scores.opp}',
-              style: ArenaText.mono.copyWith(
-                color: accent,
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-              ),
+              style: ArenaText.bigNumber.copyWith(color: accent),
             )
           else
-            Icon(
-              Icons.schedule,
-              size: 24,
-              color: accent.withValues(alpha: 0.8),
-            ),
+            Icon(Icons.schedule, size: 30, color: accent),
         ],
       ),
     );

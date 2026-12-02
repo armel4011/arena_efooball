@@ -1,12 +1,14 @@
 import 'package:arena/core/router/admin_desktop_router.dart';
 import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_kpis_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 /// Dashboard admin desktop — KPIs en grille, actions rapides et fil
@@ -25,28 +27,26 @@ class DesktopDashboardPage extends ConsumerWidget {
     );
 
     return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('TABLEAU DE BORD'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Actualiser'),
-              onPressed: () {
-                ref
-                  ..invalidate(adminKpisProvider)
-                  ..invalidate(adminAuditLogProvider);
-              },
-            ),
-            CommandBarButton(
-              icon: const Icon(FluentIcons.add),
-              label: const Text('Nouvelle compétition'),
-              onPressed: () =>
-                  context.go(AdminDesktopRoutes.competitionsCreate),
-            ),
-          ],
-        ),
+      padding: EdgeInsets.zero,
+      header: DesktopPageTitle(
+        'TABLEAU DE BORD',
+        padding: kDesktopPageInsets,
+        actions: [
+          DesktopIconAction(
+            icon: FluentIcons.refresh,
+            tooltip: 'Actualiser',
+            onPressed: () {
+              ref
+                ..invalidate(adminKpisProvider)
+                ..invalidate(adminAuditLogProvider);
+            },
+          ),
+          DesktopCta(
+            label: 'Nouvelle compétition',
+            icon: FluentIcons.add,
+            onPressed: () => context.go(AdminDesktopRoutes.competitionsCreate),
+          ),
+        ],
       ),
       content: ListView(
         padding: const EdgeInsets.symmetric(
@@ -64,65 +64,81 @@ class DesktopDashboardPage extends ConsumerWidget {
               content: Text('$e'),
               severity: InfoBarSeverity.error,
             ),
-            data: (kpis) => LayoutBuilder(
-              builder: (context, constraints) {
-                final cardWidth = (constraints.maxWidth -
-                        3 * ArenaDesktop.cardGap) /
-                    4;
-                return Wrap(
-                  spacing: ArenaDesktop.cardGap,
-                  runSpacing: ArenaDesktop.cardGap,
-                  children: [
-                    _KpiCard(
-                      width: cardWidth,
-                      icon: FluentIcons.trophy2,
-                      label: 'Compétitions actives',
-                      value: '${kpis.activeCompetitions}',
-                      accent: ArenaColors.neonRed,
-                      onTap: () =>
-                          context.go(AdminDesktopRoutes.competitions),
-                    ),
-                    _KpiCard(
-                      width: cardWidth,
-                      icon: FluentIcons.game,
-                      label: 'Matchs en cours',
-                      value: '${kpis.liveMatches}',
-                      accent: ArenaColors.gameEfoot,
-                      onTap: () => context.go(AdminDesktopRoutes.matches),
-                    ),
-                    _KpiCard(
-                      width: cardWidth,
+            data: (kpis) => SizedBox(
+              height: 248,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    flex: 38,
+                    child: _KpiCard(
                       icon: FluentIcons.warning,
                       label: 'Litiges ouverts',
                       value: '${kpis.openDisputes}',
-                      accent: ArenaColors.statusWarn,
+                      accent: ArenaColors.neonRed,
+                      hero: true,
                       onTap: () => context.go(AdminDesktopRoutes.matches),
                     ),
-                    _KpiCard(
-                      width: cardWidth,
-                      icon: FluentIcons.money,
-                      label: 'Paiements en attente',
-                      value: '${kpis.pendingPayouts}',
-                      sublabel: NumberFormat.compact(locale: 'fr')
-                          .format(kpis.pendingPayoutsAmountLocal),
-                      accent: ArenaColors.statusOk,
-                      onTap: () => context.go(AdminDesktopRoutes.payouts),
+                  ),
+                  const SizedBox(width: ArenaDesktop.cardGap),
+                  Expanded(
+                    flex: 62,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                child: _KpiCard(
+                                  icon: FluentIcons.game,
+                                  label: 'Matchs en cours',
+                                  value: '${kpis.liveMatches}',
+                                  accent: ArenaColors.statusWarn,
+                                  onTap: () =>
+                                      context.go(AdminDesktopRoutes.matches),
+                                ),
+                              ),
+                              const SizedBox(width: ArenaDesktop.cardGap),
+                              Expanded(
+                                child: _KpiCard(
+                                  icon: FluentIcons.trophy2,
+                                  label: 'Compétitions actives',
+                                  value: '${kpis.activeCompetitions}',
+                                  accent: ArenaColors.signalBlue,
+                                  onTap: () => context
+                                      .go(AdminDesktopRoutes.competitions),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: ArenaDesktop.cardGap),
+                        Expanded(
+                          child: _KpiCard(
+                            icon: FluentIcons.money,
+                            label: 'Paiements en attente',
+                            value: '${kpis.pendingPayouts}',
+                            sublabel: NumberFormat.compact(locale: 'fr')
+                                .format(kpis.pendingPayoutsAmountLocal),
+                            accent: ArenaColors.tierGoldWarm,
+                            onTap: () => context.go(AdminDesktopRoutes.payouts),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                );
-              },
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 32),
 
           // ─── Activité récente ────────────────────────────────────
-          Text(
+          const ArenaSectionTitle(
             'ACTIVITÉ RÉCENTE (7 JOURS)',
-            style: GoogleFonts.bebasNeue(
-              color: ArenaColors.silver,
-              fontSize: 16,
-              letterSpacing: 1.5,
-            ),
+            color: ArenaColors.neonRed,
           ),
           const SizedBox(height: 12),
           auditAsync.when(
@@ -137,8 +153,7 @@ class DesktopDashboardPage extends ConsumerWidget {
             ),
             data: (entries) {
               if (entries.isEmpty) {
-                return const Card(
-                  backgroundColor: ArenaColors.carbon,
+                return const DesktopUltraCard(
                   padding: EdgeInsets.all(32),
                   child: Center(
                     child: Text('Aucune action admin sur les 7 derniers '
@@ -146,19 +161,16 @@ class DesktopDashboardPage extends ConsumerWidget {
                   ),
                 );
               }
-              return Card(
-                backgroundColor: ArenaColors.carbon,
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    for (final entry in entries.take(10))
-                      _AuditRow(
-                        action: entry.action,
-                        targetType: entry.targetType,
-                        createdAt: entry.createdAt,
-                      ),
-                  ],
-                ),
+              return DesktopTable(
+                columns: _auditColumns,
+                rows: [
+                  for (final entry in entries.take(10))
+                    _AuditRow(
+                      action: entry.action,
+                      targetType: entry.targetType,
+                      createdAt: entry.createdAt,
+                    ),
+                ],
               );
             },
           ),
@@ -173,18 +185,23 @@ class DesktopDashboardPage extends ConsumerWidget {
 // Widgets privés
 // ─────────────────────────────────────────────────────────────────────
 
+const List<DesktopColumn> _auditColumns = [
+  DesktopColumn('ACTION', flex: 5),
+  DesktopColumn('CIBLE', flex: 3),
+  DesktopColumn('HORODATAGE', flex: 2),
+];
+
 class _KpiCard extends StatelessWidget {
   const _KpiCard({
-    required this.width,
     required this.icon,
     required this.label,
     required this.value,
     required this.accent,
     required this.onTap,
     this.sublabel,
+    this.hero = false,
   });
 
-  final double width;
   final IconData icon;
   final String label;
   final String value;
@@ -192,70 +209,51 @@ class _KpiCard extends StatelessWidget {
   final Color accent;
   final VoidCallback onTap;
 
+  /// Grande tuile : chiffre géant chromé.
+  final bool hero;
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: width.clamp(200, 400),
-      child: HoverButton(
-        onPressed: onTap,
-        builder: (context, states) {
-          final hovered = states.isHovered;
-          return Card(
-            backgroundColor:
-                hovered ? ArenaColors.carbon2 : ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(10),
-            padding: const EdgeInsets.all(20),
+    return HoverButton(
+      onPressed: onTap,
+      builder: (context, states) {
+        return FocusBorder(
+          focused: states.isFocused,
+          child: DesktopUltraCard(
+            accent: accent,
+            glow: states.isHovered || states.isPressed,
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(icon, size: 18, color: accent),
-                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         label,
-                        style: GoogleFonts.spaceGrotesk(
-                          color: ArenaColors.silver,
-                          fontSize: 12,
-                        ),
+                        style: ArenaText.body.copyWith(fontSize: 13),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
+                    Icon(icon, size: hero ? 24 : 20, color: accent),
                   ],
                 ),
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: ArenaBigValue(
                       value,
-                      style: GoogleFonts.bebasNeue(
-                        color: ArenaColors.bone,
-                        fontSize: 40,
-                        height: 1,
-                      ),
+                      size: hero ? 180 : 58,
+                      color: hero ? null : accent,
+                      unit: sublabel,
                     ),
-                    if (sublabel != null) ...[
-                      const SizedBox(width: 8),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 4),
-                        child: Text(
-                          sublabel!,
-                          style: GoogleFonts.spaceGrotesk(
-                            color: accent,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -273,37 +271,36 @@ class _AuditRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final typography = FluentTheme.of(context).typography;
     final timestamp = createdAt;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: ArenaColors.border),
+    return DesktopTableRow(
+      columns: _auditColumns,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      cells: [
+        Row(
+          children: [
+            const ArenaIconTile(icon: FluentIcons.history, size: 32),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                action,
+                style: ArenaText.h3,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            FluentIcons.history,
-            size: 14,
-            color: ArenaColors.silver,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              targetType == null ? action : '$action · $targetType',
-              style: typography.body,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (timestamp != null)
-            Text(
-              DateFormat('dd MMM HH:mm', 'fr').format(timestamp.toLocal()),
-              style: typography.caption,
-            ),
-        ],
-      ),
+        Text(
+          targetType ?? '',
+          style: ArenaText.bodyMuted.copyWith(fontSize: 13),
+          overflow: TextOverflow.ellipsis,
+        ),
+        Text(
+          timestamp == null
+              ? ''
+              : DateFormat('dd MMM HH:mm', 'fr').format(timestamp.toLocal()),
+          style: ArenaText.mono,
+        ),
+      ],
     );
   }
 }

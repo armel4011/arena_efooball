@@ -1,18 +1,20 @@
 import 'dart:io';
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/promo_banner.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/data/repositories/promo_banner_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_totp_gate.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FileOptions;
 
 typedef _InternalPage = ({String label, String route});
@@ -176,6 +178,7 @@ class _DesktopPromoBannerPageState
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => ContentDialog(
+          style: deskDialogStyle,
         title: const Text('Retirer la bannière ?'),
         content: const Text(
           'La bannière sera retirée de la home utilisateur. '
@@ -227,18 +230,22 @@ class _DesktopPromoBannerPageState
   Widget build(BuildContext context) {
     final currentAsync = ref.watch(currentPromoBannerProvider);
 
-    return ScaffoldPage(
-      header: const PageHeader(title: Text('ESPACE PUBLICITAIRE')),
-      content: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
-          child: Column(
+    return DeskPage(
+      title: 'ESPACE PUBLICITAIRE',
+      child: SingleChildScrollView(
+        padding: kDeskListPadding,
+        child: DeskSplit(
+          leftFlex: 4,
+          rightFlex: 3,
+          // ─── Bannière actuelle ───────────────────────────────────
+          left: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // ─── Bannière actuelle ───────────────────────────────────
-              const _SectionHeader(label: 'BANNIÈRE ACTUELLE'),
-              const SizedBox(height: 12),
+              const ArenaSectionTitle(
+                'BANNIÈRE ACTUELLE',
+                color: ArenaColors.statusOk,
+              ),
+              const SizedBox(height: ArenaSpacing.md),
               currentAsync.when(
                 loading: () => const Center(child: ProgressRing()),
                 error: (e, _) => InfoBar(
@@ -252,29 +259,38 @@ class _DesktopPromoBannerPageState
                   onRemove: _saving ? null : _removeCurrent,
                 ),
               ),
-              const SizedBox(height: 32),
-
-              // ─── Nouvelle bannière ───────────────────────────────────
-              const _SectionHeader(label: 'NOUVELLE BANNIÈRE'),
-              const SizedBox(height: 16),
+            ],
+          ),
+          // ─── Nouvelle bannière ───────────────────────────────────
+          right: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const ArenaSectionTitle(
+                'NOUVELLE BANNIÈRE',
+                color: ArenaColors.neonRed,
+              ),
+              const SizedBox(height: ArenaSpacing.md),
 
               // Image
-              InfoLabel(
-                label: 'Image (PNG / JPG / WebP — format 16:9 conseillé)',
-                child: _ImagePickerCard(
-                  pickedFile: _pickedFile,
-                  uploadedUrl: _uploadedImageUrl,
-                  uploading: _uploadingImage,
-                  onPick: _uploadingImage ? null : _pickAndUploadImage,
-                  onClear: _uploadingImage
-                      ? null
-                      : () => setState(() {
-                            _pickedFile = null;
-                            _uploadedImageUrl = null;
-                          }),
-                ),
+              _ImagePickerCard(
+                pickedFile: _pickedFile,
+                uploadedUrl: _uploadedImageUrl,
+                uploading: _uploadingImage,
+                onPick: _uploadingImage ? null : _pickAndUploadImage,
+                onClear: _uploadingImage
+                    ? null
+                    : () => setState(() {
+                          _pickedFile = null;
+                          _uploadedImageUrl = null;
+                        }),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: ArenaSpacing.sm),
+              Text(
+                'Image (PNG / JPG / WebP — format 16:9 conseillé)',
+                style: deskMuted,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: ArenaSpacing.lg),
 
               // Type de redirection
               InfoLabel(
@@ -301,19 +317,17 @@ class _DesktopPromoBannerPageState
                       : (v) => v == null ? null : setState(() => _type = v),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: ArenaSpacing.lg),
               _targetField(),
-              const SizedBox(height: 24),
-
-              FilledButton(
+              const SizedBox(height: ArenaSpacing.xl),
+              DeskButton(
+                label: 'Publier la bannière',
+                icon: FluentIcons.rocket,
+                color: ArenaColors.signalBlue,
+                large: true,
+                expand: true,
+                loading: _saving,
                 onPressed: _canSave ? _publish : null,
-                child: _saving
-                    ? const SizedBox(
-                        height: 16,
-                        width: 16,
-                        child: ProgressRing(strokeWidth: 2.5),
-                      )
-                    : const Text('Publier la bannière'),
               ),
             ],
           ),
@@ -343,6 +357,9 @@ class _DesktopPromoBannerPageState
         return InfoLabel(
           label: 'URL web',
           child: TextBox(
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
             controller: _webCtrl,
             placeholder: 'https://exemple.com/promo',
             enabled: !_saving,
@@ -353,6 +370,9 @@ class _DesktopPromoBannerPageState
         return InfoLabel(
           label: 'Numéro WhatsApp',
           child: TextBox(
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
             controller: _whatsappCtrl,
             placeholder: 'Ex. +237 6XX XX XX XX',
             enabled: !_saving,
@@ -363,22 +383,7 @@ class _DesktopPromoBannerPageState
   }
 }
 
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.label});
-  final String label;
 
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: GoogleFonts.bebasNeue(
-        color: ArenaColors.bone,
-        fontSize: 18,
-        letterSpacing: 1.2,
-      ),
-    );
-  }
-}
 
 class _CurrentBannerCard extends StatelessWidget {
   const _CurrentBannerCard({
@@ -394,77 +399,71 @@ class _CurrentBannerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (banner == null || !banner!.isActive) {
-      return Card(
-        backgroundColor: ArenaColors.carbon,
-        padding: const EdgeInsets.all(16),
-        child: Text(
-          'Aucune bannière active — la section pub est masquée sur la home.',
-          style: GoogleFonts.spaceGrotesk(
-            color: ArenaColors.silver,
-            fontSize: 13,
-          ),
+      return const DesktopUltraCard(
+        child: DeskEmpty(
+          icon: FluentIcons.photo2,
+          message:
+              'Aucune bannière active — la section pub est masquée sur la home.',
         ),
       );
     }
+
     final b = banner!;
     final typeLabel = switch (b.redirectType) {
       PromoRedirectType.internalPage => 'Page interne',
       PromoRedirectType.webLink => 'Lien web',
       PromoRedirectType.whatsapp => 'WhatsApp',
     };
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: ArenaColors.statusOk.withValues(alpha: 0.4),
-      padding: const EdgeInsets.all(16),
+    return DesktopUltraCard(
+      accent: ArenaColors.statusOk,
+      glow: true,
+      padding: EdgeInsets.zero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(ArenaRadius.sm),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: CachedNetworkImage(
-                imageUrl: b.imageUrl,
-                fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => Container(
-                  color: ArenaColors.carbon2,
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    FluentIcons.photo_error,
-                    color: ArenaColors.silver,
-                    size: 32,
+          Stack(
+            children: [
+              AspectRatio(
+                aspectRatio: 16 / 9,
+                child: CachedNetworkImage(
+                  imageUrl: b.imageUrl,
+                  fit: BoxFit.cover,
+                  errorWidget: (_, __, ___) => Container(
+                    color: ArenaColors.carbon2,
+                    alignment: Alignment.center,
+                    child: const Icon(
+                      FluentIcons.photo_error,
+                      color: ArenaColors.silver,
+                      size: 32,
+                    ),
                   ),
                 ),
               ),
-            ),
+              Positioned(
+                top: 18,
+                left: 18,
+                child: DeskBadge(
+                  'Active  ·  $typeLabel',
+                  color: ArenaColors.statusOk,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            'Active  ·  $typeLabel',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.statusOk,
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+          Padding(
+            padding: const EdgeInsets.all(ArenaSpacing.xl),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(b.redirectTarget, style: ArenaText.mono),
+                ),
+                const SizedBox(width: ArenaSpacing.md),
+                DeskButton(
+                  label: 'Retirer de la home',
+                  loading: saving,
+                  onPressed: onRemove,
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            b.redirectTarget,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Button(
-            onPressed: onRemove,
-            child: saving
-                ? const SizedBox(
-                    height: 14,
-                    width: 14,
-                    child: ProgressRing(strokeWidth: 2),
-                  )
-                : const Text('Retirer de la home'),
           ),
         ],
       ),
@@ -490,39 +489,14 @@ class _ImagePickerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (pickedFile == null) {
-      return GestureDetector(
-        onTap: onPick,
-        child: Container(
-          height: 80,
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            border: Border.all(color: ArenaColors.silverDim),
-            borderRadius: BorderRadius.circular(ArenaRadius.sm),
-          ),
-          alignment: Alignment.center,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(
-                FluentIcons.photo2_add,
-                color: ArenaColors.silver,
-                size: 20,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Sélectionner une image…',
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silver,
-                  fontSize: 13,
-                ),
-              ),
-            ],
-          ),
-        ),
+      return DeskDropZone(
+        label: 'Sélectionner une image…',
+        height: 170,
+        onPressed: onPick,
       );
     }
-    return Card(
-      backgroundColor: ArenaColors.carbon,
+
+    return DesktopUltraCard(
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -555,15 +529,13 @@ class _ImagePickerCard extends StatelessWidget {
                       : (uploadedUrl != null
                           ? 'Image prête'
                           : "Échec d'upload"),
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.silver,
-                    fontSize: 12,
-                  ),
+                  style: deskMuted,
                 ),
               ),
-              Button(
+              DeskButton(
+                label: 'Retirer',
+                solid: false,
                 onPressed: uploading ? null : onClear,
-                child: const Text('Retirer'),
               ),
             ],
           ),

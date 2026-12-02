@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/anticheat_plan.dart';
 import 'package:arena/data/models/arena_match.dart';
@@ -9,6 +11,8 @@ import 'package:arena/data/repositories/admin/admin_disputes_repository.dart';
 import 'package:arena/data/repositories/competition_repository.dart';
 import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_totp_gate.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/admin/dispute_resolution.dart';
 import 'package:arena/features_shared/admin_result_gate.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
@@ -16,7 +20,6 @@ import 'package:arena/features_shared/widgets/arena_image_viewer.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 part 'desktop_disputes_proof_widgets.dart';
@@ -57,117 +60,120 @@ class _DesktopDisputesPageState extends ConsumerState<DesktopDisputesPage> {
     final submissions =
         ref.watch(matchSubmittedScoresProvider(widget.matchId));
 
-    return ScaffoldPage(
-      header: PageHeader(
-        title: Text(
-          'LITIGE · M-${_shortId(widget.matchId)}',
-        ),
-      ),
-      content: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+    const gap = SizedBox(height: ArenaSpacing.xxl);
+    const titleGap = SizedBox(height: ArenaSpacing.md);
+    return DeskPage(
+      title: 'LITIGE · M-${_shortId(widget.matchId)}',
+      orb: ArenaVisuals.duel,
+      child: ListView(
+        padding: kDeskListPadding,
         children: [
-          disputeAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: ProgressRing()),
-            ),
-            error: (e, _) => InfoBar(
-              title: const Text('Impossible de charger le litige'),
-              content: Text('$e'),
-              severity: InfoBarSeverity.error,
-            ),
-            data: (dispute) => dispute == null
-                ? const InfoBar(
-                    title: Text('Aucun litige'),
-                    content: Text('Aucun litige ouvert pour ce match.'),
-                  )
-                : _DisputeHeader(dispute: dispute),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'PREUVES',
-            style: _sectionStyle,
-          ),
-          const SizedBox(height: 12),
-          _ProofsSection(matchId: widget.matchId),
-          const SizedBox(height: 24),
-          Text(
-            'PLAN ANTI-TRICHE',
-            style: _sectionStyle,
-          ),
-          const SizedBox(height: 12),
-          _AnticheatPlanSection(matchId: widget.matchId),
-          const SizedBox(height: 24),
-          Text(
-            'ENREGISTREMENTS AUTO',
-            style: _sectionStyle,
-          ),
-          const SizedBox(height: 12),
-          _RecordingsSection(matchId: widget.matchId),
-          const SizedBox(height: 24),
-          Text(
-            'PREUVES ENGAGÉES',
-            style: _sectionStyle,
-          ),
-          const SizedBox(height: 12),
-          _ProofCommitmentsSection(matchId: widget.matchId),
-          const SizedBox(height: 24),
-          Text(
-            'SCORES SAISIS',
-            style: _sectionStyle,
-          ),
-          const SizedBox(height: 12),
-          matchAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: ProgressRing()),
-            ),
-            error: (e, _) => InfoBar(
-              title: const Text('Impossible de charger le match'),
-              content: Text('$e'),
-              severity: InfoBarSeverity.error,
-            ),
-            data: (match) => match == null
-                ? const InfoBar(
-                    title: Text('Match introuvable'),
-                    content: Text('Ce match n’existe pas ou plus.'),
-                  )
-                : _ScoresCard(
-                    match: match,
-                    submissions: submissions.valueOrNull ?? const {},
+          DeskSplit(
+            leftFlex: 8,
+            rightFlex: 5,
+            left: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                disputeAsync.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: ProgressRing()),
                   ),
-          ),
-          const SizedBox(height: 24),
-          Text(
-            'TRANCHER',
-            style: _sectionStyle.copyWith(color: ArenaColors.neonRed),
-          ),
-          const SizedBox(height: 12),
-          InfoLabel(
-            label: 'Justification (obligatoire)',
-            child: TextBox(
-              controller: _justificationController,
-              placeholder: 'Expliquez votre décision pour audit…',
-              maxLines: 4,
+                  error: (e, _) => InfoBar(
+                    title: const Text('Impossible de charger le litige'),
+                    content: Text('$e'),
+                    severity: InfoBarSeverity.error,
+                  ),
+                  data: (dispute) => dispute == null
+                      ? const InfoBar(
+                          title: Text('Aucun litige'),
+                          content: Text('Aucun litige ouvert pour ce match.'),
+                        )
+                      : _DisputeHeader(dispute: dispute),
+                ),
+                const SizedBox(height: ArenaSpacing.lg),
+                matchAsync.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: ProgressRing()),
+                  ),
+                  error: (e, _) => InfoBar(
+                    title: const Text('Impossible de charger le match'),
+                    content: Text('$e'),
+                    severity: InfoBarSeverity.error,
+                  ),
+                  data: (match) => match == null
+                      ? const InfoBar(
+                          title: Text('Match introuvable'),
+                          content: Text('Ce match n’existe pas ou plus.'),
+                        )
+                      : _ScoresCard(
+                          match: match,
+                          submissions: submissions.valueOrNull ?? const {},
+                        ),
+                ),
+                gap,
+                const ArenaSectionTitle('PREUVES', color: _accent),
+                titleGap,
+                _ProofsSection(matchId: widget.matchId),
+                gap,
+                const ArenaSectionTitle('PREUVES ENGAGÉES', color: _accent),
+                titleGap,
+                _ProofCommitmentsSection(matchId: widget.matchId),
+                gap,
+                const ArenaSectionTitle('PLAN ANTI-TRICHE', color: _accent),
+                titleGap,
+                _AnticheatPlanSection(matchId: widget.matchId),
+                gap,
+                const ArenaSectionTitle('ENREGISTREMENTS AUTO', color: _accent),
+                titleGap,
+                _RecordingsSection(matchId: widget.matchId),
+              ],
+            ),
+            right: DesktopUltraCard(
+              accent: ArenaColors.neonRed,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const DeskTitle(
+                    'TRANCHER',
+                    size: 52,
+                    color: ArenaColors.neonRed,
+                  ),
+                  const SizedBox(height: ArenaSpacing.md),
+                  InfoLabel(
+                    label: 'Justification (obligatoire)',
+                    child: TextBox(
+                      padding: kDesktopFieldPadding,
+                      decoration: kDesktopFieldDecoration,
+                      foregroundDecoration: kDesktopFieldBorder,
+                      controller: _justificationController,
+                      placeholder: 'Expliquez votre décision pour audit…',
+                      maxLines: 4,
+                    ),
+                  ),
+                  const SizedBox(height: ArenaSpacing.lg),
+                  matchAsync.maybeWhen(
+                    data: (match) => match == null
+                        ? const SizedBox.shrink()
+                        : _VerdictButtons(
+                            match: match,
+                            dispute: disputeAsync.valueOrNull,
+                            justificationController: _justificationController,
+                          ),
+                    orElse: () => const SizedBox.shrink(),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          matchAsync.maybeWhen(
-            data: (match) => match == null
-                ? const SizedBox.shrink()
-                : _VerdictButtons(
-                    match: match,
-                    dispute: disputeAsync.valueOrNull,
-                    justificationController: _justificationController,
-                  ),
-            orElse: () => const SizedBox.shrink(),
-          ),
-          const SizedBox(height: 24),
         ],
       ),
     );
   }
 }
+
+const Color _accent = ArenaColors.statusOk;
 
 class _DisputeHeader extends StatelessWidget {
   const _DisputeHeader({required this.dispute});
@@ -180,64 +186,35 @@ class _DisputeHeader extends StatelessWidget {
     final ageLabel = since == null
         ? ''
         : 'Ouvert depuis ${_humanDuration(DateTime.now().difference(since))}';
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: ArenaColors.statusWarn.withValues(alpha: 0.4),
-      padding: const EdgeInsets.all(20),
+    return DesktopUltraCard(
+      accent: ArenaColors.statusWarn,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: ArenaSpacing.md,
+            runSpacing: ArenaSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: ArenaColors.statusWarn.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: ArenaColors.statusWarn.withValues(alpha: 0.4),
-                  ),
-                ),
-                child: Text(
-                  'ESCALADE NIVEAU ${dispute.escalationLevel}',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.statusWarn,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+              DeskBadge(
+                'ESCALADE NIVEAU ${dispute.escalationLevel}',
+                color: ArenaColors.statusWarn,
               ),
-              const Spacer(),
               Text(
                 ageLabel,
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silver,
-                  fontSize: 12,
-                ),
+                style: ArenaText.mono.copyWith(color: ArenaColors.statusWarn),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
+          const SizedBox(height: ArenaSpacing.md),
+          DeskName(
             dispute.reason ?? 'Désaccord sur le score',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.bone,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
+            size: 28,
+            maxLines: 6,
           ),
           if (dispute.evidence['note'] is String) ...[
             const SizedBox(height: 4),
-            Text(
-              dispute.evidence['note'] as String,
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 13,
-              ),
-            ),
+            Text(dispute.evidence['note'] as String, style: deskBody),
           ],
         ],
       ),
@@ -290,22 +267,26 @@ class _ScoresCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: EdgeInsets.zero,
+    return DesktopUltraCard(
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _scoreRow(
-            label: 'Joueur 1 (HOME) · a déclaré',
-            score: _declaredFor(match.player1Id, fallback: match.score1),
-            color: ArenaColors.gameDraughts,
-            border: true,
-          ),
-          _scoreRow(
-            label: 'Joueur 2 (AWAY) · a déclaré',
-            score: _declaredFor(match.player2Id, fallback: match.score2),
-            color: ArenaColors.neonRed,
-            border: false,
+          Text('SCORES SAISIS', style: deskOverline),
+          const SizedBox(height: ArenaSpacing.sm),
+          Row(
+            children: [
+              _scoreSide(
+                label: 'Joueur 1 (HOME) · a déclaré',
+                score: _declaredFor(match.player1Id, fallback: match.score1),
+                color: ArenaColors.signalBlue,
+              ),
+              const SizedBox(width: ArenaSpacing.lg),
+              _scoreSide(
+                label: 'Joueur 2 (AWAY) · a déclaré',
+                score: _declaredFor(match.player2Id, fallback: match.score2),
+                color: ArenaColors.neonRed,
+              ),
+            ],
           ),
         ],
       ),
@@ -321,49 +302,22 @@ class _ScoresCard extends StatelessWidget {
     return '—';
   }
 
-  Widget _scoreRow({
+  Widget _scoreSide({
     required String label,
     required String score,
     required Color color,
-    required bool border,
   }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      decoration: BoxDecoration(
-        border: border
-            ? const Border(bottom: BorderSide(color: ArenaColors.border))
-            : null,
-      ),
-      child: Row(
+    return Expanded(
+      child: Column(
         children: [
-          Expanded(
-            child: Text(
-              label,
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.bone,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          Text(
-            score,
-            style: GoogleFonts.spaceGrotesk(
-              color: color,
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          DeskAmount(score, color: color, size: 84, center: true),
+          const SizedBox(height: ArenaSpacing.sm),
+          Text(label, style: deskBody, textAlign: TextAlign.center),
         ],
       ),
     );
   }
 }
-
-final TextStyle _sectionStyle = GoogleFonts.bebasNeue(
-  color: ArenaColors.silver,
-  fontSize: 16,
-  letterSpacing: 1.5,
-);
 
 Future<void> _showResult(
   BuildContext context,

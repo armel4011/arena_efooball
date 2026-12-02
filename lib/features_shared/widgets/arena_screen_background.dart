@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_stage.dart';
 import 'package:flutter/material.dart';
 
 /// Fond atmosphérique premium des écrans Arena.
@@ -19,6 +21,7 @@ class ArenaScreenBackground extends StatelessWidget {
     this.intensity = 0.10,
     this.center = const Alignment(0, -0.4),
     this.radius = 0.9,
+    this.image,
     super.key,
   });
 
@@ -28,21 +31,48 @@ class ArenaScreenBackground extends StatelessWidget {
   final Alignment center;
   final double radius;
 
+  /// Visuel ULTRA+ affiché en haut de l'écran, fondu vers le noir.
+  final String? image;
+
   @override
   Widget build(BuildContext context) {
+    // Un décor plein écran est déjà peint derrière cet onglet.
+    if (ArenaStage.covers(context)) return child;
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: RadialGradient(
           center: center,
           radius: radius,
           colors: [
-            accent.withValues(alpha: intensity),
+            // Teinte opaque : un dégradé d'alpha vers `void_` crée un anneau.
+            Color.alphaBlend(
+              accent.withValues(alpha: intensity),
+              ArenaColors.void_,
+            ),
             ArenaColors.void_,
           ],
           stops: const [0, 0.7],
         ),
       ),
-      child: child,
+      child: image == null
+          ? child
+          : Stack(
+              fit: StackFit.passthrough,
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: MediaQuery.sizeOf(context).height * 0.5,
+                  child: ArenaVisual(
+                    asset: image!,
+                    veil: ArenaVeil.screen,
+                    alignment: Alignment.topCenter,
+                  ),
+                ),
+                child,
+              ],
+            ),
     );
   }
 }

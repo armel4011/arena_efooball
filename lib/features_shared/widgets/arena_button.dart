@@ -1,4 +1,6 @@
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
 
 enum ArenaButtonVariant { primary, secondary, danger, ghost, success }
@@ -40,7 +42,6 @@ class ArenaButton extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final bg = _backgroundColor(scheme);
     final fg = _foregroundColor(scheme);
-    final borderSide = _borderSide(scheme);
 
     final padding = EdgeInsets.symmetric(
       horizontal: size == ArenaButtonSize.large
@@ -59,7 +60,9 @@ class ArenaButton extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation(fg),
             ),
           )
-        : Row(
+        : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -69,58 +72,66 @@ class ArenaButton extends StatelessWidget {
               ],
               Text(
                 label,
-                style: ArenaTypography.labelLarge.copyWith(color: fg),
+                style: (size == ArenaButtonSize.large
+                        ? ArenaText.ctaLarge
+                        : ArenaText.cta)
+                    .copyWith(color: fg),
               ),
             ],
+            ),
           );
 
-    final button = Material(
-      color: bg,
-      borderRadius: ArenaRadius.button,
-      child: InkWell(
-        onTap: _disabled ? null : onPressed,
-        borderRadius: ArenaRadius.button,
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            borderRadius: ArenaRadius.button,
-            border: borderSide == null ? null : Border.fromBorderSide(borderSide),
+    final radius = BorderRadius.circular(ArenaUltra.buttonRadius);
+    final solid = _solidColor(scheme);
+    final edge = _edge(scheme);
+    final wrapped = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        color: solid == null ? bg : null,
+        gradient: solid != null
+            ? ArenaUltra.button(solid)
+            : variant == ArenaButtonVariant.secondary
+                ? ArenaUltra.glass
+                : null,
+        boxShadow: solid == null ? null : ArenaUltra.glow(solid),
+      ),
+      child: CustomPaint(
+        foregroundPainter: edge == null
+            ? null
+            : ArenaEdgePainter(
+                gradient: edge,
+                radius: ArenaUltra.buttonRadius,
+              ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: radius,
+          child: InkWell(
+            onTap: _disabled ? null : onPressed,
+            borderRadius: radius,
+            child: Padding(padding: padding, child: Center(child: child)),
           ),
-          child: Center(child: child),
         ),
       ),
     );
 
-    final glow = _glowColor(scheme);
-    final wrapped = glow == null
-        ? button
-        : DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: ArenaRadius.button,
-              boxShadow: [
-                BoxShadow(
-                  color: glow.withValues(alpha: 0.65),
-                  blurRadius: 30,
-                  spreadRadius: 0,
-                  offset: const Offset(0, 6),
-                ),
-                BoxShadow(
-                  color: glow.withValues(alpha: 0.35),
-                  blurRadius: 12,
-                  spreadRadius: -2,
-                ),
-              ],
-            ),
-            child: button,
-          );
-
+    final clock = solid == null ? null : ArenaMotion.visibleOf(context);
+    final pressable = ArenaPress(
+      enabled: !_disabled,
+      child: CustomPaint(
+        foregroundPainter: clock == null
+            ? null
+            : ArenaShinePainter(clock, radius: ArenaUltra.buttonRadius),
+        child: RepaintBoundary(child: wrapped),
+      ),
+    );
     if (fullWidth) {
-      return SizedBox(width: double.infinity, child: wrapped);
+      return SizedBox(width: double.infinity, child: pressable);
     }
-    return wrapped;
+    return pressable;
   }
 
-  Color? _glowColor(ColorScheme scheme) {
+  /// Couleur pleine du bouton ; `null` si désactivé ou sans remplissage.
+  Color? _solidColor(ColorScheme scheme) {
     if (_disabled) return null;
     return switch (variant) {
       ArenaButtonVariant.primary => scheme.primary,
@@ -128,6 +139,12 @@ class ArenaButton extends StatelessWidget {
       ArenaButtonVariant.success => ArenaColors.statusOk,
       ArenaButtonVariant.secondary || ArenaButtonVariant.ghost => null,
     };
+  }
+
+  Gradient? _edge(ColorScheme scheme) {
+    if (variant == ArenaButtonVariant.ghost) return null;
+    final solid = _solidColor(scheme);
+    return solid == null ? ArenaUltra.glassEdge : ArenaUltra.edge(solid);
   }
 
   Color _backgroundColor(ColorScheme scheme) {
@@ -160,19 +177,6 @@ class ArenaButton extends StatelessWidget {
       ArenaButtonVariant.success => ArenaColors.void_,
       ArenaButtonVariant.secondary => ArenaColors.text,
       ArenaButtonVariant.ghost => scheme.primary,
-    };
-  }
-
-  BorderSide? _borderSide(ColorScheme scheme) {
-    return switch (variant) {
-      ArenaButtonVariant.secondary => const BorderSide(
-          color: ArenaColors.border,
-        ),
-      ArenaButtonVariant.primary ||
-      ArenaButtonVariant.danger ||
-      ArenaButtonVariant.success ||
-      ArenaButtonVariant.ghost =>
-        null,
     };
   }
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/youtube_url.dart';
 import 'package:arena/data/models/tutorial_video.dart';
 import 'package:arena/data/repositories/game_rules_repository.dart';
@@ -8,6 +10,7 @@ import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/data/repositories/tutorial_video_repository.dart';
 import 'package:arena/features_shared/widgets/arena_youtube_player.dart';
 import 'package:arena/features_user/match_room/match_room_providers.dart';
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -103,66 +106,84 @@ class _MatchLockedViewState extends ConsumerState<MatchLockedView> {
         return SingleChildScrollView(
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: Padding(
-              padding: const EdgeInsets.all(ArenaSpacing.xl),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    opensAt == null
-                        ? Icons.schedule_outlined
-                        : Icons.lock_clock,
-                    size: 56,
-                    color: ArenaColors.signalBlue,
+            child: Stack(
+              children: [
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 260,
+                  child: ArenaVisual(
+                    asset: ArenaVisuals.duel,
+                    veil: ArenaVeil.bottom,
                   ),
-                  const SizedBox(height: ArenaSpacing.lg),
-                  Text(
-                    opensAt == null
-                        ? l10n.matchLockedNoScheduleTitle
-                        : l10n.matchLockedTitle,
-                    style: ArenaText.h2,
-                    textAlign: TextAlign.center,
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    ArenaSpacing.lg,
+                    96,
+                    ArenaSpacing.lg,
+                    ArenaSpacing.xl,
                   ),
-                  const SizedBox(height: ArenaSpacing.sm),
-                  if (opensAt == null) ...[
-                    Text(
-                      l10n.matchLockedNoScheduleBody,
-                      style: ArenaText.body.copyWith(color: ArenaColors.silver),
-                      textAlign: TextAlign.center,
-                    ),
-                  ] else ...[
-                    Text(
-                      l10n.matchLockedBody,
-                      style: ArenaText.body.copyWith(color: ArenaColors.silver),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: ArenaSpacing.lg),
-                    Text(
-                      _formatCountdown(opensAt.difference(DateTime.now())),
-                      style: ArenaText.monoLg.copyWith(
-                        color: ArenaColors.signalBlue,
-                        fontSize: 32,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (opensAt == null)
+                        const MatchRingIcon(
+                          icon: Icons.schedule_outlined,
+                          color: ArenaColors.signalBlue,
+                          size: 220,
+                        )
+                      else
+                        Center(
+                          child: _CountdownDial(
+                            remaining: opensAt.difference(DateTime.now()),
+                            label: _formatCountdown(
+                              opensAt.difference(DateTime.now()),
+                            ),
+                          ),
+                        ),
+                      const SizedBox(height: ArenaSpacing.xl),
+                      ArenaChromeText(
+                        opensAt == null
+                            ? l10n.matchLockedNoScheduleTitle
+                            : l10n.matchLockedTitle,
+                        style: ArenaText.display.copyWith(fontSize: 46),
+                        textAlign: TextAlign.center,
+                        fit: true,
                       ),
-                    ),
-                    if (scheduledAt != null) ...[
                       const SizedBox(height: ArenaSpacing.sm),
                       Text(
-                        l10n.matchLockedScheduled(
-                          DateFormat('EEE d MMM · HH:mm', locale)
-                              .format(scheduledAt.toLocal()),
-                        ),
-                        style: ArenaText.small
-                            .copyWith(color: ArenaColors.silver),
+                        opensAt == null
+                            ? l10n.matchLockedNoScheduleBody
+                            : l10n.matchLockedBody,
+                        style: ArenaText.bodyMuted.copyWith(fontSize: 13),
                         textAlign: TextAlign.center,
                       ),
+                      if (opensAt != null && scheduledAt != null) ...[
+                        const SizedBox(height: ArenaSpacing.lg),
+                        ArenaSurface(
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              l10n.matchLockedScheduled(
+                                DateFormat('EEE d MMM · HH:mm', locale)
+                                    .format(scheduledAt.toLocal()),
+                              ),
+                              style: ArenaText.mono.copyWith(fontSize: 13),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ],
+                      _gameBriefing(
+                        l10n,
+                        Localizations.localeOf(context).languageCode,
+                      ),
                     ],
-                  ],
-                  _gameBriefing(
-                    l10n,
-                    Localizations.localeOf(context).languageCode,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         );
@@ -198,10 +219,8 @@ class _MatchLockedViewState extends ConsumerState<MatchLockedView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: ArenaSpacing.xl),
-        const Divider(color: ArenaColors.border),
-        const SizedBox(height: ArenaSpacing.lg),
         if (playable.isNotEmpty) ...[
-          Text(l10n.matchRulesVideoTitle, style: ArenaText.h3),
+          ArenaSectionTitle(l10n.matchRulesVideoTitle),
           const SizedBox(height: ArenaSpacing.sm),
           for (final v in playable) ...[
             _LockedVideoCard(video: v),
@@ -210,7 +229,7 @@ class _MatchLockedViewState extends ConsumerState<MatchLockedView> {
           const SizedBox(height: ArenaSpacing.md),
         ],
         if (hasRules) ...[
-          Text(l10n.matchRulesSectionTitle, style: ArenaText.h3),
+          ArenaSectionTitle(l10n.matchRulesSectionTitle),
           const SizedBox(height: ArenaSpacing.sm),
           _RulesBlock(rules: rules.trim()),
         ],
@@ -243,42 +262,62 @@ class _LockedVideoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final title =
         video.title.trim().isEmpty ? 'Vidéo explicative' : video.title.trim();
-    return InkWell(
-      borderRadius: BorderRadius.circular(ArenaRadius.md),
+    return ArenaSurface(
+      padding: const EdgeInsets.all(ArenaSpacing.md),
       onTap: () => openFullscreenYoutube(context, video.videoUrl),
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(color: ArenaColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: ArenaColors.signalBlue.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(ArenaRadius.sm),
-              ),
-              child: const Icon(
-                Icons.play_arrow_rounded,
-                color: ArenaColors.signalBlue,
-              ),
+      child: Row(
+        children: [
+          const ArenaIconTile(icon: Icons.play_arrow_rounded, size: 40),
+          const SizedBox(width: ArenaSpacing.md),
+          Expanded(
+            child: Text(
+              title,
+              style: ArenaText.h3.copyWith(fontSize: 14),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(width: ArenaSpacing.md),
-            Expanded(
-              child: Text(
-                title,
-                style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+          ),
+          const Icon(Icons.chevron_right, color: ArenaColors.silver),
+        ],
+      ),
+    );
+  }
+}
+
+/// Cadran : graduations = secondes restantes dans la minute en cours.
+class _CountdownDial extends StatelessWidget {
+  const _CountdownDial({required this.remaining, required this.label});
+
+  final Duration remaining;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
+    return CustomPaint(
+      painter: MatchDialPainter(
+        color: accent,
+        lit: remaining.isNegative ? 0 : remaining.inSeconds.remainder(60),
+      ),
+      child: SizedBox.square(
+        dimension: 252,
+        child: Padding(
+          padding: const EdgeInsets.all(46),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.lock_clock, size: 44, color: accent),
+              const SizedBox(height: ArenaSpacing.sm),
+              Flexible(
+                child: ArenaChromeText(
+                  label,
+                  style: ArenaText.display.copyWith(fontSize: 60),
+                  textAlign: TextAlign.center,
+                  fit: true,
+                ),
               ),
-            ),
-            const Icon(Icons.chevron_right, color: ArenaColors.silver),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -316,17 +355,9 @@ class _RulesBlock extends StatelessWidget {
         );
       }
     }
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.only(bottom: ArenaSpacing.xl),
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.border),
-      ),
+    return ArenaSurface(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: items,
       ),
     );
@@ -349,19 +380,14 @@ class _RuleRow extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 22,
-          height: 22,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: ArenaColors.signalBlue.withValues(alpha: 0.15),
-            shape: BoxShape.circle,
-          ),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 26),
           child: Text(
             number,
-            style: ArenaText.small.copyWith(
+            style: ArenaText.h1.copyWith(
+              fontSize: 24,
+              height: 1,
               color: ArenaColors.signalBlue,
-              fontWeight: FontWeight.w800,
             ),
           ),
         ),

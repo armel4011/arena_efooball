@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -152,8 +153,8 @@ class _Cell extends StatelessWidget {
       height: 60,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: ArenaColors.surfaceLight,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
+        gradient: ArenaUltra.glass,
+        borderRadius: BorderRadius.circular(ArenaRadius.lg),
         border: Border.all(color: borderColor, width: borderWidth),
       ),
       child: Text(

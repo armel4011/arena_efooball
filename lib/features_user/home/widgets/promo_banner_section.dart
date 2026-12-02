@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/promo_banner.dart';
 import 'package:arena/data/repositories/promo_banner_repository.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -39,7 +40,7 @@ class PromoBannerSection extends ConsumerWidget {
       child: GestureDetector(
         onTap: () => _handleTap(context, banner),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
+          borderRadius: BorderRadius.circular(ArenaUltra.cardRadius),
           child: AspectRatio(
             aspectRatio: 16 / 9,
             child: CachedNetworkImage(

@@ -2,11 +2,15 @@ import 'dart:async';
 
 import 'package:arena/core/services/sync_queue_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/arena_notification.dart';
 import 'package:arena/data/repositories/notification_repository.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
+import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -41,13 +45,9 @@ class _NotificationsPageState extends ConsumerState<NotificationsPage> {
       appBar: ArenaAppBar(
         title: l10n.notificationsTitle,
         actions: [
-          IconButton(
+          UltraBarButton(
             tooltip: l10n.notificationsMarkAllReadTooltip,
-            icon: const Icon(
-              Icons.done_all,
-              color: ArenaColors.silver,
-              size: 18,
-            ),
+            icon: Icons.done_all,
             onPressed: userId == null ? null : () => _markAllRead(userId),
           ),
         ],
@@ -157,6 +157,7 @@ class _NotificationsList extends ConsumerWidget {
                   padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
                   child: _NotificationCard(
                     notif: filtered[i],
+                    featured: i == 0,
                     onTap: () => onTap(filtered[i]),
                   )
                       .animate(delay: (i * 60).ms)
@@ -199,23 +200,9 @@ class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.xxl),
-      child: Column(
-        children: [
-          const Icon(
-            Icons.notifications_off_outlined,
-            size: 48,
-            color: ArenaColors.silverDim,
-          ),
-          const SizedBox(height: ArenaSpacing.md),
-          Text(
-            l10n.notificationsEmpty,
-            style: ArenaText.bodyMuted,
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+    return EmptyState(
+      title: l10n.notificationsEmpty,
+      icon: Icons.notifications_off_outlined,
     );
   }
 }
@@ -282,8 +269,8 @@ class _FilterChips extends StatelessWidget {
         children: [
           for (final f in _NotificationFilter.values)
             Padding(
-              padding: const EdgeInsets.only(right: ArenaSpacing.xs),
-              child: _Chip(
+              padding: const EdgeInsets.only(right: ArenaSpacing.sm),
+              child: UltraPill(
                 label: f.labelFor(l10n),
                 active: f == current,
                 onTap: () => onChanged(f),
@@ -295,177 +282,93 @@ class _FilterChips extends StatelessWidget {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.round),
-      child: AnimatedContainer(
-        duration: ArenaDurations.short,
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.md,
-          vertical: 6,
-        ),
-        decoration: BoxDecoration(
-          color: active
-              ? ArenaColors.signalBlue.withValues(alpha: 0.15)
-              : ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.round),
-          border: Border.all(
-            color: active ? ArenaColors.signalBlue : ArenaColors.border,
-          ),
-        ),
-        child: Text(
-          label,
-          style: ArenaText.body.copyWith(
-            color: active ? ArenaColors.signalBlue : ArenaColors.silver,
-            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Card d'une notification — reproduit la maquette #19 : icon-box 36×36
-/// arrondie avec fond `accent @ 20 %` à gauche, titre + corps + timestamp
-/// au centre, dot signalBlue à droite si unread. La card elle-même prend
-/// une teinte `accent @ 6-10 %` (warning/success/info) selon le `type`
-/// pour distinguer la catégorie au coup d'œil.
+/// Card d'une notification : pastille d'icône, titre Bebas, corps,
+/// horodatage ; contour teinté et point si non lue. La première non lue
+/// d'un match imminent est mise en avant sur le visuel de duel.
 class _NotificationCard extends StatelessWidget {
-  const _NotificationCard({required this.notif, required this.onTap});
+  const _NotificationCard({
+    required this.notif,
+    required this.onTap,
+    this.featured = false,
+  });
 
   final ArenaNotification notif;
   final VoidCallback onTap;
+
+  /// Tête de liste : peut prendre le format « affiche ».
+  final bool featured;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final visual = _visualFor(notif);
-    final tint = notif.isUnread ? 0.12 : 0.06;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: visual.color.withValues(alpha: tint),
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(
-            color: visual.color.withValues(alpha: notif.isUnread ? 0.45 : 0.2),
-          ),
-          boxShadow: notif.isUnread
-              ? [
-                  BoxShadow(
-                    color: visual.color.withValues(alpha: 0.18),
-                    blurRadius: 14,
-                    spreadRadius: -4,
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _NotifIconBox(emoji: visual.emoji, accent: visual.color),
-            const SizedBox(width: ArenaSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    notif.title,
-                    style: ArenaText.body.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                  ),
-                  if ((notif.body ?? '').isNotEmpty) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      notif.body!,
-                      style: ArenaText.small.copyWith(
-                        color: ArenaColors.silver,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: ArenaSpacing.xs),
-                  Text(
-                    _formatTimestamp(notif.createdAt, l10n),
-                    style: ArenaText.small.copyWith(
-                      color:
-                          notif.isUnread ? visual.color : ArenaColors.silverDim,
-                      fontWeight:
-                          notif.isUnread ? FontWeight.w600 : FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (notif.isUnread)
-              Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsets.only(top: 4),
-                decoration: BoxDecoration(
-                  color: ArenaColors.signalBlue,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: ArenaColors.signalBlue.withValues(alpha: 0.6),
-                      blurRadius: 6,
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        ),
+    final poster =
+        featured && notif.isUnread && notif.type == 'match_starting';
+    final title = Text(
+      notif.title,
+      style: ArenaText.section.copyWith(fontSize: poster ? 28 : 20),
+    );
+    final time = Text(
+      _formatTimestamp(notif.createdAt, l10n),
+      style: ArenaText.mono.copyWith(
+        color: ArenaColors.pearl,
       ),
     );
-  }
-}
-
-/// Square arrondi 36×36 px (`m-card` mini de la maquette) avec emoji
-/// 18 px centré sur fond `accent @ 20 %`.
-class _NotifIconBox extends StatelessWidget {
-  const _NotifIconBox({required this.emoji, required this.accent});
-
-  final String emoji;
-  final Color accent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: accent.withValues(alpha: 0.2),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(emoji, style: const TextStyle(fontSize: 18)),
+    final body = (notif.body ?? '').isEmpty
+        ? null
+        : Text(notif.body!, style: ArenaText.body.copyWith(fontSize: 13));
+    final dot = notif.isUnread
+        ? Icon(Icons.circle, size: 12, color: visual.color)
+        : null;
+    if (poster) {
+      return ArenaSurface(
+        accent: visual.color,
+        image: ArenaVisuals.duel,
+        glow: true,
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [Expanded(child: time), dot!]),
+            const SizedBox(height: ArenaSpacing.xxxl * 2),
+            title,
+            if (body != null) body,
+          ],
+        ),
+      );
+    }
+    final row = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ArenaIconTile(icon: visual.icon, color: visual.color, size: 48),
+          const SizedBox(width: ArenaSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [title, if (body != null) body, time],
+            ),
+          ),
+          if (dot != null) dot,
+        ],
+      );
+    if (notif.isUnread) {
+      return UltraEdgeCard(accent: visual.color, onTap: onTap, child: row);
+    }
+    return ArenaSurface(
+      onTap: onTap,
+      padding: const EdgeInsets.all(ArenaSpacing.md),
+      child: row,
     );
   }
 }
 
 class _NotifVisual {
-  const _NotifVisual({required this.emoji, required this.color});
-  final String emoji;
+  const _NotifVisual({required this.icon, required this.color});
+  final IconData icon;
   final Color color;
 }
 
-/// Mappe chaque type de notif à son couple (emoji, couleur accent). Les
+/// Mappe chaque type de notif à son couple (icône, couleur accent). Les
 /// couleurs suivent la sémantique des cards de la maquette : warning
 /// (gold) pour les rappels temps, success (vert) pour les
 /// gains/validations, info (signalBlue) pour les nouveautés, neonRed
@@ -473,28 +376,28 @@ class _NotifVisual {
 _NotifVisual _visualFor(ArenaNotification n) {
   switch (n.type) {
     case 'match_starting':
-      return const _NotifVisual(emoji: '⏰', color: ArenaColors.statusWarn);
+      return const _NotifVisual(icon: Icons.alarm, color: ArenaColors.statusWarn);
     case 'match_score_to_validate':
     case 'match_finished':
-      return const _NotifVisual(emoji: '✅', color: ArenaColors.statusOk);
+      return const _NotifVisual(icon: Icons.fact_check_outlined, color: ArenaColors.statusOk);
     case 'stream_live':
-      return const _NotifVisual(emoji: '📺', color: ArenaColors.signalBlue);
+      return const _NotifVisual(icon: Icons.live_tv, color: ArenaColors.signalBlue);
     case 'competition_starting':
-      return const _NotifVisual(emoji: '🏆', color: ArenaColors.tierGoldWarm);
+      return const _NotifVisual(icon: Icons.emoji_events, color: ArenaColors.tierGoldWarm);
     case 'competition_result':
-      return const _NotifVisual(emoji: '🏅', color: ArenaColors.tierGoldWarm);
+      return const _NotifVisual(icon: Icons.military_tech, color: ArenaColors.tierGoldWarm);
     case 'payout_received':
     case 'payout_available':
     case 'payout_paid':
     case 'payment_completed':
     case 'payment_refunded':
-      return const _NotifVisual(emoji: '💰', color: ArenaColors.statusOk);
+      return const _NotifVisual(icon: Icons.payments_outlined, color: ArenaColors.statusOk);
     case 'dispute_opened':
-      return const _NotifVisual(emoji: '⚠️', color: ArenaColors.neonRed);
+      return const _NotifVisual(icon: Icons.warning_amber_rounded, color: ArenaColors.neonRed);
     case 'chat_message':
-      return const _NotifVisual(emoji: '💬', color: ArenaColors.signalBlue);
+      return const _NotifVisual(icon: Icons.chat_bubble, color: ArenaColors.signalBlue);
     default:
-      return const _NotifVisual(emoji: '🔔', color: ArenaColors.silver);
+      return const _NotifVisual(icon: Icons.notifications, color: ArenaColors.silver);
   }
 }
 

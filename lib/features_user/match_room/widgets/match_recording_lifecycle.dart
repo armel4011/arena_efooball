@@ -10,6 +10,7 @@ import 'package:arena/core/services/permissions_service.dart';
 import 'package:arena/core/services/proof_commitment_service.dart';
 import 'package:arena/core/services/recording_overlay_controller.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/match_status.dart';
 import 'package:arena/data/models/match_stream.dart';
@@ -760,34 +761,25 @@ class _LifecycleBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final inner = Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: ArenaSpacing.md,
-        vertical: ArenaSpacing.sm,
-      ),
-      color: color.withValues(alpha: 0.16),
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 16),
-          const SizedBox(width: ArenaSpacing.sm),
-          Expanded(
-            child: Text(
-              text,
-              style: ArenaText.small.copyWith(
-                color: color,
-                fontWeight: FontWeight.w600,
+    return Padding(
+      padding: const EdgeInsets.only(top: ArenaSpacing.sm),
+      child: ArenaSurface(
+        accent: color,
+        padding: const EdgeInsets.all(ArenaSpacing.md),
+        onTap: onTap,
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(width: ArenaSpacing.sm),
+            Expanded(
+              child: Text(
+                text,
+                style: ArenaText.body.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    );
-
-    if (onTap == null) return inner;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(onTap: onTap, child: inner),
     );
   }
 }

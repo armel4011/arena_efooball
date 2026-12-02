@@ -25,14 +25,12 @@ class _ProofCommitmentsSection extends ConsumerWidget {
         if (list.isEmpty) {
           return Text(
             'Aucune preuve engagée pour ce match',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 13,
-            ),
+            style: deskMuted,
           );
         }
         final match = ref.watch(matchByIdProvider(matchId)).valueOrNull;
         return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (final s in list)
               Padding(
@@ -92,48 +90,34 @@ class _ProofCommitmentTileState extends ConsumerState<_ProofCommitmentTile> {
       awayId: widget.awayId,
     );
 
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(14),
-      child: Row(
+    return DeskCard(
+      accent: color,
+      padding: const EdgeInsets.all(ArenaSpacing.md),
+      child: Wrap(
+        spacing: ArenaSpacing.md,
+        runSpacing: ArenaSpacing.sm,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              who,
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.bone,
-                fontSize: 14,
-              ),
-            ),
-          ),
-          Text(
-            status.label,
-            style: GoogleFonts.spaceGrotesk(
+          ArenaIconTile(icon: icon, color: color, size: 40),
+          Text(who, style: ArenaText.h3.copyWith(fontSize: 14)),
+          DeskBadge(status.label, color: color),
+          if (s.canClaimProof)
+            DeskButton(
+              label: status == ProofStatus.claimed
+                  ? 'Relancer'
+                  : 'Réclamer la vidéo',
+              solid: false,
               color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          if (s.canClaimProof) ...[
-            const SizedBox(width: 12),
-            Button(
               onPressed: _claiming ? null : _claim,
-              child: Text(
-                status == ProofStatus.claimed
-                    ? 'Relancer'
-                    : 'Réclamer la vidéo',
-              ),
             ),
-          ],
-          if (s.proofVideoAvailable) ...[
-            const SizedBox(width: 12),
-            Button(
+          if (s.proofVideoAvailable)
+            DeskButton(
+              label: 'Voir la vidéo',
+              icon: FluentIcons.play_solid,
+              solid: false,
+              color: color,
               onPressed: _loadingVideo ? null : _openVideo,
-              child: const Text('Voir la vidéo'),
             ),
-          ],
         ],
       ),
     );
@@ -236,7 +220,7 @@ class _VerdictButtonsState extends ConsumerState<_VerdictButtons> {
             guiltyPartyId: _guiltyPartyId,
             onChanged: (id) => setState(() => _guiltyPartyId = id),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: ArenaSpacing.lg),
         ],
         if (verdictLocked) ...[
           const InfoBar(
@@ -246,36 +230,51 @@ class _VerdictButtonsState extends ConsumerState<_VerdictButtons> {
           ),
           const SizedBox(height: 8),
         ],
-        FilledButton(
+        DeskButton(
+          label: 'J1 gagne 3-0 (tapis vert)',
+          color: ArenaColors.signalBlue,
+          large: true,
+          expand: true,
           onPressed: verdictLocked || match.player1Id == null
               ? null
               : () => _commit(context, ref, winnerId: match.player1Id),
-          child: const Text('J1 gagne 3-0 (tapis vert)'),
         ),
-        const SizedBox(height: 8),
-        FilledButton(
+        const SizedBox(height: ArenaSpacing.md),
+        DeskButton(
+          label: 'J2 gagne 3-0 (tapis vert)',
+          large: true,
+          expand: true,
           onPressed: verdictLocked || match.player2Id == null
               ? null
               : () => _commit(context, ref, winnerId: match.player2Id),
-          child: const Text('J2 gagne 3-0 (tapis vert)'),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: ArenaSpacing.xl),
         // 3e issue : quand les preuves ne départagent PAS, le tapis vert punit
         // peut-être un innocent et l'annulation efface un match qui a eu lieu.
         // On remet les deux joueurs sur le terrain, sans coupable.
         // Sans litige ouvert, pas de rejeu : le serveur refuse, l'UI doit le
         // refléter plutôt que de laisser tenter.
-        Button(
+        DeskButton(
+          label: 'Faire rejouer',
+          icon: FluentIcons.refresh,
+          color: ArenaColors.silver,
+          solid: false,
+          large: true,
+          expand: true,
           onPressed: verdictLocked || dispute == null
               ? null
               : () => _replay(context, ref),
-          child: const Text('Faire rejouer'),
         ),
-        const SizedBox(height: 8),
-        Button(
+        const SizedBox(height: ArenaSpacing.md),
+        DeskButton(
+          label: 'Annuler le match',
+          icon: FluentIcons.blocked2,
+          solid: false,
+          large: true,
+          expand: true,
           onPressed: () => _cancelMatch(context, ref),
-          child: const Text('Annuler le match'),
         ),
+
       ],
     );
   }
@@ -327,6 +326,7 @@ class _VerdictButtonsState extends ConsumerState<_VerdictButtons> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => ContentDialog(
+          style: deskDialogStyle,
           title: const Text('Nouveau créneau'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -481,6 +481,7 @@ class _GuiltySelector extends StatelessWidget {
         const SizedBox(height: 4),
         ComboBox<String?>(
           value: guiltyPartyId,
+          isExpanded: true,
           placeholder: const Text(disputeGuiltyNoneLabel),
           items: [
             const ComboBoxItem<String?>(

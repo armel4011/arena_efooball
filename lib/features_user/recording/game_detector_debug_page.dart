@@ -1,10 +1,11 @@
 import 'package:arena/core/services/game_detector_service.dart';
 import 'package:arena/core/services/permissions_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/target_game.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
-import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:flutter/material.dart';
 
 /// Internal debug screen for PHASE 8.2.
@@ -56,11 +57,10 @@ class _GameDetectorDebugPageState extends State<GameDetectorDebugPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ArenaColors.bg,
       appBar: const ArenaAppBar(title: 'Game detector — DEBUG'),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
+          padding: const EdgeInsets.all(ArenaSpacing.lg),
           children: [
             _UsageStatsCard(
               future: _usageStatsFuture,
@@ -76,7 +76,10 @@ class _GameDetectorDebugPageState extends State<GameDetectorDebugPage> {
             const SizedBox(height: ArenaSpacing.lg),
             ArenaButton(
               label: 'Re-scan',
+              icon: Icons.refresh,
               variant: ArenaButtonVariant.secondary,
+              size: ArenaButtonSize.large,
+              fullWidth: true,
               onPressed: _refresh,
             ),
           ],
@@ -97,46 +100,51 @@ class _UsageStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ArenaCard(
-      child: FutureBuilder<bool>(
-        future: future,
-        builder: (context, snap) {
-          final granted = snap.data ?? false;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return FutureBuilder<bool>(
+      future: future,
+      builder: (context, snap) {
+        final granted = snap.data ?? false;
+        final color = granted ? ArenaColors.success : ArenaColors.danger;
+        return ArenaSurface(
+          accent: color,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Row(
                 children: [
                   Icon(
                     granted ? Icons.check_circle : Icons.error_outline,
-                    color: granted ? ArenaColors.success : ArenaColors.danger,
+                    color: color,
+                    size: 40,
                   ),
-                  const SizedBox(width: ArenaSpacing.sm),
-                  Text(
-                    'Usage stats access: ${granted ? "GRANTED" : "DENIED"}',
-                    style: ArenaText.body.copyWith(
-                      color: ArenaColors.text,
-                      fontWeight: FontWeight.w600,
+                  const SizedBox(width: ArenaSpacing.md),
+                  Expanded(
+                    child: ArenaChromeText(
+                      'Usage stats access: ${granted ? "GRANTED" : "DENIED"}',
+                      style: ArenaText.h1,
+                      color: color,
                     ),
                   ),
                 ],
               ),
               if (!granted) ...[
-                const SizedBox(height: ArenaSpacing.sm),
+                const SizedBox(height: ArenaSpacing.md),
                 Text(
                   'Settings → Apps → Special access → Usage access → ARENA → ON',
-                  style: ArenaText.small.copyWith(color: ArenaColors.textMuted),
+                  style: ArenaText.body,
                 ),
-                const SizedBox(height: ArenaSpacing.sm),
+                const SizedBox(height: ArenaSpacing.md),
                 ArenaButton(
                   label: 'Open settings',
+                  variant: ArenaButtonVariant.danger,
+                  fullWidth: true,
                   onPressed: onOpenSettings,
                 ),
               ],
             ],
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -148,61 +156,53 @@ class _InstalledGamesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ArenaCard(
-      child: FutureBuilder<List<TargetGame>>(
-        future: future,
-        builder: (context, snap) {
-          if (!snap.hasData) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          final installed = snap.data!;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Installed target games',
-                style: ArenaText.body.copyWith(
-                  color: ArenaColors.text,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+    return FutureBuilder<List<TargetGame>>(
+      future: future,
+      builder: (context, snap) {
+        if (!snap.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final installed = snap.data!;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const ArenaSectionTitle('Installed target games'),
+            for (final game in TargetGame.values) ...[
               const SizedBox(height: ArenaSpacing.sm),
-              for (final game in TargetGame.values)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Row(
-                    children: [
-                      Icon(
-                        installed.contains(game)
-                            ? Icons.check_circle
-                            : Icons.cancel_outlined,
-                        size: 16,
-                        color: installed.contains(game)
-                            ? ArenaColors.success
-                            : ArenaColors.textFaint,
-                      ),
-                      const SizedBox(width: ArenaSpacing.sm),
-                      Text(
-                        game.displayName,
-                        style: ArenaText.body.copyWith(color: ArenaColors.text),
-                      ),
-                      const SizedBox(width: ArenaSpacing.sm),
-                      Text(
-                        game.packageAndroid,
-                        style: ArenaText.monoSmall.copyWith(
-                          color: ArenaColors.textFaint,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              _game(game, installed: installed.contains(game)),
             ],
-          );
-        },
-      ),
+          ],
+        );
+      },
     );
   }
+
+  Widget _game(TargetGame game, {required bool installed}) => ArenaSurface(
+        accent: installed ? ArenaColors.success : null,
+        image: switch (game) {
+          TargetGame.efootball => ArenaVisuals.football,
+          TargetGame.eaFcMobile => ArenaVisuals.mobileFc,
+        },
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(game.displayName, style: ArenaText.h1),
+                  Text(game.packageAndroid, style: ArenaText.mono),
+                ],
+              ),
+            ),
+            const SizedBox(width: ArenaSpacing.sm),
+            Icon(
+              installed ? Icons.check_circle : Icons.cancel_outlined,
+              size: 28,
+              color: installed ? ArenaColors.success : ArenaColors.bone,
+            ),
+          ],
+        ),
+      );
 }
 
 class _ForegroundGameCard extends StatelessWidget {
@@ -212,52 +212,34 @@ class _ForegroundGameCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ArenaCard(
-      child: StreamBuilder<TargetGame?>(
-        stream: stream,
-        builder: (context, snap) {
-          final game = snap.data;
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+    return StreamBuilder<TargetGame?>(
+      stream: stream,
+      builder: (context, snap) {
+        final game = snap.data;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const ArenaSectionTitle('Foreground (live, polled every 2s)'),
+            const SizedBox(height: ArenaSpacing.sm),
+            if (game == null)
               Text(
-                'Foreground (live, polled every 2s)',
-                style: ArenaText.body.copyWith(
-                  color: ArenaColors.text,
-                  fontWeight: FontWeight.w600,
-                ),
+                '— no target game in foreground —',
+                style: ArenaText.bodyMuted.copyWith(fontSize: 13),
+              )
+            else
+              ArenaRowGroup(
+                accent: ArenaColors.success,
+                children: [
+                  ArenaListRow(
+                    icon: Icons.sports_esports,
+                    color: ArenaColors.success,
+                    title: game.displayName,
+                  ),
+                ],
               ),
-              const SizedBox(height: ArenaSpacing.sm),
-              if (game == null)
-                Text(
-                  '— no target game in foreground —',
-                  style: ArenaText.bodyMuted,
-                )
-              else
-                Row(
-                  children: [
-                    Container(
-                      width: 10,
-                      height: 10,
-                      decoration: const BoxDecoration(
-                        color: ArenaColors.success,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: ArenaSpacing.sm),
-                    Text(
-                      game.displayName,
-                      style: ArenaText.body.copyWith(
-                        color: ArenaColors.text,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-            ],
-          );
-        },
-      ),
+          ],
+        );
+      },
     );
   }
 }

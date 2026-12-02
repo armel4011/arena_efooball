@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -73,19 +74,15 @@ class _StatTile extends StatelessWidget {
         horizontal: ArenaSpacing.sm,
         vertical: ArenaSpacing.md,
       ),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Column(
         children: [
-          Text(
+          ArenaChromeText(
             value,
-            style: ArenaText.bigNumber.copyWith(
-              color: valueColor ?? ArenaColors.bone,
-              fontSize: 20,
-            ),
+            style: ArenaText.bigNumber,
+            color: valueColor,
+            textAlign: TextAlign.center,
+            fit: true,
           ),
           const SizedBox(height: 2),
           Text(

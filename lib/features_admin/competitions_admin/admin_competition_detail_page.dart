@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/competition_repository.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/admin_competition_actions_tab.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/admin_competition_header.dart';
@@ -55,45 +56,52 @@ class AdminCompetitionDetailPage extends ConsumerWidget {
                     ),
                   );
                 }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    AdminCompetitionHeader(competition: comp),
-                    if (comp.lastBracketError != null)
-                      _BracketErrorBanner(
-                        error: comp.lastBracketError!,
-                        at: comp.lastBracketErrorAt,
-                      ),
-                    TabBar(
-                      isScrollable: true,
-                      labelStyle: ArenaText.button,
-                      unselectedLabelStyle: ArenaText.button,
-                      labelColor: ArenaColors.bone,
-                      unselectedLabelColor: ArenaColors.silver,
-                      indicatorColor: ArenaColors.signalBlue,
-                      indicatorWeight: 2,
-                      tabs: const [
-                        Tab(text: 'INFOS'),
-                        Tab(text: 'INSCRITS'),
-                        Tab(text: 'MATCHS'),
-                        Tab(text: 'CLASSEMENT'),
-                        Tab(text: 'ACTIONS'),
-                      ],
+                // La tête défile, les onglets restent en haut.
+                return NestedScrollView(
+                  headerSliverBuilder: (_, __) => [
+                    SliverToBoxAdapter(
+                      child: AdminCompetitionHeader(competition: comp),
                     ),
-                    Expanded(
-                      child: TabBarView(
-                        children: [
-                          AdminCompetitionInfosTab(competition: comp),
-                          AdminCompetitionRegistrantsTab(
-                            competitionId: comp.id,
-                          ),
-                          AdminCompetitionMatchesTab(competitionId: comp.id),
-                          AdminCompetitionRankingTab(competitionId: comp.id),
-                          AdminCompetitionActionsTab(competition: comp),
+                    if (comp.lastBracketError != null)
+                      SliverToBoxAdapter(
+                        child: _BracketErrorBanner(
+                          error: comp.lastBracketError!,
+                          at: comp.lastBracketErrorAt,
+                        ),
+                      ),
+                  ],
+                  body: Column(
+                    children: [
+                      const SizedBox(height: ArenaSpacing.sm),
+                      const TabBar(
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.start,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: ArenaSpacing.lg,
+                        ),
+                        tabs: [
+                          Tab(text: 'INFOS'),
+                          Tab(text: 'INSCRITS'),
+                          Tab(text: 'MATCHS'),
+                          Tab(text: 'CLASSEMENT'),
+                          Tab(text: 'ACTIONS'),
                         ],
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            AdminCompetitionInfosTab(competition: comp),
+                            AdminCompetitionRegistrantsTab(
+                              competitionId: comp.id,
+                            ),
+                            AdminCompetitionMatchesTab(competitionId: comp.id),
+                            AdminCompetitionRankingTab(competitionId: comp.id),
+                            AdminCompetitionActionsTab(competition: comp),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               },
             ),
@@ -118,50 +126,27 @@ class _BracketErrorBanner extends StatelessWidget {
     final whenLabel = at == null
         ? null
         : DateFormat('d MMM y · HH:mm', 'fr').format(at!.toLocal());
-    return Container(
-      width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
         ArenaSpacing.lg,
         ArenaSpacing.sm,
         ArenaSpacing.lg,
         0,
       ),
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.statusWarn.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.statusWarn),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(
-            Icons.warning_amber_rounded,
-            color: ArenaColors.statusWarn,
-            size: 20,
-          ),
-          const SizedBox(width: ArenaSpacing.sm),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Échec auto-bracket',
-                  style: ArenaText.body.copyWith(
-                    color: ArenaColors.statusWarn,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(error, style: ArenaText.bodyMuted),
-                if (whenLabel != null) ...[
-                  const SizedBox(height: 2),
-                  Text(whenLabel, style: ArenaText.monoSmall),
-                ],
-              ],
-            ),
-          ),
-        ],
+      child: ArenaNotice(
+        color: ArenaColors.statusWarn,
+        icon: Icons.warning_amber_rounded,
+        title: 'Échec auto-bracket',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(error, style: ArenaText.body),
+            if (whenLabel != null) ...[
+              const SizedBox(height: 2),
+              Text(whenLabel, style: ArenaText.monoSmall),
+            ],
+          ],
+        ),
       ),
     );
   }

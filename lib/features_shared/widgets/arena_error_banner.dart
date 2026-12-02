@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
 
 /// Encart d'erreur **inline** — à distinguer de `ErrorState` (placeholder plein
@@ -22,8 +23,8 @@ class ArenaErrorBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(ArenaSpacing.md),
       decoration: BoxDecoration(
-        color: ArenaColors.danger.withValues(alpha: 0.12),
-        borderRadius: ArenaRadius.button,
+        gradient: ArenaUltra.tint(ArenaColors.danger),
+        borderRadius: ArenaRadius.card,
         border: Border.all(color: ArenaColors.danger.withValues(alpha: 0.3)),
       ),
       child: Row(

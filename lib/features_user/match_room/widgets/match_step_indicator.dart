@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/match_status.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -74,17 +75,14 @@ class StepIndicator extends StatelessWidget {
         return Expanded(
           child: Container(
             margin: EdgeInsets.only(right: i == 3 ? 0 : 6),
-            height: 4,
+            height: 5,
             decoration: BoxDecoration(
-              color: active ? ArenaColors.signalBlue : ArenaColors.borderHi,
-              borderRadius: BorderRadius.circular(2),
+              color: active ? null : ArenaColors.borderHi,
+              gradient:
+                  active ? ArenaUltra.button(ArenaColors.signalBlue) : null,
+              borderRadius: BorderRadius.circular(3),
               boxShadow: active && i + 1 == step.number
-                  ? [
-                      BoxShadow(
-                        color: ArenaColors.signalBlue.withValues(alpha: 0.45),
-                        blurRadius: 12,
-                      ),
-                    ]
+                  ? ArenaUltra.glow(ArenaColors.signalBlue)
                   : null,
             ),
           ),
@@ -99,19 +97,26 @@ class StepLabel extends StatelessWidget {
 
   final MatchStep step;
 
-  /// Reproduit la maquette #13 : `ÉTAPE 01/04 · CODE ROOM` en mono small
-  /// signalBlue avec letter-spacing pour donner du caractère "console".
+  /// `ÉTAPE 01/04` à gauche, nom de l'étape à droite.
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final n = step.number.toString().padLeft(2, '0');
-    return Text(
-      '${l10n.matchStepWord} $n/04 · ${step.labelOf(l10n).toUpperCase()}',
-      style: ArenaText.monoSmall.copyWith(
-        color: ArenaColors.signalBlue,
-        letterSpacing: 1.5,
-        fontWeight: FontWeight.w700,
-      ),
+    return Row(
+      children: [
+        Text(
+          '${l10n.matchStepWord} $n/04',
+          style: ArenaText.section.copyWith(color: ArenaColors.signalBlue),
+        ),
+        const SizedBox(width: ArenaSpacing.md),
+        Expanded(
+          child: Text(
+            step.labelOf(l10n),
+            textAlign: TextAlign.end,
+            style: ArenaText.bodyMuted,
+          ),
+        ),
+      ],
     );
   }
 }

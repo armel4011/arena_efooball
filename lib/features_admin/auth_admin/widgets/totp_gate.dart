@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
 import 'package:arena/features_shared/auth_common/auth_failure_message.dart';
@@ -32,10 +33,6 @@ class TotpGate {
     final result = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: ArenaColors.carbon,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (ctx) => _TotpGateSheet(reason: reason),
     );
     ref.read(adminTotpStepUpControllerProvider.notifier).reset();
@@ -103,11 +100,15 @@ class _TotpGateSheetState extends ConsumerState<_TotpGateSheet> {
                 ),
               ),
               const SizedBox(height: ArenaSpacing.md),
-              Text('VÉRIFICATION 2FA', style: ArenaText.h2),
+              ArenaChromeText(
+                'VÉRIFICATION 2FA',
+                style: ArenaText.display.copyWith(fontSize: 44),
+                fit: true,
+              ),
               const SizedBox(height: ArenaSpacing.xs),
               Text(
                 widget.reason,
-                style: ArenaText.bodyMuted,
+                style: ArenaText.h3,
               ),
               const SizedBox(height: ArenaSpacing.lg),
               ArenaTextField(

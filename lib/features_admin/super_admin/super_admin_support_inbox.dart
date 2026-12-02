@@ -1,9 +1,10 @@
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/chat_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_avatar.dart';
-import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/features_shared/widgets/error_state.dart';
@@ -55,10 +56,10 @@ class SuperAdminSupportInbox extends ConsumerWidget {
                   await ref.read(adminSupportThreadsProvider.future);
                 },
                 child: ListView.separated(
-                  padding: const EdgeInsets.all(ArenaSpacing.md),
+                  padding: const EdgeInsets.all(ArenaSpacing.lg),
                   itemCount: threads.length,
                   separatorBuilder: (_, __) =>
-                      const SizedBox(height: ArenaSpacing.sm),
+                      const SizedBox(height: ArenaSpacing.md),
                   itemBuilder: (context, i) {
                     final t = threads[i];
                     return _SupportThreadCard(
@@ -100,13 +101,15 @@ class _SupportThreadCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final initials =
         thread.username.isEmpty ? '?' : thread.username[0].toUpperCase();
-    return ArenaCard(
+    final hasUnread = unreadCount > 0;
+    return ArenaSurface(
+      accent: hasUnread ? ArenaColors.neonRed : null,
       onTap: onTap,
       child: Row(
         children: [
           ArenaAvatar(
             initials: initials,
-            size: ArenaAvatarSize.md,
+            size: ArenaAvatarSize.lg,
             imageUrl: thread.avatarUrl,
           ),
           const SizedBox(width: ArenaSpacing.md),
@@ -114,25 +117,16 @@ class _SupportThreadCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        thread.username,
-                        style: ArenaText.body.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                if (thread.lastSentAt != null)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      DateFormat('dd/MM HH:mm')
+                          .format(thread.lastSentAt!.toLocal()),
+                      style: ArenaText.monoSmall,
                     ),
-                    if (thread.lastSentAt != null)
-                      Text(
-                        DateFormat('dd/MM HH:mm')
-                            .format(thread.lastSentAt!.toLocal()),
-                        style: ArenaText.small,
-                      ),
-                  ],
-                ),
+                  ),
+                SuperName(thread.username, maxLines: 1),
                 const SizedBox(height: 2),
                 Row(
                   children: [
@@ -141,32 +135,28 @@ class _SupportThreadCard extends StatelessWidget {
                         thread.lastMessage.isEmpty
                             ? 'Nouvelle conversation'
                             : thread.lastMessage,
-                        style: ArenaText.bodyMuted,
+                        style: hasUnread ? ArenaText.h3 : ArenaText.bodyMuted,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    if (unreadCount > 0)
+                    if (hasUnread) ...[
+                      const SizedBox(width: ArenaSpacing.sm),
                       Container(
-                        margin: const EdgeInsets.only(left: ArenaSpacing.sm),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
+                          horizontal: 10,
+                          vertical: 4,
                         ),
                         decoration: const BoxDecoration(
-                          color: ArenaColors.neonRed,
-                          shape: BoxShape.rectangle,
-                          borderRadius:
-                              BorderRadius.all(Radius.circular(999)),
+                          color: ArenaColors.neonRedDark,
+                          borderRadius: ArenaRadius.pill,
                         ),
                         child: Text(
                           unreadCount > 99 ? '99+' : '$unreadCount',
-                          style: ArenaText.small.copyWith(
-                            color: ArenaColors.bone,
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: ArenaText.cta,
                         ),
                       ),
+                    ],
                   ],
                 ),
               ],

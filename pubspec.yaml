@@ -256,6 +256,7 @@ flutter:
   assets:
     - .env
     - assets/images/
+    - assets/images/ultra/
     - assets/animations/
     - assets/translations/
     - assets/icons/

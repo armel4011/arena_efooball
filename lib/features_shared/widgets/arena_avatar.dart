@@ -70,6 +70,14 @@ class ArenaAvatar extends StatelessWidget {
         border: selected
             ? Border.all(color: ArenaColors.bone, width: 2)
             : null,
+        boxShadow: size == ArenaAvatarSize.sm
+            ? null
+            : [
+                BoxShadow(
+                  color: _gradient.colors.first.withValues(alpha: 0.35),
+                  blurRadius: 14,
+                ),
+              ],
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,

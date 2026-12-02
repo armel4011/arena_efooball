@@ -3,7 +3,10 @@ import 'dart:io';
 import 'package:arena/core/services/network_status_service.dart';
 import 'package:arena/core/services/realtime_resume_service.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
+import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_stage.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/app_update_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
@@ -137,7 +140,13 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
       //  - sur Home             -> double-tap dans <2s pour quitter
       canPop: false,
       onPopInvokedWithResult: _handleSystemBack,
-      child: Scaffold(
+      child: ArenaStage(
+        asset: _stages[_currentIndex].$1,
+        accent: _stages[_currentIndex].$2,
+        imageHeight: _stages[_currentIndex].$3,
+        alignment: _stages[_currentIndex].$4,
+        child: Scaffold(
+        backgroundColor: ArenaColors.void_.withValues(alpha: 0),
         appBar: ArenaAppBar(
           title: _titleForIndex(context, _currentIndex),
           actions: [
@@ -150,7 +159,17 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
           children: [
             const OfflineBanner(),
             Expanded(
-              child: IndexedStack(index: _currentIndex, children: _pages),
+              child: ArenaSwitchIn(
+                value: _currentIndex,
+                child: IndexedStack(index: _currentIndex, children: [
+                  for (var i = 0; i < _pages.length; i++)
+                    // Un onglet caché ne s'anime pas.
+                    TickerMode(
+                      enabled: i == _currentIndex,
+                      child: _pages[i],
+                    ),
+                ]),
+              ),
             ),
           ],
         ),
@@ -159,8 +178,17 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
           onChanged: (i) => setState(() => _currentIndex = i),
         ),
       ),
+      ),
     );
   }
+
+  /// Décor de chaque onglet : visuel, teinte, hauteur, cadrage.
+  static const _stages = [
+    (ArenaVisuals.hero, ArenaColors.signalBlue, 0.56, Alignment(0, -0.2)),
+    (ArenaVisuals.live, ArenaColors.neonRed, 0.42, Alignment.center),
+    (ArenaVisuals.duel, kStageViolet, 0.32, Alignment.center),
+    (ArenaVisuals.podium, ArenaColors.tierGoldWarm, 0.6, Alignment.center),
+  ];
 
   void _handleSystemBack(bool didPop, Object? _) {
     if (didPop) return;
@@ -213,76 +241,150 @@ class _GlowingNavBar extends StatelessWidget {
     final primary = Theme.of(context).colorScheme.primary;
     final l10n = AppLocalizations.of(context);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        boxShadow: [
-          BoxShadow(
-            color: primary.withValues(alpha: 0.22),
-            blurRadius: 36,
-            spreadRadius: -4,
-            offset: const Offset(0, -10),
-          ),
-        ],
+    final items = [
+      (Icons.home_outlined, Icons.home, l10n.mainLayoutNavHome),
+      (
+        Icons.sports_esports_outlined,
+        Icons.sports_esports,
+        l10n.mainLayoutNavCompetitions,
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(
-              color: Colors.white.withValues(alpha: 0.06),
+      (Icons.chat_bubble_outline, Icons.chat_bubble, l10n.mainLayoutNavChat),
+      (Icons.person_outline, Icons.person, l10n.mainLayoutNavProfile),
+    ];
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          ArenaSpacing.lg,
+          ArenaSpacing.xs,
+          ArenaSpacing.lg,
+          ArenaSpacing.sm,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: ArenaUltra.glass,
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: ArenaUltra.relief,
+          ),
+          child: CustomPaint(
+            foregroundPainter: const ArenaEdgePainter(
+              gradient: ArenaUltra.glassEdge,
+              radius: 32,
+            ),
+            child: SizedBox(
+              height: 64,
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Stack(
+                  children: [
+                    // Pilule active qui glisse d'un onglet à l'autre.
+                    AnimatedAlign(
+                      duration: const Duration(milliseconds: 420),
+                      curve: Curves.easeOutBack,
+                      alignment: Alignment(
+                        -1 + 2 * currentIndex / (items.length - 1),
+                        0,
+                      ),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / items.length,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(26),
+                            gradient: ArenaUltra.button(primary),
+                            boxShadow: ArenaUltra.glow(primary),
+                          ),
+                          child: const SizedBox.expand(),
+                        ),
+                      ),
+                    ),
+                    Row(
+                  children: [
+                    for (var i = 0; i < items.length; i++)
+                      Expanded(
+                        child: _NavPill(
+                          icon: i == currentIndex ? items[i].$2 : items[i].$1,
+                          label: items[i].$3,
+                          selected: i == currentIndex,
+                          onTap: () => onChanged(i),
+                        ),
+                      ),
+                  ],
+                ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-        child: NavigationBarTheme(
-          data: NavigationBarThemeData(
-            backgroundColor: ArenaColors.surface.withValues(alpha: 0.92),
-            surfaceTintColor: Colors.transparent,
-            indicatorColor: primary.withValues(alpha: 0.28),
-            indicatorShape: const StadiumBorder(),
-            iconTheme: WidgetStateProperty.resolveWith(
-              (states) => IconThemeData(
-                color: states.contains(WidgetState.selected)
-                    ? primary
-                    : ArenaColors.textMuted,
-                size: 24,
+      ),
+    );
+  }
+}
+
+/// Onglet de la barre flottante : icône et libellé, plein si actif.
+class _NavPill extends StatelessWidget {
+  const _NavPill({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: ExcludeSemantics(
+        child: Tooltip(
+          message: label,
+          child: ArenaPress(
+            scale: 0.9,
+            child: Material(
+              type: MaterialType.transparency,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: BorderRadius.circular(26),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedScale(
+                          scale: selected ? 1.14 : 1,
+                          duration: const Duration(milliseconds: 420),
+                          curve: Curves.easeOutBack,
+                          child: Icon(
+                          icon,
+                          size: 22,
+                          color: selected
+                              ? ArenaColors.bone
+                              : ArenaColors.textMuted,
+                        ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          label,
+                          style: ArenaText.navLabel.copyWith(
+                            color: selected
+                                ? ArenaColors.bone
+                                : ArenaColors.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
-            labelTextStyle: WidgetStateProperty.resolveWith(
-              (states) => ArenaTypography.labelMedium.copyWith(
-                color: states.contains(WidgetState.selected)
-                    ? primary
-                    : ArenaColors.textMuted,
-                fontSize: 11,
-                fontWeight: states.contains(WidgetState.selected)
-                    ? FontWeight.w600
-                    : FontWeight.w500,
-              ),
-            ),
-          ),
-          child: NavigationBar(
-            selectedIndex: currentIndex,
-            onDestinationSelected: onChanged,
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.home_outlined),
-                selectedIcon: const Icon(Icons.home),
-                label: l10n.mainLayoutNavHome,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.sports_esports_outlined),
-                selectedIcon: const Icon(Icons.sports_esports),
-                label: l10n.mainLayoutNavCompetitions,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.chat_bubble_outline),
-                selectedIcon: const Icon(Icons.chat_bubble),
-                label: l10n.mainLayoutNavChat,
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.person_outline),
-                selectedIcon: const Icon(Icons.person),
-                label: l10n.mainLayoutNavProfile,
-              ),
-            ],
           ),
         ),
       ),

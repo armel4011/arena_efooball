@@ -1,5 +1,7 @@
 import 'package:arena/core/services/agora_streaming_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/match_stream_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
@@ -45,65 +47,65 @@ class StartStreamingBanner extends ConsumerWidget {
         final alreadyStreaming =
             agoraState is AgoraJoining || agoraState is AgoraJoined;
 
-        return Container(
-          margin: const EdgeInsets.symmetric(
+        return Padding(
+          padding: const EdgeInsets.symmetric(
             horizontal: ArenaSpacing.md,
             vertical: ArenaSpacing.sm,
           ),
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.danger.withValues(alpha: 0.1),
-            borderRadius: ArenaRadius.card,
-            border: Border.all(color: ArenaColors.danger),
-            boxShadow: [
-              BoxShadow(
-                color: ArenaColors.danger.withValues(alpha: 0.45),
-                blurRadius: 26,
-                spreadRadius: -2,
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              const Icon(Icons.live_tv, color: ArenaColors.danger),
-              const SizedBox(width: ArenaSpacing.sm),
-              Expanded(
-                child: Text(
-                  isMine
-                      ? (alreadyStreaming
-                          ? l10n.startStreamingAlreadyLive
-                          : l10n.startStreamingSelected)
-                      : l10n.startStreamingOpponentLive,
-                  style: ArenaText.body.copyWith(
-                    color: ArenaColors.text,
-                    fontWeight: FontWeight.w600,
+          child: ArenaSurface(
+            accent: ArenaColors.danger,
+            glow: true,
+            padding: const EdgeInsets.all(ArenaSpacing.md),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    const ArenaIconTile(
+                      icon: Icons.live_tv,
+                      color: ArenaColors.danger,
+                      size: 44,
+                    ),
+                    const SizedBox(width: ArenaSpacing.md),
+                    Expanded(
+                      child: Text(
+                        isMine
+                            ? (alreadyStreaming
+                                ? l10n.startStreamingAlreadyLive
+                                : l10n.startStreamingSelected)
+                            : l10n.startStreamingOpponentLive,
+                        style: ArenaText.h3,
+                      ),
+                    ),
+                  ],
+                ),
+                if (isMine && !alreadyStreaming) ...[
+                  const SizedBox(height: ArenaSpacing.md),
+                  ArenaButton(
+                    fullWidth: true,
+                    label: l10n.startStreamingStartButton,
+                    onPressed: () async {
+                      final svc = ref.read(agoraStreamingServiceProvider);
+                      try {
+                        await svc.joinAsBroadcaster(matchId: matchId);
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.startStreamingStartedSnack),
+                          ),
+                        );
+                      } catch (e) {
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(l10n.startStreamingErrorSnack(e))),
+                        );
+                      }
+                    },
                   ),
-                ),
-              ),
-              if (isMine && !alreadyStreaming) ...[
-                const SizedBox(width: ArenaSpacing.sm),
-                ArenaButton(
-                  label: l10n.startStreamingStartButton,
-                  onPressed: () async {
-                    final svc = ref.read(agoraStreamingServiceProvider);
-                    try {
-                      await svc.joinAsBroadcaster(matchId: matchId);
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(l10n.startStreamingStartedSnack),
-                        ),
-                      );
-                    } catch (e) {
-                      if (!context.mounted) return;
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(l10n.startStreamingErrorSnack(e))),
-                      );
-                    }
-                  },
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         );
       },

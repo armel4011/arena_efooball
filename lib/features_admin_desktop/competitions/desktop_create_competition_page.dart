@@ -1,6 +1,8 @@
 import 'package:arena/core/router/admin_desktop_router.dart';
 import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/data/models/competition.dart';
@@ -11,6 +13,7 @@ import 'package:arena/data/repositories/admin/payment_collectors_repository.dart
     show PaymentCollector, collectorsListProvider;
 import 'package:arena/data/repositories/game_settings_repository.dart';
 import 'package:arena/features_admin_desktop/competitions/desktop_competition_visuals.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:arena/features_shared/admin/competition_draft.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/competition_description_templates.dart';
@@ -22,7 +25,6 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 part 'desktop_create_competition_widgets.dart';
@@ -39,9 +41,8 @@ const List<String> _currencies = ['XAF'];
 const List<int> _maxPlayersOptions = [2, 4, 8, 16, 32, 64, 128, 256, 512];
 const List<int> _intervalOptions = [30, 60, 120, 240, 1440];
 
-/// Wizard desktop de création / édition de compétition — layout 2
-/// colonnes : liste verticale d'étapes cliquables à gauche, formulaire
-/// de l'étape courante à droite.
+/// Wizard desktop de création / édition de compétition : fil d'étapes
+/// cliquables en haut, formulaire de l'étape courante dessous.
 ///
 /// Réutilise [AdminCompetitionsRepository] (create / update) et
 /// [adminAuditLogRepositoryProvider]. Même logique de soumission que le
@@ -299,30 +300,27 @@ class _DesktopCreateCompetitionPageState
   @override
   Widget build(BuildContext context) {
     return ScaffoldPage(
-      header: PageHeader(
-        title: Text(
-          _isEditing ? 'MODIFIER LA COMPÉTITION' : 'NOUVELLE COMPÉTITION',
-        ),
+      padding: EdgeInsets.zero,
+      header: DesktopPageTitle(
+        _isEditing ? 'MODIFIER LA COMPÉTITION' : 'NOUVELLE COMPÉTITION',
+        padding: kDesktopPageInsets.copyWith(bottom: ArenaSpacing.md),
       ),
       content: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: ArenaDesktop.pagePadding,
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              width: 240,
-              child: _StepsRail(
-                steps: _stepTitles,
-                current: _step,
-                canTap: _canJumpTo,
-                onTap: (i) {
-                  if (_canJumpTo(i)) setState(() => _step = i);
-                },
-              ),
+            _StepsRail(
+              steps: _stepTitles,
+              current: _step,
+              canTap: _canJumpTo,
+              onTap: (i) {
+                if (_canJumpTo(i)) setState(() => _step = i);
+              },
             ),
-            const SizedBox(width: 24),
+            const SizedBox(height: ArenaSpacing.md),
             Expanded(child: _buildRightPanel()),
           ],
         ),
@@ -358,9 +356,10 @@ class _DesktopCreateCompetitionPageState
         const SizedBox(height: 12),
         Row(
           children: [
-            Button(
+            DesktopGhostButton(
+              label: '← Retour',
+              large: true,
               onPressed: _step > 0 ? () => setState(() => _step--) : null,
-              child: const Text('← Retour'),
             ),
             const Spacer(),
             if (_submitting)
@@ -372,17 +371,18 @@ class _DesktopCreateCompetitionPageState
                   child: ProgressRing(strokeWidth: 2.5),
                 ),
               ),
-            FilledButton(
+            DesktopCta(
+              label: _nextLabel(),
+              large: true,
               onPressed: !_canAdvance || _submitting
                   ? null
                   : (_step < _stepCount - 1
                       ? () => setState(() => _step++)
                       : _submit),
-              child: Text(_nextLabel()),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
       ],
     );
   }

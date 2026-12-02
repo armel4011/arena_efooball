@@ -1,8 +1,13 @@
+import 'package:arena/core/router/admin_desktop_router.dart';
+import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
 import 'package:arena/features_admin_desktop/auth/desktop_auth_scaffold.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Vérification du 2e facteur (TOTP) au login desktop.
 ///
@@ -60,25 +65,49 @@ class _DesktopTotpVerifyScreenState
               controller: _codeController,
               placeholder: '123456',
               enabled: !isLoading,
+              textAlign: TextAlign.center,
+              style: ArenaText.totpDigit.copyWith(
+                fontSize: 38,
+                letterSpacing: 14,
+              ),
+              padding: kDesktopFieldPadding,
+              decoration: kDesktopFieldDecoration,
+              foregroundDecoration: kDesktopFieldBorder,
               autofocus: true,
               onSubmitted: (_) => _submit(),
             ),
           ),
           const SizedBox(height: 24),
-          FilledButton(
+          DesktopCta(
+            label: 'VÉRIFIER',
+            large: true,
+            busy: isLoading,
             onPressed: isLoading ? null : _submit,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      child: ProgressRing(strokeWidth: 2.5),
-                    )
-                  : const Text('VÉRIFIER'),
-            ),
           ),
+          const SizedBox(height: 12),
+          DesktopSwitchAccountButton(enabled: !isLoading),
         ],
       ),
     );
   }
+}
+
+/// « Changer de compte » : ferme la session ouverte par le mot de passe, sans
+/// quoi le routeur ramène sur l'écran 2FA au lieu de la connexion.
+class DesktopSwitchAccountButton extends ConsumerWidget {
+  const DesktopSwitchAccountButton({this.enabled = true, super.key});
+
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => DesktopGhostButton(
+        label: 'Changer de compte',
+        icon: FluentIcons.signin,
+        onPressed: !enabled
+            ? null
+            : () async {
+                await ref.read(signOutProvider)();
+                if (context.mounted) context.go(AdminDesktopRoutes.login);
+              },
+      );
 }

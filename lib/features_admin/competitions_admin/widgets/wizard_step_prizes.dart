@@ -1,6 +1,9 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/competition_form_widgets.dart';
 import 'package:arena/features_shared/admin/competition_draft.dart' show prizeBlocks;
+import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:flutter/material.dart';
 
 /// Étape 3 du wizard — répartition des récompenses : nombre de récompensés,
@@ -48,33 +51,26 @@ class WizardStepPrizes extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.signalBlue.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(ArenaRadius.md),
-            border: Border.all(
-              color: ArenaColors.signalBlue.withValues(alpha: 0.3),
-            ),
-          ),
-          child: Text(
-            noReward
-                ? 'ℹ Compétition amicale : aucune récompense. La cagnotte '
-                    'reste à 0.'
-                : 'ℹ Saisis le montant attribué à chaque place — en $currency. '
-                    'La cagnotte de la compétition est la somme de ces montants.',
-            style: ArenaText.body,
-          ),
+        ArenaNotice(
+          color: ArenaColors.signalBlue,
+          message: noReward
+              ? 'ℹ Compétition amicale : aucune récompense. La cagnotte '
+              'reste à 0.'
+              : 'ℹ Saisis le montant attribué à chaque place — en $currency. '
+              'La cagnotte de la compétition est la somme de ces montants.',
         ),
         const SizedBox(height: ArenaSpacing.sm),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          value: noReward,
-          onChanged: onNoRewardChanged,
-          title: Text('Aucune récompense', style: ArenaText.body),
-          subtitle: Text(
-            'Compétition amicale, sans gain (cagnotte 0).',
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+        ArenaSurface(
+          padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.lg),
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: noReward,
+            onChanged: onNoRewardChanged,
+            title: Text('Aucune récompense', style: ArenaText.h3),
+            subtitle: Text(
+              'Compétition amicale, sans gain (cagnotte 0).',
+              style: ArenaTypography.bodySmall,
+            ),
           ),
         ),
         if (!noReward) ...[
@@ -82,23 +78,28 @@ class WizardStepPrizes extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: TextButton.icon(
+                child: ArenaButton(
+                  label: 'Enregistrer le barème',
+                  icon: Icons.bookmark_add_outlined,
+                  variant: ArenaButtonVariant.secondary,
+                  fullWidth: true,
                   onPressed: onSaveTemplate,
-                  icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-                  label: const Text('Enregistrer le barème'),
                 ),
               ),
+              const SizedBox(width: ArenaSpacing.sm),
               Expanded(
-                child: TextButton.icon(
+                child: ArenaButton(
+                  label: 'Modèles ($savedTemplateCount)',
+                  icon: Icons.folder_open_outlined,
+                  variant: ArenaButtonVariant.secondary,
+                  fullWidth: true,
                   onPressed: savedTemplateCount > 0 ? onOpenLibrary : null,
-                  icon: const Icon(Icons.folder_open_outlined, size: 18),
-                  label: Text('Modèles ($savedTemplateCount)'),
                 ),
               ),
             ],
           ),
           const SizedBox(height: ArenaSpacing.md),
-          Text('Nombre de récompensés', style: ArenaText.inputLabel),
+          Text('Nombre de récompensés', style: ArenaTypography.labelMedium),
           const SizedBox(height: ArenaSpacing.xs),
           RewardedCountPicker(
             current: rewardedCount,

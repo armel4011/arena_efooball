@@ -4,10 +4,11 @@ import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/game_rules_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_totp_gate.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Super-admin · Règles par jeu (desktop) — équivalent Fluent UI de l'écran
 /// mobile SuperAdminGameRules. Une carte par jeu, texte multi-lignes, enregistrement
@@ -20,9 +21,9 @@ class DesktopGameRulesPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final rulesAsync = ref.watch(allGameRulesProvider);
 
-    return ScaffoldPage(
-      header: const PageHeader(title: Text('RÈGLES PAR JEU')),
-      content: rulesAsync.when(
+    return DeskPage(
+      title: 'RÈGLES PAR JEU',
+      child: rulesAsync.when(
         loading: () => const Center(child: ProgressRing()),
         error: (e, _) => Padding(
           padding: const EdgeInsets.all(24),
@@ -35,26 +36,26 @@ class DesktopGameRulesPage extends ConsumerWidget {
         data: (rules) {
           final byGame = {for (final r in rules) r.game: r.rulesText};
           return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            padding: kDeskListPadding,
             children: [
               Text(
                 "Ces règles s'affichent au joueur sur l'écran de verrouillage "
                 "de la salle, avant le coup d'envoi.",
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silver,
-                  fontSize: 13,
-                ),
+                style: deskMuted,
               ),
-              const SizedBox(height: 16),
-              for (final game in GameType.values) ...[
-                _GameRulesCard(
-                  key: ValueKey('${game.value}:${byGame[game] ?? ''}'),
-                  game: game,
-                  initialText: byGame[game] ?? '',
-                ),
-                const SizedBox(height: 12),
-              ],
+              const SizedBox(height: ArenaSpacing.xl),
+              DeskGrid(
+                children: [
+                  for (final game in GameType.values)
+                    _GameRulesCard(
+                      key: ValueKey('${game.value}:${byGame[game] ?? ''}'),
+                      game: game,
+                      initialText: byGame[game] ?? '',
+                    ),
+                ],
+              ),
             ],
+
           );
         },
       ),
@@ -138,23 +139,19 @@ class _GameRulesCardState extends ConsumerState<_GameRulesCard> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: ArenaColors.border,
-      padding: const EdgeInsets.all(20),
+    final color = deskGameColor(widget.game);
+    return DesktopUltraCard(
+      accent: color,
+      image: deskGameVisual(widget.game),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            widget.game.label,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.bone,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 12),
+          DeskTitle(widget.game.label, size: 48),
+          const SizedBox(height: ArenaSpacing.md),
           TextBox(
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
             controller: _ctrl,
             minLines: 4,
             maxLines: 12,
@@ -163,18 +160,16 @@ class _GameRulesCardState extends ConsumerState<_GameRulesCard> {
                 'Règles, format, barème de points, comportements interdits…',
             onChanged: (_) => setState(() {}),
           ),
-          const SizedBox(height: 12),
+          const Spacer(),
+          const SizedBox(height: ArenaSpacing.lg),
           Align(
             alignment: Alignment.centerRight,
-            child: FilledButton(
+            child: DeskButton(
+              label: 'Enregistrer',
+              icon: FluentIcons.save,
+              color: color,
+              loading: _saving,
               onPressed: _canSave ? _save : null,
-              child: _saving
-                  ? const SizedBox(
-                      height: 16,
-                      width: 16,
-                      child: ProgressRing(strokeWidth: 2.5),
-                    )
-                  : const Text('Enregistrer'),
             ),
           ),
         ],

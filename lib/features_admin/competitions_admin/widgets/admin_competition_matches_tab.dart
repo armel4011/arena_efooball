@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/features_shared/widgets/arena_avatar.dart';
@@ -47,13 +48,7 @@ class _MatchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+    return ArenaSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -61,7 +56,7 @@ class _MatchRow extends StatelessWidget {
             children: [
               Text(
                 'Round ${match.round ?? "—"} · M${match.matchNumber ?? "?"}',
-                style: ArenaText.bodyMuted,
+                style: ArenaText.section,
               ),
               const Spacer(),
               Text(
@@ -76,7 +71,7 @@ class _MatchRow extends StatelessWidget {
             score: match.score1,
             color: ArenaAvatarColor.blue,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: ArenaSpacing.sm),
           _PlayerRow(
             playerId: match.player2Id,
             score: match.score2,
@@ -106,13 +101,12 @@ class _PlayerRow extends StatelessWidget {
         ArenaAvatar(
           initials: label[0],
           color: color,
-          size: ArenaAvatarSize.sm,
         ),
         const SizedBox(width: ArenaSpacing.sm),
-        Expanded(child: Text(label, style: ArenaText.body)),
+        Expanded(child: Text(label, style: ArenaText.h3)),
         Text(
           score?.toString() ?? '—',
-          style: ArenaText.bigNumber.copyWith(fontSize: 18),
+          style: ArenaText.bigNumber.copyWith(fontSize: 28),
         ),
       ],
     );

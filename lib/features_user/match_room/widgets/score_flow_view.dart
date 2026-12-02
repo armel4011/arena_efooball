@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:arena/core/services/score_proof_uploader.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
@@ -13,6 +15,7 @@ import 'package:arena/features_user/match_room/match_room_page.dart'
 import 'package:arena/features_user/match_room/match_room_providers.dart';
 import 'package:arena/features_user/match_room/score_submit_error.dart';
 import 'package:arena/features_user/match_room/widgets/match_room_internals.dart';
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/features_user/match_room/widgets/open_chat_link.dart';
 import 'package:arena/features_user/match_room/widgets/score_edit_dialog.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -336,14 +339,9 @@ class _ScoreFlowViewState extends ConsumerState<ScoreFlowView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l10n.scoreFlowEnterFinalScoreLabel,
-          style: ArenaText.inputLabel,
-        ),
-        const SizedBox(height: ArenaSpacing.sm),
-        Text(
-          l10n.scoreFlowEnterFinalScoreHint,
-          style: ArenaText.bodyMuted,
+        MatchStepTitle(
+          title: l10n.scoreFlowEnterFinalScoreLabel,
+          description: l10n.scoreFlowEnterFinalScoreHint,
         ),
         const SizedBox(height: ArenaSpacing.lg),
         Row(
@@ -352,6 +350,7 @@ class _ScoreFlowViewState extends ConsumerState<ScoreFlowView> {
               child: ScoreField(
                 label: l10n.scoreFlowMyScoreLabel,
                 controller: _myScoreCtrl,
+                fontSize: 88,
                 enabled: !_submitting,
                 action: TextInputAction.next,
               ),
@@ -361,6 +360,8 @@ class _ScoreFlowViewState extends ConsumerState<ScoreFlowView> {
               child: ScoreField(
                 label: l10n.scoreFlowOppScoreLabel,
                 controller: _oppScoreCtrl,
+                accent: ArenaColors.neonRed,
+                fontSize: 88,
                 enabled: !_submitting,
                 action:
                     _isKnockout ? TextInputAction.next : TextInputAction.done,
@@ -370,26 +371,28 @@ class _ScoreFlowViewState extends ConsumerState<ScoreFlowView> {
         ),
         if (_isKnockout) ...[
           const SizedBox(height: ArenaSpacing.md),
-          SwitchListTile.adaptive(
-            title: Text(
-              l10n.scoreFlowViaPenaltiesTitle,
-              style: ArenaText.body,
+          ArenaSurface(
+            padding: EdgeInsets.zero,
+            child: SwitchListTile.adaptive(
+              title: Text(
+                l10n.scoreFlowViaPenaltiesTitle,
+                style: ArenaText.section,
+              ),
+              subtitle: Text(
+                l10n.scoreFlowViaPenaltiesSubtitle,
+                style: ArenaText.bodyMuted,
+              ),
+              value: _viaPenalties,
+              onChanged: _submitting
+                  ? null
+                  : (v) => setState(() {
+                        _viaPenalties = v;
+                        if (!v) {
+                          _myPenCtrl.clear();
+                          _oppPenCtrl.clear();
+                        }
+                      }),
             ),
-            subtitle: Text(
-              l10n.scoreFlowViaPenaltiesSubtitle,
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
-            ),
-            value: _viaPenalties,
-            contentPadding: EdgeInsets.zero,
-            onChanged: _submitting
-                ? null
-                : (v) => setState(() {
-                      _viaPenalties = v;
-                      if (!v) {
-                        _myPenCtrl.clear();
-                        _oppPenCtrl.clear();
-                      }
-                    }),
           ),
           if (_viaPenalties) ...[
             const SizedBox(height: ArenaSpacing.sm),
@@ -408,6 +411,7 @@ class _ScoreFlowViewState extends ConsumerState<ScoreFlowView> {
                   child: ScoreField(
                     label: l10n.scoreFlowOppPenLabel,
                     controller: _oppPenCtrl,
+                    accent: ArenaColors.neonRed,
                     enabled: !_submitting,
                     action: TextInputAction.done,
                   ),
@@ -429,13 +433,14 @@ class _ScoreFlowViewState extends ConsumerState<ScoreFlowView> {
           const SizedBox(height: ArenaSpacing.sm),
           Text(
             _error!,
-            style: ArenaText.bodyMuted.copyWith(color: ArenaColors.neonRed),
+            style: ArenaText.body.copyWith(color: ArenaColors.neonRed),
           ),
         ],
         const SizedBox(height: ArenaSpacing.lg),
         ArenaButton(
           label: l10n.scoreFlowSubmitButton,
           icon: Icons.check_circle_outline,
+          size: ArenaButtonSize.large,
           fullWidth: true,
           // `_pickingProof` compte comme un chargement : soumettre pendant que
           // la preuve monte encore l'enverrait SANS elle, sans retour possible.
@@ -463,55 +468,70 @@ class _ScoreFlowViewState extends ConsumerState<ScoreFlowView> {
         ? (_isPlayer1 ? pl['penalty2'] as int? : pl['penalty1'] as int?)
         : null;
 
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaWarningCardDecoration(),
-      child: Column(
-        children: [
-          Icon(
-            bothSubmitted ? Icons.hourglass_top : Icons.hourglass_bottom,
-            color: ArenaColors.statusWarn,
-            size: 32,
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ArenaChromeText(
+          bothSubmitted
+              ? l10n.scoreFlowValidationInProgress
+              : l10n.scoreFlowWaitingOpponent,
+          style: ArenaText.display.copyWith(fontSize: 32, height: 1),
+          color: ArenaColors.statusWarn,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: ArenaSpacing.xl),
+        Text(
+          l10n.scoreFlowYouSubmitted.trim(),
+          textAlign: TextAlign.center,
+          style: ArenaText.inputLabel,
+        ),
+        ArenaChromeText(
+          '$myGoals — $oppGoals',
+          style: ArenaText.display.copyWith(fontSize: 120, height: 1.1),
+          textAlign: TextAlign.center,
+          fit: true,
+        ),
+        if (viaPen && myPen != null && oppPen != null) ...[
           const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            bothSubmitted
-                ? l10n.scoreFlowValidationInProgress
-                : l10n.scoreFlowWaitingOpponent,
-            style: ArenaText.inputLabel.copyWith(
-              color: ArenaColors.statusWarn,
+          Center(
+            child: MatchPill(
+              label: '${l10n.scoreFlowOnPenalties}$myPen — $oppPen',
+              color: Theme.of(context).colorScheme.primary,
+              filled: false,
             ),
           ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            '${l10n.scoreFlowYouSubmitted}$myGoals — $oppGoals',
-            style: ArenaText.h2,
-          ),
-          if (viaPen && myPen != null && oppPen != null) ...[
-            const SizedBox(height: 4),
-            Text(
-              '${l10n.scoreFlowOnPenalties}$myPen — $oppPen',
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
-            ),
-          ],
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            bothSubmitted
-                ? l10n.scoreFlowComparingScores
-                : l10n.scoreFlowOpponentNotSubmitted,
-            textAlign: TextAlign.center,
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
-          ),
-          if (bothSubmitted) ...[
-            const SizedBox(height: ArenaSpacing.md),
-            const SizedBox(
-              width: 22,
-              height: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ],
         ],
-      ),
+        const SizedBox(height: ArenaSpacing.xl),
+        ArenaSurface(
+          accent: ArenaColors.statusWarn,
+          child: Row(
+            children: [
+              Icon(
+                bothSubmitted ? Icons.hourglass_top : Icons.hourglass_bottom,
+                color: ArenaColors.statusWarn,
+                size: 28,
+              ),
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: Text(
+                  bothSubmitted
+                      ? l10n.scoreFlowComparingScores
+                      : l10n.scoreFlowOpponentNotSubmitted,
+                  style: ArenaText.body.copyWith(fontSize: 13),
+                ),
+              ),
+              if (bothSubmitted) ...[
+                const SizedBox(width: ArenaSpacing.md),
+                const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -537,41 +557,27 @@ class _ProofAttachmentBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final attached = proof != null;
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: attached
-            ? ArenaColors.success.withValues(alpha: 0.10)
-            : ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(
-          color: attached
-              ? ArenaColors.success.withValues(alpha: 0.5)
-              : ArenaColors.borderHi,
-          width: 1,
-        ),
-      ),
+    return ArenaSurface(
+      accent: attached ? ArenaColors.success : null,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(
-                attached
+              ArenaIconTile(
+                icon: attached
                     ? Icons.check_circle
                     : Icons.add_photo_alternate_outlined,
-                color: attached ? ArenaColors.success : ArenaColors.silver,
-                size: 18,
+                color: attached ? ArenaColors.success : ArenaColors.iceCyan,
+                size: 40,
               ),
-              const SizedBox(width: ArenaSpacing.sm),
+              const SizedBox(width: ArenaSpacing.md),
               Expanded(
                 child: Text(
                   attached
                       ? l10n.scoreFlowProofAttached
                       : l10n.scoreFlowProofPrompt,
-                  style: ArenaText.inputLabel.copyWith(
-                    color: attached ? ArenaColors.success : ArenaColors.bone,
-                  ),
+                  style: ArenaText.section,
                 ),
               ),
             ],
@@ -581,13 +587,13 @@ class _ProofAttachmentBlock extends StatelessWidget {
             attached
                 ? '${proof!.displayName} · ${_humanSize(proof!.bytes)}'
                 : l10n.scoreFlowProofHelper,
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaText.bodyMuted,
           ),
           if (error != null) ...[
             const SizedBox(height: 6),
             Text(
               error!,
-              style: ArenaText.small.copyWith(color: ArenaColors.neonRed),
+              style: ArenaText.body.copyWith(color: ArenaColors.neonRed),
             ),
           ],
           const SizedBox(height: ArenaSpacing.sm),
@@ -600,16 +606,22 @@ class _ProofAttachmentBlock extends StatelessWidget {
                   child: CircularProgressIndicator(strokeWidth: 2),
                 ),
                 const SizedBox(width: ArenaSpacing.sm),
-                Text(l10n.scoreFlowUploading, style: ArenaText.bodyMuted),
+                Expanded(
+                  child: Text(
+                    l10n.scoreFlowUploading,
+                    style: ArenaText.bodyMuted,
+                  ),
+                ),
               ],
             )
           else if (attached)
             Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    icon: const Icon(Icons.swap_horiz, size: 16),
-                    label: Text(l10n.scoreFlowReplaceButton),
+                  child: ArenaButton(
+                    icon: Icons.swap_horiz,
+                    label: l10n.scoreFlowReplaceButton,
+                    variant: ArenaButtonVariant.secondary,
                     onPressed: submitting ? null : onPick,
                   ),
                 ),
@@ -622,9 +634,10 @@ class _ProofAttachmentBlock extends StatelessWidget {
               ],
             )
           else
-            OutlinedButton.icon(
-              icon: const Icon(Icons.attach_file, size: 16),
-              label: Text(l10n.scoreFlowChooseFileButton),
+            ArenaButton(
+              icon: Icons.attach_file,
+              label: l10n.scoreFlowChooseFileButton,
+              variant: ArenaButtonVariant.secondary,
               onPressed: submitting ? null : onPick,
             ),
         ],
@@ -646,33 +659,20 @@ class _ScoreLockedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.border),
-      ),
-      child: Column(
-        children: [
-          const Icon(Icons.timer_outlined,
-              size: 40, color: ArenaColors.signalBlue),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            'Saisie du score bientôt disponible',
-            style: ArenaText.h3,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: ArenaSpacing.xs),
-          Text(
-            'Jouez votre match : la saisie du score s’ouvre 5 minutes après le '
-            'coup d’envoi.',
-            style: ArenaText.body.copyWith(color: ArenaColors.silver),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MatchRingIcon(
+          icon: Icons.timer_outlined,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        const MatchStepTitle(
+          title: 'Saisie du score bientôt disponible',
+          description:
+              'Jouez votre match : la saisie du score s’ouvre 5 minutes après '
+              'le coup d’envoi.',
+        ),
+      ],
     );
   }
 }

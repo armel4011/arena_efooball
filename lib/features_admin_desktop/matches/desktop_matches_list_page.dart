@@ -5,10 +5,10 @@ import 'package:arena/data/models/match_status.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_matches_repository.dart';
 import 'package:arena/features_admin_desktop/competitions/desktop_competition_visuals.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 /// Liste desktop des matchs — tableau dense avec filtre de statut dans la
@@ -78,25 +78,18 @@ class _DesktopMatchesListPageState
     }
 
     return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('MATCHS'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarBuilderItem(
-              builder: (context, mode, child) => _statusCombo(),
-              wrappedItem: CommandBarButton(
-                label: const Text('Statut'),
-                onPressed: () {},
-              ),
-            ),
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Actualiser'),
-              onPressed: () => ref.invalidate(adminMatchesProvider),
-            ),
-          ],
-        ),
+      padding: EdgeInsets.zero,
+      header: DesktopPageTitle(
+        'MATCHS',
+        padding: kDesktopPageInsets,
+        actions: [
+          _statusCombo(),
+          DesktopIconAction(
+            icon: FluentIcons.refresh,
+            tooltip: 'Actualiser',
+            onPressed: () => ref.invalidate(adminMatchesProvider),
+          ),
+        ],
       ),
       content: body,
     );
@@ -146,13 +139,9 @@ class _MatchesTable extends StatelessWidget {
         horizontal: embedded ? 0 : ArenaDesktop.pagePadding,
       ),
       children: [
-        const _HeaderRow(),
-        Card(
-          backgroundColor: ArenaColors.carbon,
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [for (final m in matches) _MatchRow(match: m)],
-          ),
+        DesktopTable(
+          columns: _matchColumns,
+          rows: [for (final m in matches) _MatchRow(match: m)],
         ),
         const SizedBox(height: 24),
       ],
@@ -160,33 +149,15 @@ class _MatchesTable extends StatelessWidget {
   }
 }
 
-class _HeaderRow extends StatelessWidget {
-  const _HeaderRow();
-
-  @override
-  Widget build(BuildContext context) {
-    TextStyle style() => GoogleFonts.spaceGrotesk(
-          color: ArenaColors.silver,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 1,
-        );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-      child: Row(
-        children: [
-          Expanded(flex: 2, child: Text('RÉFÉRENCE', style: style())),
-          Expanded(child: Text('ROUND', style: style())),
-          Expanded(flex: 3, child: Text('JOUEURS', style: style())),
-          Expanded(child: Text('SCORE', style: style())),
-          Expanded(flex: 2, child: Text('STATUT', style: style())),
-          Expanded(flex: 2, child: Text('HORODATAGE', style: style())),
-          Expanded(flex: 2, child: Text('DIFFUSION', style: style())),
-        ],
-      ),
-    );
-  }
-}
+const List<DesktopColumn> _matchColumns = [
+  DesktopColumn('RÉFÉRENCE', flex: 9),
+  DesktopColumn('ROUND', flex: 5),
+  DesktopColumn('JOUEURS', flex: 17),
+  DesktopColumn('SCORE', flex: 7),
+  DesktopColumn('STATUT', flex: 11),
+  DesktopColumn('HORODATAGE', flex: 10),
+  DesktopColumn('DIFFUSION', width: 118),
+];
 
 class _MatchRow extends ConsumerWidget {
   const _MatchRow({required this.match});
@@ -199,73 +170,55 @@ class _MatchRow extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final visual = matchStatusVisual(match.status);
-    final bodyStyle = GoogleFonts.spaceGrotesk(
-      color: ArenaColors.bone,
-      fontSize: 13,
-    );
-    final mutedStyle = GoogleFonts.spaceGrotesk(
-      color: ArenaColors.silver,
-      fontSize: 13,
-    );
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: ArenaColors.border)),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Text(
-              'M-${match.id.substring(0, 6).toUpperCase()}',
-              style: GoogleFonts.jetBrainsMono(
-                color: ArenaColors.silver,
-                fontSize: 12,
+    return DesktopTableRow(
+      columns: _matchColumns,
+      accent: switch (match.status) {
+        MatchStatus.inProgress ||
+        MatchStatus.scorePending ||
+        MatchStatus.disputed ||
+        MatchStatus.awaitingValidation =>
+          visual.color,
+        _ => null,
+      },
+      cells: [
+        Text(
+          'M-${match.id.substring(0, 6).toUpperCase()}',
+          style: ArenaText.mono,
+          overflow: TextOverflow.ellipsis,
+        ),
+        Text('${match.round ?? '—'}', style: ArenaText.h2),
+        Row(
+          children: [
+            DesktopAvatar(
+              name: _short(match.player1Id),
+              color: visual.color,
+              size: 30,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                '${_short(match.player1Id)} vs ${_short(match.player2Id)}',
+                style: ArenaText.h3,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-          ),
-          Expanded(
-            child: Text('${match.round ?? '—'}', style: mutedStyle),
-          ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              '${_short(match.player1Id)} vs ${_short(match.player2Id)}',
-              style: bodyStyle,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Expanded(
-            child: Text(
-              _scoreText(match),
-              style: GoogleFonts.jetBrainsMono(
-                color: ArenaColors.bone,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: DesktopStatusBadge(visual: visual),
-            ),
-          ),
-          Expanded(
-            flex: 2,
-            child: Text(_timeText(match), style: mutedStyle),
-          ),
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: _streamToggle(context, ref),
-            ),
-          ),
-        ],
-      ),
+          ],
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(_scoreText(match), style: ArenaText.h1),
+        ),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: DesktopStatusBadge(visual: visual),
+        ),
+        Text(
+          _timeText(match),
+          style: ArenaText.mono.copyWith(color: ArenaColors.silver),
+        ),
+        _streamToggle(context, ref),
+      ],
     );
   }
 
@@ -278,22 +231,18 @@ class _MatchRow extends ConsumerWidget {
     if (homeId == null || closed) return const SizedBox.shrink();
 
     final on = match.isStreamed;
-    return Button(
-      style: ButtonStyle(
-        backgroundColor: WidgetStateProperty.all(
-          on ? ArenaColors.neonRed : ArenaColors.carbon,
-        ),
-      ),
-      onPressed: () => _toggle(context, ref, homeId, enable: !on),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(on ? FluentIcons.stop : FluentIcons.streaming, size: 12),
-          const SizedBox(width: 6),
-          Text(on ? 'Couper' : 'Diffuser'),
-        ],
-      ),
-    );
+    void onPressed() => _toggle(context, ref, homeId, enable: !on);
+    return on
+        ? DesktopCta(
+            label: 'Couper',
+            icon: FluentIcons.stop,
+            onPressed: onPressed,
+          )
+        : DesktopGhostButton(
+            label: 'Diffuser',
+            icon: FluentIcons.streaming,
+            onPressed: onPressed,
+          );
   }
 
   Future<void> _toggle(

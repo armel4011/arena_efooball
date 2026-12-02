@@ -1,14 +1,16 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/payout_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_scope_banner.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/admin/admin_formatters.dart';
 import 'package:arena/features_shared/admin/payment_labels.dart';
 import 'package:arena/features_shared/admin_sections.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -35,43 +37,40 @@ class _DesktopSuperPayoutsPageState
   @override
   Widget build(BuildContext context) {
     final profile = ref.watch(currentProfileProvider).valueOrNull;
-    return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('VERSEMENTS'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Actualiser'),
-              onPressed: () {
-                ref
-                  ..invalidate(pendingPayoutsProvider)
-                  ..invalidate(competitionsPendingPayoutProvider);
-              },
-            ),
-          ],
+    return DeskPage(
+      title: 'VERSEMENTS',
+      orb: ArenaVisuals.winnings,
+      actions: [
+        DeskRefresh(
+          onPressed: () {
+            ref
+              ..invalidate(pendingPayoutsProvider)
+              ..invalidate(competitionsPendingPayoutProvider);
+          },
         ),
-      ),
-      content: Column(
+      ],
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (adminHasCountryScope(profile))
             DesktopScopeBanner(profile: profile),
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
+            child: Wrap(
+              spacing: ArenaSpacing.sm,
+              runSpacing: ArenaSpacing.sm,
               children: [
-                _SegButton(
+                DeskPill(
                   label: 'À verser',
                   selected: _tab == 0,
-                  onPressed: () => setState(() => _tab = 0),
+                  color: ArenaColors.tierGoldWarm,
+                  onChanged: (_) => setState(() => _tab = 0),
                 ),
-                const SizedBox(width: 8),
-                _SegButton(
+                DeskPill(
                   label: 'À générer',
                   selected: _tab == 1,
-                  onPressed: () => setState(() => _tab = 1),
+                  color: ArenaColors.tierGoldWarm,
+                  onChanged: (_) => setState(() => _tab = 1),
                 ),
               ],
             ),
@@ -82,26 +81,6 @@ class _DesktopSuperPayoutsPageState
         ],
       ),
     );
-  }
-}
-
-class _SegButton extends StatelessWidget {
-  const _SegButton({
-    required this.label,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    if (selected) {
-      return FilledButton(onPressed: onPressed, child: Text(label));
-    }
-    return Button(onPressed: onPressed, child: Text(label));
   }
 }
 
@@ -118,22 +97,17 @@ class _ToPayList extends ConsumerWidget {
       error: (e, _) => _error(e),
       data: (list) {
         if (list.isEmpty) {
-          return const _Empty(
+          return const DeskEmpty(
             icon: FluentIcons.money,
             message: 'Aucun versement en attente.',
           );
         }
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          children: [
-            for (final p in list) ...[
-              _PayoutCard(
-                payout: p,
-                onPaid: () => _markPaid(context, ref, p),
-              ),
-              const SizedBox(height: 12),
-            ],
-          ],
+        return DeskGridList(
+          itemCount: list.length,
+          itemBuilder: (_, i) => _PayoutCard(
+            payout: list[i],
+            onPaid: () => _markPaid(context, ref, list[i]),
+          ),
         );
       },
     );
@@ -178,22 +152,17 @@ class _ToGenerateList extends ConsumerWidget {
       error: (e, _) => _error(e),
       data: (list) {
         if (list.isEmpty) {
-          return const _Empty(
+          return const DeskEmpty(
             icon: FluentIcons.completed,
             message: 'Toutes les compétitions sont réglées.',
           );
         }
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-          children: [
-            for (final c in list) ...[
-              _CompetitionToSettleCard(
-                comp: c,
-                onGenerate: () => _generate(context, ref, c),
-              ),
-              const SizedBox(height: 12),
-            ],
-          ],
+        return DeskGridList(
+          itemCount: list.length,
+          itemBuilder: (_, i) => _CompetitionToSettleCard(
+            comp: list[i],
+            onGenerate: () => _generate(context, ref, list[i]),
+          ),
         );
       },
     );
@@ -250,13 +219,8 @@ class _PayoutCard extends StatelessWidget {
     final overdue = claimed &&
         payout.claimedAt != null &&
         DateTime.now().difference(payout.claimedAt!).inDays >= _slaOverdueDays;
-    final accent = overdue
-        ? ArenaColors.neonRed
-        : (claimed ? ArenaColors.statusOk : ArenaColors.silver);
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: accent.withValues(alpha: 0.4),
-      padding: const EdgeInsets.all(20),
+    return DesktopUltraCard(
+      accent: overdue ? ArenaColors.neonRed : ArenaColors.tierGoldWarm,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -266,54 +230,55 @@ class _PayoutCard extends StatelessWidget {
                 child: Text(
                   payout.competitionName ??
                       'Compétition ${_shortId(payout.competitionId)}',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.bone,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: ArenaText.h3.copyWith(fontSize: 15),
                 ),
               ),
               if (overdue) ...[
-                const _Pill(label: '⏱ RETARD', color: ArenaColors.neonRed),
+                const DeskBadge('⏱ RETARD', color: ArenaColors.neonRed),
                 const SizedBox(width: 6),
               ],
-              _Pill(
-                label: claimed ? 'À PAYER' : 'NON RÉCLAMÉ',
+              DeskBadge(
+                claimed ? 'À PAYER' : 'NON RÉCLAMÉ',
                 color: claimed ? ArenaColors.statusOk : ArenaColors.statusWarn,
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          _kv(
-            'Montant',
+          const SizedBox(height: ArenaSpacing.md),
+          Text('Montant', style: deskMuted),
+          DeskAmount(
             '${adminMoney(payout.amountLocal)} ${payout.currency}',
-            emphasize: true,
+            color: ArenaColors.tierGoldWarm,
+            size: 68,
           ),
-          if (payout.rank != null) _kv('Rang', '${payout.rank}'),
-          _kv('Méthode', paymentMethodLabel(payout.payeeMethod)),
-          _kv('Numéro retrait', payout.payeePhone ?? '—'),
-          if (claimed && payout.claimedAt != null)
-            _kv(
-              'Réclamé le',
-              DateFormat('dd/MM/yyyy').format(payout.claimedAt!.toLocal()),
+          const SizedBox(height: ArenaSpacing.md),
+          DeskFacts([
+            if (payout.rank != null) ('Rang', '${payout.rank}'),
+            ('Méthode', paymentMethodLabel(payout.payeeMethod)),
+            ('Numéro retrait', payout.payeePhone ?? '—'),
+            if (claimed && payout.claimedAt != null)
+              (
+                'Réclamé le',
+                DateFormat('dd/MM/yyyy').format(payout.claimedAt!.toLocal()),
+              ),
+            (
+              'Référence',
+              'PAYOUT-${payout.id.substring(0, 8).toUpperCase()}',
             ),
-          _kv(
-            'Référence',
-            'PAYOUT-${payout.id.substring(0, 8).toUpperCase()}',
-          ),
-          const SizedBox(height: 12),
+          ]),
+          const Spacer(),
+          const SizedBox(height: ArenaSpacing.xl),
           if (claimed)
-            FilledButton(
+            DeskButton(
+              label: '✓ Marquer payé',
+              color: ArenaColors.statusOk,
+              large: true,
+              expand: true,
               onPressed: onPaid,
-              child: const Text('✓ Marquer payé'),
             )
           else
             Text(
               'En attente que le gagnant réclame (saisie de son numéro).',
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 12,
-              ),
+              style: deskBody,
             ),
         ],
       ),
@@ -332,33 +297,30 @@ class _CompetitionToSettleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: ArenaColors.tierGoldWarm.withValues(alpha: 0.4),
-      padding: const EdgeInsets.all(20),
+    return DesktopUltraCard(
+      accent: ArenaColors.tierGoldWarm,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          DeskName(comp.name, size: 30, maxLines: 2),
+          const SizedBox(height: ArenaSpacing.md),
           Text(
-            comp.name,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.bone,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-            ),
+            'Cagnotte : ',
+            style: deskMuted,
           ),
-          const SizedBox(height: 4),
-          Text(
-            'Cagnotte : ${adminMoney(comp.prizePoolLocal)} ${comp.currency}',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
-            ),
+          DeskAmount(
+            '${adminMoney(comp.prizePoolLocal)} ${comp.currency}',
+            color: ArenaColors.tierGoldWarm,
+            size: 68,
           ),
-          const SizedBox(height: 12),
-          FilledButton(
+          const Spacer(),
+          const SizedBox(height: ArenaSpacing.xl),
+          DeskButton(
+            label: '💰 Générer les versements',
+            color: ArenaColors.tierGoldWarm,
+            large: true,
+            expand: true,
             onPressed: onGenerate,
-            child: const Text('💰 Générer les versements'),
           ),
         ],
       ),
@@ -367,60 +329,6 @@ class _CompetitionToSettleCard extends StatelessWidget {
 }
 
 // ─── Helpers UI ──────────────────────────────────────────────────────
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color),
-      ),
-      child: Text(
-        label,
-        style: GoogleFonts.spaceGrotesk(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-    );
-  }
-}
-
-class _Empty extends StatelessWidget {
-  const _Empty({required this.icon, required this.message});
-
-  final IconData icon;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 40, color: ArenaColors.silverDim),
-          const SizedBox(height: 12),
-          Text(
-            message,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 Widget _error(Object e) => Padding(
       padding: const EdgeInsets.all(24),
@@ -431,34 +339,7 @@ Widget _error(Object e) => Padding(
       ),
     );
 
-Widget _kv(String key, String value, {bool emphasize = false}) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 2),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          key,
-          style: GoogleFonts.spaceGrotesk(
-            color: ArenaColors.silver,
-            fontSize: 13,
-          ),
-        ),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: GoogleFonts.spaceGrotesk(
-              color: emphasize ? ArenaColors.tierGoldWarm : ArenaColors.bone,
-              fontSize: 13,
-              fontWeight: emphasize ? FontWeight.w700 : FontWeight.w500,
-            ),
-          ),
-        ),
-      ],
-    ),
-  );
-}
+
 
 Future<bool?> _confirm(
   BuildContext context, {
@@ -469,6 +350,7 @@ Future<bool?> _confirm(
   return showDialog<bool>(
     context: context,
     builder: (ctx) => ContentDialog(
+          style: deskDialogStyle,
       title: Text(title),
       content: Text(body),
       actions: [

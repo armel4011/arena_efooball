@@ -1,5 +1,7 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/payment_repository.dart';
 import 'package:arena/features_user/payments/payment_method.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -33,7 +35,9 @@ class PendingPaymentBanner extends ConsumerWidget {
         ArenaSpacing.lg,
         0,
       ),
-      child: InkWell(
+      child: ArenaSurface(
+        accent: ArenaColors.signalBlue,
+        padding: const EdgeInsets.all(ArenaSpacing.md),
         onTap: () => context.push(
           UserRoutes.paymentProcessing,
           extra: PaymentProcessingArgs(
@@ -44,54 +48,30 @@ class PendingPaymentBanner extends ConsumerWidget {
             maskedPhone: p.payerPhone ?? '+••• •• •• ••',
           ),
         ),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        child: Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.signalBlue.withValues(alpha: 0.10),
-            borderRadius: BorderRadius.circular(ArenaRadius.lg),
-            border: Border.all(
-              color: ArenaColors.signalBlue.withValues(alpha: 0.4),
+        child: Row(
+          children: [
+            const ArenaIconTile(icon: Icons.timer_outlined, size: 44),
+            const SizedBox(width: ArenaSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    pending.length == 1
+                        ? l10n.pendingPaymentSingleTitle
+                        : l10n.pendingPaymentMultipleTitle(pending.length),
+                    style: ArenaText.h3.copyWith(fontSize: 14),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.pendingPaymentTapToCheck,
+                    style: ArenaTypography.bodySmall,
+                  ),
+                ],
+              ),
             ),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: ArenaColors.signalBlue.withValues(alpha: 0.2),
-                  shape: BoxShape.circle,
-                ),
-                child: const Text('⏱', style: TextStyle(fontSize: 18)),
-              ),
-              const SizedBox(width: ArenaSpacing.sm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      pending.length == 1
-                          ? l10n.pendingPaymentSingleTitle
-                          : l10n.pendingPaymentMultipleTitle(pending.length),
-                      style: ArenaText.body
-                          .copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l10n.pendingPaymentTapToCheck,
-                      style: ArenaText.small,
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(
-                Icons.chevron_right,
-                color: ArenaColors.signalBlue,
-              ),
-            ],
-          ),
+            const Icon(Icons.chevron_right, color: ArenaColors.bone),
+          ],
         ),
       ),
     );

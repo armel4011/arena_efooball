@@ -1,11 +1,13 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_shared/widgets/arena_bracket_tree.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/features_shared/widgets/error_state.dart';
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +37,7 @@ class BracketView extends ConsumerWidget {
     final async = ref.watch(competitionMatchesProvider(competitionId));
 
     return ArenaScreenBackground(
+      image: ArenaVisuals.podium,
       child: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => ErrorState(
@@ -101,7 +104,7 @@ class BracketView extends ConsumerWidget {
                 Text(
                   l10n.bracketZoomHint,
                   textAlign: TextAlign.center,
-                  style: ArenaText.small.copyWith(color: ArenaColors.silver),
+                  style: ArenaText.bodyMuted,
                 ),
               ],
             ),
@@ -123,13 +126,11 @@ class _BracketCaption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Text(
-      l10n.bracketCaption(playerCount),
-      textAlign: TextAlign.center,
-      style: ArenaText.monoSmall.copyWith(
-        color: ArenaColors.silver,
-        letterSpacing: 1.5,
-        fontWeight: FontWeight.w700,
+    return Center(
+      child: MatchPill(
+        label: l10n.bracketCaption(playerCount),
+        color: ArenaColors.gold,
+        filled: false,
       ),
     );
   }

@@ -4,6 +4,7 @@ import 'package:arena/data/models/user_role.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
 import 'package:arena/features_admin/auth_admin/totp_verify_screen.dart';
+import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -114,5 +115,28 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('PHASE 2bis backend'), findsOneWidget);
+  });
+
+  testWidgets('le retour ferme la session puis ouvre la connexion',
+      (tester) async {
+    var signedOut = 0;
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          adminAuthRepositoryProvider.overrideWithValue(repo),
+          signOutProvider.overrideWithValue(() async => signedOut++),
+        ],
+        child: MaterialApp.router(
+          routerConfig: _router(const TotpVerifyScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(signedOut, 1);
+    expect(find.text('LOGIN_STUB'), findsOneWidget);
   });
 }

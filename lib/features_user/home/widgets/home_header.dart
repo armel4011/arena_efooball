@@ -1,5 +1,6 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/notification_repository.dart';
 import 'package:arena/features_shared/widgets/arena_avatar.dart';
@@ -27,17 +28,12 @@ class HomeHeader extends ConsumerWidget {
         ? 0
         : ref.watch(unreadNotificationCountProvider(profile!.id));
 
-    return Container(
+    return Padding(
       padding: const EdgeInsets.fromLTRB(
         ArenaSpacing.lg,
         ArenaSpacing.md,
         ArenaSpacing.lg,
         ArenaSpacing.md,
-      ),
-      decoration: const BoxDecoration(
-        border: Border(
-          bottom: BorderSide(color: ArenaColors.border),
-        ),
       ),
       child: Row(
         children: [
@@ -51,21 +47,16 @@ class HomeHeader extends ConsumerWidget {
             child: ArenaAvatar(
               initials: initial,
               color: color,
+              size: ArenaAvatarSize.lg,
               imageUrl: profile?.avatarUrl,
             ),
           ),
-          const SizedBox(width: ArenaSpacing.sm),
+          const SizedBox(width: ArenaSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  username,
-                  style: ArenaText.body.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
+                ArenaChromeText(username, style: ArenaText.h2, maxLines: 1),
                 const SizedBox(height: 2),
                 ArenaBadge(
                   label: l10n.homeHeaderTierBronze,
@@ -74,40 +65,36 @@ class HomeHeader extends ConsumerWidget {
               ],
             ),
           ),
-          IconButton(
-            icon: const Icon(
-              Icons.search,
-              color: ArenaColors.silver,
-              size: 20,
-            ),
+          _GlassIcon(
+            icon: Icons.search,
             tooltip: l10n.homeHeaderSearchTooltip,
             onPressed: () => context.push(UserRoutes.friendsSearch),
           ),
+          const SizedBox(width: ArenaSpacing.sm),
           Stack(
             clipBehavior: Clip.none,
             children: [
-              IconButton(
-                icon: const Icon(
-                  Icons.notifications_outlined,
-                  color: ArenaColors.silver,
-                  size: 20,
-                ),
+              _GlassIcon(
+                icon: Icons.notifications_outlined,
                 onPressed: () => context.push(UserRoutes.notifications),
               ),
               if (unread > 0)
                 Positioned(
-                  top: 6,
-                  right: 4,
+                  top: -4,
+                  right: -4,
                   child: Container(
-                    width: 13,
-                    height: 13,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(
+                    constraints: const BoxConstraints(minWidth: 18),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
                       color: ArenaColors.neonRed,
-                      shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(ArenaRadius.round),
                     ),
                     child: Text(
                       unread > 9 ? '9+' : '$unread',
+                      textAlign: TextAlign.center,
                       style: ArenaText.badge.copyWith(
                         color: ArenaColors.bone,
                         fontSize: 9,
@@ -133,4 +120,30 @@ class HomeHeader extends ConsumerWidget {
       _ => ArenaAvatarColor.blue,
     };
   }
+}
+
+/// Bouton d'action en verre de l'en-tête.
+class _GlassIcon extends StatelessWidget {
+  const _GlassIcon({
+    required this.icon,
+    required this.onPressed,
+    this.tooltip,
+  });
+
+  final IconData icon;
+  final VoidCallback onPressed;
+  final String? tooltip;
+
+  @override
+  Widget build(BuildContext context) => ArenaSurface(
+        radius: 14,
+        padding: EdgeInsets.zero,
+        child: IconButton(
+          icon: Icon(icon, color: ArenaColors.bone, size: 20),
+          tooltip: tooltip,
+          constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+          padding: EdgeInsets.zero,
+          onPressed: onPressed,
+        ),
+      );
 }

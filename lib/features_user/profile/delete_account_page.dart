@@ -1,13 +1,15 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/payment_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
-import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -144,6 +146,7 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
               },
       ),
       body: ArenaScreenBackground(
+        accent: ArenaColors.neonRed,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
@@ -152,17 +155,13 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
               children: [
                 _StepIndicator(current: _step),
                 const SizedBox(height: ArenaSpacing.sm),
-                // Caption mono rouge "ÉTAPE 03/04 · CONFIRMATION"
+                // Caption rouge "ÉTAPE 03/04 · CONFIRMATION"
                 // (maquette #27 `m-text-caption color: var(--neon-red)`).
                 Text(
                   l10n.deleteAccountStepCaption(stepNum, stepLabels[_step]),
-                  style: ArenaText.monoSmall.copyWith(
-                    color: ArenaColors.neonRed,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: ArenaText.section.copyWith(color: ArenaColors.neonRed),
                 ),
-                const SizedBox(height: ArenaSpacing.lg),
+                const SizedBox(height: ArenaSpacing.sm),
                 Expanded(child: _buildBody()),
               ],
             ),
@@ -207,12 +206,12 @@ class _StepIndicator extends StatelessWidget {
             child: Padding(
               padding: EdgeInsets.only(right: i == 3 ? 0 : ArenaSpacing.xs),
               child: Container(
-                height: 4,
+                height: 6,
                 decoration: BoxDecoration(
                   color: i <= current
                       ? ArenaColors.danger
                       : ArenaColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(2),
+                  borderRadius: BorderRadius.circular(3),
                 ),
               ),
             ),
@@ -229,6 +228,8 @@ class _StepWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // Gros texte : une colonne, pour ne pas couper les mots.
+    final columns = MediaQuery.textScalerOf(context).scale(10) > 12 ? 1 : 2;
     final losses = <(IconData, String)>[
       (Icons.history, l10n.deleteAccountLossHistory),
       (Icons.emoji_events_outlined, l10n.deleteAccountLossBadges),
@@ -237,54 +238,30 @@ class _StepWarning extends StatelessWidget {
     ];
     return ListView(
       children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.warning_amber_rounded,
-              color: ArenaColors.danger,
-              size: 32,
-            ),
-            const SizedBox(width: ArenaSpacing.sm),
-            Expanded(
-              child: Text(
-                l10n.deleteAccountIrreversibleTitle,
-                style: ArenaTypography.headlineMedium
-                    .copyWith(color: ArenaColors.danger),
-              ),
-            ),
-          ],
-        ),
+        const Center(child: ArenaOrb(asset: ArenaVisuals.shield, size: 190)),
+        UltraTitle(l10n.deleteAccountIrreversibleTitle, size: 48),
         const SizedBox(height: ArenaSpacing.md),
         Text(
           l10n.deleteAccountLossIntro,
-          style: ArenaTypography.bodyLarge,
+          style: ArenaText.body.copyWith(fontSize: 14),
         ),
         const SizedBox(height: ArenaSpacing.md),
-        ArenaCard(
-          child: Column(
-            children: [
-              for (var i = 0; i < losses.length; i++) ...[
-                Row(
-                  children: [
-                    Icon(losses[i].$1, color: ArenaColors.textMuted),
-                    const SizedBox(width: ArenaSpacing.md),
-                    Expanded(
-                      child: Text(
-                        losses[i].$2,
-                        style: ArenaTypography.bodyMedium,
-                      ),
-                    ),
-                  ],
-                ),
-                if (i < losses.length - 1)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: ArenaSpacing.sm),
-                    child: Divider(height: 1, color: ArenaColors.border),
+        for (var i = 0; i < losses.length; i += columns) ...[
+          if (i > 0) const SizedBox(height: ArenaSpacing.sm),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var j = i; j < i + columns; j++) ...[
+                  if (j > i) const SizedBox(width: ArenaSpacing.sm),
+                  Expanded(
+                    child: _LossTile(icon: losses[j].$1, label: losses[j].$2),
                   ),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
+        ],
         const SizedBox(height: ArenaSpacing.md),
         Text(
           l10n.deleteAccountRetentionNotice,
@@ -294,12 +271,85 @@ class _StepWarning extends StatelessWidget {
         ArenaButton(
           label: l10n.deleteAccountUnderstandContinue,
           variant: ArenaButtonVariant.danger,
+          size: ArenaButtonSize.large,
           fullWidth: true,
           onPressed: onContinue,
         ),
       ],
     );
   }
+}
+
+class _LossTile extends StatelessWidget {
+  const _LossTile({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => UltraEdgeCard(
+        accent: ArenaColors.danger,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 28, color: ArenaColors.danger),
+            const SizedBox(height: ArenaSpacing.sm),
+            Text(label, style: ArenaText.body.copyWith(fontSize: 13)),
+          ],
+        ),
+      );
+}
+
+/// Étape « constat » : icône lumineuse, titre géant, texte, bouton en bas.
+class _StatusStep extends StatelessWidget {
+  const _StatusStep({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.body,
+    required this.action,
+    this.note,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String body;
+  final String? note;
+  final Widget action;
+
+  @override
+  Widget build(BuildContext context) => UltraFillScroll(
+        padding: EdgeInsets.zero,
+        children: [
+          const Spacer(),
+          UltraPulse(icon: icon, color: color),
+          const SizedBox(height: ArenaSpacing.lg),
+          UltraTitle(
+            title,
+            size: 48,
+            color: color,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: ArenaSpacing.md),
+          Text(
+            body,
+            textAlign: TextAlign.center,
+            style: ArenaTypography.bodyMedium,
+          ),
+          if (note != null) ...[
+            const SizedBox(height: ArenaSpacing.md),
+            Text(
+              note!,
+              style: ArenaTypography.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+          ],
+          const Spacer(),
+          const SizedBox(height: ArenaSpacing.lg),
+          action,
+        ],
+      );
 }
 
 class _StepPending extends StatelessWidget {
@@ -321,67 +371,34 @@ class _StepPending extends StatelessWidget {
       return const Center(child: CircularProgressIndicator());
     }
     if (hasPending) {
-      return Column(
-        children: [
-          const Icon(Icons.payments, size: 48, color: ArenaColors.warning),
-          const SizedBox(height: ArenaSpacing.md),
-          Text(
-            l10n.deleteAccountHasPendingTitle,
-            style: ArenaTypography.headlineMedium
-                .copyWith(color: ArenaColors.warning),
-          ),
-          const SizedBox(height: ArenaSpacing.md),
-          Text(
-            l10n.deleteAccountHasPendingBody,
-            textAlign: TextAlign.center,
-            style: ArenaTypography.bodyMedium,
-          ),
-          const Spacer(),
-          ArenaButton(
-            label: l10n.deleteAccountBack,
-            variant: ArenaButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: () => context.pop(),
-          ),
-        ],
+      return _StatusStep(
+        icon: Icons.payments,
+        color: ArenaColors.warning,
+        title: l10n.deleteAccountHasPendingTitle,
+        body: l10n.deleteAccountHasPendingBody,
+        action: ArenaButton(
+          label: l10n.deleteAccountBack,
+          variant: ArenaButtonVariant.secondary,
+          fullWidth: true,
+          onPressed: () => context.pop(),
+        ),
       );
     }
-    return Column(
-      children: [
-        const Icon(
-          Icons.check_circle_outline,
-          size: 48,
-          color: ArenaColors.success,
-        ),
-        const SizedBox(height: ArenaSpacing.md),
-        Text(
-          l10n.deleteAccountNoPendingTitle,
-          style: ArenaTypography.headlineMedium,
-        ),
-        const SizedBox(height: ArenaSpacing.md),
-        Text(
-          l10n.deleteAccountNoPendingBody,
-          textAlign: TextAlign.center,
-          style: ArenaTypography.bodyMedium,
-        ),
-        if (checkError != null) ...[
-          const SizedBox(height: ArenaSpacing.md),
-          Text(
-            l10n.deleteAccountCheckErrorNote(checkError!),
-            style: ArenaTypography.bodySmall.copyWith(
-              color: ArenaColors.textFaint,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ],
-        const Spacer(),
-        ArenaButton(
-          label: l10n.deleteAccountContinue,
-          variant: ArenaButtonVariant.danger,
-          fullWidth: true,
-          onPressed: onContinue,
-        ),
-      ],
+    return _StatusStep(
+      icon: Icons.check_circle_outline,
+      color: ArenaColors.success,
+      title: l10n.deleteAccountNoPendingTitle,
+      body: l10n.deleteAccountNoPendingBody,
+      note: checkError == null
+          ? null
+          : l10n.deleteAccountCheckErrorNote(checkError!),
+      action: ArenaButton(
+        label: l10n.deleteAccountContinue,
+        variant: ArenaButtonVariant.danger,
+        size: ArenaButtonSize.large,
+        fullWidth: true,
+        onPressed: onContinue,
+      ),
     );
   }
 }
@@ -417,10 +434,10 @@ class _StepConfirmState extends State<_StepConfirm> {
 
     return ListView(
       children: [
-        Text(
+        UltraTitle(
           l10n.deleteAccountConfirmTitle,
-          style: ArenaTypography.headlineMedium
-              .copyWith(color: ArenaColors.danger),
+          size: 48,
+          color: ArenaColors.danger,
         ),
         const SizedBox(height: ArenaSpacing.lg),
         ArenaTextField(
@@ -448,10 +465,10 @@ class _StepConfirmState extends State<_StepConfirm> {
         ),
         if (widget.error != null) ...[
           const SizedBox(height: ArenaSpacing.md),
-          Text(
-            widget.error!,
-            style:
-                ArenaTypography.bodySmall.copyWith(color: ArenaColors.danger),
+          ArenaNotice(
+            color: ArenaColors.danger,
+            icon: Icons.error_outline,
+            message: widget.error,
           ),
         ],
         const SizedBox(height: ArenaSpacing.xl),
@@ -473,29 +490,17 @@ class _StepDone extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      children: [
-        const SizedBox(height: ArenaSpacing.xxl),
-        const Icon(Icons.check_circle, size: 64, color: ArenaColors.success),
-        const SizedBox(height: ArenaSpacing.lg),
-        Text(
-          l10n.deleteAccountDoneTitle,
-          style: ArenaTypography.headlineMedium,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: ArenaSpacing.md),
-        Text(
-          l10n.deleteAccountDoneBody,
-          style: ArenaTypography.bodyMedium,
-          textAlign: TextAlign.center,
-        ),
-        const Spacer(),
-        ArenaButton(
-          label: l10n.deleteAccountBackToHome,
-          fullWidth: true,
-          onPressed: () => context.go(UserRoutes.splash),
-        ),
-      ],
+    return _StatusStep(
+      icon: Icons.check_circle,
+      color: ArenaColors.success,
+      title: l10n.deleteAccountDoneTitle,
+      body: l10n.deleteAccountDoneBody,
+      action: ArenaButton(
+        label: l10n.deleteAccountBackToHome,
+        size: ArenaButtonSize.large,
+        fullWidth: true,
+        onPressed: () => context.go(UserRoutes.splash),
+      ),
     );
   }
 }

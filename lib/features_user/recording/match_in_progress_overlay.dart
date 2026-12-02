@@ -1,7 +1,7 @@
-import 'dart:ui';
-
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -33,10 +33,15 @@ class MatchInProgressOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      backgroundColor: ArenaColors.void_,
       body: Stack(
         children: [
-          const _GameBackdrop(),
+          const Positioned.fill(
+            child: ArenaVisual(
+              asset: ArenaVisuals.draughts,
+              veil: ArenaVeil.bottom,
+            ),
+          ),
           _GameHud(
             gameLabel: gameLabel,
             scoreLine: scoreLine,
@@ -51,32 +56,6 @@ class MatchInProgressOverlay extends StatelessWidget {
           ),
           const _LongPressMenu(),
         ],
-      ),
-    );
-  }
-}
-
-class _GameBackdrop extends StatelessWidget {
-  const _GameBackdrop();
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF0A3A18), Color(0xFF0A1A08)],
-        ),
-      ),
-      child: Center(
-        child: Text(
-          '⚽',
-          style: TextStyle(
-            fontSize: 120,
-            color: Colors.white.withValues(alpha: 0.15),
-          ),
-        ),
       ),
     );
   }
@@ -104,35 +83,27 @@ class _GameHud extends StatelessWidget {
           0,
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    gameLabel,
-                    style: ArenaText.h2.copyWith(
-                      color: Colors.white,
-                      letterSpacing: 1,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                Text(
-                  scoreLine,
-                  style: ArenaText.mono.copyWith(
-                    color: Colors.white,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
+            ArenaChromeText(
+              gameLabel,
+              style: ArenaText.h1,
+              color: ArenaColors.neonRed,
+              textAlign: TextAlign.center,
+              fit: true,
             ),
-            const SizedBox(height: 4),
-            Text(
-              matchPhase,
-              style: ArenaText.small.copyWith(
-                color: Colors.white.withValues(alpha: 0.6),
-                fontSize: 10,
+            ArenaChromeText(
+              scoreLine,
+              style: ArenaText.display.copyWith(fontSize: 112, height: 1.1),
+              textAlign: TextAlign.center,
+              fit: true,
+            ),
+            const SizedBox(height: ArenaSpacing.sm),
+            Center(
+              child: MatchPill(
+                label: matchPhase,
+                color: ArenaColors.silver,
+                filled: false,
               ),
             ),
           ],
@@ -159,15 +130,9 @@ class _ArenaFloatingChip extends StatelessWidget {
       width: 60,
       height: 60,
       decoration: BoxDecoration(
-        color: ArenaColors.neonRed,
+        gradient: ArenaUltra.button(ArenaColors.neonRed),
         shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: ArenaColors.neonRed.withValues(alpha: 0.55),
-            blurRadius: 24,
-            spreadRadius: -2,
-          ),
-        ],
+        boxShadow: ArenaUltra.glow(ArenaColors.neonRed),
       ),
       alignment: Alignment.center,
       child: Column(
@@ -203,45 +168,41 @@ class _LongPressMenu extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return Align(
       alignment: Alignment.bottomCenter,
-      child: ClipRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            padding: const EdgeInsets.all(ArenaSpacing.lg),
-            decoration: BoxDecoration(
-              color: ArenaColors.void_.withValues(alpha: 0.95),
-              border: const Border(
-                top: BorderSide(color: ArenaColors.border),
-              ),
-            ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(ArenaSpacing.lg),
+          child: ArenaSurface(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
-                  child: Text(
-                    'LONG PRESS → MENU',
-                    style: ArenaText.inputLabel,
-                  ),
+                Text(
+                  'LONG PRESS → MENU',
+                  textAlign: TextAlign.center,
+                  style: ArenaText.mono,
                 ),
+                const SizedBox(height: ArenaSpacing.md),
                 ArenaButton(
                   label: l10n.matchOverlayContinue,
                   variant: ArenaButtonVariant.secondary,
+                  size: ArenaButtonSize.large,
                   fullWidth: true,
                   onPressed: () => Navigator.maybePop(context),
                 ),
-                const SizedBox(height: ArenaSpacing.xs),
+                const SizedBox(height: ArenaSpacing.sm),
                 ArenaButton(
                   label: l10n.matchOverlayPauseRecording,
                   variant: ArenaButtonVariant.secondary,
+                  size: ArenaButtonSize.large,
                   fullWidth: true,
                   onPressed: () {},
                 ),
-                const SizedBox(height: ArenaSpacing.xs),
+                const SizedBox(height: ArenaSpacing.sm),
                 ArenaButton(
                   label: l10n.matchOverlayStopForfeit,
                   variant: ArenaButtonVariant.danger,
+                  size: ArenaButtonSize.large,
                   fullWidth: true,
                   onPressed: () {},
                 ),

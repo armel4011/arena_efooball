@@ -167,11 +167,7 @@ class _ScheduleRow extends StatelessWidget {
         horizontal: ArenaSpacing.md,
         vertical: ArenaSpacing.sm,
       ),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
+      decoration: arenaGlassDecoration(),
       child: Row(
         children: [
           // Créneau — colonne fixe pour que les heures s'alignent d'une ligne

@@ -17,64 +17,29 @@ class _FriendsSection extends ConsumerWidget {
     final friendsCount =
         friendsAsync.maybeWhen(data: (v) => v.length, orElse: () => 0);
 
-    return ArenaCard(
-      onTap: () => context.push(UserRoutes.friends),
-      padding: const EdgeInsets.symmetric(
-        vertical: ArenaSpacing.md,
-        horizontal: ArenaSpacing.md,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: ArenaColors.primary.withValues(alpha: 0.16),
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: const Icon(
-              Icons.people_outline,
-              color: ArenaColors.primary,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: ArenaSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(
-                      l10n.playerProfileFriendsTitle,
-                      style: ArenaTypography.bodyMedium,
-                    ),
-                    if (pending > 0) ...[
-                      const SizedBox(width: ArenaSpacing.sm),
-                      _PendingBadge(count: pending),
-                    ],
-                  ],
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  friendsCount == 0
-                      ? l10n.playerProfileNoFriends
-                      : friendsCount > 1
-                          ? l10n.playerProfileFriendsCountPlural(friendsCount)
-                          : l10n.playerProfileFriendsCountSingular(
-                              friendsCount,
-                            ),
-                  style: ArenaTypography.bodySmall.copyWith(
-                    color: ArenaColors.textMuted,
-                  ),
-                ),
+    return ArenaRowGroup(
+      children: [
+        ArenaListRow(
+          icon: Icons.people_outline,
+          title: l10n.playerProfileFriendsTitle,
+          subtitle: friendsCount == 0
+              ? l10n.playerProfileNoFriends
+              : friendsCount > 1
+                  ? l10n.playerProfileFriendsCountPlural(friendsCount)
+                  : l10n.playerProfileFriendsCountSingular(friendsCount),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (pending > 0) ...[
+                _PendingBadge(count: pending),
+                const SizedBox(width: ArenaSpacing.sm),
               ],
-            ),
+              const Icon(Icons.chevron_right, color: ArenaColors.silver),
+            ],
           ),
-          const Icon(Icons.chevron_right, color: ArenaColors.textMuted),
-        ],
-      ),
+          onTap: () => context.push(UserRoutes.friends),
+        ),
+      ],
     );
   }
 }
@@ -104,47 +69,6 @@ class _PendingBadge extends StatelessWidget {
 
 enum _Outcome { win, loss, draw }
 
-class _ResultBadge extends StatelessWidget {
-  const _ResultBadge({required this.result});
-
-  final _Outcome result;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final (label, color) = switch (result) {
-      _Outcome.win => (l10n.playerProfileResultWin, ArenaColors.success),
-      _Outcome.loss => (l10n.playerProfileResultLoss, ArenaColors.danger),
-      _Outcome.draw => (l10n.playerProfileResultDraw, ArenaColors.textMuted),
-    };
-    return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: result == _Outcome.draw
-            ? null
-            : [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.55),
-                  blurRadius: 14,
-                  spreadRadius: -2,
-                ),
-              ],
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        label,
-        style: ArenaTypography.labelLarge.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-    );
-  }
-}
-
 /// Item 2 prompt 2026-05-19 — Badge parrainage sur la page Profil.
 ///
 /// Montre : code parrainage (tap to copy) + nombre de filleuls actifs +
@@ -165,45 +89,35 @@ class _ReferralBadgeCard extends ConsumerWidget {
     final code = codeAsync.valueOrNull;
     final count = countAsync.valueOrNull ?? 0;
 
-    return ArenaCard(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
+    return ArenaSurface(
+      accent: ArenaColors.tierGoldWarm,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(
-                Icons.group_add_outlined,
+              const ArenaIconTile(
+                icon: Icons.group_add_outlined,
                 color: ArenaColors.tierGoldWarm,
-                size: 22,
+                size: 44,
               ),
-              const SizedBox(width: ArenaSpacing.sm),
+              const SizedBox(width: ArenaSpacing.md),
               Expanded(
-                child: Text(
-                  l10n.playerProfileReferralTitle,
-                  style: ArenaTypography.titleMedium,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: ArenaColors.tierGoldWarm.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(
-                    color: ArenaColors.tierGoldWarm.withValues(alpha: 0.5),
-                  ),
-                ),
-                child: Text(
-                  count > 1
-                      ? l10n.playerProfileReferralCountPlural(count)
-                      : l10n.playerProfileReferralCountSingular(count),
-                  style: ArenaTypography.labelMedium.copyWith(
-                    color: ArenaColors.tierGoldWarm,
-                    fontWeight: FontWeight.w700,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.playerProfileReferralTitle,
+                      style: ArenaText.section,
+                    ),
+                    Text(
+                      count > 1
+                          ? l10n.playerProfileReferralCountPlural(count)
+                          : l10n.playerProfileReferralCountSingular(count),
+                      style: ArenaText.h3
+                          .copyWith(color: ArenaColors.tierGoldWarm),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -225,7 +139,7 @@ class _ReferralBadgeCard extends ConsumerWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: ArenaSpacing.md,
-                  vertical: ArenaSpacing.sm,
+                  vertical: ArenaSpacing.md,
                 ),
                 decoration: BoxDecoration(
                   color: ArenaColors.void_,
@@ -234,15 +148,18 @@ class _ReferralBadgeCard extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    Text(
-                      code,
-                      style: ArenaTypography.titleMedium.copyWith(
-                        color: ArenaColors.bone,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 2,
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          code,
+                          style: ArenaText.roomCode.copyWith(
+                            color: ArenaColors.tierGoldWarm,
+                          ),
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     const Icon(
                       Icons.copy_outlined,
                       size: 18,
@@ -260,7 +177,7 @@ class _ReferralBadgeCard extends ConsumerWidget {
           const SizedBox(height: ArenaSpacing.sm),
           Text(
             l10n.playerProfileReferralExplainer,
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaText.bodyMuted.copyWith(color: ArenaColors.pearl),
           ),
         ],
       ),

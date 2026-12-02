@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/date_formatter.dart';
 import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
@@ -55,16 +56,13 @@ class CompetitionListCard extends StatelessWidget {
   int get _rewardedCount =>
       competition.prizeDistribution.where((m) => m > 0).length;
 
-  /// Dégradé de fond subtil par tier : carbon → légère teinte de l'accent,
-  /// pour un rendu premium sans nuire à la lisibilité du texte.
-  LinearGradient get _bgGradient => LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          _accent.withValues(alpha: 0.10),
-          ArenaColors.carbon,
-        ],
-      );
+  /// Visuel d'affiche du jeu.
+  static String _visual(GameType g) => switch (g) {
+        GameType.efootball => ArenaVisuals.football,
+        GameType.draughts => ArenaVisuals.draughts,
+        GameType.eaSportsFc => ArenaVisuals.mobileFc,
+        GameType.dreamLeague => ArenaVisuals.dreamLeague,
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -74,25 +72,16 @@ class CompetitionListCard extends StatelessWidget {
     final currency = c.prizePoolCurrency ?? c.registrationCurrency;
     final phaseLabel = competitionStatusLabel(c.status, l10n).toUpperCase();
 
-    final card = InkWell(
+    final card = ArenaSurface(
+      accent: accent,
+      glow: c.isPinned,
+      edgeWidth: 1.5,
+      radius: 26,
+      image: _visual(c.game),
+      padding: EdgeInsets.zero,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          gradient: _bgGradient,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(color: accent.withValues(alpha: 0.45)),
-        ),
-        child: IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // ─── Bande latérale couleur = tier ──────────────────────────
-              Container(width: 5, color: accent),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(ArenaSpacing.md),
+      child: Padding(
+        padding: const EdgeInsets.all(ArenaSpacing.lg),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -121,14 +110,10 @@ class CompetitionListCard extends StatelessWidget {
                           ),
                           const SizedBox(width: ArenaSpacing.xs),
                           Expanded(
-                            child: Text(
+                            child: ArenaChromeText(
                               c.name.toUpperCase(),
-                              style: ArenaText.body.copyWith(
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.3,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                              style: ArenaTypography.displayMedium,
+                              maxLines: 2,
                             ),
                           ),
                         ],
@@ -225,11 +210,6 @@ class CompetitionListCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
 
@@ -299,13 +279,12 @@ class _RewardBlock extends StatelessWidget {
           children: [
             const Text('🏆', style: TextStyle(fontSize: 18)),
             const SizedBox(width: 6),
-            Text(
-              _money(amount),
-              style: ArenaText.mono.copyWith(
+            Flexible(
+              child: ArenaChromeText(
+                _money(amount),
+                style: ArenaText.display.copyWith(fontSize: 52),
                 color: accent,
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                height: 1,
+                fit: true,
               ),
             ),
             const SizedBox(width: 4),
@@ -398,7 +377,7 @@ class _ParticipantsBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(ArenaRadius.round),
           child: LinearProgressIndicator(
             value: ratio,
-            minHeight: 4,
+            minHeight: 6,
             backgroundColor: ArenaColors.border,
             valueColor: AlwaysStoppedAnimation<Color>(accent),
           ),

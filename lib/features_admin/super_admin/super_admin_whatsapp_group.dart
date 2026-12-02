@@ -1,6 +1,8 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/whatsapp_group_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_card.dart';
@@ -167,7 +169,7 @@ class _SuperAdminWhatsAppGroupState
     return Scaffold(
       appBar: const ArenaAppBar(title: 'GROUPES WHATSAPP'),
       body: ArenaScreenBackground(
-        accent: ArenaColors.neonRed,
+        accent: ArenaColors.statusOk,
         child: SafeArea(
           child: _loading
               ? const Center(child: CircularProgressIndicator())
@@ -182,20 +184,21 @@ class _SuperAdminWhatsAppGroupState
                       'validations), puis du suivant. Le nom saisi est '
                       'accepté pour n’importe lequel des groupes (majuscules, '
                       'accents, espaces et emojis ignorés).',
-                      style: ArenaText.bodyMuted,
+                      style: ArenaText.body,
                     ),
                     const SizedBox(height: ArenaSpacing.sm),
                     Text(
                       'Le remplissage compte les joueurs ARENA qui ont validé '
                       'chaque groupe (WhatsApp ne communique pas son nombre '
                       'de membres).',
-                      style:
-                          ArenaText.small.copyWith(color: ArenaColors.silver),
+                      style: ArenaText.bodyMuted,
                     ),
                     if (_allFull) ...[
                       const SizedBox(height: ArenaSpacing.md),
-                      const _Banner(
-                        text: 'Tous les groupes sont pleins : les nouveaux '
+                      const ArenaNotice(
+                        color: ArenaColors.neonRed,
+                        icon: Icons.warning_amber_rounded,
+                        message: 'Tous les groupes sont pleins : les nouveaux '
                             'joueurs ne sont plus bloqués. Ajoute un groupe.',
                       ),
                     ],
@@ -227,14 +230,15 @@ class _SuperAdminWhatsAppGroupState
                     ),
                     if (_error != null) ...[
                       const SizedBox(height: ArenaSpacing.md),
-                      Text(
-                        _error!,
-                        style: ArenaText.small
-                            .copyWith(color: ArenaColors.neonRed),
+                      ArenaNotice(
+                        color: ArenaColors.neonRed,
+                        icon: Icons.error_outline,
+                        message: _error,
                       ),
                     ],
                     const SizedBox(height: ArenaSpacing.lg),
                     ArenaButton(
+                      size: ArenaButtonSize.large,
                       label: _saving ? 'ENREGISTREMENT…' : 'ENREGISTRER',
                       onPressed: _saving ? null : _save,
                       isLoading: _saving,
@@ -279,32 +283,39 @@ class _GroupCard extends StatelessWidget {
                 ? ('PLEIN', ArenaColors.neonRed)
                 : ('EN ATTENTE', ArenaColors.silver);
     return ArenaCard(
+      borderColor: color,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(
+              ExcludeSemantics(
                 child: Text(
-                  'Groupe $number',
-                  style: ArenaText.body.copyWith(fontWeight: FontWeight.w800),
+                  '$number',
+                  style: ArenaText.display.copyWith(color: color),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ArenaSpacing.sm,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(ArenaRadius.sm),
-                  border: Border.all(color: color),
-                ),
-                child: Text(
-                  badge,
-                  style: ArenaText.small.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w800,
-                  ),
+              const SizedBox(width: ArenaSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SuperName('Groupe $number'),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: ArenaSpacing.sm,
+                      runSpacing: ArenaSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        SuperTag(badge, color: color),
+                        if (stats != null)
+                          Text(
+                            '${stats.members} / ${stats.capacity} validés',
+                            style: ArenaText.mono,
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
               IconButton(
@@ -318,20 +329,13 @@ class _GroupCard extends StatelessWidget {
             ],
           ),
           if (stats != null) ...[
-            Text(
-              '${stats.members} / ${stats.capacity} validés',
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
-            ),
-            const SizedBox(height: ArenaSpacing.xs),
-            LinearProgressIndicator(
-              value: (stats.members / stats.capacity).clamp(0, 1).toDouble(),
-              color: color,
-              backgroundColor: ArenaColors.border,
-            ),
             const SizedBox(height: ArenaSpacing.sm),
+            SuperBar(value: stats.members / stats.capacity, color: color),
           ],
+          const SizedBox(height: ArenaSpacing.md),
           ArenaTextField(
             controller: draft.url,
+            prefixIcon: Icons.link,
             hint: 'https://chat.whatsapp.com/…',
             keyboardType: TextInputType.url,
             enabled: enabled,
@@ -339,33 +343,10 @@ class _GroupCard extends StatelessWidget {
           const SizedBox(height: ArenaSpacing.sm),
           ArenaTextField(
             controller: draft.name,
+            prefixIcon: Icons.group,
             hint: 'Nom exact du groupe',
             enabled: enabled,
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Banner extends StatelessWidget {
-  const _Banner({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.neonRed),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.warning_amber_rounded, color: ArenaColors.neonRed),
-          const SizedBox(width: ArenaSpacing.sm),
-          Expanded(child: Text(text, style: ArenaText.small)),
         ],
       ),
     );

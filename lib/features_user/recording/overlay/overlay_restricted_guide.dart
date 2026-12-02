@@ -1,5 +1,7 @@
 import 'package:arena/core/services/permissions_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,11 +30,7 @@ class _OverlayRestrictedGuideDialog extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final perms = ref.read(permissionsServiceProvider);
     return Dialog(
-      backgroundColor: ArenaColors.carbon,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      ),
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(ArenaSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -40,16 +38,12 @@ class _OverlayRestrictedGuideDialog extends ConsumerWidget {
           children: [
             Row(
               children: [
-                const Icon(
-                  Icons.layers_outlined,
-                  color: ArenaColors.signalBlue,
-                  size: 22,
-                ),
+                const ArenaIconTile(icon: Icons.layers_outlined, size: 40),
                 const SizedBox(width: ArenaSpacing.sm),
                 Expanded(
                   child: Text(
                     'Activer le bouton flottant',
-                    style: ArenaText.body.copyWith(fontWeight: FontWeight.w800),
+                    style: ArenaText.h1.copyWith(fontSize: 26),
                   ),
                 ),
               ],
@@ -60,7 +54,7 @@ class _OverlayRestrictedGuideDialog extends ConsumerWidget {
               'Sur Android récent (Pixel & co), le bouton flottant « au-dessus '
               'des autres apps » est bloqué par défaut pour les apps installées '
               'hors Play Store. Pour le réactiver, deux étapes :',
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
+              style: ArenaText.bodyMuted,
             ),
             const SizedBox(height: ArenaSpacing.md),
             _GuideStep(
@@ -90,7 +84,7 @@ class _OverlayRestrictedGuideDialog extends ConsumerWidget {
                 onPressed: () => Navigator.of(context).maybePop(),
                 child: Text(
                   'Fermer',
-                  style: ArenaText.small.copyWith(color: ArenaColors.silver),
+                  style: ArenaText.bodyMuted,
                 ),
               ),
             ),
@@ -118,13 +112,8 @@ class _GuideStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return ArenaSurface(
       padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.void_,
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: ArenaColors.border),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -132,15 +121,13 @@ class _GuideStep extends StatelessWidget {
             children: [
               Text(
                 '$n. ',
-                style: ArenaText.small.copyWith(
-                  color: ArenaColors.signalBlue,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: ArenaText.bigNumber
+                    .copyWith(color: ArenaColors.signalBlue),
               ),
               Expanded(
                 child: Text(
                   title,
-                  style: ArenaText.small.copyWith(fontWeight: FontWeight.w700),
+                  style: ArenaText.h3,
                 ),
               ),
             ],
@@ -148,7 +135,7 @@ class _GuideStep extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             desc,
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
+            style: ArenaText.bodyMuted,
           ),
           const SizedBox(height: ArenaSpacing.sm),
           ArenaButton(

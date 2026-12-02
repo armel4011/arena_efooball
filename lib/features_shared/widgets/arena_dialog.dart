@@ -1,9 +1,8 @@
-import 'dart:ui';
-
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
 
-/// Modal with a frosted-blur backdrop, void-tinted surface and 16 dp radius.
+/// Modal on an ULTRA+ glass surface.
 ///
 /// Use [show] to push a barrier-dimmed [ArenaDialog] onto the navigator with
 /// the right blur + slide-up animation. Maps to the bottom modal pattern in
@@ -55,45 +54,33 @@ class ArenaDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.xxl),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: ArenaColors.void_.withValues(alpha: 0.95),
-              borderRadius: BorderRadius.circular(ArenaRadius.lg),
-              border: Border.all(color: ArenaColors.border),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title != null) ...[
-                  Text(title!.toUpperCase(), style: ArenaText.h3),
-                  const SizedBox(height: ArenaSpacing.md),
+      child: ArenaSurface(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (title != null) ...[
+              Text(title!.toUpperCase(), style: ArenaText.h1),
+              const SizedBox(height: ArenaSpacing.md),
+            ],
+            if (content != null) ...[
+              DefaultTextStyle.merge(
+                style: ArenaText.bodyMuted,
+                child: content!,
+              ),
+              const SizedBox(height: ArenaSpacing.lg),
+            ],
+            if (actions.isNotEmpty)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (var i = 0; i < actions.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 6),
+                    actions[i],
+                  ],
                 ],
-                if (content != null) ...[
-                  DefaultTextStyle.merge(
-                    style: ArenaText.bodyMuted,
-                    child: content!,
-                  ),
-                  const SizedBox(height: ArenaSpacing.lg),
-                ],
-                if (actions.isNotEmpty)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < actions.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 6),
-                        actions[i],
-                      ],
-                    ],
-                  ),
-              ],
-            ),
-          ),
+              ),
+          ],
         ),
       ),
     );

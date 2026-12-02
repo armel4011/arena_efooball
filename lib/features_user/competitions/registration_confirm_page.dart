@@ -1,6 +1,8 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/models/competition_payment_option.dart';
 import 'package:arena/data/repositories/competition_repository.dart';
@@ -8,7 +10,6 @@ import 'package:arena/data/repositories/referral_repository.dart';
 import 'package:arena/features_shared/prize_ranks.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
-import 'package:arena/features_shared/widgets/arena_divider.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/competitions/app_check_dialog.dart';
@@ -137,34 +138,17 @@ class _RegistrationConfirmPageState
                   .animate()
                   .fadeIn(duration: ArenaDurations.medium),
               const SizedBox(height: ArenaSpacing.md),
-              _CompetitionBanner(
+              _Ticket(
+                game: widget.game,
                 name: widget.competitionName,
                 gameLabel: widget.gameLabel,
                 gameEmoji: widget.gameEmoji,
                 dateLabel: widget.dateLabel,
                 formatLabel: widget.formatLabel,
-                isFree: _isFree,
+                entryFeeXaf: widget.entryFeeXaf,
+                totalPrizeXaf: widget.totalPrizeXaf,
+                prizeDistribution: widget.prizeDistribution,
               ).animate(delay: 80.ms).fadeIn(duration: ArenaDurations.medium),
-              const SizedBox(height: ArenaSpacing.lg),
-              if (!_isFree) ...[
-                _PaymentBreakdown(entryFeeXaf: widget.entryFeeXaf)
-                    .animate(delay: 140.ms)
-                    .fadeIn(duration: ArenaDurations.medium),
-                const SizedBox(height: ArenaSpacing.lg),
-              ],
-              Text(
-                l10n.regConfirmPrizeDistribution,
-                style: ArenaText.monoSmall.copyWith(
-                  color: ArenaColors.silver,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: ArenaSpacing.sm),
-              _PrizeDistribution(
-                totalXaf: widget.totalPrizeXaf,
-                distribution: widget.prizeDistribution,
-              ).animate(delay: 200.ms).fadeIn(duration: ArenaDurations.medium),
               if (hasGating) ...[
                 const SizedBox(height: ArenaSpacing.lg),
                 ReferralProgressCard(
@@ -175,14 +159,7 @@ class _RegistrationConfirmPageState
               if (widget.androidStoreUrl != null ||
                   widget.iosStoreUrl != null) ...[
                 const SizedBox(height: ArenaSpacing.lg),
-                Text(
-                  l10n.regConfirmDownloadGame,
-                  style: ArenaText.monoSmall.copyWith(
-                    color: ArenaColors.silver,
-                    letterSpacing: 1.5,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+                ArenaSectionTitle(l10n.regConfirmDownloadGame),
                 const SizedBox(height: ArenaSpacing.sm),
                 _StoreButtons(
                   androidUrl: widget.androidStoreUrl,

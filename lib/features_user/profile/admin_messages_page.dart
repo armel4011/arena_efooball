@@ -1,10 +1,13 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/admin_chat_repository.dart';
 import 'package:arena/features_admin/super_admin/admin_chat_thread_page.dart'
     show AdminChatBubble;
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
+import 'package:arena/features_shared/widgets/empty_state.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +33,7 @@ class AdminMessagesPage extends ConsumerWidget {
     return Scaffold(
       appBar: ArenaAppBar(title: l10n.adminMessagesAppBarTitle),
       body: ArenaScreenBackground(
+        image: ArenaVisuals.hero,
         child: SafeArea(
           child: async.when(
             loading: () => const Center(child: CircularProgressIndicator()),
@@ -42,15 +46,9 @@ class AdminMessagesPage extends ConsumerWidget {
             ),
             data: (msgs) {
               if (msgs.isEmpty) {
-                return Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(ArenaSpacing.xl),
-                    child: Text(
-                      l10n.adminMessagesEmpty,
-                      style: ArenaText.bodyMuted,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+                return EmptyState(
+                  title: l10n.adminMessagesEmpty,
+                  icon: Icons.mark_email_read_outlined,
                 );
               }
               // Mark all unread as read (fire & forget).
@@ -60,9 +58,11 @@ class AdminMessagesPage extends ConsumerWidget {
               return ListView.separated(
                 padding: const EdgeInsets.all(ArenaSpacing.md),
                 itemCount: msgs.length,
-                separatorBuilder: (_, __) =>
-                    const SizedBox(height: ArenaSpacing.sm),
-                itemBuilder: (_, i) => _UserMessageEntry(msg: msgs[i]),
+                separatorBuilder: (_, __) => const SizedBox.shrink(),
+                itemBuilder: (_, i) => _UserMessageEntry(
+                  msg: msgs[i],
+                  last: i == msgs.length - 1,
+                ),
               );
             },
           ),
@@ -72,44 +72,71 @@ class AdminMessagesPage extends ConsumerWidget {
   }
 }
 
-/// Un message recu : badge ARENA + dot unread + bulle (texte/image/caption).
+/// Un message reçu : jalon de la frise, badge ARENA + date + point non lu,
+/// puis la bulle (texte/image/caption).
 class _UserMessageEntry extends StatelessWidget {
-  const _UserMessageEntry({required this.msg});
+  const _UserMessageEntry({required this.msg, required this.last});
   final AdminChatMessage msg;
+
+  /// Dernier jalon : la frise s'arrête.
+  final bool last;
 
   @override
   Widget build(BuildContext context) {
     final fmt = DateFormat('dd/MM HH:mm');
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final color =
+        msg.isUnread ? ArenaColors.signalBlue : ArenaColors.iceCyan;
+    return Stack(
       children: [
-        Row(
-          children: [
-            const Icon(
-              Icons.shield_outlined,
-              size: 14,
-              color: ArenaColors.neonRed,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              'ARENA · ${fmt.format(msg.sentAt.toLocal())}',
-              style: ArenaText.monoSmall,
-            ),
-            if (msg.isUnread) ...[
-              const Spacer(),
-              Container(
-                width: 8,
-                height: 8,
-                decoration: const BoxDecoration(
-                  color: ArenaColors.signalBlue,
-                  shape: BoxShape.circle,
+        if (!last)
+          Positioned(
+            left: 21,
+            top: 44,
+            bottom: 0,
+            width: 2,
+            child: ColoredBox(color: color.withValues(alpha: 0.35)),
+          ),
+        Padding(
+          padding: const EdgeInsets.only(bottom: ArenaSpacing.lg),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ArenaIconTile(
+                icon: Icons.shield_outlined,
+                color: color,
+                size: 44,
+              ),
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'ARENA',
+                          style: ArenaText.section.copyWith(color: color),
+                        ),
+                        const SizedBox(width: ArenaSpacing.sm),
+                        Expanded(
+                          child: Text(
+                            fmt.format(msg.sentAt.toLocal()),
+                            style: ArenaText.mono
+                                .copyWith(color: ArenaColors.silver),
+                          ),
+                        ),
+                        if (msg.isUnread)
+                          Icon(Icons.circle, size: 10, color: color),
+                      ],
+                    ),
+                    const SizedBox(height: ArenaSpacing.xs),
+                    AdminChatBubble(msg: msg, outgoing: false),
+                  ],
                 ),
               ),
             ],
-          ],
+          ),
         ),
-        const SizedBox(height: ArenaSpacing.xs),
-        AdminChatBubble(msg: msg, outgoing: false),
       ],
     );
   }

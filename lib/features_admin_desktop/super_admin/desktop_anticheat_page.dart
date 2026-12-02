@@ -1,13 +1,14 @@
 import 'package:arena/core/services/anticheat/anticheat_config_service.dart';
 import 'package:arena/core/services/anticheat/anticheat_provider.dart';
 import 'package:arena/core/services/anticheat/anticheat_tiering_service.dart';
-import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 /// Écran super-admin desktop : choisir le provider anti-triche actif
 /// (`app_config.anticheat_provider`). Équivalent Fluent de SuperAdminAntiCheat.
@@ -63,76 +64,94 @@ class _DesktopAntiCheatPageState extends ConsumerState<DesktopAntiCheatPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldPage(
-      header: const PageHeader(title: Text('ANTI-TRICHE')),
-      content: _loading
+    return DeskPage(
+      title: 'ANTI-TRICHE',
+      orb: ArenaVisuals.shield,
+      child: _loading
           ? const Center(child: ProgressRing())
-          : Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: ArenaDesktop.pagePadding,
-              ),
-              child: ListView(
-                children: [
-                  Text(
-                    'Choisis le système qui enregistre le gameplay des joueurs '
-                    'comme preuve. Les deux coexistent ; le recorder natif reste '
-                    "le filet de sécurité. Le changement ne s'applique qu'aux "
-                    'NOUVEAUX matchs.',
-                    style: GoogleFonts.spaceGrotesk(color: ArenaColors.silver),
-                  ),
-                  const SizedBox(height: 16),
-                  _OptionRow(
-                    label: 'LiveKit Track Egress (recommandé)',
-                    subtitle: 'Capture cloud publish-only + enregistrement '
-                        'serveur (1 piste vidéo / joueur).',
-                    selected:
-                        _selected == AntiCheatProviderKind.livekitTrackEgress,
-                    onTap: () => setState(
-                      () =>
-                          _selected = AntiCheatProviderKind.livekitTrackEgress,
+          : ListView(
+              padding: kDeskListPadding,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Text(
+                      'Choisis le système qui enregistre le gameplay des joueurs '
+                      'comme preuve. Les deux coexistent ; le recorder natif reste '
+                      "le filet de sécurité. Le changement ne s'applique qu'aux "
+                      'NOUVEAUX matchs.',
+                      style: deskBody,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  _OptionRow(
-                    label: 'Enregistrement natif (écran)',
-                    subtitle: 'Recorder MediaProjection embarqué. Filet de '
-                        'sécurité historique, Android uniquement.',
-                    selected: _selected == AntiCheatProviderKind.nativeRecorder,
-                    onTap: () => setState(
-                      () => _selected = AntiCheatProviderKind.nativeRecorder,
+                ),
+                const SizedBox(height: ArenaSpacing.xl),
+                DeskGrid(
+                  children: [
+                    _OptionRow(
+                      icon: FluentIcons.cloud,
+                      label: 'LiveKit Track Egress (recommandé)',
+                      subtitle: 'Capture cloud publish-only + enregistrement '
+                          'serveur (1 piste vidéo / joueur).',
+                      selected:
+                          _selected == AntiCheatProviderKind.livekitTrackEgress,
+                      onTap: () => setState(
+                        () => _selected =
+                            AntiCheatProviderKind.livekitTrackEgress,
+                      ),
                     ),
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    InfoBar(
-                      title: const Text('Erreur'),
-                      content: Text(_error!),
-                      severity: InfoBarSeverity.error,
-                    ),
-                  ],
-                  if (_success != null) ...[
-                    const SizedBox(height: 12),
-                    InfoBar(
-                      title: const Text('OK'),
-                      content: Text(_success!),
-                      severity: InfoBarSeverity.success,
+                    _OptionRow(
+                      icon: FluentIcons.cell_phone,
+                      label: 'Enregistrement natif (écran)',
+                      subtitle: 'Recorder MediaProjection embarqué. Filet de '
+                          'sécurité historique, Android uniquement.',
+                      selected:
+                          _selected == AntiCheatProviderKind.nativeRecorder,
+                      onTap: () => setState(
+                        () => _selected = AntiCheatProviderKind.nativeRecorder,
+                      ),
                     ),
                   ],
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: _saving ? null : _save,
-                    child: Text(_saving ? 'ENREGISTREMENT…' : 'ENREGISTRER'),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  InfoBar(
+                    title: const Text('Erreur'),
+                    content: Text(_error!),
+                    severity: InfoBarSeverity.error,
                   ),
-                  const SizedBox(height: 28),
-                  const _TieringThresholdsCard(),
-                  const SizedBox(height: 28),
-                  const _CostObservabilityCard(),
                 ],
-              ),
+                if (_success != null) ...[
+                  const SizedBox(height: 12),
+                  InfoBar(
+                    title: const Text('OK'),
+                    content: Text(_success!),
+                    severity: InfoBarSeverity.success,
+                  ),
+                ],
+                const SizedBox(height: ArenaSpacing.lg),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: DeskButton(
+                    label: _saving ? 'ENREGISTREMENT…' : 'ENREGISTRER',
+                    color: _accent,
+                    large: true,
+                    onPressed: _saving ? null : _save,
+                  ),
+                ),
+                const SizedBox(height: ArenaSpacing.xxl),
+                const DeskSplit(
+                  gap: ArenaSpacing.lg,
+                  left: _TieringThresholdsCard(),
+                  right: _CostObservabilityCard(),
+                ),
+              ],
             ),
     );
   }
 }
+
+const Color _accent = ArenaColors.iceCyan;
 
 /// Réglage des seuils de tiering anti-triche (P4, équivalent Fluent du mobile).
 /// Pilote la fraction de matchs egressés en LiveKit = egress concurrents =
@@ -224,15 +243,15 @@ class _TieringThresholdsCardState
     if (_loading) {
       return const Center(child: ProgressRing());
     }
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(16),
+    return DeskCard(
+      accent: _accent,
+      padding: const EdgeInsets.all(24),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'SEUILS DE TIERING (egress LiveKit)',
-            style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.w700),
+            style: ArenaText.section.copyWith(fontSize: 23, color: _accent),
           ),
           const SizedBox(height: 4),
           Text(
@@ -240,15 +259,15 @@ class _TieringThresholdsCardState
             'hasard) plutôt que le seul commitment hash. Seuils hauts / taux bas '
             "→ moins d'egress concurrents → plus de matchs simultanés. Sans "
             'effet sous le provider natif.',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
-            ),
+            style: deskMuted,
           ),
           const SizedBox(height: 16),
           InfoLabel(
             label: 'Cagnotte minimale (devise locale)',
             child: TextBox(
+              padding: kDesktopFieldPadding,
+              decoration: kDesktopFieldDecoration,
+              foregroundDecoration: kDesktopFieldBorder,
               controller: _prizeCtrl,
               keyboardType: TextInputType.number,
               inputFormatters: [
@@ -257,24 +276,39 @@ class _TieringThresholdsCardState
             ),
           ),
           const SizedBox(height: 12),
-          InfoLabel(
-            label: 'Verdicts coupables (surveillance)',
-            child: TextBox(
-              controller: _strikeCtrl,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            ),
-          ),
-          const SizedBox(height: 12),
-          InfoLabel(
-            label: "Taux d'échantillon aléatoire (0–1)",
-            child: TextBox(
-              controller: _sampleCtrl,
-              keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
-              ],
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: InfoLabel(
+                  label: 'Verdicts coupables (surveillance)',
+                  child: TextBox(
+                    padding: kDesktopFieldPadding,
+                    decoration: kDesktopFieldDecoration,
+                    foregroundDecoration: kDesktopFieldBorder,
+                    controller: _strikeCtrl,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  ),
+                ),
+              ),
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: InfoLabel(
+                  label: "Taux d'échantillon aléatoire (0–1)",
+                  child: TextBox(
+                    padding: kDesktopFieldPadding,
+                    decoration: kDesktopFieldDecoration,
+                    foregroundDecoration: kDesktopFieldBorder,
+                    controller: _sampleCtrl,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [
+                      FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
           if (_error != null) ...[
             const SizedBox(height: 12),
@@ -293,9 +327,13 @@ class _TieringThresholdsCardState
             ),
           ],
           const SizedBox(height: 16),
-          FilledButton(
+          DeskButton(
+            label: _saving ? 'ENREGISTREMENT…' : 'ENREGISTRER LES SEUILS',
+            color: _accent,
+            solid: false,
+            large: true,
+            expand: true,
             onPressed: _saving ? null : _save,
-            child: Text(_saving ? 'ENREGISTREMENT…' : 'ENREGISTRER LES SEUILS'),
           ),
         ],
       ),
@@ -320,49 +358,46 @@ class _CostObservabilityCardState
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(antiCheatCostSummaryProvider(_window));
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(16),
+    return DeskCard(
+      accent: _accent,
+      padding: const EdgeInsets.all(24),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'COÛT EGRESS MESURÉ',
-            style: GoogleFonts.spaceGrotesk(fontWeight: FontWeight.w700),
+            style: ArenaText.section.copyWith(fontSize: 23, color: _accent),
           ),
           const SizedBox(height: 4),
           Text(
             'Chiffré depuis les décisions réelles de tiering. « Économie » = '
             "ce qu'aurait coûté l'egress des 2 pistes de chaque match sans "
             'le tiering. Vide tant que le provider natif est actif.',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
-            ),
+            style: deskMuted,
           ),
           const SizedBox(height: 12),
-          ComboBox<AnticheatCostWindow>(
-            value: _window,
-            items: const [
-              ComboBoxItem(
-                value: AnticheatCostWindow.last30d,
-                child: Text('30 jours'),
-              ),
-              ComboBoxItem(
-                value: AnticheatCostWindow.allTime,
-                child: Text('Tout'),
-              ),
+          Wrap(
+            spacing: ArenaSpacing.sm,
+            runSpacing: ArenaSpacing.sm,
+            children: [
+              for (final (w, label) in const [
+                (AnticheatCostWindow.last30d, '30 jours'),
+                (AnticheatCostWindow.allTime, 'Tout'),
+              ])
+                DeskPill(
+                  label: label,
+                  selected: _window == w,
+                  color: _accent,
+                  onChanged: (_) => setState(() => _window = w),
+                ),
             ],
-            onChanged: (w) {
-              if (w != null) setState(() => _window = w);
-            },
           ),
           const SizedBox(height: 16),
           async.when(
             loading: () => const Center(child: ProgressRing()),
             error: (e, _) => Text(
               'Chargement impossible.',
-              style: GoogleFonts.spaceGrotesk(color: ArenaColors.neonRed),
+              style: deskMuted.copyWith(color: deskLight(ArenaColors.neonRed)),
             ),
             data: (s) => _CostSummaryBody(summary: s),
           ),
@@ -383,15 +418,13 @@ class _CostSummaryBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = summary;
     if (s.decided == 0) {
-      return Text(
-        "Aucun plan de tiering figé sur la période — système d'egress "
-        'dormant.',
-        style: GoogleFonts.spaceGrotesk(
-          color: ArenaColors.silver,
-          fontSize: 12,
-        ),
+      return const DeskEmpty(
+        icon: FluentIcons.hour_glass,
+        message: "Aucun plan de tiering figé sur la période — système d'egress "
+            'dormant.',
       );
     }
+
     final pct = (s.livekitFraction * 100).toStringAsFixed(1);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,11 +453,7 @@ class _CostSummaryBody extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             'RAISONS DES EGRESS',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-            ),
+            style: deskOverline,
           ),
           const SizedBox(height: 4),
           _CostRow(label: 'Cagnotte élevée', value: '${s.prize}'),
@@ -436,10 +465,7 @@ class _CostSummaryBody extends StatelessWidget {
         Text(
           'Coût unitaire modélisé : ${_usd(s.costPerEgressUsd)} / egress '
           '(≈ 12 min, 1 piste).',
-          style: GoogleFonts.spaceGrotesk(
-            color: ArenaColors.silver,
-            fontSize: 11,
-          ),
+          style: ArenaText.bodyMuted,
         ),
       ],
     );
@@ -462,27 +488,19 @@ class _CostRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
-            child: Text(
-              label,
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 12,
-              ),
-            ),
-          ),
+          Expanded(child: Text(label, style: deskMuted)),
           const SizedBox(width: 12),
           Text(
             value,
-            style: GoogleFonts.spaceGrotesk(
-              fontWeight: strong ? FontWeight.w700 : FontWeight.w600,
-              fontSize: strong ? 14 : 12,
-              color: highlight ? ArenaColors.iceCyan : null,
-            ),
+            style: strong
+                ? ArenaText.cta.copyWith(
+                    fontSize: 22,
+                    color: highlight ? _accent : ArenaColors.bone,
+                  )
+                : ArenaText.mono.copyWith(fontSize: 13),
           ),
         ],
       ),
@@ -492,12 +510,14 @@ class _CostRow extends StatelessWidget {
 
 class _OptionRow extends StatelessWidget {
   const _OptionRow({
+    required this.icon,
     required this.label,
     required this.subtitle,
     required this.selected,
     required this.onTap,
   });
 
+  final IconData icon;
   final String label;
   final String subtitle;
   final bool selected;
@@ -505,49 +525,13 @@ class _OptionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Button(
+    return DeskChoiceCard(
+      icon: icon,
+      label: label,
+      subtitle: subtitle,
+      selected: selected,
+      color: _accent,
       onPressed: onTap,
-      style: ButtonStyle(
-        backgroundColor: selected
-            ? WidgetStatePropertyAll(ArenaColors.iceCyan.withValues(alpha: 0.12))
-            : null,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              selected
-                  ? FluentIcons.radio_btn_on
-                  : FluentIcons.radio_btn_off,
-              color: selected ? ArenaColors.iceCyan : ArenaColors.silver,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: GoogleFonts.spaceGrotesk(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.silver,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

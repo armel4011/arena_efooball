@@ -1,11 +1,15 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/reintegration_request.dart';
 import 'package:arena/data/repositories/reintegration_requests_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/auth/widgets/auth_error_banner.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -85,7 +89,9 @@ class _BannedAccountPageState extends ConsumerState<BannedAccountPage> {
         title: l10n.bannedAppBarTitle,
         showBack: false,
       ),
-      body: SafeArea(
+      body: ArenaScreenBackground(
+        accent: ArenaColors.neonRed,
+        child: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(ArenaSpacing.lg),
           children: [
@@ -113,6 +119,7 @@ class _BannedAccountPageState extends ConsumerState<BannedAccountPage> {
             ),
           ],
         ),
+        ),
       ),
     );
   }
@@ -137,7 +144,7 @@ class _BannedAccountPageState extends ConsumerState<BannedAccountPage> {
           _RejectedCard(request: previousRejection),
           const SizedBox(height: ArenaSpacing.md),
         ],
-        Text(l10n.bannedArenaRequestTitle, style: ArenaText.h3),
+        ArenaSectionTitle(l10n.bannedArenaRequestTitle),
         const SizedBox(height: ArenaSpacing.xs),
         Text(
           l10n.bannedArenaRequestIntro,
@@ -176,39 +183,22 @@ class _BanHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: ArenaColors.neonRed.withValues(alpha: 0.08),
-        border: Border.all(color: ArenaColors.neonRed),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.block,
-                color: ArenaColors.neonRed,
-                size: 28,
-              ),
-              const SizedBox(width: ArenaSpacing.sm),
-              Expanded(
-                child: Text(
-                  l10n.bannedPermanentTitle,
-                  style: ArenaText.h3.copyWith(color: ArenaColors.neonRed),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            l10n.bannedPermanentBody,
-            style: ArenaText.body,
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Center(child: ArenaOrb(asset: ArenaVisuals.shield, size: 200)),
+        UltraTitle(
+          l10n.bannedPermanentTitle,
+          size: 44,
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: ArenaSpacing.md),
+        Text(
+          l10n.bannedPermanentBody,
+          style: ArenaText.body.copyWith(fontSize: 13),
+          textAlign: TextAlign.center,
+        ),
+      ],
     );
   }
 }
@@ -222,39 +212,18 @@ class _PendingCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final overdue = request.isOverdue;
     final accent = overdue ? ArenaColors.statusWarn : ArenaColors.signalBlue;
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border.all(color: accent),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      ),
+    return ArenaNotice(
+      color: accent,
+      icon: overdue ? Icons.access_time_filled : Icons.hourglass_top,
+      title: overdue ? l10n.bannedOverdueTitle : l10n.bannedPendingTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                overdue ? Icons.access_time_filled : Icons.hourglass_top,
-                color: accent,
-              ),
-              const SizedBox(width: ArenaSpacing.sm),
-              Expanded(
-                child: Text(
-                  overdue
-                      ? l10n.bannedOverdueTitle
-                      : l10n.bannedPendingTitle,
-                  style: ArenaText.h3.copyWith(color: accent),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
           Text(
             overdue ? l10n.bannedOverdueBody : l10n.bannedPendingBody,
-            style: ArenaText.bodyMuted,
+            style: ArenaText.body,
           ),
-          const SizedBox(height: ArenaSpacing.sm),
+          const SizedBox(height: ArenaSpacing.md),
           Text(l10n.bannedYourMessageLabel, style: ArenaText.inputLabel),
           const SizedBox(height: 4),
           Text(request.message, style: ArenaText.body),
@@ -271,32 +240,20 @@ class _RejectedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border.all(color: ArenaColors.neonRed),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      ),
+    final reason = request.resolutionReason;
+    return ArenaNotice(
+      color: ArenaColors.neonRed,
+      title: l10n.bannedRejectedTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            l10n.bannedRejectedTitle,
-            style: ArenaText.h3.copyWith(color: ArenaColors.neonRed),
-          ),
-          if (request.resolutionReason != null &&
-              request.resolutionReason!.isNotEmpty) ...[
-            const SizedBox(height: ArenaSpacing.xs),
+          if (reason != null && reason.isNotEmpty) ...[
             Text(l10n.bannedReasonLabel, style: ArenaText.inputLabel),
             const SizedBox(height: 2),
-            Text(request.resolutionReason!, style: ArenaText.body),
+            Text(reason, style: ArenaText.body),
+            const SizedBox(height: ArenaSpacing.sm),
           ],
-          const SizedBox(height: ArenaSpacing.sm),
-          Text(
-            l10n.bannedRejectedBody,
-            style: ArenaText.bodyMuted,
-          ),
+          Text(l10n.bannedRejectedBody, style: ArenaText.body),
         ],
       ),
     );
@@ -310,27 +267,10 @@ class _ApprovedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: ArenaColors.statusOk.withValues(alpha: 0.08),
-        border: Border.all(color: ArenaColors.statusOk),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            l10n.bannedApprovedTitle,
-            style: ArenaText.h3.copyWith(color: ArenaColors.statusOk),
-          ),
-          const SizedBox(height: ArenaSpacing.xs),
-          Text(
-            l10n.bannedApprovedBody,
-            style: ArenaText.body,
-          ),
-        ],
-      ),
+    return ArenaNotice(
+      color: ArenaColors.statusOk,
+      title: l10n.bannedApprovedTitle,
+      message: l10n.bannedApprovedBody,
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/match_repository.dart';
@@ -7,6 +8,7 @@ import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_user/match_room/match_room_page.dart'
     show MatchRole;
 import 'package:arena/features_user/match_room/match_room_providers.dart';
+import 'package:arena/features_user/match_room/widgets/match_players_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,7 +71,7 @@ class _MatchSyncViewState extends ConsumerState<MatchSyncView> {
     final oppProfile = _isPlayer1 ? players?.p2 : players?.p1;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.xl),
+      padding: const EdgeInsets.only(top: ArenaSpacing.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -85,65 +87,53 @@ class _MatchSyncViewState extends ConsumerState<MatchSyncView> {
           ),
           const SizedBox(height: ArenaSpacing.lg),
 
-          // 1 + 5 — LE point rouge focal : consigne agrandie + icône + halo.
-          Container(
-            padding: const EdgeInsets.all(ArenaSpacing.lg),
-            decoration: BoxDecoration(
-              color: ArenaColors.neonRed.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(
-                color: ArenaColors.neonRed.withValues(alpha: 0.5),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: ArenaColors.neonRed.withValues(alpha: 0.22),
-                  blurRadius: 22,
-                  spreadRadius: -6,
-                ),
-              ],
-            ),
-            child: Row(
+          // 1 + 5 — LE point rouge focal : consigne en titre chromé + halo.
+          ArenaSurface(
+            accent: ArenaColors.neonRed,
+            glow: true,
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.warning_amber_rounded,
-                    color: ArenaColors.neonRed, size: 32,),
-                const SizedBox(width: ArenaSpacing.sm),
-                Expanded(
-                  child: Text.rich(
-                    TextSpan(
-                      style: ArenaText.body.copyWith(
-                        color: ArenaColors.neonRed,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        height: 1.35,
-                      ),
-                      children: const [
-                        TextSpan(
-                          text: "Ouvre D'ABORD ton application de jeu ",
-                          style: TextStyle(fontWeight: FontWeight.w900),
-                        ),
-                        TextSpan(
-                          text: "(jusqu'au menu principal), puis confirme "
-                              'ci-dessous. ',
-                        ),
-                        TextSpan(
-                          text: 'Le match ne démarre QUE lorsque les DEUX '
-                              'joueurs ont confirmé.',
-                          style: TextStyle(fontWeight: FontWeight.w900),
-                        ),
-                      ],
+                Row(
+                  children: [
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      color: ArenaColors.neonRed,
+                      size: 32,
                     ),
+                    const SizedBox(width: ArenaSpacing.md),
+                    Expanded(
+                      child: ArenaChromeText(
+                        "Ouvre D'ABORD ton application de jeu",
+                        style: ArenaText.h1.copyWith(fontSize: 26),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: ArenaSpacing.md),
+                Text.rich(
+                  TextSpan(
+                    style: ArenaText.body.copyWith(fontSize: 15),
+                    children: const [
+                      TextSpan(
+                        text: "(jusqu'au menu principal), puis confirme "
+                            'ci-dessous. ',
+                      ),
+                      TextSpan(
+                        text: 'Le match ne démarre QUE lorsque les DEUX '
+                            'joueurs ont confirmé.',
+                        style: TextStyle(fontWeight: FontWeight.w900),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: ArenaSpacing.xxl),
+          const SizedBox(height: ArenaSpacing.lg),
 
           // 2 — Face-à-face : avatars + état (✓ prêt / ⏳ en attente qui pulse).
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _PlayerFace(
@@ -153,10 +143,7 @@ class _MatchSyncViewState extends ConsumerState<MatchSyncView> {
                   fallbackColor: ArenaAvatarColor.blue,
                 ),
               ),
-              const Padding(
-                padding: EdgeInsets.only(top: 16),
-                child: _VsBadge(),
-              ),
+              const SizedBox(width: ArenaSpacing.sm),
               Expanded(
                 child: _PlayerFace(
                   name: oppProfile?.username ?? 'Adversaire',
@@ -167,7 +154,7 @@ class _MatchSyncViewState extends ConsumerState<MatchSyncView> {
               ),
             ],
           ),
-          const SizedBox(height: ArenaSpacing.xxl),
+          const SizedBox(height: ArenaSpacing.xl),
 
           // 3 + 5 — Action rouge pleine, ou feedback animé après confirmation.
           if (!_selfReady)
@@ -205,29 +192,47 @@ class _PlayerFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final initial = name.isEmpty ? '?' : name.characters.first.toUpperCase();
-    return Column(
-      children: [
-        ArenaAvatar(
-          initials: initial,
-          color: _avatarColorFromHex(profile?.avatarColor) ?? fallbackColor,
-          size: ArenaAvatarSize.lg,
-          selected: ready,
-          imageUrl: profile?.avatarUrl,
-        ),
-        const SizedBox(height: ArenaSpacing.sm),
-        Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-          style: ArenaText.body.copyWith(
-            color: ArenaColors.bone,
-            fontWeight: FontWeight.w700,
+    return ArenaSurface(
+      accent: ready ? ArenaColors.statusOk : null,
+      padding: const EdgeInsets.all(ArenaSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  width: 3,
+                  color: ready ? ArenaColors.statusOk : ArenaColors.borderHi,
+                ),
+              ),
+              child: ArenaAvatar(
+                initials: initial,
+                color: matchAvatarColorFromHex(profile?.avatarColor) ??
+                    fallbackColor,
+                size: ArenaAvatarSize.lg,
+                selected: ready,
+                imageUrl: profile?.avatarUrl,
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 6),
-        _StatusChip(ready: ready),
-      ],
+          const SizedBox(height: ArenaSpacing.sm),
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: ArenaText.section,
+          ),
+          const SizedBox(height: 6),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: _StatusChip(ready: ready),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -256,10 +261,7 @@ class _StatusChip extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             ready ? 'Prêt' : 'En attente',
-            style: ArenaText.small.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-            ),
+            style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
           ),
         ],
       ),
@@ -272,21 +274,6 @@ class _StatusChip extends StatelessWidget {
   }
 }
 
-class _VsBadge extends StatelessWidget {
-  const _VsBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ArenaSpacing.sm),
-      child: Text(
-        'VS',
-        style: ArenaText.h3.copyWith(color: ArenaColors.silverDim),
-      ),
-    );
-  }
-}
-
 /// Feedback après confirmation : attente animée, ou « les deux prêts ».
 class _WaitingCard extends StatelessWidget {
   const _WaitingCard({required this.bothReady});
@@ -296,13 +283,8 @@ class _WaitingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = bothReady ? ArenaColors.statusOk : ArenaColors.statusWarn;
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
+    return ArenaSurface(
+      accent: color,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -321,26 +303,11 @@ class _WaitingCard extends StatelessWidget {
                   ? 'Les deux joueurs sont prêts — le match démarre…'
                   : "En attente de l'adversaire…",
               textAlign: TextAlign.center,
-              style: ArenaText.body.copyWith(color: ArenaColors.bone),
+              style: ArenaText.body.copyWith(fontSize: 14),
             ),
           ),
         ],
       ),
     );
   }
-}
-
-ArenaAvatarColor? _avatarColorFromHex(String? hex) {
-  if (hex == null) return null;
-  return switch (hex.replaceAll('#', '').trim().toUpperCase()) {
-    '4C7AFF' => ArenaAvatarColor.blue,
-    'FF2D55' => ArenaAvatarColor.red,
-    '00C896' => ArenaAvatarColor.green,
-    'F77F00' => ArenaAvatarColor.orange,
-    '00B4D8' => ArenaAvatarColor.cyan,
-    '9D4EDD' => ArenaAvatarColor.purple,
-    'FF6B9D' => ArenaAvatarColor.pink,
-    'FFD700' => ArenaAvatarColor.yellow,
-    _ => null,
-  };
 }

@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/competition.dart';
@@ -55,6 +57,7 @@ class AdminBracketManagementPage extends ConsumerWidget {
       appBar: const ArenaAppBar(title: 'BRACKET'),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
+        image: ArenaVisuals.trophy,
         child: SafeArea(
           child: compAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),

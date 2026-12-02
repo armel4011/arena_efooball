@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/game_settings_repository.dart';
 import 'package:arena/features_shared/admin/competition_labels.dart';
@@ -39,11 +41,11 @@ class GamePicker extends ConsumerWidget {
         if (enabled.contains(g) || g == current) g,
     ];
     return Wrap(
-      spacing: ArenaSpacing.xs,
-      runSpacing: ArenaSpacing.xs,
+      spacing: ArenaSpacing.sm,
+      runSpacing: ArenaSpacing.sm,
       children: [
         for (final g in games)
-          _OptionChip(
+          AdminOptionChip(
             label: enabled.contains(g) ? g.label : '${g.label} (désactivé)',
             active: g == current,
             onTap: () => onChanged(g),
@@ -98,11 +100,11 @@ class MaxPlayersPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: ArenaSpacing.xs,
-      runSpacing: ArenaSpacing.xs,
+      spacing: ArenaSpacing.sm,
+      runSpacing: ArenaSpacing.sm,
       children: [
         for (final n in _options)
-          _OptionChip(
+          AdminOptionChip(
             label: '$n',
             active: n == current,
             onTap: () => onChanged(n),
@@ -124,11 +126,11 @@ class RewardedCountPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: ArenaSpacing.xs,
-      runSpacing: ArenaSpacing.xs,
+      spacing: ArenaSpacing.sm,
+      runSpacing: ArenaSpacing.sm,
       children: [
         for (final n in kRewardedRankOptions)
-          _OptionChip(
+          AdminOptionChip(
             label: '$n',
             active: n == current,
             onTap: () => onChanged(n),
@@ -155,18 +157,7 @@ class CurrencyPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return DropdownButtonFormField<String>(
       initialValue: current,
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: ArenaColors.carbon,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          borderSide: const BorderSide(color: ArenaColors.border),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          borderSide: const BorderSide(color: ArenaColors.border),
-        ),
-      ),
+      isExpanded: true,
       dropdownColor: ArenaColors.carbon,
       style: ArenaText.body,
       items: [
@@ -180,47 +171,64 @@ class CurrencyPicker extends StatelessWidget {
   }
 }
 
-class _OptionChip extends StatelessWidget {
-  const _OptionChip({
+/// Puce de choix ULTRA+ : relief rouge si active, verre sinon.
+class AdminOptionChip extends StatelessWidget {
+  const AdminOptionChip({
     required this.label,
     required this.active,
     required this.onTap,
+    this.color = ArenaColors.neonRedDark,
+    super.key,
   });
   final String label;
   final bool active;
   final VoidCallback onTap;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.round),
-      child: AnimatedContainer(
-        duration: ArenaDurations.short,
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.md,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color: active
-              ? ArenaColors.signalBlue.withValues(alpha: 0.15)
-              : ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.round),
-          border: Border.all(
-            color: active ? ArenaColors.signalBlue : ArenaColors.border,
+    return Semantics(
+      selected: active,
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(ArenaRadius.round),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 52),
+          padding: const EdgeInsets.symmetric(
+            horizontal: ArenaSpacing.lg,
+            vertical: ArenaSpacing.sm,
           ),
-        ),
-        child: Text(
-          label,
-          style: ArenaText.body.copyWith(
-            color: active ? ArenaColors.signalBlue : ArenaColors.silver,
-            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+          decoration: BoxDecoration(
+            gradient: active ? ArenaUltra.button(color) : ArenaUltra.glass,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: active ? color : ArenaColors.borderHi),
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              label,
+              textAlign: TextAlign.center,
+              style: ArenaText.h3.copyWith(
+                fontSize: 12,
+                color: active ? null : ArenaColors.silver,
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 }
+
+/// Visuel ULTRA+ du jeu.
+String adminGameVisual(GameType g) => switch (g) {
+      GameType.draughts => ArenaVisuals.draughts,
+      GameType.eaSportsFc => ArenaVisuals.mobileFc,
+      GameType.efootball => ArenaVisuals.football,
+      GameType.dreamLeague => ArenaVisuals.dreamLeague,
+    };
 
 class ShareRow extends StatelessWidget {
   const ShareRow({
@@ -241,7 +249,7 @@ class ShareRow extends StatelessWidget {
       children: [
         Text(
           '${prizeRankEmoji(position)} ${prizeRankLabel(position)} place',
-          style: ArenaText.inputLabel,
+          style: ArenaTypography.labelMedium,
         ),
         const SizedBox(height: ArenaSpacing.xs),
         ArenaTextField(
@@ -278,11 +286,11 @@ class BlockShareRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('🏅 ${block.label} place', style: ArenaText.inputLabel),
+        Text('🏅 ${block.label} place', style: ArenaTypography.labelMedium),
         const SizedBox(height: 2),
         Text(
           'Montant attribué à chacune des ${block.size} places du bloc',
-          style: ArenaText.small,
+          style: ArenaTypography.bodySmall,
         ),
         const SizedBox(height: ArenaSpacing.xs),
         ArenaTextField(
@@ -312,23 +320,19 @@ class ShareTotalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fmt = NumberFormat('#,###', 'fr_FR');
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.md),
-      decoration: arenaSuccessCardDecoration(),
-      child: Row(
+    return ArenaSurface(
+      accent: ArenaColors.statusOk,
+      glow: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(
-              '🏆 Cagnotte totale',
-              style: ArenaText.body.copyWith(fontWeight: FontWeight.w700),
-            ),
-          ),
-          Text(
-            '${fmt.format(total)} $currency',
-            style: ArenaText.mono.copyWith(
-              color: ArenaColors.statusOk,
-              fontWeight: FontWeight.w700,
-            ),
+          Text('🏆 Cagnotte totale', style: ArenaText.h3),
+          const SizedBox(height: ArenaSpacing.xs),
+          ArenaBigValue(
+            fmt.format(total),
+            unit: currency,
+            color: ArenaColors.statusOk,
+            size: 48,
           ),
         ],
       ),
@@ -343,15 +347,7 @@ class ReviewRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: ArenaText.bodyMuted)),
-          Text(value, style: ArenaText.body),
-        ],
-      ),
-    );
+    return ArenaFactRow(label: label, value: value, mono: false);
   }
 }
 
@@ -368,52 +364,41 @@ class PublishToggleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = publishNow ? ArenaColors.statusOk : ArenaColors.signalBlue;
-    return InkWell(
+    return ArenaSurface(
+      accent: accent,
       onTap: () => onChanged(!publishNow),
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: accent.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(
-            color: accent.withValues(alpha: 0.4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  publishNow
+                      ? '🚀 Publier maintenant'
+                      : '💾 Sauver en brouillon',
+                  style: ArenaText.section,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  publishNow
+                      ? "Les inscriptions s'ouvrent immédiatement — "
+                          'la compét. apparaît côté joueur avec le bouton '
+                          "S'INSCRIRE."
+                      : 'La compét. reste en brouillon — invisible côté '
+                          'joueur. À publier plus tard depuis le détail '
+                          'admin.',
+                  style: ArenaTypography.bodySmall,
+                ),
+              ],
+            ),
           ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    publishNow
-                        ? '🚀 Publier maintenant'
-                        : '💾 Sauver en brouillon',
-                    style: ArenaText.h3,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    publishNow
-                        ? "Les inscriptions s'ouvrent immédiatement — "
-                            'la compét. apparaît côté joueur avec le bouton '
-                            "S'INSCRIRE."
-                        : 'La compét. reste en brouillon — invisible côté '
-                            'joueur. À publier plus tard depuis le détail '
-                            'admin.',
-                    style: ArenaText.small,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: ArenaSpacing.md),
-            Switch.adaptive(
-              value: publishNow,
-              onChanged: onChanged,
-              activeThumbColor: ArenaColors.statusOk,
-            ),
-          ],
-        ),
+          const SizedBox(width: ArenaSpacing.md),
+          Switch.adaptive(
+            value: publishNow,
+            onChanged: onChanged,
+          ),
+        ],
       ),
     );
   }
@@ -480,8 +465,8 @@ class _MatchIntervalPickerState extends State<MatchIntervalPicker> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: ArenaSpacing.xs,
-          runSpacing: ArenaSpacing.xs,
+          spacing: ArenaSpacing.sm,
+          runSpacing: ArenaSpacing.sm,
           children: [
             for (final opt in MatchIntervalPicker._presets)
               IntervalChip(
@@ -518,90 +503,20 @@ class _MatchIntervalPickerState extends State<MatchIntervalPicker> {
 }
 
 /// Lot D.2 — Chip radio "Tout filleul" / "Filleul engagé".
-class ModeChip extends StatelessWidget {
+class ModeChip extends AdminOptionChip {
   const ModeChip({
-    required this.label,
-    required this.active,
-    required this.onTap,
+    required super.label,
+    required super.active,
+    required super.onTap,
     super.key,
   });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.round),
-      child: AnimatedContainer(
-        duration: ArenaDurations.short,
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.md,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color: active
-              ? ArenaColors.signalBlue.withValues(alpha: 0.15)
-              : ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.round),
-          border: Border.all(
-            color: active ? ArenaColors.signalBlue : ArenaColors.border,
-          ),
-        ),
-        child: Text(
-          label,
-          style: ArenaText.body.copyWith(
-            color: active ? ArenaColors.signalBlue : ArenaColors.silver,
-            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
-class IntervalChip extends StatelessWidget {
+class IntervalChip extends AdminOptionChip {
   const IntervalChip({
-    required this.label,
-    required this.active,
-    required this.onTap,
+    required super.label,
+    required super.active,
+    required super.onTap,
     super.key,
   });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.round),
-      child: AnimatedContainer(
-        duration: ArenaDurations.short,
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.md,
-          vertical: 8,
-        ),
-        decoration: BoxDecoration(
-          color: active
-              ? ArenaColors.signalBlue.withValues(alpha: 0.15)
-              : ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.round),
-          border: Border.all(
-            color: active ? ArenaColors.signalBlue : ArenaColors.border,
-          ),
-        ),
-        child: Text(
-          label,
-          style: ArenaText.body.copyWith(
-            color: active ? ArenaColors.signalBlue : ArenaColors.silver,
-            fontWeight: active ? FontWeight.w600 : FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
 }

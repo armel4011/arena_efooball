@@ -9,21 +9,16 @@ class _DisplayTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return RichText(
-      text: TextSpan(
-        style: ArenaText.h1.copyWith(
-          color: ArenaColors.bone,
-          fontSize: 28,
-          letterSpacing: 1,
-          height: 1,
-        ),
+    return Text.rich(
+      TextSpan(
+        style: ArenaText.display.copyWith(fontSize: 44),
         children: [
           TextSpan(text: l10n.regConfirmDisplayTitleStart),
           TextSpan(
             text: l10n.regConfirmDisplayTitleAccent,
             style: ArenaText.serifAccent.copyWith(
               color: ArenaColors.iceCyan,
-              fontSize: 22,
+              fontSize: 32,
             ),
           ),
         ],
@@ -32,86 +27,117 @@ class _DisplayTitle extends StatelessWidget {
   }
 }
 
-/// Banner premium pour la compétition — reproduit `.m-banner` de la
-/// maquette (~70 px). Gradient `signalBlueDark → signalBlue` (sans
-/// couleur game-themed pour rester neutre — la page checkout n'a pas
-/// accès au `GameType` enum, seulement au label string). Affiche un
-/// pill `GRATUIT` ou `PAYANTE` en haut à droite.
-class _CompetitionBanner extends StatelessWidget {
-  const _CompetitionBanner({
+/// Billet de la compétition : affiche du jeu, ligne de découpe, détail du
+/// paiement (si payante) puis répartition complète des gains.
+class _Ticket extends StatelessWidget {
+  const _Ticket({
+    required this.game,
     required this.name,
     required this.gameLabel,
     required this.gameEmoji,
     required this.dateLabel,
     required this.formatLabel,
-    required this.isFree,
+    required this.entryFeeXaf,
+    required this.totalPrizeXaf,
+    required this.prizeDistribution,
   });
 
+  final GameType? game;
   final String name;
   final String gameLabel;
   final String gameEmoji;
   final String dateLabel;
   final String formatLabel;
-  final bool isFree;
+  final int entryFeeXaf;
+  final int totalPrizeXaf;
+  final List<int> prizeDistribution;
+
+  String get _visual => switch (game) {
+        GameType.efootball => ArenaVisuals.football,
+        GameType.draughts => ArenaVisuals.draughts,
+        GameType.eaSportsFc => ArenaVisuals.mobileFc,
+        GameType.dreamLeague => ArenaVisuals.dreamLeague,
+        null => ArenaVisuals.trophy,
+      };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [ArenaColors.signalBlue, ArenaColors.signalBlueDark],
-        ),
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        boxShadow: const [
-          BoxShadow(
-            color: ArenaColors.signalBlueGlow,
-            blurRadius: 18,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
+    final isFree = entryFeeXaf == 0;
+    return ArenaSurface(
+      padding: EdgeInsets.zero,
+      radius: 26,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Stack(
             children: [
-              Expanded(
-                child: Text(
-                  name.toUpperCase(),
-                  style: ArenaText.h2.copyWith(
-                    color: ArenaColors.bone,
-                    fontSize: 18,
-                    letterSpacing: 1.5,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+              Positioned.fill(
+                child: ArenaVisual(
+                  asset: _visual,
+                  veil: ArenaVeil.bottom, opaque: true,
+                  alignment: Alignment.centerRight,
                 ),
               ),
-              const SizedBox(width: ArenaSpacing.xs),
-              _Pill(
-                label: isFree ? l10n.regConfirmPillFree : l10n.regConfirmPillPaid,
-                accent:
-                    isFree ? ArenaColors.statusOk : ArenaColors.tierGoldWarm,
+              Padding(
+                padding: const EdgeInsets.all(ArenaSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Pill(
+                      label: isFree
+                          ? l10n.regConfirmPillFree
+                          : l10n.regConfirmPillPaid,
+                      accent: isFree
+                          ? ArenaColors.statusOk
+                          : ArenaColors.tierGoldWarm,
+                    ),
+                    const SizedBox(height: 92),
+                    ArenaChromeText(
+                      name.toUpperCase(),
+                      style: ArenaText.display.copyWith(fontSize: 46),
+                      maxLines: 3,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '$gameEmoji  $gameLabel  ·  $formatLabel',
+                      style: ArenaText.body,
+                    ),
+                    const SizedBox(height: 2),
+                    Text('🗓  $dateLabel', style: ArenaText.body),
+                  ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            '$gameEmoji  $gameLabel  ·  $formatLabel',
-            style: ArenaText.small.copyWith(
-              color: ArenaColors.bone.withValues(alpha: 0.85),
-            ),
+          const SizedBox(
+            height: 24,
+            child: CustomPaint(painter: _TearPainter()),
           ),
-          const SizedBox(height: 2),
-          Text(
-            '🗓  $dateLabel',
-            style: ArenaText.small.copyWith(
-              color: ArenaColors.bone.withValues(alpha: 0.85),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ArenaSpacing.lg,
+              ArenaSpacing.xs,
+              ArenaSpacing.lg,
+              ArenaSpacing.lg,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!isFree) ...[
+                  _PaymentBreakdown(entryFeeXaf: entryFeeXaf),
+                  const SizedBox(height: ArenaSpacing.lg),
+                ],
+                ArenaSectionTitle(
+                  l10n.regConfirmPrizeDistribution,
+                  color: ArenaColors.statusOk,
+                ),
+                const SizedBox(height: ArenaSpacing.sm),
+                _PrizeDistribution(
+                  totalXaf: totalPrizeXaf,
+                  distribution: prizeDistribution,
+                ),
+              ],
             ),
           ),
         ],
@@ -120,8 +146,30 @@ class _CompetitionBanner extends StatelessWidget {
   }
 }
 
-/// Pill `GRATUIT` / `PAYANTE` — fond `bone @ 25 %` translucide, texte
-/// `accent` bold mono.
+/// Ligne de découpe du billet : pointillés et deux encoches.
+class _TearPainter extends CustomPainter {
+  const _TearPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final notch = Paint()..color = ArenaColors.void_;
+    final y = size.height / 2;
+    canvas
+      ..drawCircle(Offset(0, y), 12, notch)
+      ..drawCircle(Offset(size.width, y), 12, notch);
+    final dash = Paint()
+      ..color = ArenaColors.silver.withValues(alpha: 0.5)
+      ..strokeWidth = 1.5;
+    for (var x = 22.0; x < size.width - 22; x += 12) {
+      canvas.drawLine(Offset(x, y), Offset(x + 7, y), dash);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_TearPainter old) => false;
+}
+
+/// Pastille `GRATUIT` / `PAYANTE` posée sur l'affiche.
 class _Pill extends StatelessWidget {
   const _Pill({required this.label, required this.accent});
 
@@ -131,18 +179,14 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
-        color: ArenaColors.bone.withValues(alpha: 0.25),
+        gradient: ArenaUltra.button(accent),
         borderRadius: BorderRadius.circular(ArenaRadius.round),
       ),
       child: Text(
         label,
-        style: ArenaText.badge.copyWith(
-          color: ArenaColors.bone,
-          letterSpacing: 1,
-          fontWeight: FontWeight.w800,
-        ),
+        style: ArenaText.h3.copyWith(fontSize: 11, color: ArenaColors.void_),
       ),
     );
   }
@@ -156,75 +200,48 @@ class _PaymentBreakdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
-      child: Column(
-        children: [
-          _Row(
-            label: l10n.regConfirmBreakdownFee,
-            value: '${_formatXaf(entryFeeXaf)} XAF',
-          ),
-          const ArenaDivider(),
-          _Row(
-            label: l10n.regConfirmBreakdownService,
-            value: l10n.regConfirmBreakdownServiceIncluded,
-          ),
-          const ArenaDivider(),
-          _Row(
-            label: l10n.regConfirmBreakdownTotal,
-            value: '${_formatXaf(entryFeeXaf)} XAF',
-            emphasis: true,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({
-    required this.label,
-    required this.value,
-    this.emphasis = false,
-  });
-  final String label;
-  final String value;
-  final bool emphasis;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ArenaSpacing.md,
-        vertical: 10,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: emphasis ? ArenaText.h3 : ArenaText.bodyMuted,
+    final total = '${_formatXaf(entryFeeXaf)} XAF';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ArenaFactRow(label: l10n.regConfirmBreakdownFee, value: total),
+        ArenaFactRow(
+          label: l10n.regConfirmBreakdownService,
+          value: l10n.regConfirmBreakdownServiceIncluded,
+          valueColor: ArenaColors.statusOk,
+        ),
+        Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Text(
+                l10n.regConfirmBreakdownTotal,
+                style: ArenaText.section,
+              ),
             ),
-          ),
-          Text(
-            value,
-            style: emphasis
-                ? ArenaText.monoLg.copyWith(color: ArenaColors.signalBlue)
-                : ArenaText.mono,
-          ),
-        ],
-      ),
+            const SizedBox(width: ArenaSpacing.md),
+            Expanded(
+              flex: 3,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: ArenaChromeText(
+                  total,
+                  style: ArenaText.display.copyWith(fontSize: 44),
+                  color: ArenaColors.signalBlue,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
 /// Répartition des gains — total en `bigNumber` vert au centre, puis
 /// **tous** les rangs récompensés affichés dans une grille de cards
-/// (4 colonnes, multi-lignes si > 4). Reproduit la maquette `m-row gap:
+/// (3 colonnes, multi-lignes si > 3). Reproduit la maquette `m-row gap:
 /// 6px` + `m-card flex:1 align-items:center` mais wrap automatiquement
 /// pour supporter les compétitions à 8 / 16 / 32 / 64 rangs (max
 /// `kMaxRewardedRanks` configurable côté admin).
@@ -260,11 +277,11 @@ class _PrizeDistribution extends StatelessWidget {
     }
   }
 
-  // Layout : 4 colonnes fixes, peu importe le nombre de rangs. Le
+  // Layout : 3 colonnes fixes, peu importe le nombre de rangs. Le
   // LayoutBuilder calcule la largeur exacte de chaque card pour
   // respecter le spacing 6 px entre colonnes — évite le débordement
-  // horizontal qu'aurait un Row avec >4 enfants.
-  static const _columns = 4;
+  // horizontal qu'aurait un Row avec >3 enfants.
+  static const _columns = 3;
   static const _gap = 6.0;
 
   @override
@@ -273,67 +290,53 @@ class _PrizeDistribution extends StatelessWidget {
     final ranks = distribution.length > kMaxRewardedRanks
         ? kMaxRewardedRanks
         : distribution.length;
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(ArenaRadius.lg),
-        border: Border.all(color: ArenaColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Center(
-            child: Text(
-              '${_formatXaf(totalXaf)} XAF',
-              style: ArenaText.bigNumber.copyWith(
-                color: ArenaColors.statusOk,
-                fontSize: 28,
-              ),
-            ),
-          ),
-          const SizedBox(height: 2),
-          Center(
-            child: Text(
-              ranks <= 1
-                  ? l10n.regConfirmRanksRewardedSingle
-                  : '$ranks${l10n.regConfirmRanksRewardedPluralSuffix}',
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
-            ),
-          ),
-          const SizedBox(height: ArenaSpacing.md),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final cardWidth =
-                  (constraints.maxWidth - _gap * (_columns - 1)) / _columns;
-              return Wrap(
-                spacing: _gap,
-                runSpacing: _gap,
-                children: [
-                  for (var i = 0; i < ranks; i++)
-                    SizedBox(
-                      width: cardWidth,
-                      child: _RankCard(
-                        emoji: prizeRankEmoji(i),
-                        rankNumber: i + 1,
-                        amount: distribution[i],
-                        color: _colorForRank(i),
-                      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ArenaBigValue(
+          '${_formatXaf(totalXaf)} XAF',
+          color: ArenaColors.statusOk,
+          size: 44,
+          center: true,
+        ),
+        const SizedBox(height: 2),
+        Text(
+          ranks <= 1
+              ? l10n.regConfirmRanksRewardedSingle
+              : '$ranks${l10n.regConfirmRanksRewardedPluralSuffix}',
+          textAlign: TextAlign.center,
+          style: ArenaText.bodyMuted,
+        ),
+        const SizedBox(height: ArenaSpacing.md),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final cardWidth =
+                (constraints.maxWidth - _gap * (_columns - 1)) / _columns;
+            return Wrap(
+              spacing: _gap,
+              runSpacing: _gap,
+              children: [
+                for (var i = 0; i < ranks; i++)
+                  SizedBox(
+                    width: cardWidth,
+                    child: _RankCard(
+                      emoji: prizeRankEmoji(i),
+                      rankNumber: i + 1,
+                      amount: distribution[i],
+                      color: _colorForRank(i),
                     ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
 
-/// Mini card par rang — emoji 🥇/🥈/🥉/🏅 + indicateur `Nᵉ` (à partir
-/// du 4ᵉ, l'emoji 🏅 ne discrimine plus le rang exact) + montant en
-/// mono. Fond et border colorés selon `color` (gold/silver/hotCoral/
-/// pearl).
+/// Mini carte par rang : emoji, rang (à partir du 4ᵉ, l'emoji ne le distingue
+/// plus) et montant, réduit plutôt que coupé.
 class _RankCard extends StatelessWidget {
   const _RankCard({
     required this.emoji,
@@ -349,42 +352,31 @@ class _RankCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final showRankNumber = rankNumber > 3;
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(ArenaRadius.md),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 20)),
-          if (showRankNumber) ...[
+    return ArenaSurface(
+      accent: color,
+      radius: ArenaRadius.lg,
+      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 20)),
+            if (rankNumber > 3)
+              Text(
+                prizeRankLabel(rankNumber - 1),
+                style: ArenaText.mono.copyWith(color: color),
+              ),
             const SizedBox(height: 2),
-            Text(
-              prizeRankLabel(rankNumber - 1),
-              style: ArenaText.mono.copyWith(
-                color: color,
-                fontSize: 9,
-                fontWeight: FontWeight.w700,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                _formatXaf(amount),
+                style: ArenaText.h1.copyWith(fontSize: 26),
               ),
             ),
           ],
-          const SizedBox(height: 4),
-          Text(
-            _formatXaf(amount),
-            style: ArenaText.mono.copyWith(
-              color: color,
-              fontWeight: FontWeight.w800,
-              fontSize: 11,
-            ),
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -398,34 +390,21 @@ class _AckTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return InkWell(
+    return ArenaSurface(
       onTap: () => onChanged(!checked),
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(
-            color: checked ? ArenaColors.signalBlue : ArenaColors.border,
-          ),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Checkbox(value: checked, onChanged: (v) => onChanged(v ?? false)),
-            const SizedBox(width: ArenaSpacing.sm),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(
-                  l10n.regConfirmAckLabel,
-                  style: ArenaText.body,
-                ),
-              ),
+      accent: checked ? ArenaColors.signalBlue : null,
+      padding: const EdgeInsets.all(ArenaSpacing.sm),
+      child: Row(
+        children: [
+          Checkbox(value: checked, onChanged: (v) => onChanged(v ?? false)),
+          const SizedBox(width: ArenaSpacing.sm),
+          Expanded(
+            child: Text(
+              l10n.regConfirmAckLabel,
+              style: ArenaText.body.copyWith(fontSize: 13),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

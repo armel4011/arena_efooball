@@ -1,5 +1,7 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/friendship.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/friends_repository.dart';
@@ -7,6 +9,10 @@ import 'package:arena/features_shared/avatar_palette.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_card.dart';
+import 'package:arena/features_shared/widgets/arena_screen_background.dart';
+import 'package:arena/features_shared/widgets/empty_state.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
+import 'package:arena/features_user/profile/country_line.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -49,29 +55,44 @@ class _FriendsPageState extends ConsumerState<FriendsPage>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: ArenaColors.void_,
       appBar: ArenaAppBar(
         title: l10n.friendsAppBarTitle,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.search, color: ArenaColors.bone),
+          UltraBarButton(
+            icon: Icons.search,
             tooltip: l10n.friendsSearchTooltip,
             onPressed: () => context.push(UserRoutes.friendsSearch),
           ),
         ],
       ),
-      body: Column(
+      body: ArenaScreenBackground(
+        child: Column(
         children: [
-          TabBar(
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ArenaSpacing.lg,
+              vertical: ArenaSpacing.sm,
+            ),
+            child: TabBar(
             controller: _tabs,
-            labelColor: ArenaColors.bone,
-            unselectedLabelColor: ArenaColors.textMuted,
-            indicatorColor: ArenaColors.primary,
+            labelStyle: ArenaText.cta,
+            labelPadding: const EdgeInsets.symmetric(
+              horizontal: ArenaSpacing.xs,
+            ),
             tabs: [
-              Tab(text: l10n.friendsTabFriends),
-              Tab(text: l10n.friendsTabRequests),
-              Tab(text: l10n.friendsTabBlocked),
+              for (final label in [
+                l10n.friendsTabFriends,
+                l10n.friendsTabRequests,
+                l10n.friendsTabBlocked,
+              ])
+                Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(label),
+                  ),
+                ),
             ],
+          ),
           ),
           Expanded(
             child: TabBarView(
@@ -84,6 +105,7 @@ class _FriendsPageState extends ConsumerState<FriendsPage>
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -118,9 +140,21 @@ class _FriendsTab extends ConsumerWidget {
           }
           return ListView.builder(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
-            itemCount: rows.length,
+            itemCount: rows.length + 1,
             itemBuilder: (ctx, i) {
-              final (f, peer) = rows[i];
+              if (i == 0) {
+                final n = rows.length;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: ArenaSpacing.md),
+                  child: UltraTitle(
+                    n > 1
+                        ? l10n.playerProfileFriendsCountPlural(n)
+                        : l10n.playerProfileFriendsCountSingular(n),
+                    color: ArenaColors.signalBlue,
+                  ),
+                );
+              }
+              final (f, peer) = rows[i - 1];
               return _PeerRow(
                 profile: peer,
                 onTap: () => context.push(UserRoutes.friendChatPath(f.id)),
@@ -128,7 +162,8 @@ class _FriendsTab extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _MiniButton(
-                      icon: Icons.chat_bubble_outline,
+                      icon: Icons.chat_bubble,
+                      filled: true,
                       color: ArenaColors.signalBlue,
                       onPressed: () => context.push(
                         UserRoutes.friendChatPath(f.id),
@@ -163,7 +198,6 @@ class _FriendsTab extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: ArenaColors.surface,
         title: Text(l10n.friendsRemoveDialogTitle(peer.username)),
         actions: [
           TextButton(
@@ -242,6 +276,7 @@ class _RequestsTab extends ConsumerWidget {
                           children: [
                             _MiniButton(
                               icon: Icons.check,
+                              filled: true,
                               color: ArenaColors.success,
                               onPressed: () =>
                                   _accept(context, ref, f, peer.username)
@@ -283,10 +318,10 @@ class _RequestsTab extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
                       child: _PeerRow(
                         profile: peer,
-                        trailing: _RowAction(
+                        footer: _RowAction(
                           label: l10n.friendsCancelRequest,
                           icon: Icons.undo,
-                          variant: ArenaButtonVariant.ghost,
+                          variant: ArenaButtonVariant.secondary,
                           onPressed: () =>
                               _decline(context, ref, f).then((ok) {
                             if (ok) onChanged();
@@ -386,7 +421,7 @@ class _BlockedTab extends ConsumerWidget {
               final (_, peer) = rows[i];
               return _PeerRow(
                 profile: peer,
-                trailing: _RowAction(
+                footer: _RowAction(
                   label: l10n.friendsUnblockAction,
                   icon: Icons.lock_open,
                   variant: ArenaButtonVariant.secondary,
@@ -436,12 +471,16 @@ class _BlockedTab extends ConsumerWidget {
 class _PeerRow extends StatelessWidget {
   const _PeerRow({
     required this.profile,
-    required this.trailing,
+    this.trailing,
+    this.footer,
     this.onTap,
   });
 
   final Profile profile;
-  final Widget trailing;
+  final Widget? trailing;
+
+  /// Action pleine largeur sous la ligne.
+  final Widget? footer;
 
   /// Override du tap sur la row. Par défaut, ouvre le profil public.
   final VoidCallback? onTap;
@@ -449,60 +488,46 @@ class _PeerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = AvatarPalette.colorFromHex(profile.avatarColor);
-    final initial =
-        profile.username.isEmpty ? '?' : profile.username[0].toUpperCase();
-    final photoUrl = profile.avatarUrl;
-    final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
-    return ArenaCard(
-      onTap: onTap ??
-          () => context.push(UserRoutes.publicProfilePath(profile.username)),
-      padding: const EdgeInsets.symmetric(
-        vertical: ArenaSpacing.sm,
-        horizontal: ArenaSpacing.md,
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: hasPhoto ? null : color,
-              shape: BoxShape.circle,
-              image: hasPhoto
-                  ? DecorationImage(
-                      image: NetworkImage(photoUrl),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
-            ),
-            alignment: Alignment.center,
-            child: hasPhoto
-                ? null
-                : Text(
-                    initial,
-                    style: ArenaTypography.headlineMedium.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-          ),
-          const SizedBox(width: ArenaSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
+      child: UltraEdgeCard(
+        accent: color,
+        onTap: onTap ??
+            () => context.push(UserRoutes.publicProfilePath(profile.username)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
               children: [
-                Text(profile.username, style: ArenaTypography.bodyMedium),
-                Text(
-                  profile.countryCode,
-                  style: ArenaTypography.bodySmall.copyWith(
-                    color: ArenaColors.textMuted,
+                UltraDisc(
+                  color: color,
+                  name: profile.username,
+                  photoUrl: profile.avatarUrl,
+                ),
+                const SizedBox(width: ArenaSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        profile.username,
+                        style: ArenaText.h1.copyWith(fontSize: 24),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      CountryLine(profile.countryCode),
+                    ],
                   ),
                 ),
+                if (trailing != null) trailing!,
               ],
             ),
-          ),
-          trailing,
-        ],
+            if (footer != null) ...[
+              const SizedBox(height: ArenaSpacing.sm),
+              footer!,
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -526,6 +551,7 @@ class _RowAction extends StatelessWidget {
       label: label,
       icon: icon,
       variant: variant,
+      fullWidth: true,
       onPressed: onPressed,
     );
   }
@@ -536,9 +562,13 @@ class _MiniButton extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.onPressed,
+    this.filled = false,
   });
   final IconData icon;
   final Color color;
+
+  /// Action principale de la ligne : disque plein.
+  final bool filled;
   final VoidCallback onPressed;
 
   @override
@@ -547,14 +577,18 @@ class _MiniButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(ArenaRadius.round),
       onTap: onPressed,
       child: Container(
-        width: 36,
-        height: 36,
+        width: 44,
+        height: 44,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.16),
+          gradient: filled ? ArenaUltra.button(color) : ArenaUltra.glass,
           shape: BoxShape.circle,
-          border: Border.all(color: color.withValues(alpha: 0.55)),
+          border: Border.all(color: color.withValues(alpha: 0.6)),
         ),
-        child: Icon(icon, size: 18, color: color),
+        child: Icon(
+          icon,
+          size: 20,
+          color: filled ? UltraDisc.on(color) : color,
+        ),
       ),
     );
   }
@@ -565,7 +599,7 @@ class _SectionLabel extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: ArenaTypography.labelMedium);
+      ArenaSectionTitle(text);
 }
 
 class _EmptyState extends StatelessWidget {
@@ -579,24 +613,7 @@ class _EmptyState extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(ArenaSpacing.xxl),
       children: [
-        const SizedBox(height: 80),
-        Icon(icon, size: 56, color: ArenaColors.textMuted),
-        const SizedBox(height: ArenaSpacing.md),
-        Text(
-          label,
-          textAlign: TextAlign.center,
-          style: ArenaTypography.bodyMedium,
-        ),
-        if (hint != null) ...[
-          const SizedBox(height: 4),
-          Text(
-            hint!,
-            textAlign: TextAlign.center,
-            style: ArenaTypography.bodySmall.copyWith(
-              color: ArenaColors.textMuted,
-            ),
-          ),
-        ],
+        EmptyState(icon: icon, title: label, description: hint),
       ],
     );
   }
@@ -610,9 +627,7 @@ class _SmallEmpty extends StatelessWidget {
     return ArenaCard(
       child: Text(
         text,
-        style: ArenaTypography.bodySmall.copyWith(
-          color: ArenaColors.textMuted,
-        ),
+        style: ArenaTypography.bodySmall,
       ),
     );
   }
@@ -636,9 +651,10 @@ class _ErrorList extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(ArenaSpacing.lg),
-      child: Text(
-        message,
-        style: ArenaText.body.copyWith(color: ArenaColors.danger),
+      child: ArenaNotice(
+        color: ArenaColors.danger,
+        icon: Icons.error_outline,
+        message: message,
       ),
     );
   }

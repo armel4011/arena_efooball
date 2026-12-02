@@ -4,23 +4,6 @@ part of 'desktop_broadcast_page.dart';
 // Widgets privés
 // ─────────────────────────────────────────────────────────────────────────
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: GoogleFonts.bebasNeue(
-        color: ArenaColors.silver,
-        fontSize: 16,
-        letterSpacing: 1.5,
-      ),
-    );
-  }
-}
-
 class _ModeToggle extends StatelessWidget {
   const _ModeToggle({required this.mode, required this.onChanged});
 
@@ -29,28 +12,19 @@ class _ModeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      spacing: ArenaSpacing.sm,
+      runSpacing: ArenaSpacing.sm,
       children: [
-        Expanded(
-          child: ToggleButton(
-            checked: mode == _BroadcastMode.push,
-            onChanged: (_) => onChanged(_BroadcastMode.push),
-            child: const SizedBox(
-              width: double.infinity,
-              child: Center(child: Text('NOTIFICATION PUSH')),
-            ),
-          ),
+        DeskPill(
+          label: 'NOTIFICATION PUSH',
+          selected: mode == _BroadcastMode.push,
+          onChanged: (_) => onChanged(_BroadcastMode.push),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: ToggleButton(
-            checked: mode == _BroadcastMode.chat,
-            onChanged: (_) => onChanged(_BroadcastMode.chat),
-            child: const SizedBox(
-              width: double.infinity,
-              child: Center(child: Text('MESSAGE CHAT')),
-            ),
-          ),
+        DeskPill(
+          label: 'MESSAGE CHAT',
+          selected: mode == _BroadcastMode.chat,
+          onChanged: (_) => onChanged(_BroadcastMode.chat),
         ),
       ],
     );
@@ -76,13 +50,18 @@ class _RecipientsBar extends StatelessWidget {
         color: ArenaColors.neonRed,
         text: 'Erreur de filtre : $e',
       ),
-      data: (list) => _RecipientCard(
-        icon: list.isEmpty ? FluentIcons.warning : FluentIcons.group,
-        color: list.isEmpty ? ArenaColors.statusWarn : ArenaColors.signalBlue,
-        text: list.isEmpty
-            ? 'Aucun destinataire — ajustez les filtres.'
-            : '${list.length} destinataire(s) ciblé(s)',
-      ),
+      data: (list) => list.isEmpty
+          ? const _RecipientCard(
+              icon: FluentIcons.warning,
+              color: ArenaColors.statusWarn,
+              text: 'Aucun destinataire — ajustez les filtres.',
+            )
+          : _RecipientCard(
+              icon: FluentIcons.group,
+              color: ArenaColors.signalBlue,
+              count: list.length,
+              text: 'destinataire(s) ciblé(s)',
+            ),
     );
   }
 }
@@ -92,38 +71,37 @@ class _RecipientCard extends StatelessWidget {
     required this.icon,
     required this.color,
     required this.text,
+    this.count,
     this.showRing = false,
   });
 
   final IconData icon;
   final Color color;
   final String text;
+
+  /// Nombre de destinataires, en très grand.
+  final int? count;
   final bool showRing;
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(14),
+    return DesktopUltraCard(
+      accent: color,
       child: Row(
         children: [
-          if (showRing)
+          if (count != null)
+            Flexible(child: DeskAmount('$count', color: color, size: 72))
+          else if (showRing)
             const SizedBox(
-              height: 16,
-              width: 16,
+              height: 24,
+              width: 24,
               child: ProgressRing(strokeWidth: 2),
             )
           else
-            Icon(icon, color: color, size: 18),
-          const SizedBox(width: 12),
+            ArenaIconTile(icon: icon, color: color, size: 44),
+          const SizedBox(width: ArenaSpacing.lg),
           Expanded(
-            child: Text(
-              text,
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.bone,
-                fontSize: 13,
-              ),
-            ),
+            child: Text(text, style: ArenaText.h3.copyWith(fontSize: 15)),
           ),
         ],
       ),
@@ -149,24 +127,14 @@ class _ImagePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (pickedImage == null) {
-      return Button(
+      return DeskDropZone(
+        label: 'Ajouter une image (PNG / JPG / WebP)',
         onPressed: onPick,
-        child: const Padding(
-          padding: EdgeInsets.symmetric(vertical: 8, horizontal: 4),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(FluentIcons.photo2_add, size: 16),
-              SizedBox(width: 8),
-              Text('Ajouter une image (PNG / JPG / WebP)'),
-            ],
-          ),
-        ),
       );
     }
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(8),
+
+    return DesktopUltraCard(
+      padding: const EdgeInsets.all(ArenaSpacing.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -205,19 +173,15 @@ class _ImagePicker extends StatelessWidget {
                       : (uploadedUrl != null
                           ? 'Image prête à envoyer'
                           : 'Échec de l’upload'),
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.silver,
-                    fontSize: 12,
-                  ),
+                  style: deskMuted,
                 ),
               ),
               HyperlinkButton(
                 onPressed: uploading ? null : onClear,
                 child: Text(
                   'Retirer',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.neonRed,
-                    fontSize: 12,
+                  style: ArenaText.h3.copyWith(
+                    color: deskLight(ArenaColors.neonRed),
                   ),
                 ),
               ),

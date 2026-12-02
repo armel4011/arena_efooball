@@ -1,15 +1,17 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/data/models/invitation_code.dart';
 import 'package:arena/data/models/user_role.dart';
 import 'package:arena/data/repositories/admin/admin_invitations_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/admin_sections.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 /// Super-admin · Invitations (desktop) — liste des codes d'invitation
@@ -91,82 +93,81 @@ class _DesktopInvitationsPageState
   Widget build(BuildContext context) {
     final codesAsync = ref.watch(adminInvitationsProvider);
 
-    return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('INVITATIONS'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Actualiser'),
-              onPressed: () => ref.invalidate(adminInvitationsProvider),
-            ),
-          ],
-        ),
-      ),
-      content: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+    return DeskPage(
+      title: 'INVITATIONS',
+      actions: [
+        DeskRefresh(onPressed: () => ref.invalidate(adminInvitationsProvider)),
+      ],
+      child: ListView(
+        padding: kDeskListPadding,
         children: [
-          Text('GÉNÉRER UN CODE', style: _sectionStyle),
-          const SizedBox(height: 12),
-          _GenerateCard(
-            role: _role,
-            expiration: _expiration,
-            emailController: _emailController,
-            selectedCountries: _countries,
-            selectedSections: _sections,
-            onRoleChanged: (r) => setState(() => _role = r),
-            onExpirationChanged: (e) => setState(() => _expiration = e),
-            onToggleCountry: (code) => setState(() {
-              _countries.contains(code)
-                  ? _countries.remove(code)
-                  : _countries.add(code);
-            }),
-            onToggleSection: (key) => setState(() {
-              _sections.contains(key)
-                  ? _sections.remove(key)
-                  : _sections.add(key);
-            }),
-            onSubmit: _generate,
-          ),
-          const SizedBox(height: 32),
-          Text('CODES', style: _sectionStyle),
-          const SizedBox(height: 12),
-          codesAsync.when(
-            loading: () => const Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(child: ProgressRing()),
+          DeskSplit(
+            leftFlex: 3,
+            rightFlex: 4,
+            left: _GenerateCard(
+              role: _role,
+              expiration: _expiration,
+              emailController: _emailController,
+              selectedCountries: _countries,
+              selectedSections: _sections,
+              onRoleChanged: (r) => setState(() => _role = r),
+              onExpirationChanged: (e) => setState(() => _expiration = e),
+              onToggleCountry: (code) => setState(() {
+                _countries.contains(code)
+                    ? _countries.remove(code)
+                    : _countries.add(code);
+              }),
+              onToggleSection: (key) => setState(() {
+                _sections.contains(key)
+                    ? _sections.remove(key)
+                    : _sections.add(key);
+              }),
+              onSubmit: _generate,
             ),
-            error: (e, _) => InfoBar(
-              title: const Text('Erreur de chargement'),
-              content: Text('$e'),
-              severity: InfoBarSeverity.error,
+            right: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const ArenaSectionTitle('CODES', color: _accent),
+                const SizedBox(height: ArenaSpacing.md),
+                codesAsync.when(
+                  loading: () => const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Center(child: ProgressRing()),
+                  ),
+                  error: (e, _) => InfoBar(
+                    title: const Text('Erreur de chargement'),
+                    content: Text('$e'),
+                    severity: InfoBarSeverity.error,
+                  ),
+                  data: (list) {
+                    if (list.isEmpty) {
+                      return const DesktopUltraCard(
+                        child: DeskEmpty(
+                          icon: FluentIcons.add_friend,
+                          message: 'Aucun code généré.',
+                        ),
+                      );
+                    }
+                    return Column(
+                      children: [
+                        for (final code in list) ...[
+                          _CodeCard(code: code),
+                          const SizedBox(height: ArenaSpacing.md),
+                        ],
+                      ],
+                    );
+                  },
+                ),
+              ],
             ),
-            data: (list) {
-              if (list.isEmpty) {
-                return const Card(
-                  backgroundColor: ArenaColors.carbon,
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: Text('Aucun code généré.')),
-                );
-              }
-              return Column(
-                children: [
-                  for (final code in list) ...[
-                    _CodeCard(code: code),
-                    const SizedBox(height: 8),
-                  ],
-                ],
-              );
-            },
           ),
-          const SizedBox(height: 24),
         ],
       ),
     );
   }
 }
+
+const Color _accent = ArenaColors.tierGoldWarm;
 
 class _GenerateCard extends StatelessWidget {
   const _GenerateCard({
@@ -195,58 +196,75 @@ class _GenerateCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(20),
+    const gap = SizedBox(height: ArenaSpacing.xl);
+    return DesktopUltraCard(
+      accent: _accent,
+      padding: const EdgeInsets.all(24),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          const DeskTitle('GÉNÉRER UN CODE', size: 38, color: _accent),
+          const SizedBox(height: ArenaSpacing.md),
           InfoLabel(
             label: 'Rôle cible',
-            child: ComboBox<UserRole>(
-              value: role,
-              items: const [
-                ComboBoxItem(value: UserRole.admin, child: Text('Admin')),
-                ComboBoxItem(
-                  value: UserRole.superAdmin,
-                  child: Text('Super-admin'),
-                ),
+            child: Wrap(
+              spacing: ArenaSpacing.sm,
+              runSpacing: ArenaSpacing.sm,
+              children: [
+                for (final (r, label) in const [
+                  (UserRole.admin, 'Admin'),
+                  (UserRole.superAdmin, 'Super-admin'),
+                ])
+                  DeskPill(
+                    label: label,
+                    selected: role == r,
+                    color: _accent,
+                    onChanged: (_) => onRoleChanged(r),
+                  ),
               ],
-              onChanged: (v) => v == null ? null : onRoleChanged(v),
             ),
           ),
-          const SizedBox(height: 16),
+          gap,
           InfoLabel(
             label: 'Email cible (optionnel)',
             child: TextBox(
+              padding: kDesktopFieldPadding,
+              decoration: kDesktopFieldDecoration,
+              foregroundDecoration: kDesktopFieldBorder,
               controller: emailController,
               placeholder: 'laisser vide pour un code libre',
+              prefix: const DesktopFieldIcon(FluentIcons.mail),
             ),
           ),
-          const SizedBox(height: 16),
+          gap,
           InfoLabel(
             label: 'Expiration',
-            child: ComboBox<_Expiration>(
-              value: expiration,
-              items: [
+            child: Wrap(
+              spacing: ArenaSpacing.sm,
+              runSpacing: ArenaSpacing.sm,
+              children: [
                 for (final e in _Expiration.values)
-                  ComboBoxItem(value: e, child: Text(e.label)),
+                  DeskPill(
+                    label: e.label,
+                    selected: expiration == e,
+                    color: _accent,
+                    onChanged: (_) => onExpirationChanged(e),
+                  ),
               ],
-              onChanged: (v) => v == null ? null : onExpirationChanged(v),
             ),
           ),
-          const SizedBox(height: 20),
-          Text('RESTRICTIONS (optionnel)', style: _sectionStyle),
+          gap,
+          Text(
+            'RESTRICTIONS (optionnel)',
+            style: ArenaText.section.copyWith(fontSize: 21),
+          ),
           const SizedBox(height: 4),
           Text(
             'Limite ce futur admin à certains pays et/ou sections. '
             'Laisse vide pour un accès complet.',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.silver,
-              fontSize: 12,
-            ),
+            style: deskMuted,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: ArenaSpacing.lg),
           InfoLabel(
             label: selectedCountries.isEmpty
                 ? 'Pays autorisés · Tous les pays'
@@ -264,7 +282,7 @@ class _GenerateCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          gap,
           InfoLabel(
             label: selectedSections.isEmpty
                 ? 'Sections autorisées · Toutes les sections'
@@ -282,20 +300,14 @@ class _GenerateCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          FilledButton(
+          const SizedBox(height: ArenaSpacing.xxl),
+          DeskButton(
+            label: 'Générer',
+            icon: FluentIcons.add,
+            color: _accent,
+            large: true,
+            expand: true,
             onPressed: () async => onSubmit(),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(FluentIcons.add, size: 14),
-                  SizedBox(width: 8),
-                  Text('Générer'),
-                ],
-              ),
-            ),
           ),
         ],
       ),
@@ -317,27 +329,12 @@ class _ScopeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = selected ? ArenaColors.signalBlue : ArenaColors.border;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected
-              ? ArenaColors.signalBlue.withValues(alpha: 0.18)
-              : ArenaColors.surface,
-          borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: accent),
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.spaceGrotesk(
-            color: selected ? ArenaColors.bone : ArenaColors.silver,
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-          ),
-        ),
-      ),
+    return DeskPill(
+      label: label,
+      selected: selected,
+      color: ArenaColors.signalBlue,
+      dense: true,
+      onChanged: (_) => onTap(),
     );
   }
 }
@@ -365,69 +362,67 @@ class _CodeCard extends ConsumerWidget {
         ? 'Expire jamais'
         : 'Expire le ${DateFormat('dd/MM/yyyy').format(code.expiresAt!)}';
 
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      borderColor: accent.withValues(alpha: 0.4),
-      padding: const EdgeInsets.all(16),
+    final superAdmin = code.role == UserRole.superAdmin;
+    return DeskCard(
+      accent: accent,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: accent.withValues(alpha: 0.4)),
-                ),
-                child: Text(
-                  statusLabel,
-                  style: GoogleFonts.spaceGrotesk(
-                    color: accent,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+              DeskBadge(
+                statusLabel,
+                color: isUsed && !isActive ? ArenaColors.silver : accent,
               ),
-              const Spacer(),
-              Text(
-                expirationLabel,
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silver,
-                  fontSize: 12,
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: Text(
+                  expirationLabel,
+                  textAlign: TextAlign.end,
+                  style: deskMuted,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          Text(
-            'ARENA-${code.code}',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.bone,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2,
+          const SizedBox(height: ArenaSpacing.md),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'ARENA-${code.code}',
+              style: ArenaText.monoLg.copyWith(fontSize: 25),
             ),
           ),
-          const SizedBox(height: 8),
-          _kv(
-            'Rôle',
-            code.role == UserRole.superAdmin ? 'Super-admin' : 'Admin',
-            valueColor: code.role == UserRole.superAdmin
-                ? ArenaColors.tierGold
-                : ArenaColors.bone,
+          const SizedBox(height: ArenaSpacing.md),
+          Wrap(
+            spacing: ArenaSpacing.xxxl,
+            runSpacing: ArenaSpacing.sm,
+            children: [
+              _kv(
+                'Rôle',
+                switch (code.role) {
+                  UserRole.superAdmin => 'Super-admin',
+                  UserRole.collector => 'Collecteur',
+                  _ => 'Admin',
+                },
+                valueColor: superAdmin ? _accent : null,
+              ),
+              if (code.targetEmail != null) _kv('Cible', code.targetEmail!),
+              _kv('Usages', '${code.usesCount}/${code.maxUses}'),
+            ],
           ),
-          if (code.targetEmail != null) _kv('Cible', code.targetEmail!),
-          _kv('Usages', '${code.usesCount}/${code.maxUses}'),
-          const SizedBox(height: 12),
-          Row(
+          const SizedBox(height: ArenaSpacing.lg),
+          Wrap(
+            alignment: WrapAlignment.end,
+            spacing: ArenaSpacing.sm,
+            runSpacing: ArenaSpacing.sm,
             children: [
               if (isActive) ...[
-                Button(
+                DeskButton(
+                  label: 'Copier',
+                  icon: FluentIcons.copy,
+                  solid: false,
+                  color: ArenaColors.silver,
                   onPressed: () async {
                     await Clipboard.setData(
                       ClipboardData(text: 'ARENA-${code.code}'),
@@ -435,17 +430,17 @@ class _CodeCard extends ConsumerWidget {
                     if (!context.mounted) return;
                     await _showResult(context, 'Code copié.', isError: false);
                   },
-                  child: const Text('Copier'),
                 ),
-                const SizedBox(width: 8),
-                Button(
+                DeskButton(
+                  label: 'Révoquer',
+                  solid: false,
                   onPressed: () => _revoke(context, ref),
-                  child: const Text('Révoquer'),
                 ),
               ] else
-                Button(
+                DeskButton(
+                  label: 'Supprimer',
+                  solid: false,
                   onPressed: () => _confirmDelete(context, ref),
-                  child: const Text('Supprimer'),
                 ),
             ],
           ),
@@ -455,6 +450,27 @@ class _CodeCard extends ConsumerWidget {
   }
 
   Future<void> _revoke(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => ContentDialog(
+        style: deskDialogStyle,
+        title: const Text('Révoquer ce code ?'),
+        content: Text(
+          'Le code ARENA-${code.code} ne pourra plus être utilisé.',
+        ),
+        actions: [
+          Button(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Retour'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Révoquer'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
     try {
       await ref.read(adminInvitationsRepositoryProvider).revoke(code.id);
       ref.invalidate(adminInvitationsProvider);
@@ -470,6 +486,7 @@ class _CodeCard extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => ContentDialog(
+          style: deskDialogStyle,
         title: const Text('Supprimer ce code ?'),
         content: Text(
           'Le code ARENA-${code.code} sera définitivement effacé. '
@@ -500,37 +517,18 @@ class _CodeCard extends ConsumerWidget {
   }
 
   Widget _kv(String key, String value, {Color? valueColor}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              key,
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 13,
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: GoogleFonts.spaceGrotesk(
-              color: valueColor ?? ArenaColors.bone,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(key, style: ArenaText.bodyMuted),
+        Text(
+          value,
+          style: ArenaText.h3.copyWith(fontSize: 14, color: valueColor),
+        ),
+      ],
     );
   }
 }
-
-final TextStyle _sectionStyle = GoogleFonts.bebasNeue(
-  color: ArenaColors.silver,
-  fontSize: 16,
-  letterSpacing: 1.5,
-);
 
 Future<void> _showResult(
   BuildContext context,

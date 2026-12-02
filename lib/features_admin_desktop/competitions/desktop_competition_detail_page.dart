@@ -1,6 +1,8 @@
 import 'package:arena/core/router/admin_desktop_router.dart';
 import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
@@ -11,13 +13,13 @@ import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_admin_desktop/competitions/desktop_competition_visuals.dart';
 import 'package:arena/features_admin_desktop/matches/desktop_matches_list_page.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:arena/features_shared/admin_result_gate.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_competition_schedule.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 part 'desktop_competition_detail_widgets.dart';
@@ -52,17 +54,14 @@ class _DesktopCompetitionDetailPageState
         ref.watch(competitionByIdProvider(widget.competitionId));
 
     return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('COMPÉTITION'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.back),
-              label: const Text('Retour'),
-              onPressed: () => context.go(AdminDesktopRoutes.competitions),
-            ),
-          ],
+      padding: EdgeInsets.zero,
+      header: DesktopPageTitle(
+        'COMPÉTITION',
+        padding: kDesktopPageInsets.copyWith(bottom: ArenaSpacing.md),
+        leading: DesktopIconAction(
+          icon: FluentIcons.back,
+          tooltip: 'Retour',
+          onPressed: () => context.go(AdminDesktopRoutes.competitions),
         ),
       ),
       content: compAsync.when(
@@ -156,9 +155,14 @@ class _DesktopCompetitionDetailPageState
   }
 
   Tab _tabItem(String text, IconData icon, Widget body) {
+    final red = FluentTheme.of(context).accentColor.normal;
     return Tab(
       text: Text(text),
       icon: Icon(icon),
+      selectedBackgroundColor: WidgetStateColor.resolveWith((_) => red),
+      selectedForegroundColor: WidgetStateColor.resolveWith(
+        (_) => ArenaColors.bone,
+      ),
       body: body,
     );
   }

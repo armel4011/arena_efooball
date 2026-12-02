@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:flutter/material.dart';
 
@@ -22,16 +24,16 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(ArenaSpacing.xl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 64, color: ArenaColors.textFaint),
+            ArenaIconTile(icon: icon, size: 84, color: ArenaColors.silver),
             const SizedBox(height: ArenaSpacing.md),
-            Text(
+            ArenaChromeText(
               title,
-              style: ArenaTypography.titleLarge,
+              style: ArenaText.h1,
               textAlign: TextAlign.center,
             ),
             if (description != null) ...[

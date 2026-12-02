@@ -7,7 +7,10 @@ import 'package:arena/data/repositories/friends_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/avatar_palette.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_card.dart';
+import 'package:arena/features_shared/widgets/arena_screen_background.dart';
+import 'package:arena/features_shared/widgets/empty_state.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
+import 'package:arena/features_user/profile/country_line.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,9 +74,10 @@ class _FriendsSearchPageState extends ConsumerState<FriendsSearchPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      backgroundColor: ArenaColors.void_,
       appBar: ArenaAppBar(title: l10n.friendsSearchAppBarTitle),
-      body: Padding(
+      body: ArenaScreenBackground(
+        child: SafeArea(
+          child: Padding(
         padding: const EdgeInsets.all(ArenaSpacing.lg),
         child: Column(
           children: [
@@ -81,25 +85,25 @@ class _FriendsSearchPageState extends ConsumerState<FriendsSearchPage> {
               controller: _controller,
               autofocus: true,
               onChanged: _onChanged,
-              style: ArenaText.body.copyWith(color: ArenaColors.bone),
+              style: ArenaTypography.bodyLarge,
               decoration: InputDecoration(
                 hintText: l10n.friendsSearchHint,
-                hintStyle: ArenaTypography.bodyMedium.copyWith(
-                  color: ArenaColors.textMuted,
-                ),
-                prefixIcon:
-                    const Icon(Icons.search, color: ArenaColors.textMuted),
-                filled: true,
-                fillColor: ArenaColors.surface,
-                border: const OutlineInputBorder(
-                  borderRadius: ArenaRadius.card,
-                  borderSide: BorderSide.none,
+                prefixIcon: Icon(
+                  Icons.search,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
             ),
             const SizedBox(height: ArenaSpacing.lg),
-            Expanded(child: _ResultList(results: _results)),
+            Expanded(
+              child: _ResultList(
+                results: _results,
+                query: _controller.text.trim(),
+              ),
+            ),
           ],
+        ),
+      ),
         ),
       ),
     );
@@ -107,7 +111,8 @@ class _FriendsSearchPageState extends ConsumerState<FriendsSearchPage> {
 }
 
 class _ResultList extends StatelessWidget {
-  const _ResultList({required this.results});
+  const _ResultList({required this.results, required this.query});
+  final String query;
   final AsyncValue<List<Profile>> results;
 
   @override
@@ -124,13 +129,10 @@ class _ResultList extends StatelessWidget {
       ),
       data: (profiles) {
         if (profiles.isEmpty) {
-          return Center(
-            child: Text(
-              l10n.friendsSearchPrompt,
-              textAlign: TextAlign.center,
-              style: ArenaTypography.bodyMedium.copyWith(
-                color: ArenaColors.textMuted,
-              ),
+          return SingleChildScrollView(
+            child: EmptyState(
+              title: l10n.friendsSearchPrompt,
+              icon: Icons.person_search_outlined,
             ),
           );
         }
@@ -140,7 +142,7 @@ class _ResultList extends StatelessWidget {
             final p = profiles[i];
             return Padding(
               padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
-              child: _SearchRow(profile: p),
+              child: _SearchRow(profile: p, query: query),
             );
           },
         );
@@ -150,64 +152,60 @@ class _ResultList extends StatelessWidget {
 }
 
 class _SearchRow extends StatelessWidget {
-  const _SearchRow({required this.profile});
+  const _SearchRow({required this.profile, required this.query});
   final Profile profile;
+
+  /// Texte cherché, mis en évidence dans le pseudo.
+  final String query;
+
+  TextSpan _highlighted(Color color) {
+    final name = profile.username;
+    final at = name.toLowerCase().indexOf(query.toLowerCase());
+    if (query.isEmpty || at < 0 || at + query.length > name.length) {
+      return TextSpan(text: name);
+    }
+    final end = at + query.length;
+    return TextSpan(
+      children: [
+        TextSpan(text: name.substring(0, at)),
+        TextSpan(
+          text: name.substring(at, end),
+          style: TextStyle(color: color),
+        ),
+        TextSpan(text: name.substring(end)),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final color = AvatarPalette.colorFromHex(profile.avatarColor);
-    final initial =
-        profile.username.isEmpty ? '?' : profile.username[0].toUpperCase();
-    final photoUrl = profile.avatarUrl;
-    final hasPhoto = photoUrl != null && photoUrl.isNotEmpty;
-    return ArenaCard(
+    return UltraEdgeCard(
+      accent: color,
       onTap: () => context.push(UserRoutes.publicProfilePath(profile.username)),
-      padding: const EdgeInsets.symmetric(
-        vertical: ArenaSpacing.sm,
-        horizontal: ArenaSpacing.md,
-      ),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: hasPhoto ? null : color,
-              shape: BoxShape.circle,
-              image: hasPhoto
-                  ? DecorationImage(
-                      image: NetworkImage(photoUrl),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
-            ),
-            alignment: Alignment.center,
-            child: hasPhoto
-                ? null
-                : Text(
-                    initial,
-                    style: ArenaTypography.headlineMedium.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+          UltraDisc(
+            color: color,
+            name: profile.username,
+            photoUrl: profile.avatarUrl,
           ),
           const SizedBox(width: ArenaSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(profile.username, style: ArenaTypography.bodyMedium),
-                Text(
-                  profile.countryCode,
-                  style: ArenaTypography.bodySmall.copyWith(
-                    color: ArenaColors.textMuted,
-                  ),
+                Text.rich(
+                  _highlighted(Theme.of(context).colorScheme.primary),
+                  style: ArenaText.h1.copyWith(fontSize: 26),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
+                CountryLine(profile.countryCode),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: ArenaColors.textMuted),
+          const Icon(Icons.chevron_right),
         ],
       ),
     );

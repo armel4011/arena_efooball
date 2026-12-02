@@ -31,16 +31,10 @@ class _BracketView extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(ArenaSpacing.lg),
       children: [
-        Text(
-          '${competition.name} · ${matches.length} match${matches.length > 1 ? 's' : ''}',
-          style: ArenaText.bodyMuted,
-        ),
+        _BracketTitle(competition: competition, count: matches.length),
         const SizedBox(height: ArenaSpacing.md),
         for (final round in rounds) ...[
-          Text(
-            'ROUND $round',
-            style: ArenaText.inputLabel,
-          ),
+          ArenaSectionTitle('ROUND $round', color: ArenaColors.neonRed),
           const SizedBox(height: ArenaSpacing.sm),
           for (final m in byRound[round]!) ...[
             _MatchRow(match: m),
@@ -48,13 +42,9 @@ class _BracketView extends StatelessWidget {
           ],
           const SizedBox(height: ArenaSpacing.md),
         ],
-        Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: arenaWarningCardDecoration(),
-          child: Text(
-            '⚠ Toutes les actions sont auditées (admin_audit_log).',
-            style: ArenaText.body,
-          ),
+        const ArenaNotice(
+          color: ArenaColors.statusWarn,
+          message: '⚠ Toutes les actions sont auditées (admin_audit_log).',
         ),
       ],
     );
@@ -94,20 +84,12 @@ class _BracketTreeView extends ConsumerWidget {
     );
 
     return ListView(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ArenaSpacing.md,
-        vertical: ArenaSpacing.md,
-      ),
+      padding: const EdgeInsets.all(ArenaSpacing.lg),
       children: [
-        Text(
-          '${competition.name} · ${matches.length} match${matches.length > 1 ? 's' : ''}',
-          textAlign: TextAlign.center,
-          style: ArenaText.bodyMuted,
-        ),
-        const SizedBox(height: 4),
+        _BracketTitle(competition: competition, count: matches.length),
+        const SizedBox(height: ArenaSpacing.xs),
         Text(
           'ÉLIMINATION DIRECTE · ${players.length} JOUEURS',
-          textAlign: TextAlign.center,
           style: ArenaText.monoSmall.copyWith(
             color: ArenaColors.silver,
             letterSpacing: 1.5,
@@ -127,21 +109,39 @@ class _BracketTreeView extends ConsumerWidget {
         Text(
           '↔ pince pour zoomer · touche un match pour les actions admin',
           textAlign: TextAlign.center,
-          style: ArenaText.small.copyWith(color: ArenaColors.silver),
+          style: ArenaTypography.bodySmall,
         ),
         const SizedBox(height: ArenaSpacing.md),
-        Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: arenaWarningCardDecoration(),
-          child: Text(
-            '⚠ Toutes les actions sont auditées (admin_audit_log).',
-            style: ArenaText.body,
-          ),
+        const ArenaNotice(
+          color: ArenaColors.statusWarn,
+          message: '⚠ Toutes les actions sont auditées (admin_audit_log).',
         ),
       ],
     );
   }
 
+}
+
+/// Nom de la compétition en or, puis nombre de matchs.
+class _BracketTitle extends StatelessWidget {
+  const _BracketTitle({required this.competition, required this.count});
+
+  final Competition competition;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ArenaChromeText(
+            competition.name,
+            style: ArenaText.display.copyWith(fontSize: 48),
+            color: ArenaColors.gold,
+          ),
+          const SizedBox(height: ArenaSpacing.xs),
+          Text('$count match${count > 1 ? 's' : ''}', style: ArenaText.body),
+        ],
+      );
 }
 
 // _formatLabel → competitionFormatLabel (features_shared/admin/competition_labels.dart)

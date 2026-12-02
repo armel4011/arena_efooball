@@ -3,6 +3,7 @@ import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
 import 'package:arena/features_admin_desktop/auth/desktop_auth_scaffold.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -138,46 +139,73 @@ class _DesktopInvitationRedeemScreenState
             child: TextBox(
               controller: _codeCtrl,
               placeholder: 'ARENA-XXXX-XXXX-XXXX',
+              prefix: const DesktopFieldIcon(FluentIcons.ticket),
               enabled: !isLoading,
+              padding: kDesktopFieldPadding,
+              decoration: kDesktopFieldDecoration,
+              foregroundDecoration: kDesktopFieldBorder,
               maxLength: 20,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           InfoLabel(
             label: 'Email',
             child: TextBox(
               controller: _emailCtrl,
               placeholder: 'admin@arena.app',
+              prefix: const DesktopFieldIcon(FluentIcons.mail),
               enabled: !isLoading,
+              padding: kDesktopFieldPadding,
+              decoration: kDesktopFieldDecoration,
+              foregroundDecoration: kDesktopFieldBorder,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           InfoLabel(
             label: 'Nom affiché',
             child: TextBox(
               controller: _usernameCtrl,
               placeholder: 'Jean Admin',
+              prefix: const DesktopFieldIcon(FluentIcons.contact),
               enabled: !isLoading,
+              padding: kDesktopFieldPadding,
+              decoration: kDesktopFieldDecoration,
+              foregroundDecoration: kDesktopFieldBorder,
             ),
           ),
           const SizedBox(height: 16),
-          InfoLabel(
-            label: 'Mot de passe',
-            child: PasswordBox(
-              controller: _passwordCtrl,
-              placeholder: 'Au moins 12 caractères',
-              enabled: !isLoading,
-            ),
-          ),
-          const SizedBox(height: 16),
-          InfoLabel(
-            label: 'Confirmer le mot de passe',
-            child: PasswordBox(
-              controller: _confirmCtrl,
-              placeholder: '••••••••••••',
-              enabled: !isLoading,
-              onSubmitted: (_) => _submit(),
-            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: InfoLabel(
+                  label: 'Mot de passe',
+                  child: PasswordBox(
+                    controller: _passwordCtrl,
+                    placeholder: 'Au moins 12 caractères',
+                    enabled: !isLoading,
+                    padding: kDesktopFieldPadding,
+                    decoration: kDesktopFieldDecoration,
+                    foregroundDecoration: kDesktopFieldBorder,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: InfoLabel(
+                  label: 'Confirmer le mot de passe',
+                  child: PasswordBox(
+                    controller: _confirmCtrl,
+                    placeholder: '••••••••••••',
+                    enabled: !isLoading,
+                    padding: kDesktopFieldPadding,
+                    decoration: kDesktopFieldDecoration,
+                    foregroundDecoration: kDesktopFieldBorder,
+                    onSubmitted: (_) => _submit(),
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           Checkbox(
@@ -185,23 +213,20 @@ class _DesktopInvitationRedeemScreenState
             onChanged: isLoading
                 ? null
                 : (v) => setState(() => _cguChecked = v ?? false),
-            content: const Text(
+            content: const SizedBox(
+              width: 400,
+              child: Text(
               "J'accepte les CGU admin (responsabilité accrue, audit, "
               'accès aux données joueurs).',
+              ),
             ),
           ),
           const SizedBox(height: 24),
-          FilledButton(
+          DesktopCta(
+            label: 'VALIDER LE CODE',
+            large: true,
+            busy: isLoading,
             onPressed: isLoading ? null : _submit,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: isLoading
-                  ? const SizedBox(
-                      height: 20,
-                      child: ProgressRing(strokeWidth: 2.5),
-                    )
-                  : const Text('VALIDER LE CODE'),
-            ),
           ),
           const SizedBox(height: 12),
           Align(
@@ -211,7 +236,7 @@ class _DesktopInvitationRedeemScreenState
                   isLoading ? null : () => context.go(AdminDesktopRoutes.login),
               child: const Text(
                 'Déjà un compte ? Se connecter',
-                style: TextStyle(color: ArenaColors.silver),
+                style: TextStyle(color: ArenaColors.signalBlue),
               ),
             ),
           ),

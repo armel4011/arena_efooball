@@ -1,15 +1,17 @@
 import 'dart:io';
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/admin/super_admin_dashboard_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_chart.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/admin/admin_formatters.dart';
 import 'package:arena/features_shared/excel_csv.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:fl_chart/fl_chart.dart';
 import 'package:fluent_ui/fluent_ui.dart';
-import 'package:flutter/material.dart' as m;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 /// Super-admin · Revenus (desktop) — décomposition de la marge, graphique
@@ -30,30 +32,24 @@ class DesktopRevenuePage extends ConsumerWidget {
     final perCompAsync = ref.watch(superAdminRevenuePerCompetitionProvider);
     final monthlyAsync = ref.watch(superAdminMonthlyRevenueProvider);
 
-    return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('REVENUS'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.download),
-              label: const Text('Export CSV'),
-              onPressed: () => _exportCsv(context, ref),
-            ),
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Actualiser'),
-              onPressed: () => ref
-                ..invalidate(superAdminRevenueBreakdownProvider)
-                ..invalidate(superAdminRevenuePerCompetitionProvider)
-                ..invalidate(superAdminMonthlyRevenueProvider),
-            ),
-          ],
+    return DeskPage(
+      title: 'REVENUS',
+      actions: [
+        DeskRefresh(
+          onPressed: () => ref
+            ..invalidate(superAdminRevenueBreakdownProvider)
+            ..invalidate(superAdminRevenuePerCompetitionProvider)
+            ..invalidate(superAdminMonthlyRevenueProvider),
         ),
-      ),
-      content: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
+        DeskButton(
+          label: 'Export CSV',
+          icon: FluentIcons.download,
+          color: _accent,
+          onPressed: () => _exportCsv(context, ref),
+        ),
+      ],
+      child: ListView(
+        padding: kDeskListPadding,
         children: [
           _PeriodChips(
             current: periodChip,
@@ -63,21 +59,20 @@ class DesktopRevenuePage extends ConsumerWidget {
                   _resolvePeriod(label);
             },
           ),
-          const SizedBox(height: 16),
-          _RevenueHero(async: breakdownAsync),
-          const SizedBox(height: 24),
-          Text('ÉVOLUTION MENSUELLE', style: _sectionStyle),
-          const SizedBox(height: 12),
+          const SizedBox(height: ArenaSpacing.xl),
+          DeskSplit(
+            leftFlex: 4,
+            rightFlex: 3,
+            gap: ArenaSpacing.lg,
+            left: _RevenueHero(async: breakdownAsync),
+            right: _BreakdownCard(async: breakdownAsync),
+          ),
+          const SizedBox(height: ArenaSpacing.lg),
           _RevenueChart(async: monthlyAsync),
-          const SizedBox(height: 24),
-          Text('DÉCOMPOSITION', style: _sectionStyle),
-          const SizedBox(height: 12),
-          _BreakdownCard(async: breakdownAsync),
-          const SizedBox(height: 24),
-          Text('PAR COMPÉTITION', style: _sectionStyle),
-          const SizedBox(height: 12),
+          const SizedBox(height: ArenaSpacing.xxl),
+          const ArenaSectionTitle('PAR COMPÉTITION', color: _accent),
+          const SizedBox(height: ArenaSpacing.md),
           _CompetitionsTable(async: perCompAsync),
-          const SizedBox(height: 24),
         ],
       ),
     );
@@ -164,6 +159,8 @@ final _selectedPeriodChipProvider = StateProvider<String>(
   (_) => 'Mois en cours',
 );
 
+const Color _accent = ArenaColors.statusOk;
+
 class _PeriodChips extends StatelessWidget {
   const _PeriodChips({required this.current, required this.onTap});
 
@@ -179,21 +176,25 @@ class _PeriodChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Wrap(
+      spacing: ArenaSpacing.sm,
+      runSpacing: ArenaSpacing.sm,
       children: [
         for (final l in _labels)
-          Padding(
-            padding: const EdgeInsets.only(right: 8),
-            child: ToggleButton(
-              checked: l == current,
-              onChanged: (_) => onTap(l),
-              child: Text(l),
-            ),
+          DeskPill(
+            label: l,
+            selected: l == current,
+            color: _accent,
+            onChanged: (_) => onTap(l),
           ),
       ],
     );
   }
 }
+
+const _loadingCard = DesktopUltraCard(
+  child: SizedBox(height: 160, child: Center(child: ProgressRing())),
+);
 
 class _RevenueHero extends StatelessWidget {
   const _RevenueHero({required this.async});
@@ -203,49 +204,35 @@ class _RevenueHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return async.when(
-      loading: () => const Card(
-        backgroundColor: ArenaColors.carbon,
-        padding: EdgeInsets.all(24),
-        child: Center(child: ProgressRing()),
-      ),
+      loading: () => _loadingCard,
       error: (e, _) => InfoBar(
         title: const Text('Décomposition indisponible'),
         content: Text('$e'),
         severity: InfoBarSeverity.error,
       ),
-      data: (b) => Card(
-        backgroundColor: ArenaColors.carbon,
-        borderColor: ArenaColors.statusOk.withValues(alpha: 0.4),
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Revenus sur la période',
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 13,
+      data: (b) => DesktopUltraCard(
+        accent: _accent,
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 172),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('Revenus sur la période', style: deskBody),
+              DeskAmount(
+                '${adminMoney(b.collectedXaf)} XAF',
+                color: _accent,
+                size: 112,
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${adminMoney(b.collectedXaf)} XAF',
-              style: GoogleFonts.bebasNeue(
-                color: ArenaColors.statusOk,
-                fontSize: 32,
-                height: 1,
+              const SizedBox(height: ArenaSpacing.sm),
+              Text(
+                'Marge nette : ${adminMoney(b.marginXaf)} XAF '
+                '(${b.marginPct.toStringAsFixed(1)}%)',
+                style: ArenaText.h3.copyWith(fontSize: 16),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Marge nette : ${adminMoney(b.marginXaf)} XAF '
-              '(${b.marginPct.toStringAsFixed(1)}%)',
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 13,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -265,10 +252,7 @@ class _RevenueChart extends StatelessWidget {
         child: Center(
           child: Text(
             'Erreur : $e',
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.neonRed,
-              fontSize: 12,
-            ),
+            style: deskMuted.copyWith(color: deskLight(ArenaColors.neonRed)),
           ),
         ),
       ),
@@ -276,82 +260,16 @@ class _RevenueChart extends StatelessWidget {
         if (rows.isEmpty) {
           return _ChartFrame(
             child: Center(
-              child: Text(
-                'Aucun revenu sur la période.',
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silver,
-                  fontSize: 13,
-                ),
-              ),
+              child: Text('Aucun revenu sur la période.', style: deskMuted),
             ),
           );
         }
-        final maxY = rows.fold<double>(
-          1,
-          (acc, r) => r.revenueXaf > acc ? r.revenueXaf : acc,
-        );
-        // fl_chart s'appuie sur le theming Material ; on l'isole dans un
-        // Material local pour ne pas exposer Material au reste de l'écran.
         return _ChartFrame(
-          child: m.Material(
-            type: m.MaterialType.transparency,
-            child: BarChart(
-              BarChartData(
-                minY: 0,
-                maxY: maxY * 1.15,
-                gridData: const FlGridData(show: false),
-                titlesData: FlTitlesData(
-                  leftTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  rightTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  topTitles: const AxisTitles(
-                    sideTitles: SideTitles(showTitles: false),
-                  ),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      interval: (rows.length / 4).clamp(1, 6).toDouble(),
-                      reservedSize: 20,
-                      getTitlesWidget: (v, _) {
-                        final i = v.toInt();
-                        if (i < 0 || i >= rows.length) {
-                          return const SizedBox.shrink();
-                        }
-                        return Text(
-                          DateFormat('MMM', 'fr')
-                              .format(rows[i].month)
-                              .toUpperCase(),
-                          style: GoogleFonts.spaceGrotesk(
-                            color: ArenaColors.silver,
-                            fontSize: 9,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-                borderData: FlBorderData(show: false),
-                barGroups: [
-                  for (var i = 0; i < rows.length; i++)
-                    BarChartGroupData(
-                      x: i,
-                      barRods: [
-                        BarChartRodData(
-                          toY: rows[i].revenueXaf,
-                          color: ArenaColors.statusOk,
-                          width: 10,
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(2),
-                          ),
-                        ),
-                      ],
-                    ),
-                ],
-              ),
-            ),
+          child: DeskTrendChart(
+            values: [for (final r in rows) r.revenueXaf],
+            months: [for (final r in rows) r.month],
+            color: _accent,
+            format: (v) => '${adminMoney(v)} XAF',
           ),
         );
       },
@@ -366,10 +284,19 @@ class _ChartFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.all(16),
-      child: SizedBox(height: 180, child: child),
+    return DeskCard(
+      accent: _accent,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'ÉVOLUTION MENSUELLE',
+            style: ArenaText.section.copyWith(fontSize: 22),
+          ),
+          const SizedBox(height: ArenaSpacing.md),
+          SizedBox(height: 190, child: child),
+        ],
+      ),
     );
   }
 }
@@ -382,11 +309,7 @@ class _BreakdownCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return async.when(
-      loading: () => const Card(
-        backgroundColor: ArenaColors.carbon,
-        padding: EdgeInsets.all(24),
-        child: Center(child: ProgressRing()),
-      ),
+      loading: () => _loadingCard,
       error: (e, _) => InfoBar(
         title: const Text('Décomposition indisponible'),
         content: Text('$e'),
@@ -415,19 +338,22 @@ class _BreakdownCard extends StatelessWidget {
             _RowKind.positive
           ),
         ];
-        return Card(
-          backgroundColor: ArenaColors.carbon,
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              for (var i = 0; i < rows.length; i++)
-                _BreakdownRow(
-                  label: rows[i].$1,
-                  value: rows[i].$2,
-                  kind: rows[i].$3,
-                  divider: i < rows.length - 1,
+        return DesktopUltraCard(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 172),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'DÉCOMPOSITION',
+                  style: ArenaText.section.copyWith(fontSize: 22),
                 ),
-            ],
+                for (final r in rows)
+                  _BreakdownRow(label: r.$1, value: r.$2, kind: r.$3),
+              ],
+            ),
           ),
         );
       },
@@ -442,52 +368,33 @@ class _BreakdownRow extends StatelessWidget {
     required this.label,
     required this.value,
     required this.kind,
-    required this.divider,
   });
 
   final String label;
   final String value;
   final _RowKind kind;
-  final bool divider;
 
   @override
   Widget build(BuildContext context) {
-    final color = switch (kind) {
-      _RowKind.neutral => ArenaColors.bone,
-      _RowKind.negative => ArenaColors.neonRed,
-      _RowKind.positive => ArenaColors.statusOk,
+    final (labelColor, color) = switch (kind) {
+      _RowKind.neutral => (ArenaColors.silver, ArenaColors.bone),
+      _RowKind.negative => (
+          ArenaColors.silver,
+          deskLight(ArenaColors.neonRed),
+        ),
+      _RowKind.positive => (_accent, _accent),
     };
-    final bold = kind == _RowKind.positive;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
-        color: bold ? ArenaColors.statusOk.withValues(alpha: 0.05) : null,
-        border: divider
-            ? const Border(bottom: BorderSide(color: ArenaColors.border))
-            : null,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.bone,
-                fontSize: 13,
-                fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: GoogleFonts.spaceGrotesk(
-              color: color,
-              fontSize: bold ? 14 : 13,
-              fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-            ),
-          ),
-        ],
-      ),
+    return Row(
+      children: [
+        Expanded(
+          child: Text(label, style: deskMuted.copyWith(color: labelColor)),
+        ),
+        const SizedBox(width: ArenaSpacing.sm),
+        Text(
+          value,
+          style: ArenaText.cta.copyWith(fontSize: 25, color: color),
+        ),
+      ],
     );
   }
 }
@@ -500,11 +407,7 @@ class _CompetitionsTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return async.when(
-      loading: () => const Card(
-        backgroundColor: ArenaColors.carbon,
-        padding: EdgeInsets.all(24),
-        child: Center(child: ProgressRing()),
-      ),
+      loading: () => _loadingCard,
       error: (e, _) => InfoBar(
         title: const Text('Revenu par compétition indisponible'),
         content: Text('$e'),
@@ -512,95 +415,88 @@ class _CompetitionsTable extends StatelessWidget {
       ),
       data: (rows) {
         if (rows.isEmpty) {
-          return const Card(
-            backgroundColor: ArenaColors.carbon,
-            padding: EdgeInsets.all(24),
-            child: Center(child: Text('Aucune compétition active.')),
+          return const DesktopUltraCard(
+            child: DeskEmpty(
+              icon: FluentIcons.trophy2,
+              message: 'Aucune compétition active.',
+            ),
           );
         }
-        return Card(
-          backgroundColor: ArenaColors.carbon,
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              _headerRow(),
-              const Divider(style: DividerThemeData(thickness: 1)),
-              for (final r in rows)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 3,
-                        child: Text(
-                          r.name,
-                          style: GoogleFonts.spaceGrotesk(
-                            color: ArenaColors.bone,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      _numCell('${r.registeredCount}', ArenaColors.bone),
-                      _numCell(adminMoney(r.revenueXaf), ArenaColors.bone,
-                          flex: 2),
-                      _numCell(
-                        adminMoney(r.commissionXaf),
-                        ArenaColors.statusOk,
-                        flex: 2,
-                      ),
-                    ],
-                  ),
-                ),
-            ],
+        return ArenaRowGroup(
+          padding: const EdgeInsets.symmetric(
+            horizontal: ArenaSpacing.xl,
+            vertical: ArenaSpacing.sm,
           ),
+          children: [
+            _headerRow(),
+            for (final r in rows)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: Row(
+                        children: [
+                          DesktopAvatar(
+                            name: r.name,
+                            color: ArenaColors.signalBlue,
+                            size: 34,
+                          ),
+                          const SizedBox(width: ArenaSpacing.md),
+                          Expanded(
+                            child: Text(
+                              r.name,
+                              style: ArenaText.h3.copyWith(fontSize: 14),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Text('${r.registeredCount}', style: ArenaText.mono),
+                    ),
+                    _money(adminMoney(r.revenueXaf), _accent),
+                    _money(
+                      adminMoney(r.commissionXaf),
+                      ArenaColors.tierGoldWarm,
+                    ),
+                  ],
+                ),
+              ),
+          ],
         );
       },
     );
   }
 
   Widget _headerRow() {
-    TextStyle s() => GoogleFonts.spaceGrotesk(
-          color: ArenaColors.silver,
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 1,
-        );
-    return Row(
-      children: [
-        Expanded(flex: 3, child: Text('COMPÉTITION', style: s())),
-        Expanded(
-            child: Text('INSCRITS', textAlign: TextAlign.right, style: s())),
-        Expanded(
-          flex: 2,
-          child: Text('REVENU', textAlign: TextAlign.right, style: s()),
-        ),
-        Expanded(
-          flex: 2,
-          child: Text('COMMISSION', textAlign: TextAlign.right, style: s()),
-        ),
-      ],
+    final s = deskOverline;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.md),
+      child: Row(
+        children: [
+          Expanded(flex: 5, child: Text('COMPÉTITION', style: s)),
+          Expanded(flex: 2, child: Text('INSCRITS', style: s)),
+          Expanded(flex: 3, child: Text('REVENU', style: s)),
+          Expanded(flex: 3, child: Text('COMMISSION', style: s)),
+        ],
+      ),
     );
   }
 
-  Widget _numCell(String value, Color color, {int flex = 1}) {
+  Widget _money(String value, Color color) {
     return Expanded(
-      flex: flex,
+      flex: 3,
       child: Text(
         value,
-        textAlign: TextAlign.right,
-        style: GoogleFonts.spaceGrotesk(color: color, fontSize: 13),
+        style: ArenaText.cta.copyWith(fontSize: 26, color: color),
       ),
     );
   }
 }
-
-final TextStyle _sectionStyle = GoogleFonts.bebasNeue(
-  color: ArenaColors.silver,
-  fontSize: 16,
-  letterSpacing: 1.5,
-);
 
 Future<void> _showResult(
   BuildContext context,

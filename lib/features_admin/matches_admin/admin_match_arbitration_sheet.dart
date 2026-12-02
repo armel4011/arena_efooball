@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/admin/admin_matches_repository.dart';
 import 'package:arena/features_shared/widgets/error_state.dart';
 import 'package:flutter/material.dart';
@@ -91,12 +93,14 @@ class _Content extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Text('Arbitrage',
-                style: TextStyle(
-                    color: ArenaColors.bone,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,),),
-            const Spacer(),
+            Expanded(
+              child: ArenaChromeText(
+                'Arbitrage',
+                style: ArenaText.display.copyWith(fontSize: 44),
+                fit: true,
+              ),
+            ),
+            const SizedBox(width: ArenaSpacing.sm),
             Text('M-${(match['id'] as String).substring(0, 6).toUpperCase()}',
                 style: ArenaText.monoSmall,),
           ],
@@ -104,31 +108,18 @@ class _Content extends StatelessWidget {
         const SizedBox(height: ArenaSpacing.md),
 
         // Verdict banner
-        Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: v.color.withValues(alpha: 0.12),
-            border: Border.all(color: v.color.withValues(alpha: 0.4)),
-            borderRadius: BorderRadius.circular(14),
-          ),
+        ArenaSurface(
+          accent: v.color,
           child: Row(
             children: [
-              Text(v.icon, style: const TextStyle(fontSize: 26)),
+              Text(v.icon, style: const TextStyle(fontSize: 34)),
               const SizedBox(width: ArenaSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(v.title,
-                        style: TextStyle(
-                            color: v.color,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,),),
-                    if (v.detail != null) ...[
-                      const SizedBox(height: 2),
-                      Text(v.detail!,
-                          style: ArenaText.bodyMuted,),
-                    ],
+                    ArenaChromeText(v.title, style: ArenaText.h1),
+                    if (v.detail != null) Text(v.detail!, style: ArenaText.h3),
                   ],
                 ),
               ),
@@ -148,41 +139,25 @@ class _Content extends StatelessWidget {
         if (events.isEmpty)
           Text('Aucun événement enregistré.', style: ArenaText.bodyMuted)
         else
-          ...events.map(_eventTile),
+          ArenaRowGroup(children: events.map(_eventTile).toList()),
       ],
     );
   }
 
-  Widget _sectionTitle(String t) => Text(t.toUpperCase(),
-      style: ArenaText.badge.copyWith(
-          color: ArenaColors.silverDim, letterSpacing: 1.4,),);
+  Widget _sectionTitle(String t) =>
+      ArenaSectionTitle(t.toUpperCase(), color: ArenaColors.neonRed);
 
   Widget _eventTile(Map<String, dynamic> e) {
     final label = _eventLabel(
         e['type'] as String?, (e['payload'] as Map?)?.cast<String, dynamic>(),);
     final who = e['username'] as String?;
     final ts = _fmtTime(e['created_at'] as String?);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label.$1, style: const TextStyle(fontSize: 15)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label.$2,
-                    style: ArenaText.body.copyWith(color: ArenaColors.bone),),
-                if (who != null || ts != null)
-                  Text([who, ts].whereType<String>().join(' · '),
-                      style: ArenaText.monoSmall,),
-              ],
-            ),
-          ),
-        ],
-      ),
+    return ArenaListRow(
+      leading: Text(label.$1, style: const TextStyle(fontSize: 20)),
+      title: label.$2,
+      subtitle: who != null || ts != null
+          ? [who, ts].whereType<String>().join(' · ')
+          : null,
     );
   }
 }
@@ -194,18 +169,14 @@ class _SignalsTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        border: Border.all(color: ArenaColors.border),
-        borderRadius: BorderRadius.circular(14),
-      ),
+    return ArenaSurface(
+      padding: EdgeInsets.zero,
       child: Column(
         children: [
           Row(children: [
-            const SizedBox(width: 150),
-            Expanded(child: _playerHead(p1)),
-            Expanded(child: _playerHead(p2)),
+            const Spacer(flex: 6),
+            Expanded(flex: 3, child: _playerHead(p1)),
+            Expanded(flex: 3, child: _playerHead(p2)),
           ],),
           const Divider(height: 1, color: ArenaColors.border),
           _row('🎮 Synchro (jeu ouvert)', p1['sync_confirmed'],
@@ -234,21 +205,27 @@ class _SignalsTable extends StatelessWidget {
           Text(
             (p['username'] as String?) ?? '—',
             textAlign: TextAlign.center,
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: ArenaText.body.copyWith(
-                color: ArenaColors.bone, fontWeight: FontWeight.w700,),
+            style: ArenaText.h3,
           ),
-          Text(isHome ? 'Domicile' : 'Extérieur',
-              style: ArenaText.monoSmall,),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              isHome ? 'Domicile' : 'Extérieur',
+              style: ArenaText.monoSmall,
+            ),
+          ),
           if (isWinner)
-            const Padding(
-              padding: EdgeInsets.only(top: 2),
-              child: Text('🏆 Vainqueur',
-                  style: TextStyle(
-                      color: ArenaColors.statusOk,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,),),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  '🏆 Vainqueur',
+                  style: ArenaText.h3.copyWith(color: ArenaColors.statusOk),
+                ),
+              ),
             ),
         ],
       ),
@@ -265,15 +242,21 @@ class _SignalsTable extends StatelessWidget {
           const BoxDecoration(border: Border(top: BorderSide(color: ArenaColors.border))),
       child: Row(
         children: [
-          SizedBox(
-            width: 150,
+          Expanded(
+            flex: 6,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
               child: Text(label, style: ArenaText.body),
             ),
           ),
-          Expanded(child: _cell(v1 == true, _muted(homeOnly, awayOnly, p1))),
-          Expanded(child: _cell(v2 == true, _muted(homeOnly, awayOnly, p2))),
+          Expanded(
+            flex: 3,
+            child: _cell(v1 == true, _muted(homeOnly, awayOnly, p1)),
+          ),
+          Expanded(
+            flex: 3,
+            child: _cell(v2 == true, _muted(homeOnly, awayOnly, p2)),
+          ),
         ],
       ),
     );
@@ -303,7 +286,7 @@ class _SignalsTable extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Icon(
           ok ? Icons.check_circle : Icons.cancel,
-          size: 20,
+          size: 26,
           color: ok ? ArenaColors.statusOk : ArenaColors.neonRed,
         ),
       ),

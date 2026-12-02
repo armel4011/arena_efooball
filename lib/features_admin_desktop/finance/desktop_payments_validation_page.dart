@@ -3,12 +3,13 @@ import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_payments_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_totp_gate.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/admin/admin_formatters.dart';
 import 'package:arena/features_shared/admin/payment_labels.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 part 'desktop_payments_validation_widgets.dart';
@@ -35,51 +36,44 @@ class _DesktopPaymentsValidationPageState
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldPage(
-      header: PageHeader(
-        title: const Text('VALIDATION DES PAIEMENTS'),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Actualiser'),
-              onPressed: () => ref
-                ..invalidate(adminPendingPaymentsProvider)
-                ..invalidate(adminRefundPendingProvider)
-                ..invalidate(adminPaymentsHistoryProvider),
-            ),
-          ],
+    return DeskPage(
+      title: 'VALIDATION DES PAIEMENTS',
+      actions: [
+        DeskRefresh(
+          onPressed: () => ref
+            ..invalidate(adminPendingPaymentsProvider)
+            ..invalidate(adminRefundPendingProvider)
+            ..invalidate(adminPaymentsHistoryProvider),
         ),
-      ),
-      content: Column(
+      ],
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
-            child: Row(
+            child: Wrap(
+              spacing: ArenaSpacing.sm,
+              runSpacing: ArenaSpacing.sm,
               children: [
-                ToggleButton(
-                  checked: _tab == 0,
+                DeskPill(
+                  label: 'En attente',
+                  selected: _tab == 0,
                   onChanged: (_) => setState(() => _tab = 0),
-                  child: const Text('En attente'),
                 ),
-                const SizedBox(width: 8),
-                ToggleButton(
-                  checked: _tab == 1,
+                DeskPill(
+                  label: 'Remboursements',
+                  selected: _tab == 1,
                   onChanged: (_) => setState(() => _tab = 1),
-                  child: const Text('Remboursements'),
                 ),
-                const SizedBox(width: 8),
-                ToggleButton(
-                  checked: _tab == 2,
+                DeskPill(
+                  label: 'Historique',
+                  selected: _tab == 2,
                   onChanged: (_) => setState(() => _tab = 2),
-                  child: const Text('Historique'),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: ArenaSpacing.xl),
           Expanded(
             child: switch (_tab) {
               0 => const _PendingList(),

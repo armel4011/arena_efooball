@@ -1,5 +1,7 @@
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/player_stats.dart';
 import 'package:arena/data/models/profile.dart';
@@ -10,10 +12,10 @@ import 'package:arena/data/repositories/match_stats_repository.dart';
 import 'package:arena/data/repositories/referral_repository.dart';
 import 'package:arena/features_shared/avatar_palette.dart';
 import 'package:arena/features_shared/player_tier.dart';
-import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
+import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/home/widgets/tutorial_video_section.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -98,20 +100,12 @@ class _ProfileBody extends ConsumerWidget {
           _Header(
             profile: profile,
             wins: statsAsync.valueOrNull?.wins ?? 0,
+            stats: _StatsRow(stats: statsAsync),
           ),
-          const SizedBox(height: ArenaSpacing.lg),
-          _StatsRow(stats: statsAsync),
           const SizedBox(height: ArenaSpacing.lg),
           const _AccountHealthCard(),
           const SizedBox(height: ArenaSpacing.lg),
-          Text(
-            l10n.playerProfileSuccessHeader,
-            style: ArenaText.monoSmall.copyWith(
-              color: ArenaColors.silver,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          ArenaSectionTitle(l10n.playerProfileSuccessHeader),
           const SizedBox(height: ArenaSpacing.sm),
           _AchievementsRow(stats: statsAsync),
           const SizedBox(height: ArenaSpacing.lg),
@@ -119,51 +113,41 @@ class _ProfileBody extends ConsumerWidget {
           const SizedBox(height: ArenaSpacing.lg),
           const _ReferralBadgeCard(),
           const SizedBox(height: ArenaSpacing.lg),
-          Text(
-            l10n.playerProfileRecentMatchesHeader,
-            style: ArenaText.monoSmall.copyWith(
-              color: ArenaColors.silver,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          ArenaSectionTitle(l10n.playerProfileRecentMatchesHeader),
           const SizedBox(height: ArenaSpacing.sm),
           _RecentMatches(playerId: profile.id, asyncMatches: recentAsync),
           const SizedBox(height: ArenaSpacing.xl),
-          // Accès à l'HISTORIQUE complet des matchs (tous statuts, filtres
-          // Gagnés / Perdus / En cours).
-          ArenaButton(
-            label: l10n.playerProfileHistoryButton,
-            icon: Icons.history,
-            variant: ArenaButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: () => context.push(UserRoutes.matchHistory),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          // Accès à la page Paiements & gains : l'utilisateur y voit ses
-          // versements et RÉCLAME ses gains (onglet GAINS → « À réclamer »).
-          ArenaButton(
-            label: l10n.playerProfilePaymentsButton,
-            icon: Icons.payments_outlined,
-            variant: ArenaButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: () => context.push(UserRoutes.paymentHistory),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          ArenaButton(
-            label: l10n.playerProfileSettingsButton,
-            icon: Icons.settings_outlined,
-            variant: ArenaButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: () => context.push(UserRoutes.settings),
-          ),
-          const SizedBox(height: ArenaSpacing.sm),
-          ArenaButton(
-            label: l10n.playerProfileSignOutButton,
-            icon: Icons.logout,
-            variant: ArenaButtonVariant.ghost,
-            fullWidth: true,
-            onPressed: () => ref.read(signOutProvider)(),
+          ArenaRowGroup(
+            indent: 48,
+            children: [
+              // Accès à l'HISTORIQUE complet des matchs (tous statuts, filtres
+              // Gagnés / Perdus / En cours).
+              ArenaListRow(
+                icon: Icons.history,
+                title: l10n.playerProfileHistoryButton,
+                onTap: () => context.push(UserRoutes.matchHistory),
+              ),
+              // Accès à la page Paiements & gains : l'utilisateur y voit ses
+              // versements et RÉCLAME ses gains (onglet GAINS → « À réclamer »).
+              ArenaListRow(
+                icon: Icons.payments_outlined,
+                color: ArenaColors.tierGoldWarm,
+                title: l10n.playerProfilePaymentsButton,
+                onTap: () => context.push(UserRoutes.paymentHistory),
+              ),
+              ArenaListRow(
+                icon: Icons.settings_outlined,
+                color: ArenaColors.silver,
+                title: l10n.playerProfileSettingsButton,
+                onTap: () => context.push(UserRoutes.settings),
+              ),
+              ArenaListRow(
+                icon: Icons.logout,
+                color: ArenaColors.neonRed,
+                title: l10n.playerProfileSignOutButton,
+                onTap: () => ref.read(signOutProvider)(),
+              ),
+            ],
           ),
         ],
       ),
@@ -201,35 +185,22 @@ class _AccountHealthCard extends ConsumerWidget {
               'Compte suspendu',
             ),
         };
-        return Container(
-          padding: const EdgeInsets.all(ArenaSpacing.md),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.md),
-            border: Border.all(color: color.withValues(alpha: 0.5)),
-          ),
+        return ArenaSurface(
+          accent: color,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(icon, color: color, size: 20),
-                  const SizedBox(width: ArenaSpacing.sm),
+                  ArenaIconTile(icon: icon, color: color, size: 44),
+                  const SizedBox(width: ArenaSpacing.md),
                   Expanded(
-                    child: Text(
-                      'SANTÉ DU COMPTE',
-                      style: ArenaText.monoSmall.copyWith(
-                        color: ArenaColors.silver,
-                        letterSpacing: 1.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  Text(
-                    label,
-                    style: ArenaText.small.copyWith(
-                      color: color,
-                      fontWeight: FontWeight.w800,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('SANTÉ DU COMPTE', style: ArenaText.section),
+                        Text(label, style: ArenaText.h3.copyWith(color: color)),
+                      ],
                     ),
                   ),
                 ],
@@ -237,11 +208,12 @@ class _AccountHealthCard extends ConsumerWidget {
               const SizedBox(height: ArenaSpacing.md),
               Row(
                 children: [
-                  Text(
-                    'Avertissements',
-                    style: ArenaText.body.copyWith(color: ArenaColors.bone),
+                  Expanded(
+                    child: Text(
+                      'Avertissements',
+                      style: ArenaText.body.copyWith(fontSize: 13),
+                    ),
                   ),
-                  const Spacer(),
                   for (var i = 0; i < h.strikesMax; i++) ...[
                     Icon(
                       i < h.strikes ? Icons.circle : Icons.circle_outlined,
@@ -254,19 +226,24 @@ class _AccountHealthCard extends ConsumerWidget {
                   ],
                   Text(
                     '${h.strikes}/${h.strikesMax}',
-                    style: ArenaText.small.copyWith(color: ArenaColors.silver),
+                    style: ArenaText.section.copyWith(color: color),
                   ),
                 ],
               ),
               const SizedBox(height: ArenaSpacing.xs),
               Row(
                 children: [
-                  const Icon(Icons.verified_outlined,
-                      size: 16, color: ArenaColors.statusOk),
+                  const Icon(
+                    Icons.verified_outlined,
+                    size: 16,
+                    color: ArenaColors.statusOk,
+                  ),
                   const SizedBox(width: ArenaSpacing.sm),
-                  Text(
-                    '${h.verifiedProofs} preuve(s) vérifiée(s)',
-                    style: ArenaText.body.copyWith(color: ArenaColors.silver),
+                  Expanded(
+                    child: Text(
+                      '${h.verifiedProofs} preuve(s) vérifiée(s)',
+                      style: ArenaText.body.copyWith(fontSize: 13),
+                    ),
                   ),
                 ],
               ),
@@ -276,7 +253,7 @@ class _AccountHealthCard extends ConsumerWidget {
                     ? 'Ton compte est suspendu suite à des infractions répétées.'
                     : 'Joue proprement : 3 avertissements entraînent une '
                         'suspension définitive.',
-                style: ArenaText.small.copyWith(color: ArenaColors.silverDim),
+                style: ArenaText.bodyMuted.copyWith(color: ArenaColors.pearl),
               ),
             ],
           ),

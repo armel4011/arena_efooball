@@ -25,14 +25,9 @@ class _RoundsList extends StatelessWidget {
         for (final round in rounds) ...[
           Padding(
             padding: const EdgeInsets.only(bottom: 8, top: 8),
-            child: Text(
+            child: ArenaSectionTitle(
               'ROUND $round',
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1,
-              ),
+              color: ArenaColors.neonRed,
             ),
           ),
           for (final m in byRound[round]!) ...[
@@ -72,32 +67,35 @@ class _MatchCard extends StatelessWidget {
       onPressed: onTap,
       builder: (context, states) {
         final hovered = states.isHovered;
-        return Card(
-          backgroundColor: hovered ? ArenaColors.carbon2 : ArenaColors.carbon,
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              DesktopStatusBadge(visual: visual),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Text(
-                  '${_name(match.player1Id)} vs ${_name(match.player2Id)}',
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.bone,
-                    fontSize: 13,
+        return FocusBorder(
+          focused: states.isFocused,
+          child: DesktopUltraCard(
+            accent: hovered ? visual.color : null,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            radius: 16,
+            child: Row(
+              children: [
+                DesktopAvatar(
+                  name: _name(match.player1Id),
+                  color: visual.color,
+                  size: 30,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    '${_name(match.player1Id)} vs ${_name(match.player2Id)}',
+                    style: ArenaText.h3.copyWith(fontSize: 14),
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  overflow: TextOverflow.ellipsis,
                 ),
-              ),
-              Text(
-                '${match.score1 ?? '—'} - ${match.score2 ?? '—'}',
-                style: GoogleFonts.jetBrainsMono(
-                  color: ArenaColors.bone,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                DesktopStatusBadge(visual: visual),
+                const SizedBox(width: 20),
+                Text(
+                  '${match.score1 ?? '—'} - ${match.score2 ?? '—'}',
+                  style: ArenaText.h1,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -126,6 +124,7 @@ class _MatchVerdictDialog {
     final action = await showDialog<_VerdictAction>(
       context: context,
       builder: (ctx) => ContentDialog(
+        constraints: const BoxConstraints(maxWidth: 520),
         title: Text('Match M-${match.id.substring(0, 6)}'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -137,6 +136,9 @@ class _MatchVerdictDialog {
                   child: InfoLabel(
                     label: name(match.player1Id),
                     child: TextBox(
+                      padding: kDesktopFieldPadding,
+                      decoration: kDesktopFieldDecoration,
+                      foregroundDecoration: kDesktopFieldBorder,
                       controller: p1Ctrl,
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
@@ -152,6 +154,9 @@ class _MatchVerdictDialog {
                   child: InfoLabel(
                     label: name(match.player2Id),
                     child: TextBox(
+                      padding: kDesktopFieldPadding,
+                      decoration: kDesktopFieldDecoration,
+                      foregroundDecoration: kDesktopFieldBorder,
                       controller: p2Ctrl,
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
@@ -166,23 +171,23 @@ class _MatchVerdictDialog {
           ],
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Annuler le match',
             onPressed: () =>
                 Navigator.of(ctx).pop(const _VerdictAction.cancelMatch()),
-            child: const Text('Annuler le match'),
           ),
-          Button(
+          DesktopGhostButton(
+            label: 'Fermer',
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Fermer'),
           ),
-          FilledButton(
+          DesktopCta(
+            label: 'Valider le score',
             onPressed: () {
               final s1 = int.tryParse(p1Ctrl.text);
               final s2 = int.tryParse(p2Ctrl.text);
               if (s1 == null || s2 == null) return;
               Navigator.of(ctx).pop(_VerdictAction.validate(s1, s2));
             },
-            child: const Text('Valider le score'),
           ),
         ],
       ),
@@ -196,6 +201,27 @@ class _MatchVerdictDialog {
 
     try {
       if (action.isCancel) {
+        if (!context.mounted) return;
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => ContentDialog(
+            title: const Text('Annuler ce match ?'),
+            content: const Text(
+              'Le match sera marqué annulé pour les deux joueurs.',
+            ),
+            actions: [
+              Button(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Retour'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('Annuler le match'),
+              ),
+            ],
+          ),
+        );
+        if (ok != true || !context.mounted) return;
         await ref.read(adminMatchesRepositoryProvider).cancel(match.id);
         await ref.read(adminAuditLogRepositoryProvider).record(
               adminId: adminId,
@@ -313,17 +339,17 @@ class _RescheduleSectionState extends ConsumerState<_RescheduleSection> {
           Row(
             children: [
               Expanded(
-                child: Button(
+                child: DesktopGhostButton(
+                  label: 'Replanifier ce match',
                   onPressed: _rescheduleMatch,
-                  child: const Text('Replanifier ce match'),
                 ),
               ),
               if (round != null) ...[
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Button(
+                  child: DesktopGhostButton(
+                    label: 'Décaler le round $round',
                     onPressed: _rescheduleRound,
-                    child: Text('Décaler le round $round'),
                   ),
                 ),
               ],

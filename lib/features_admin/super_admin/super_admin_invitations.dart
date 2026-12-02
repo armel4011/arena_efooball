@@ -1,14 +1,17 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/core/utils/supported_countries.dart';
 import 'package:arena/data/models/invitation_code.dart';
 import 'package:arena/data/models/user_role.dart';
 import 'package:arena/data/repositories/admin/admin_invitations_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/admin_sections.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_badge.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -56,12 +59,12 @@ class _SuperAdminInvitationsState extends ConsumerState<SuperAdminInvitations> {
     return Scaffold(
       appBar: const ArenaAppBar(title: 'INVITATIONS'),
       body: ArenaScreenBackground(
-        accent: ArenaColors.neonRed,
+        accent: _gold,
         child: SafeArea(
           child: ListView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             children: [
-              Text('CODES', style: ArenaText.inputLabel),
+              const ArenaSectionTitle('CODES', color: _gold),
               const SizedBox(height: ArenaSpacing.sm),
               codes.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
@@ -85,10 +88,7 @@ class _SuperAdminInvitationsState extends ConsumerState<SuperAdminInvitations> {
                       ),
               ),
               const SizedBox(height: ArenaSpacing.lg),
-              Text(
-                '+ GÉNÉRER UN CODE',
-                style: ArenaText.inputLabel.copyWith(color: _gold),
-              ),
+              const ArenaSectionTitle('+ GÉNÉRER UN CODE', color: _gold),
               const SizedBox(height: ArenaSpacing.sm),
               _GenerateCard(
                 role: _role,
@@ -194,11 +194,6 @@ class _CodeCard extends ConsumerWidget {
         : isUsed
             ? 'UTILISÉ'
             : 'EXPIRÉ';
-    final statusVariant = isActive
-        ? ArenaBadgeVariant.success
-        : isUsed
-            ? ArenaBadgeVariant.neutral
-            : ArenaBadgeVariant.danger;
 
     final expirationLabel = code.expiresAt == null
         ? 'Expire jamais'
@@ -206,69 +201,77 @@ class _CodeCard extends ConsumerWidget {
 
     return Opacity(
       opacity: isUsed ? 0.7 : 1,
-      child: Container(
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          border: Border(
-            top: const BorderSide(color: ArenaColors.border),
-            right: const BorderSide(color: ArenaColors.border),
-            bottom: const BorderSide(color: ArenaColors.border),
-            left: BorderSide(color: borderColor, width: 3),
-          ),
-        ),
+      child: ArenaCard(
+        borderColor: borderColor,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                ArenaBadge(label: statusLabel, variant: statusVariant),
-                const Spacer(),
-                Text(expirationLabel, style: ArenaText.bodyMuted),
-              ],
-            ),
-            const SizedBox(height: ArenaSpacing.sm),
-            Text(
-              'ARENA-${code.code}',
-              style: ArenaText.mono.copyWith(
-                fontWeight: FontWeight.w700,
-                letterSpacing: 2,
-                fontSize: 13,
-              ),
-            ),
-            const SizedBox(height: ArenaSpacing.xs),
-            Row(
-              children: [
-                Expanded(child: Text('Rôle', style: ArenaText.bodyMuted)),
-                Text(
-                  code.role == UserRole.superAdmin ? 'Super-admin' : 'Admin',
-                  style: ArenaText.body.copyWith(
-                    color: code.role == UserRole.superAdmin
-                        ? ArenaColors.tierGold
-                        : ArenaColors.bone,
+                SuperTag(statusLabel, color: borderColor),
+                const SizedBox(width: ArenaSpacing.sm),
+                Expanded(
+                  child: Text(
+                    expirationLabel,
+                    style: ArenaText.bodyMuted,
+                    textAlign: TextAlign.end,
                   ),
                 ),
               ],
             ),
-            if (code.targetEmail != null) ...[
-              const SizedBox(height: 4),
-              Row(
-                children: [
-                  Expanded(child: Text('Cible', style: ArenaText.bodyMuted)),
-                  Text(code.targetEmail!, style: ArenaText.body),
-                ],
+            const SizedBox(height: ArenaSpacing.sm),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'ARENA-${code.code}',
+                style: ArenaText.monoLg.copyWith(
+                  letterSpacing: 2,
+                  fontSize: 20,
+                ),
               ),
-            ],
-            const SizedBox(height: 4),
+            ),
+            const SuperDashLine(),
             Row(
               children: [
-                Expanded(child: Text('Usages', style: ArenaText.bodyMuted)),
-                Text(
-                  '${code.usesCount}/${code.maxUses}',
-                  style: ArenaText.body,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Rôle', style: ArenaText.bodyMuted),
+                      Text(
+                        switch (code.role) {
+                          UserRole.superAdmin => 'Super-admin',
+                          UserRole.collector => 'Collecteur',
+                          _ => 'Admin',
+                        },
+                        style: ArenaText.h1.copyWith(
+                          fontSize: 24,
+                          color: code.role == UserRole.superAdmin
+                              ? ArenaColors.tierGold
+                              : null,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('Usages', style: ArenaText.bodyMuted),
+                    Text(
+                      '${code.usesCount}/${code.maxUses}',
+                      style: ArenaText.h1.copyWith(fontSize: 24),
+                    ),
+                  ],
                 ),
               ],
             ),
+            if (code.targetEmail != null)
+              ArenaFactRow(
+                label: 'Cible',
+                value: code.targetEmail!,
+                mono: false,
+              ),
             // Bouton inférieur : actions selon état (active vs désactivé).
             if (isActive) ...[
               const SizedBox(height: ArenaSpacing.sm),
@@ -290,13 +293,36 @@ class _CodeCard extends ConsumerWidget {
                       },
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: ArenaSpacing.sm),
                   Expanded(
                     child: ArenaButton(
                       label: '🚫 RÉVOQUER',
                       variant: ArenaButtonVariant.danger,
                       fullWidth: true,
                       onPressed: () async {
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: const Text('Révoquer ce code ?'),
+                            content: Text(
+                              'Le code ARENA-${code.code} ne pourra plus être utilisé.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx, false),
+                                child: const Text('RETOUR'),
+                              ),
+                              TextButton(
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Theme.of(ctx).colorScheme.error,
+                                ),
+                                onPressed: () => Navigator.pop(ctx, true),
+                                child: const Text('RÉVOQUER'),
+                              ),
+                            ],
+                          ),
+                        );
+                        if (ok != true) return;
                         try {
                           await ref
                               .read(adminInvitationsRepositoryProvider)
@@ -346,8 +372,7 @@ class _CodeCard extends ConsumerWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        backgroundColor: ArenaColors.carbon,
-        title: Text('Supprimer ce code ?', style: ArenaText.h3),
+        title: const Text('Supprimer ce code ?'),
         content: Text(
           'Le code `ARENA-${code.code}` sera définitivement effacé de '
           'la base. Cette action est irréversible. Les éventuelles '
@@ -412,9 +437,7 @@ class _GenerateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaGlowCardDecoration(),
+    return ArenaSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -423,36 +446,27 @@ class _GenerateCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: ArenaButton(
+                child: _Choice(
                   label: 'ADMIN',
-                  variant: role == UserRole.admin
-                      ? ArenaButtonVariant.primary
-                      : ArenaButtonVariant.secondary,
-                  fullWidth: true,
-                  onPressed: () => onRoleChanged(UserRole.admin),
+                  selected: role == UserRole.admin,
+                  onTap: () => onRoleChanged(UserRole.admin),
                 ),
               ),
-              const SizedBox(width: ArenaSpacing.xs),
+              const SizedBox(width: ArenaSpacing.sm),
               Expanded(
-                child: ArenaButton(
+                child: _Choice(
                   label: 'SUPER-ADMIN',
-                  variant: role == UserRole.superAdmin
-                      ? ArenaButtonVariant.primary
-                      : ArenaButtonVariant.secondary,
-                  fullWidth: true,
-                  onPressed: () => onRoleChanged(UserRole.superAdmin),
+                  selected: role == UserRole.superAdmin,
+                  onTap: () => onRoleChanged(UserRole.superAdmin),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: ArenaSpacing.xs),
-          ArenaButton(
+          const SizedBox(height: ArenaSpacing.sm),
+          _Choice(
             label: 'COLLECTEUR DE PAIEMENT',
-            variant: role == UserRole.collector
-                ? ArenaButtonVariant.primary
-                : ArenaButtonVariant.secondary,
-            fullWidth: true,
-            onPressed: () => onRoleChanged(UserRole.collector),
+            selected: role == UserRole.collector,
+            onTap: () => onRoleChanged(UserRole.collector),
           ),
           if (role == UserRole.collector) ...[
             const SizedBox(height: ArenaSpacing.xs),
@@ -461,7 +475,7 @@ class _GenerateCard extends StatelessWidget {
               'Choisis son pays dans les restrictions ci-dessous, puis définis '
               "son quota depuis l'écran « Collecteurs » une fois qu'il a créé "
               'son compte.',
-              style: ArenaText.small.copyWith(color: ArenaColors.silver),
+              style: ArenaText.bodyMuted,
             ),
           ],
           const SizedBox(height: ArenaSpacing.md),
@@ -470,32 +484,33 @@ class _GenerateCard extends StatelessWidget {
           ArenaTextField(
             controller: emailCtrl,
             hint: 'laisse vide pour libre',
+            prefixIcon: Icons.mail_outline,
           ),
           const SizedBox(height: ArenaSpacing.md),
           Text('Expiration', style: ArenaText.inputLabel),
           const SizedBox(height: ArenaSpacing.xs),
           Row(
             children: [
-              for (final e in _Expiration.values)
+              for (final e in _Expiration.values) ...[
+                if (e != _Expiration.values.first)
+                  const SizedBox(width: ArenaSpacing.sm),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: ArenaSpacing.xs),
-                    child: ArenaButton(
-                      label: e.label,
-                      variant: expiration == e
-                          ? ArenaButtonVariant.primary
-                          : ArenaButtonVariant.secondary,
-                      fullWidth: true,
-                      onPressed: () => onExpirationChanged(e),
-                    ),
+                  child: _Choice(
+                    label: e.label,
+                    selected: expiration == e,
+                    onTap: () => onExpirationChanged(e),
                   ),
                 ),
+              ],
             ],
           ),
           const SizedBox(height: ArenaSpacing.lg),
-          Text(l10n.adminScopeRestrictionsTitle, style: ArenaText.inputLabel),
+          ArenaSectionTitle(
+            l10n.adminScopeRestrictionsTitle,
+            color: ArenaColors.tierGold,
+          ),
           const SizedBox(height: ArenaSpacing.xs),
-          Text(l10n.adminScopeRestrictionsHint, style: ArenaText.small),
+          Text(l10n.adminScopeRestrictionsHint, style: ArenaText.bodyMuted),
           const SizedBox(height: ArenaSpacing.md),
           Text(
             selectedCountries.isEmpty
@@ -509,7 +524,8 @@ class _GenerateCard extends StatelessWidget {
             runSpacing: ArenaSpacing.xs,
             children: [
               for (final c in kSupportedCountries)
-                _ScopeChip(
+                SuperPill(
+                  color: ArenaColors.tierGold,
                   label: '${c.flag} ${c.code}',
                   selected: selectedCountries.contains(c.code),
                   onTap: () => onToggleCountry(c.code),
@@ -529,7 +545,8 @@ class _GenerateCard extends StatelessWidget {
             runSpacing: ArenaSpacing.xs,
             children: [
               for (final s in kAdminSections)
-                _ScopeChip(
+                SuperPill(
+                  color: ArenaColors.tierGold,
                   label: s.labelFr,
                   selected: selectedSections.contains(s.key),
                   onTap: () => onToggleSection(s.key),
@@ -537,9 +554,10 @@ class _GenerateCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: ArenaSpacing.md),
-          ArenaButton(
+          SuperSolidButton(
             label: '🔑 GÉNÉRER',
-            fullWidth: true,
+            color: ArenaColors.tierGold,
+            large: true,
             onPressed: () async => onSubmit(),
           ),
         ],
@@ -548,9 +566,9 @@ class _GenerateCard extends StatelessWidget {
   }
 }
 
-/// Puce sélectionnable (pays / section) du périmètre d'invitation.
-class _ScopeChip extends StatelessWidget {
-  const _ScopeChip({
+/// Grande pastille de choix (rôle / expiration).
+class _Choice extends StatelessWidget {
+  const _Choice({
     required this.label,
     required this.selected,
     required this.onTap,
@@ -561,32 +579,11 @@ class _ScopeChip extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.md),
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaSpacing.sm,
-          vertical: ArenaSpacing.xs,
-        ),
-        decoration: BoxDecoration(
-          color: selected
-              ? ArenaColors.signalBlue.withValues(alpha: 0.18)
-              : ArenaColors.surface,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(
-            color: selected ? ArenaColors.signalBlue : ArenaColors.border,
-          ),
-        ),
-        child: Text(
-          label,
-          style: ArenaText.body.copyWith(
-            color: selected ? ArenaColors.bone : ArenaColors.silver,
-            fontWeight: selected ? FontWeight.w700 : null,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SuperPill(
+        label: label,
+        selected: selected,
+        onTap: onTap,
+        color: ArenaColors.tierGold,
+        big: true,
+      );
 }

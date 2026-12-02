@@ -1,8 +1,10 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/game_settings_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
-import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,26 +90,33 @@ class _SuperAdminGamesState extends ConsumerState<SuperAdminGames> {
                       'compétition et n’apparaît plus côté joueurs (onglets, '
                       'jeux d’intérêt). Les compétitions déjà créées '
                       'continuent normalement. Au moins un jeu reste actif.',
-                      style: ArenaText.bodyMuted,
+                      style: ArenaText.body,
                     ),
                     const SizedBox(height: ArenaSpacing.lg),
                     for (final s in _settings) ...[
-                      ArenaCard(
+                      ArenaSurface(
+                        accent: s.isEnabled ? superGameColor(s.game) : null,
+                        image: s.isEnabled ? superGameVisual(s.game) : null,
+                        glow: s.isEnabled,
+                        padding: EdgeInsets.zero,
                         child: SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: ArenaSpacing.lg,
+                            vertical: ArenaSpacing.xl,
+                          ),
                           value: s.isEnabled,
                           onChanged: _busyGame != null
                               ? null
                               : (v) => _toggle(s, v),
-                          title: Text(
+                          title: ArenaChromeText(
                             s.game.label,
-                            style: ArenaText.body
-                                .copyWith(fontWeight: FontWeight.w800),
+                            style: ArenaText.h1.copyWith(fontSize: 34),
+                            color: s.isEnabled ? null : ArenaColors.silver,
                           ),
                           subtitle: Text(
                             '${s.isEnabled ? 'Actif' : 'Désactivé'} · '
                             '${s.activeCompetitions} compétition(s) en cours',
-                            style: ArenaText.small.copyWith(
+                            style: ArenaText.h3.copyWith(
                               color: s.isEnabled
                                   ? ArenaColors.success
                                   : ArenaColors.silver,
@@ -115,14 +124,14 @@ class _SuperAdminGamesState extends ConsumerState<SuperAdminGames> {
                           ),
                         ),
                       ),
-                      const SizedBox(height: ArenaSpacing.sm),
+                      const SizedBox(height: ArenaSpacing.md),
                     ],
                     if (_error != null) ...[
                       const SizedBox(height: ArenaSpacing.sm),
-                      Text(
-                        _error!,
-                        style: ArenaText.small
-                            .copyWith(color: ArenaColors.neonRed),
+                      ArenaNotice(
+                        color: ArenaColors.neonRed,
+                        icon: Icons.error_outline,
+                        message: _error,
                       ),
                     ],
                   ],

@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 
 /// Page temporaire pour les écrans desktop pas encore portés.
@@ -23,7 +25,11 @@ class DesktopPlaceholderPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = FluentTheme.of(context).typography;
     return ScaffoldPage(
-      header: PageHeader(title: Text(title.toUpperCase())),
+      padding: EdgeInsets.zero,
+      header: DesktopPageTitle(
+        title.toUpperCase(),
+        padding: kDesktopPageInsets,
+      ),
       content: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -34,7 +40,10 @@ class DesktopPlaceholderPage extends StatelessWidget {
               color: ArenaColors.silver,
             ),
             const SizedBox(height: 16),
-            Text('Bientôt disponible sur desktop', style: typography.subtitle),
+            ArenaChromeText(
+              'Bientôt disponible sur desktop',
+              style: ArenaText.bigNumber,
+            ),
             const SizedBox(height: 8),
             Text(
               'Cet écran arrive dans la $waveLabel du chantier Windows.\n'

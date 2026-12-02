@@ -1,9 +1,11 @@
 import 'dart:io';
 
-import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/chat_message.dart';
 import 'package:arena/data/repositories/chat_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 // Dépendance transitive (umbrella `file_selector` absent du pubspec) : on
@@ -13,7 +15,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 const _imageTypeGroup = XTypeGroup(
@@ -51,35 +52,36 @@ class _DesktopSupportPageState extends ConsumerState<DesktopSupportPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ScaffoldPage(
-      header: const PageHeader(title: Text('SUPPORT')),
-      content: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaDesktop.pagePadding,
-        ),
+    return DeskPage(
+      title: 'SUPPORT',
+      child: Padding(
+        padding: kDeskListPadding,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             SizedBox(
-              width: 320,
+              width: 310,
               child: _ThreadList(
                 selectedChannelId: _channelId,
                 onSelect: _select,
               ),
             ),
-            const SizedBox(width: 12),
-            Container(width: 1, color: ArenaColors.border),
-            const SizedBox(width: 12),
+            const SizedBox(width: ArenaSpacing.xl),
             Expanded(
-              child: _channelId == null
-                  ? const Center(
-                      child: Text('Sélectionnez une conversation à gauche.'),
-                    )
-                  : _SupportThread(
-                      key: ValueKey(_channelId),
-                      channelId: _channelId!,
-                      username: _username,
-                    ),
+              child: DesktopUltraCard(
+                child: _channelId == null
+                    ? const SizedBox.expand(
+                        child: DeskEmpty(
+                          icon: FluentIcons.chat,
+                          message: 'Sélectionnez une conversation à gauche.',
+                        ),
+                      )
+                    : _SupportThread(
+                        key: ValueKey(_channelId),
+                        channelId: _channelId!,
+                        username: _username,
+                      ),
+              ),
             ),
           ],
         ),
@@ -108,17 +110,15 @@ class _ThreadList extends ConsumerWidget {
       ),
       data: (threads) {
         if (threads.isEmpty) {
-          return Center(
-            child: Text(
-              'Aucune demande de support.',
-              style: GoogleFonts.spaceGrotesk(color: ArenaColors.silver),
-            ),
+          return const DeskEmpty(
+            icon: FluentIcons.chat,
+            message: 'Aucune demande de support.',
           );
         }
+
         return ListView.separated(
-          padding: const EdgeInsets.symmetric(vertical: 8),
           itemCount: threads.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 4),
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (context, i) {
             final t = threads[i];
             return _ThreadTile(
@@ -149,67 +149,52 @@ class _ThreadTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: selected
-              ? ArenaColors.neonRed.withValues(alpha: 0.14)
-              : ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(
-            color: selected ? ArenaColors.neonRed : ArenaColors.border,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    thread.username,
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.bone,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                    ),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (unreadCount > 0)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: ArenaColors.neonRed,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      unreadCount > 99 ? '99+' : '$unreadCount',
-                      style: GoogleFonts.spaceGrotesk(
-                        color: ArenaColors.bone,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 2),
-            Text(
-              thread.lastMessage.isEmpty
-                  ? 'Nouvelle conversation'
-                  : thread.lastMessage,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 12,
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        onTap: onTap,
+        child: DesktopUltraCard(
+          accent: selected ? ArenaColors.neonRed : null,
+          glow: selected,
+          padding: const EdgeInsets.all(14),
+          child: Row(
+            children: [
+              DesktopAvatar(
+                name: thread.username,
+                color: selected ? ArenaColors.neonRed : ArenaColors.silver,
+                size: 48,
               ),
-            ),
-          ],
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      thread.username,
+                      style: ArenaText.h3.copyWith(fontSize: 15),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      thread.lastMessage.isEmpty
+                          ? 'Nouvelle conversation'
+                          : thread.lastMessage,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: deskMuted,
+                    ),
+                  ],
+                ),
+              ),
+              if (unreadCount > 0) ...[
+                const SizedBox(width: ArenaSpacing.sm),
+                DeskBadge(
+                  unreadCount > 99 ? '99+' : '$unreadCount',
+                  color: ArenaColors.neonRed,
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -298,17 +283,19 @@ class _SupportThreadState extends ConsumerState<_SupportThread> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 8, bottom: 4),
-          child: Text(
-            widget.username,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.bone,
-              fontWeight: FontWeight.w700,
-              fontSize: 15,
+        Row(
+          children: [
+            DesktopAvatar(
+              name: widget.username,
+              color: ArenaColors.neonRed,
+              size: 50,
             ),
-          ),
+            const SizedBox(width: ArenaSpacing.lg),
+            Expanded(child: DeskTitle(widget.username, size: 36)),
+          ],
         ),
+        const SizedBox(height: ArenaSpacing.sm),
+
         Expanded(
           child: messagesAsync.when(
             loading: () => const Center(child: ProgressRing()),
@@ -319,8 +306,9 @@ class _SupportThreadState extends ConsumerState<_SupportThread> {
             ),
             data: (messages) {
               if (messages.isEmpty) {
-                return const Center(
-                  child: Text('Aucun message. Répondez pour démarrer.'),
+                return const DeskEmpty(
+                  icon: FluentIcons.chat,
+                  message: 'Aucun message. Répondez pour démarrer.',
                 );
               }
               return ListView.builder(
@@ -347,13 +335,16 @@ class _SupportThreadState extends ConsumerState<_SupportThread> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            IconButton(
-              icon: const Icon(FluentIcons.photo2_add, size: 18),
+            DeskIconButton(
+              icon: FluentIcons.photo2_add,
               onPressed: _sending ? null : _pickAndSendImage,
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               child: TextBox(
+                padding: kDesktopFieldPadding,
+                decoration: kDesktopFieldDecoration,
+                foregroundDecoration: kDesktopFieldBorder,
                 controller: _ctrl,
                 placeholder: 'Votre réponse…',
                 enabled: !_sending,
@@ -362,30 +353,16 @@ class _SupportThreadState extends ConsumerState<_SupportThread> {
                 onSubmitted: (_) => _sendText(),
               ),
             ),
-            const SizedBox(width: 8),
-            FilledButton(
+            const SizedBox(width: 12),
+            DeskButton(
+              label: 'Envoyer',
+              icon: FluentIcons.send,
+              loading: _sending,
               onPressed: _sending ? null : _sendText,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-                child: _sending
-                    ? const SizedBox(
-                        height: 16,
-                        width: 16,
-                        child: ProgressRing(strokeWidth: 2),
-                      )
-                    : const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(FluentIcons.send, size: 14),
-                          SizedBox(width: 6),
-                          Text('Envoyer'),
-                        ],
-                      ),
-              ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+
       ],
     );
   }
@@ -409,47 +386,42 @@ class _SupportBubble extends ConsumerWidget {
         margin: const EdgeInsets.symmetric(vertical: 4),
         constraints: const BoxConstraints(maxWidth: 460),
         decoration: BoxDecoration(
-          color: outgoing
-              ? ArenaColors.neonRed.withValues(alpha: 0.16)
-              : ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(
-            color: outgoing ? ArenaColors.neonRed : ArenaColors.border,
-          ),
+          gradient: outgoing
+              ? ArenaUltra.button(ArenaColors.neonRedDark)
+              : ArenaUltra.glass,
+          borderRadius: BorderRadius.circular(ArenaRadius.xl),
+          border: outgoing ? null : Border.all(color: ArenaColors.steel),
+          boxShadow: ArenaUltra.relief,
         ),
+
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
+          borderRadius: BorderRadius.circular(ArenaRadius.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               if (hasMedia) _SupportBubbleImage(pathInBucket: message.mediaUrl!),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                padding: const EdgeInsets.fromLTRB(18, 14, 18, 4),
                 child: Text(
                   isDeleted
                       ? 'Message supprimé'
                       : (message.content.isEmpty && hasMedia
                           ? '📷 Pièce jointe'
                           : message.content),
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.bone,
-                    fontSize: 13,
+                  style: deskBody.copyWith(
                     fontStyle: isDeleted ? FontStyle.italic : FontStyle.normal,
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
                 child: Text(
                   message.createdAt == null
                       ? ''
                       : DateFormat('dd/MM HH:mm')
                           .format(message.createdAt!.toLocal()),
-                  style: GoogleFonts.spaceGrotesk(
-                    color: ArenaColors.silver,
-                    fontSize: 11,
-                  ),
+                  style: ArenaText.mono.copyWith(fontSize: 11),
                 ),
               ),
             ],

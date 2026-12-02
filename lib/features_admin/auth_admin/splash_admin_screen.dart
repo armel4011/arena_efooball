@@ -1,5 +1,6 @@
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +19,7 @@ class SplashAdminScreen extends StatelessWidget {
     return Scaffold(
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
+        image: ArenaVisuals.shield,
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(ArenaSpacing.lg),

@@ -22,23 +22,22 @@ class _StepsRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      backgroundColor: ArenaColors.carbon,
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < steps.length; i++)
-            _StepTile(
+    return Row(
+      children: [
+        for (var i = 0; i < steps.length; i++)
+          Expanded(
+            child: _StepTile(
               index: i,
               label: steps[i],
               active: i == current,
               done: i < current,
+              first: i == 0,
+              last: i == steps.length - 1,
               enabled: canTap(i),
               onTap: () => onTap(i),
             ),
-        ],
-      ),
+          ),
+      ],
     );
   }
 }
@@ -51,8 +50,12 @@ class _StepTile extends StatelessWidget {
     required this.done,
     required this.enabled,
     required this.onTap,
+    required this.first,
+    required this.last,
   });
 
+  final bool first;
+  final bool last;
   final int index;
   final String label;
   final bool active;
@@ -71,46 +74,55 @@ class _StepTile extends StatelessWidget {
       onPressed: enabled ? onTap : null,
       builder: (context, states) {
         final hovered = states.isHovered;
-        return Container(
-          color: active
-              ? ArenaColors.neonRed.withValues(alpha: 0.10)
-              : hovered
-                  ? ArenaColors.carbon2
-                  : ArenaColors.carbon,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
+        final color = done
+            ? ArenaColors.statusOk
+            : (active ? ArenaColors.neonRed : null);
+        return FocusBorder(
+          focused: states.isFocused,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 24,
-                height: 24,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: done
-                      ? ArenaColors.statusOk
-                      : (active ? ArenaColors.neonRed : ArenaColors.carbon2),
-                ),
-                child: done
-                    ? const Icon(
-                        FluentIcons.accept,
-                        size: 12,
-                        color: ArenaColors.bone,
-                      )
-                    : Text(
-                        '${index + 1}',
-                        style: GoogleFonts.spaceGrotesk(
-                          color: ArenaColors.bone,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
+              Row(
+                children: [
+                  _link(visible: !first, reached: active || done),
+                  Container(
+                    width: 38,
+                    height: 38,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: color == null
+                          ? ArenaUltra.glass
+                          : ArenaUltra.button(color),
+                      border: Border.all(
+                        color: hovered && enabled
+                            ? ArenaColors.bone
+                            : ArenaColors.borderHi,
                       ),
+                      boxShadow: active ? ArenaUltra.glow(color!) : null,
+                    ),
+                    child: done
+                        ? const Icon(
+                            FluentIcons.accept,
+                            size: 14,
+                            color: ArenaColors.blackPure,
+                          )
+                        : Text(
+                            '${index + 1}',
+                            style: ArenaText.h2.copyWith(
+                              color: active ? null : accent,
+                              letterSpacing: 0,
+                            ),
+                          ),
+                  ),
+                  _link(visible: !last, reached: done),
+                ],
               ),
-              const SizedBox(width: 12),
+              const SizedBox(height: 6),
               Text(
                 label,
-                style: GoogleFonts.spaceGrotesk(
-                  color: active ? ArenaColors.bone : accent,
-                  fontSize: 14,
+                style: ArenaText.h3.copyWith(
+                  color: active ? null : accent,
                   fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 ),
               ),
@@ -120,6 +132,18 @@ class _StepTile extends StatelessWidget {
       },
     );
   }
+
+  /// Demi-trait reliant une étape à sa voisine.
+  Widget _link({required bool visible, required bool reached}) => Expanded(
+        child: Container(
+          height: 2,
+          color: !visible
+              ? null
+              : reached
+                  ? ArenaColors.statusOk
+                  : ArenaColors.borderHi,
+        ),
+      );
 }
 
 /// Dialog de saisie d'un NOM (modèle de description / barème). Isolé dans un
@@ -151,19 +175,22 @@ class _NameInputDialogState extends State<_NameInputDialog> {
       content: Padding(
         padding: const EdgeInsets.only(top: 8),
         child: TextBox(
+          padding: kDesktopFieldPadding,
+          decoration: kDesktopFieldDecoration,
+          foregroundDecoration: kDesktopFieldBorder,
           controller: _ctrl,
           autofocus: true,
           placeholder: widget.placeholder,
         ),
       ),
       actions: [
-        Button(
+        DesktopGhostButton(
+          label: 'Annuler',
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Annuler'),
         ),
-        FilledButton(
+        DesktopCta(
+          label: 'Enregistrer',
           onPressed: () => Navigator.of(context).pop(_ctrl.text.trim()),
-          child: const Text('Enregistrer'),
         ),
       ],
     );
@@ -191,13 +218,9 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Text(
+      child: ArenaSectionTitle(
         text.toUpperCase(),
-        style: GoogleFonts.bebasNeue(
-          color: ArenaColors.bone,
-          fontSize: 20,
-          letterSpacing: 1,
-        ),
+        color: ArenaColors.neonRed,
       ),
     );
   }
@@ -211,28 +234,17 @@ class _ReviewRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: ArenaColors.border)),
-      ),
       child: Row(
         children: [
+          Text(label, style: ArenaText.bodyMuted.copyWith(fontSize: 13)),
+          const SizedBox(width: ArenaSpacing.md),
           Expanded(
             child: Text(
-              label,
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 13,
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: GoogleFonts.spaceGrotesk(
-              color: ArenaColors.bone,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+              value,
+              textAlign: TextAlign.end,
+              style: ArenaText.h3,
             ),
           ),
         ],

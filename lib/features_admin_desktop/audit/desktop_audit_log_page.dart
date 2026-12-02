@@ -1,10 +1,11 @@
-import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/admin_audit_log.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
 /// Journal d'audit admin — version desktop (Fluent UI).
@@ -56,41 +57,29 @@ class _DesktopAuditLogPageState extends ConsumerState<DesktopAuditLogPage> {
     );
     final entriesAsync = ref.watch(adminAuditLogProvider(filter));
 
-    return ScaffoldPage(
-      header: PageHeader(
-        title: const Text("JOURNAL D'AUDIT"),
-        commandBar: CommandBar(
-          mainAxisAlignment: MainAxisAlignment.end,
-          primaryItems: [
-            CommandBarButton(
-              icon: const Icon(FluentIcons.refresh),
-              label: const Text('Actualiser'),
-              onPressed: () => ref.invalidate(adminAuditLogProvider),
-            ),
-          ],
-        ),
-      ),
-      content: ListView(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ArenaDesktop.pagePadding,
-        ),
+    return DeskPage(
+      title: "JOURNAL D'AUDIT",
+      actions: [
+        DeskRefresh(onPressed: () => ref.invalidate(adminAuditLogProvider)),
+      ],
+      child: ListView(
+        padding: kDeskListPadding,
         children: [
           // ─── Filtres ────────────────────────────────────────────────
           TextBox(
+            padding: kDesktopFieldPadding,
+            decoration: kDesktopFieldDecoration,
+            foregroundDecoration: kDesktopFieldBorder,
             controller: _searchCtrl,
             placeholder: 'Rechercher une action, un admin, une ressource…',
-            prefix: const Padding(
-              padding: EdgeInsets.only(left: 8),
-              child: Icon(FluentIcons.filter, size: 14),
-            ),
+            prefix: const DesktopFieldIcon(FluentIcons.filter),
             onChanged: (value) =>
                 setState(() => _searchQuery = value.trim()),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: ArenaSpacing.lg),
           Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: ArenaSpacing.xxl,
+            runSpacing: ArenaSpacing.sm,
             children: [
               _FilterChips(
                 labels: [for (final (_, l) in _categories) l],
@@ -98,15 +87,15 @@ class _DesktopAuditLogPageState extends ConsumerState<DesktopAuditLogPage> {
                     _categories.indexWhere((e) => e.$1 == _category),
                 onTap: (i) => setState(() => _category = _categories[i].$1),
               ),
+              _FilterChips(
+                labels: [for (final (_, l) in _periods) l],
+                currentIndex: _periods.indexWhere((e) => e.$1 == _periodDays),
+                color: ArenaColors.signalBlue,
+                onTap: (i) => setState(() => _periodDays = _periods[i].$1),
+              ),
             ],
           ),
-          const SizedBox(height: 8),
-          _FilterChips(
-            labels: [for (final (_, l) in _periods) l],
-            currentIndex: _periods.indexWhere((e) => e.$1 == _periodDays),
-            onTap: (i) => setState(() => _periodDays = _periods[i].$1),
-          ),
-          const SizedBox(height: 20),
+          const SizedBox(height: ArenaSpacing.xl),
 
           // ─── Table ──────────────────────────────────────────────────
           entriesAsync.when(
@@ -121,27 +110,25 @@ class _DesktopAuditLogPageState extends ConsumerState<DesktopAuditLogPage> {
             ),
             data: (rows) {
               if (rows.isEmpty) {
-                return const Card(
-                  backgroundColor: ArenaColors.carbon,
-                  padding: EdgeInsets.all(40),
-                  child: Center(
-                    child: Text('Aucune entrée pour ces filtres.'),
+                return const DesktopUltraCard(
+                  child: DeskEmpty(
+                    icon: FluentIcons.history,
+                    message: 'Aucune entrée pour ces filtres.',
                   ),
                 );
               }
-              return Card(
-                backgroundColor: ArenaColors.carbon,
-                padding: EdgeInsets.zero,
-                child: Column(
-                  children: [
-                    const _AuditHeaderRow(),
-                    for (final entry in rows) _AuditDataRow(entry: entry),
-                  ],
+              return ArenaRowGroup(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: ArenaSpacing.xl,
+                  vertical: ArenaSpacing.sm,
                 ),
+                children: [
+                  const _AuditHeaderRow(),
+                  for (final entry in rows) _AuditDataRow(entry: entry),
+                ],
               );
             },
           ),
-          const SizedBox(height: 32),
         ],
       ),
     );
@@ -153,46 +140,28 @@ class _FilterChips extends StatelessWidget {
     required this.labels,
     required this.currentIndex,
     required this.onTap,
+    this.color = ArenaColors.neonRed,
   });
 
   final List<String> labels;
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+      spacing: ArenaSpacing.sm,
+      runSpacing: ArenaSpacing.sm,
       children: [
         for (var i = 0; i < labels.length; i++)
-          _Chip(
+          DeskPill(
             label: labels[i],
             selected: i == currentIndex,
-            onPressed: () => onTap(i),
+            color: color,
+            onChanged: (_) => onTap(i),
           ),
       ],
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.label,
-    required this.selected,
-    required this.onPressed,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return ToggleButton(
-      checked: selected,
-      onChanged: (_) => onPressed(),
-      child: Text(label),
     );
   }
 }
@@ -202,30 +171,17 @@ class _AuditHeaderRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    TextStyle style() => GoogleFonts.spaceGrotesk(
-          color: ArenaColors.silver,
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.5,
-        );
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: const BoxDecoration(
-        color: ArenaColors.carbon2,
-        border: Border(bottom: BorderSide(color: ArenaColors.border)),
-      ),
+    final style = deskOverline;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: ArenaSpacing.md),
       child: Row(
         children: [
-          Expanded(flex: 4, child: Text('ACTION', style: style())),
-          Expanded(flex: 3, child: Text('ADMIN', style: style())),
-          Expanded(flex: 4, child: Text('CIBLE', style: style())),
+          Expanded(flex: 4, child: Text('ACTION', style: style)),
+          Expanded(flex: 2, child: Text('ADMIN', style: style)),
+          Expanded(flex: 3, child: Text('CIBLE', style: style)),
           Expanded(
             flex: 2,
-            child: Text(
-              'HORODATAGE',
-              style: style(),
-              textAlign: TextAlign.right,
-            ),
+            child: Text('HORODATAGE', style: style),
           ),
         ],
       ),
@@ -244,76 +200,46 @@ class _AuditDataRow extends StatelessWidget {
     final cible = (entry.targetType != null && entry.targetId != null)
         ? '${entry.targetType}#${_shortId(entry.targetId!)}'
         : '—';
+    final mono = ArenaText.mono.copyWith(fontSize: 13);
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        border: const Border(bottom: BorderSide(color: ArenaColors.border)),
-        // Liseré coloré à gauche selon la gravité de l'action.
-        gradient: LinearGradient(
-          colors: [
-            visual.color.withValues(alpha: 0.08),
-            ArenaColors.carbon.withValues(alpha: 0),
-          ],
-          stops: const [0, 0.04],
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             flex: 4,
             child: Row(
               children: [
-                Icon(visual.icon, size: 14, color: visual.color),
-                const SizedBox(width: 8),
+                ArenaIconTile(icon: visual.icon, color: visual.color),
+                const SizedBox(width: ArenaSpacing.md),
                 Expanded(
                   child: Text(
                     visual.labelWith(entry.action),
-                    style: GoogleFonts.spaceGrotesk(
-                      color: ArenaColors.bone,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: ArenaText.h3.copyWith(fontSize: 14),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: ArenaSpacing.sm),
               ],
-            ),
-          ),
-          Expanded(
-            flex: 3,
-            child: Text(
-              _shortId(entry.adminId),
-              style: GoogleFonts.jetBrainsMono(
-                color: ArenaColors.silver,
-                fontSize: 12,
-              ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Expanded(
-            flex: 4,
-            child: Text(
-              cible,
-              style: GoogleFonts.jetBrainsMono(
-                color: cible == '—'
-                    ? ArenaColors.silverDim
-                    : ArenaColors.signalBlue,
-                fontSize: 12,
-              ),
-              overflow: TextOverflow.ellipsis,
             ),
           ),
           Expanded(
             flex: 2,
             child: Text(
+              _shortId(entry.adminId),
+              style: mono,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(cible, style: mono, overflow: TextOverflow.ellipsis),
+          ),
+          Expanded(
+            flex: 2,
+            child: Text(
               _formatTime(entry.createdAt),
-              textAlign: TextAlign.right,
-              style: GoogleFonts.spaceGrotesk(
-                color: ArenaColors.silver,
-                fontSize: 12,
-              ),
+              style: ArenaText.monoSmall.copyWith(fontSize: 13),
             ),
           ),
         ],

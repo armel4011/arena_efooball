@@ -1,9 +1,11 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/competition_payment_option.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:arena/features_user/payments/payment_method.dart';
+import 'package:arena/features_user/payments/payment_ultra_widgets.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -47,19 +49,13 @@ class _PaymentMethodPickerPageState extends State<PaymentMethodPickerPage> {
           child: ListView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             children: [
-              _AmountCard(
-                amountXaf: widget.amountXaf,
-                contextLabel: widget.contextLabel,
+              PaymentAmountHero(
+                label: l10n.paymentPickerAmountLabel,
+                amount: _formatXaf(widget.amountXaf),
+                caption: 'XAF · ${widget.contextLabel}',
               ).animate().fadeIn(duration: ArenaDurations.medium),
               const SizedBox(height: ArenaSpacing.lg),
-              Text(
-                l10n.paymentPickerMobileMoneySection,
-                style: ArenaText.monoSmall.copyWith(
-                  color: ArenaColors.silver,
-                  letterSpacing: 1.5,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+              PaymentStepTitle(l10n.paymentPickerMobileMoneySection),
               const SizedBox(height: ArenaSpacing.sm),
               for (final o in widget.options)
                 Padding(
@@ -95,53 +91,6 @@ class _PaymentMethodPickerPageState extends State<PaymentMethodPickerPage> {
   }
 }
 
-/// Card centrée façon maquette P1 : caption mono "MONTANT À PAYER" +
-/// chiffre big signalBlue 32px + sous-titre `XAF · {contextLabel}`.
-class _AmountCard extends StatelessWidget {
-  const _AmountCard({required this.amountXaf, required this.contextLabel});
-
-  final int amountXaf;
-  final String contextLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: const EdgeInsets.all(ArenaSpacing.lg),
-      decoration: arenaGlowCardDecoration(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            l10n.paymentPickerAmountLabel,
-            style: ArenaText.monoSmall.copyWith(
-              color: ArenaColors.silver,
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            _formatXaf(amountXaf),
-            style: ArenaText.mono.copyWith(
-              color: ArenaColors.signalBlue,
-              fontSize: 34,
-              fontWeight: FontWeight.w800,
-              height: 1,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'XAF · $contextLabel',
-            style: ArenaText.small.copyWith(color: ArenaColors.silver),
-            textAlign: TextAlign.center,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _OperatorTile extends StatelessWidget {
   const _OperatorTile({
     required this.option,
@@ -159,66 +108,50 @@ class _OperatorTile extends StatelessWidget {
     // Aperçu discret du code de transfert (tronqué si long) — le code
     // complet reste visible en P2.
     final preview = _previewCode(option.transferCode);
-    return InkWell(
+    return ArenaSurface(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(ArenaRadius.lg),
-      child: AnimatedContainer(
-        duration: ArenaDurations.short,
-        padding: const EdgeInsets.all(ArenaSpacing.md),
-        decoration: BoxDecoration(
-          color: ArenaColors.carbon,
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          border: Border.all(
-            color: selected ? ArenaColors.signalBlue : ArenaColors.border,
-            width: selected ? 1.5 : 1,
-          ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: ArenaColors.signalBlue.withValues(alpha: 0.18),
-                    blurRadius: 18,
-                    spreadRadius: -2,
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          children: [
-            PaymentOperatorLogo(operator: operator),
-            const SizedBox(width: ArenaSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    operator.label,
-                    style: ArenaText.body.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  if (preview != null) ...[
-                    const SizedBox(height: 2),
-                    Text(preview, style: ArenaText.bodyMuted),
-                  ],
-                ],
-              ),
-            ),
-            AnimatedContainer(
-              duration: ArenaDurations.short,
-              width: 22,
-              height: 22,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: selected ? ArenaColors.signalBlue : Colors.transparent,
-                border: Border.all(
-                  color: selected ? ArenaColors.signalBlue : ArenaColors.border,
+      accent: selected ? kMoneyGold : null,
+      edgeWidth: selected ? 2 : 1,
+      padding: const EdgeInsets.all(ArenaSpacing.lg),
+      child: Row(
+        children: [
+          PaymentOperatorLogo(operator: operator, size: 76),
+          const SizedBox(width: ArenaSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  operator.label,
+                  style: ArenaText.h2.copyWith(height: 1.1),
                 ),
-              ),
-              alignment: Alignment.center,
-              child: selected
-                  ? const Icon(Icons.check, size: 14, color: ArenaColors.bone)
-                  : null,
+                if (preview != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    preview,
+                    style: ArenaText.mono.copyWith(fontSize: 13),
+                  ),
+                ],
+              ],
             ),
-          ],
-        ),
+          ),
+          AnimatedContainer(
+            duration: ArenaDurations.short,
+            width: 26,
+            height: 26,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: selected ? ArenaUltra.button(kMoneyGold) : null,
+              border: selected
+                  ? null
+                  : Border.all(color: ArenaColors.silverDim),
+            ),
+            alignment: Alignment.center,
+            child: selected
+                ? const Icon(Icons.check, size: 17, color: ArenaColors.void_)
+                : null,
+          ),
+        ],
       ),
     );
   }

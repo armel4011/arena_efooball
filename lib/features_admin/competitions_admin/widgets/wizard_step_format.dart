@@ -1,4 +1,6 @@
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/competition_form_widgets.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
@@ -55,28 +57,18 @@ class WizardStepFormat extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (isEditing) ...[
-          Container(
-            padding: const EdgeInsets.all(ArenaSpacing.md),
-            decoration: BoxDecoration(
-              color: ArenaColors.signalBlue.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(
-                color: ArenaColors.signalBlue.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Text(
-              'ℹ Format et capacité ne sont pas modifiables après '
-              'création — ils conditionnent le bracket déjà calculé.',
-              style: ArenaText.body,
-            ),
+          const ArenaNotice(
+            color: ArenaColors.signalBlue,
+            message: 'ℹ Format et capacité ne sont pas modifiables après '
+                'création — ils conditionnent le bracket déjà calculé.',
           ),
           const SizedBox(height: ArenaSpacing.md),
         ],
-        Text('Format du tournoi', style: ArenaText.inputLabel),
+        Text('Format du tournoi', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         _lockable(FormatPicker(current: format, onChanged: onFormatChanged)),
         const SizedBox(height: ArenaSpacing.md),
-        Text('Nombre de joueurs max', style: ArenaText.inputLabel),
+        Text('Nombre de joueurs max', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         _lockable(
           MaxPlayersPicker(
@@ -86,66 +78,57 @@ class WizardStepFormat extends StatelessWidget {
         ),
         if (format != TournamentFormat.roundRobin) ...[
           const SizedBox(height: ArenaSpacing.lg),
-          Container(
+          ArenaSurface(
             padding: const EdgeInsets.symmetric(
-              horizontal: ArenaSpacing.md,
+              horizontal: ArenaSpacing.lg,
               vertical: ArenaSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: ArenaColors.carbon,
-              borderRadius: BorderRadius.circular(ArenaRadius.md),
-              border: Border.all(color: ArenaColors.border),
             ),
             child: SwitchListTile.adaptive(
               value: thirdPlaceMatch,
               onChanged: onThirdPlaceChanged,
               title: Text(
                 '🥉 Activer le match de classement (3e place)',
-                style: ArenaText.body,
+                style: ArenaText.h3,
               ),
               subtitle: Text(
                 'Ajoute une petite finale opposant les 2 perdants des '
                 'demi-finales pour départager la 3e place.',
-                style: ArenaText.small,
+                style: ArenaTypography.bodySmall,
               ),
               contentPadding: EdgeInsets.zero,
-              activeThumbColor: ArenaColors.tierBronze,
             ),
           ),
         ],
         const SizedBox(height: ArenaSpacing.lg),
-        Text('Gestion automatique', style: ArenaText.h3),
+        const ArenaSectionTitle(
+          'Gestion automatique',
+          color: ArenaColors.neonRed,
+        ),
         const SizedBox(height: ArenaSpacing.xs),
         Text(
           'Le bracket est généré + le scheduling des rounds se fait sans '
           'intervention quand toutes les places sont prises.',
-          style: ArenaText.small,
+          style: ArenaTypography.bodySmall,
         ),
         const SizedBox(height: ArenaSpacing.sm),
-        Container(
+        ArenaSurface(
           padding: const EdgeInsets.symmetric(
-            horizontal: ArenaSpacing.md,
+            horizontal: ArenaSpacing.lg,
             vertical: ArenaSpacing.sm,
-          ),
-          decoration: BoxDecoration(
-            color: ArenaColors.carbon,
-            borderRadius: BorderRadius.circular(ArenaRadius.md),
-            border: Border.all(color: ArenaColors.border),
           ),
           child: SwitchListTile.adaptive(
             value: autoGenerateBracket,
             onChanged: onAutoGenerateChanged,
-            title: Text('Bracket auto', style: ArenaText.body),
+            title: Text('Bracket auto', style: ArenaText.h3),
             subtitle: Text(
               'Génère le bracket dès que les inscriptions atteignent le quota.',
-              style: ArenaText.small,
+              style: ArenaTypography.bodySmall,
             ),
             contentPadding: EdgeInsets.zero,
-            activeThumbColor: ArenaColors.signalBlue,
           ),
         ),
         const SizedBox(height: ArenaSpacing.md),
-        Text('Intervalle entre rounds (défaut)', style: ArenaText.inputLabel),
+        Text('Intervalle entre rounds (défaut)', style: ArenaTypography.labelMedium),
         const SizedBox(height: ArenaSpacing.xs),
         MatchIntervalPicker(
           current: matchIntervalMinutes,
@@ -154,14 +137,14 @@ class WizardStepFormat extends StatelessWidget {
         const SizedBox(height: ArenaSpacing.md),
         Text(
           'Intervalles personnalisés par round',
-          style: ArenaText.inputLabel,
+          style: ArenaTypography.labelMedium,
         ),
         const SizedBox(height: ArenaSpacing.xs),
         Text(
           'Liste de minutes séparées par virgules (1 par round). Ex. : '
           '30,60,120,1440 = round1 → 30min, round2 → 1h, etc. Laisser vide '
           "pour utiliser l'intervalle par défaut.",
-          style: ArenaText.small,
+          style: ArenaTypography.bodySmall,
         ),
         const SizedBox(height: ArenaSpacing.xs),
         ArenaTextField(
@@ -174,21 +157,25 @@ class WizardStepFormat extends StatelessWidget {
         ),
         if (format == TournamentFormat.groupsThenKnockout) ...[
           const SizedBox(height: ArenaSpacing.lg),
-          Text('Config groupes', style: ArenaText.h3),
+          const ArenaSectionTitle(
+            'Config groupes',
+            color: ArenaColors.neonRed,
+          ),
           const SizedBox(height: ArenaSpacing.xs),
           Text(
             'Nombre de groupes + qualifiés par groupe pour la phase '
             'knockout qui suit.',
-            style: ArenaText.small,
+            style: ArenaTypography.bodySmall,
           ),
           const SizedBox(height: ArenaSpacing.sm),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Groupes', style: ArenaText.inputLabel),
+                    Text('Groupes', style: ArenaTypography.labelMedium),
                     const SizedBox(height: 4),
                     ArenaTextField(
                       controller: groupCountCtrl,
@@ -207,7 +194,7 @@ class WizardStepFormat extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Qualifiés / groupe', style: ArenaText.inputLabel),
+                    Text('Qualifiés / groupe', style: ArenaTypography.labelMedium),
                     const SizedBox(height: 4),
                     ArenaTextField(
                       controller: qualifiersPerGroupCtrl,

@@ -1,7 +1,9 @@
 import 'dart:io';
 
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/admin_chat_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
@@ -124,11 +126,9 @@ class _AdminChatThreadPageState extends ConsumerState<AdminChatThreadPage> {
                     }
                     final msgs = snap.data ?? const [];
                     if (msgs.isEmpty) {
-                      return Center(
-                        child: Text(
-                          'Aucun message. Sois le premier à écrire.',
-                          style: ArenaText.bodyMuted,
-                        ),
+                      return const SuperEmpty(
+                        emoji: '💬',
+                        label: 'Aucun message. Sois le premier à écrire.',
                       );
                     }
                     return ListView.builder(
@@ -140,36 +140,23 @@ class _AdminChatThreadPageState extends ConsumerState<AdminChatThreadPage> {
                   },
                 ),
               ),
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.all(ArenaSpacing.sm),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: 'Envoyer une image',
-                        onPressed: _sending ? null : _pickAndSendImage,
-                        icon: const Icon(
-                          Icons.add_photo_alternate_outlined,
-                          color: ArenaColors.silver,
-                        ),
-                      ),
-                      Expanded(
-                        child: ArenaTextField(
-                          controller: _ctrl,
-                          hint: 'Ton message…',
-                          minLines: 1,
-                          maxLines: 4,
-                          maxLength: 2000,
-                        ),
-                      ),
-                      const SizedBox(width: ArenaSpacing.sm),
-                      ArenaButton(
-                        label: _sending ? '…' : 'ENVOYER',
-                        onPressed: _sending ? null : _sendText,
-                        isLoading: _sending,
-                      ),
-                    ],
+              SuperComposer(
+                sendLabel: 'ENVOYER',
+                busy: _sending,
+                onSend: _sendText,
+                field: ArenaTextField(
+                  controller: _ctrl,
+                  hint: 'Ton message…',
+                  minLines: 1,
+                  maxLines: 4,
+                  maxLength: 2000,
+                  suffixIcon: IconButton(
+                    tooltip: 'Envoyer une image',
+                    onPressed: _sending ? null : _pickAndSendImage,
+                    icon: const Icon(
+                      Icons.add_photo_alternate_outlined,
+                      color: ArenaColors.silver,
+                    ),
                   ),
                 ),
               ),
@@ -191,10 +178,6 @@ class _ImageCaptionSheet extends StatefulWidget {
     return showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: ArenaColors.carbon,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
       builder: (_) => _ImageCaptionSheet(file: file),
     );
   }
@@ -219,68 +202,70 @@ class _ImageCaptionSheetState extends State<_ImageCaptionSheet> {
       padding: EdgeInsets.only(bottom: bottomInset),
       child: SafeArea(
         top: false,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              margin: const EdgeInsets.only(top: ArenaSpacing.sm),
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: ArenaColors.border,
-                borderRadius: BorderRadius.circular(2),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                margin: const EdgeInsets.only(top: ArenaSpacing.sm),
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: ArenaColors.steel,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(ArenaSpacing.lg),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(ArenaRadius.md),
-                    child: Image.file(
-                      widget.file,
-                      height: 240,
-                      fit: BoxFit.cover,
+              Padding(
+                padding: const EdgeInsets.all(ArenaSpacing.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(ArenaRadius.md),
+                      child: Image.file(
+                        widget.file,
+                        height: 240,
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: ArenaSpacing.md),
-                  ArenaTextField(
-                    controller: _captionCtrl,
-                    hint: 'Ajouter une légende (optionnel)…',
-                    minLines: 1,
-                    maxLines: 4,
-                    maxLength: 1024,
-                  ),
-                  const SizedBox(height: ArenaSpacing.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextButton(
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: Text(
-                            'Annuler',
-                            style: ArenaText.body.copyWith(
-                              color: ArenaColors.silver,
+                    const SizedBox(height: ArenaSpacing.md),
+                    ArenaTextField(
+                      controller: _captionCtrl,
+                      hint: 'Ajouter une légende (optionnel)…',
+                      minLines: 1,
+                      maxLines: 4,
+                      maxLength: 1024,
+                    ),
+                    const SizedBox(height: ArenaSpacing.md),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: Text(
+                              'Annuler',
+                              style: ArenaText.body.copyWith(
+                                color: ArenaColors.silver,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: ArenaSpacing.sm),
-                      Expanded(
-                        child: ArenaButton(
-                          label: 'ENVOYER',
-                          onPressed: () => Navigator.of(context).pop(
-                            _captionCtrl.text.trim(),
+                        const SizedBox(width: ArenaSpacing.sm),
+                        Expanded(
+                          child: ArenaButton(
+                            label: 'ENVOYER',
+                            onPressed: () => Navigator.of(context).pop(
+                              _captionCtrl.text.trim(),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -304,29 +289,40 @@ class AdminChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fmt = DateFormat('HH:mm');
-    final bgColor = outgoing
-        ? ArenaColors.neonRed.withValues(alpha: 0.18)
-        : ArenaColors.carbon;
-    final borderColor = outgoing ? ArenaColors.neonRed : ArenaColors.border;
+    final bodyStyle = ArenaText.body.copyWith(fontSize: 14);
     return Align(
       alignment: outgoing ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 2),
+        margin: const EdgeInsets.symmetric(vertical: ArenaSpacing.xs),
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.78,
         ),
         decoration: BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
-          border: Border.all(color: borderColor, width: 1),
+          // Rouge profond sous texte clair : lisible et en relief.
+          gradient: outgoing
+              ? const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    ArenaColors.neonRedDark,
+                    ArenaColors.statusDangerDeep,
+                  ],
+                )
+              : ArenaUltra.glass,
+          borderRadius: BorderRadius.circular(ArenaUltra.cardRadius),
+          border: Border.all(
+            color: outgoing ? ArenaColors.neonRed : ArenaColors.borderHi,
+          ),
+          boxShadow: ArenaUltra.relief,
         ),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(ArenaRadius.md),
+          borderRadius: BorderRadius.circular(ArenaUltra.cardRadius),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (msg.hasImage) _BubbleImage(url: msg.imageUrl!, caption: msg.caption),
+              if (msg.hasImage)
+                _BubbleImage(url: msg.imageUrl!, caption: msg.caption),
               if (msg.text != null && msg.text!.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.fromLTRB(
@@ -335,9 +331,11 @@ class AdminChatBubble extends StatelessWidget {
                     ArenaSpacing.md,
                     4,
                   ),
-                  child: Text(msg.text!, style: ArenaText.body),
+                  child: Text(msg.text!, style: bodyStyle),
                 ),
-              if (msg.caption != null && msg.caption!.isNotEmpty && msg.hasImage)
+              if (msg.caption != null &&
+                  msg.caption!.isNotEmpty &&
+                  msg.hasImage)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(
                     ArenaSpacing.md,
@@ -345,27 +343,32 @@ class AdminChatBubble extends StatelessWidget {
                     ArenaSpacing.md,
                     4,
                   ),
-                  child: Text(msg.caption!, style: ArenaText.body),
+                  child: Text(msg.caption!, style: bodyStyle),
                 ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(
-                  ArenaSpacing.md, 2, ArenaSpacing.md, ArenaSpacing.sm,
+                  ArenaSpacing.md,
+                  2,
+                  ArenaSpacing.md,
+                  ArenaSpacing.sm,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       fmt.format(msg.sentAt.toLocal()),
-                      style: ArenaText.small,
+                      style: ArenaText.monoSmall.copyWith(
+                        color: outgoing ? ArenaColors.bone : null,
+                      ),
                     ),
                     if (outgoing) ...[
                       const SizedBox(width: 4),
                       Icon(
                         msg.readAt == null ? Icons.done : Icons.done_all,
-                        size: 12,
+                        size: 14,
                         color: msg.readAt == null
-                            ? ArenaColors.silver
-                            : ArenaColors.signalBlue,
+                            ? ArenaColors.bone
+                            : ArenaColors.iceCyan,
                       ),
                     ],
                   ],

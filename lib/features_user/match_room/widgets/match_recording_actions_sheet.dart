@@ -1,5 +1,7 @@
 import 'package:arena/core/services/match_recording_coordinator.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -19,11 +21,7 @@ class MatchRecordingActionsSheet extends ConsumerWidget {
     // adds ~30 dp, which overflowed the 4-tile column on Android 15).
     return showModalBottomSheet<void>(
       context: context,
-      backgroundColor: ArenaColors.surface,
       isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
       builder: (_) => const MatchRecordingActionsSheet(),
     );
   }
@@ -41,83 +39,68 @@ class MatchRecordingActionsSheet extends ConsumerWidget {
     return SafeArea(
       top: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.all(ArenaSpacing.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ArenaSpacing.lg,
-                ArenaSpacing.xs,
-                ArenaSpacing.lg,
-                ArenaSpacing.sm,
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: _stateDotColor(state),
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  const SizedBox(width: ArenaSpacing.sm),
-                  Text(
-                    _stateLabel(state, l10n),
-                    style: ArenaText.inputLabel.copyWith(
-                      color: ArenaColors.silver,
-                    ),
-                  ),
-                ],
+            ArenaSectionTitle(
+              _stateLabel(state, l10n),
+              leading: Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: _stateDotColor(state),
+                  shape: BoxShape.circle,
+                  boxShadow: ArenaUltra.glow(_stateDotColor(state)),
+                ),
               ),
             ),
-            if (isLive) ...[
-              if (isPaused)
-                _ActionTile(
-                  icon: Icons.play_arrow,
-                  color: ArenaColors.success,
-                  label: l10n.recordingActionResume,
-                  onTap: () {
-                    coord.resume();
-                    Navigator.of(context).pop();
-                  },
-                )
-              else
-                _ActionTile(
-                  icon: Icons.pause,
-                  color: ArenaColors.warning,
-                  label: l10n.recordingActionPause,
-                  onTap: () {
-                    coord.pause();
-                    Navigator.of(context).pop();
-                  },
-                ),
-              _ActionTile(
-                icon: Icons.save_alt,
-                color: ArenaColors.success,
-                label: l10n.recordingActionSaveStop,
-                onTap: () => _onStopAndExport(context, coord),
-              ),
-              _ActionTile(
-                icon: Icons.stop_circle_outlined,
-                color: ArenaColors.danger,
-                label: l10n.recordingActionForfeit,
-                onTap: () async {
-                  Navigator.of(context).pop();
-                  await coord.declareForfeit();
-                },
-              ),
-            ] else
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: ArenaSpacing.lg,
-                  vertical: ArenaSpacing.md,
-                ),
-                child: Text(
-                  l10n.recordingNoRecordingInProgress,
-                  style: ArenaText.bodyMuted,
-                ),
+            const SizedBox(height: ArenaSpacing.md),
+            if (isLive)
+              ArenaRowGroup(
+                indent: 48,
+                children: [
+                  if (isPaused)
+                    _ActionTile(
+                      icon: Icons.play_arrow,
+                      color: ArenaColors.success,
+                      label: l10n.recordingActionResume,
+                      onTap: () {
+                        coord.resume();
+                        Navigator.of(context).pop();
+                      },
+                    )
+                  else
+                    _ActionTile(
+                      icon: Icons.pause,
+                      color: ArenaColors.warning,
+                      label: l10n.recordingActionPause,
+                      onTap: () {
+                        coord.pause();
+                        Navigator.of(context).pop();
+                      },
+                    ),
+                  _ActionTile(
+                    icon: Icons.save_alt,
+                    color: ArenaColors.success,
+                    label: l10n.recordingActionSaveStop,
+                    onTap: () => _onStopAndExport(context, coord),
+                  ),
+                  _ActionTile(
+                    icon: Icons.stop_circle_outlined,
+                    color: ArenaColors.danger,
+                    label: l10n.recordingActionForfeit,
+                    onTap: () async {
+                      Navigator.of(context).pop();
+                      await coord.declareForfeit();
+                    },
+                  ),
+                ],
+              )
+            else
+              Text(
+                l10n.recordingNoRecordingInProgress,
+                style: ArenaText.bodyMuted.copyWith(fontSize: 13),
               ),
           ],
         ),
@@ -171,12 +154,10 @@ class _ActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      leading: Icon(icon, color: color),
-      title: Text(
-        label,
-        style: ArenaText.body.copyWith(color: ArenaColors.text),
-      ),
+    return ArenaListRow(
+      icon: icon,
+      color: color,
+      title: label,
       onTap: onTap,
     );
   }

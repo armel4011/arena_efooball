@@ -1,11 +1,15 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
 import 'package:arena/features_admin/auth_admin/login_admin_screen.dart'
     show LoginAdminScreen;
+import 'package:arena/features_admin/auth_admin/widgets/totp_cells.dart';
 import 'package:arena/features_shared/auth_common/auth_failure_message.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
@@ -14,7 +18,6 @@ import 'package:arena/features_shared/widgets/arena_error_banner.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -114,43 +117,40 @@ class _TotpVerifyScreenState extends ConsumerState<TotpVerifyScreen> {
     return Scaffold(
       appBar: ArenaAppBar(
         title: 'Vérification 2FA',
-        onBack: () => context.go(AdminRoutes.login),
+        // La session ouverte par le mot de passe ramènerait ici : on la
+        // ferme d'abord, sinon le retour vers la connexion est sans effet.
+        onBack: _leave,
       ),
       body: ArenaScreenBackground(
+        accent: ArenaColors.neonRed,
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(ArenaSpacing.lg),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: ArenaSpacing.md),
-                const Center(
-                  child: Text('🔐', style: TextStyle(fontSize: 60)),
-                ),
-                const SizedBox(height: ArenaSpacing.md),
-                Center(
-                  child: Text(
-                    'CODE À 6 CHIFFRES',
-                    style: ArenaText.h1,
-                  ),
+                _ExpiryDial(secondsLeft: _secondsLeft),
+                const SizedBox(height: ArenaSpacing.lg),
+                ArenaChromeText(
+                  'CODE À 6 CHIFFRES',
+                  style: ArenaText.display.copyWith(fontSize: 48),
+                  textAlign: TextAlign.center,
+                  fit: true,
                 ),
                 const SizedBox(height: ArenaSpacing.sm),
-                Center(
-                  child: Text(
-                    "OUVRE TON APP D'AUTHENTIFICATION",
-                    style: ArenaText.monoSmall.copyWith(
-                      color: ArenaColors.neonRed,
-                    ),
-                  ),
+                Text(
+                  "OUVRE TON APP D'AUTHENTIFICATION",
+                  style: ArenaText.body,
+                  textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: ArenaSpacing.xl),
-                _TotpCellGrid(
+                const SizedBox(height: ArenaSpacing.lg),
+                TotpCells(
                   controller: _codeCtrl,
                   focusNode: _codeFocus,
                   enabled: !isLoading,
+                  autofocus: true,
+                  label: 'CODE À 6 CHIFFRES',
                 ),
-                const SizedBox(height: ArenaSpacing.md),
-                _ExpiryCard(secondsLeft: _secondsLeft),
                 if (errorMessage != null) ...[
                   const SizedBox(height: ArenaSpacing.sm),
                   ArenaErrorBanner(message: errorMessage),
@@ -166,22 +166,21 @@ class _TotpVerifyScreenState extends ConsumerState<TotpVerifyScreen> {
                 const SizedBox(height: ArenaSpacing.md),
                 _AttemptsCard(attempts: _attempts),
                 const SizedBox(height: ArenaSpacing.sm),
-                Center(
-                  child: TextButton(
-                    onPressed: isLoading ? null : _backupCodeStub,
-                    child: const Text('🔑 Utiliser un backup code'),
-                  ),
-                ),
-                Center(
-                  child: TextButton(
-                    onPressed: isLoading ? null : _lostDeviceStub,
-                    child: Text(
-                      "😱 J'ai perdu mon device",
-                      style: ArenaText.small.copyWith(
-                        color: ArenaColors.silver,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  children: [
+                    TextButton(
+                      onPressed: isLoading ? null : _backupCodeStub,
+                      child: const Text('🔑 Utiliser un backup code'),
+                    ),
+                    TextButton(
+                      onPressed: isLoading ? null : _lostDeviceStub,
+                      child: Text(
+                        "😱 J'ai perdu mon device",
+                        style: ArenaText.body,
                       ),
                     ),
-                  ),
+                  ],
                 ),
                 // Bypass dev-only : evite la re-verification 2FA a chaque
                 // cold-start pendant le dev. Cache en release (kDebugMode).
@@ -215,6 +214,11 @@ class _TotpVerifyScreenState extends ConsumerState<TotpVerifyScreen> {
     context.go(AdminRoutes.home);
   }
 
+  Future<void> _leave() async {
+    await ref.read(signOutProvider)();
+    if (mounted) context.go(AdminRoutes.login);
+  }
+
   void _backupCodeStub() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
@@ -238,126 +242,73 @@ class _TotpVerifyScreenState extends ConsumerState<TotpVerifyScreen> {
   }
 }
 
-class _TotpCellGrid extends StatelessWidget {
-  const _TotpCellGrid({
-    required this.controller,
-    required this.focusNode,
-    required this.enabled,
-  });
-
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final bool enabled;
-
-  @override
-  Widget build(BuildContext context) {
-    final value = controller.text;
-    return GestureDetector(
-      onTap: focusNode.requestFocus,
-      child: Stack(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: List.generate(6, (i) {
-              final filled = i < value.length;
-              final isCurrent = i == value.length && enabled;
-              return _TotpCell(
-                digit: filled ? value[i] : '',
-                isCurrent: isCurrent,
-              );
-            }),
-          ),
-          // Invisible TextField captures focus + input.
-          Opacity(
-            opacity: 0,
-            child: SizedBox(
-              height: 56,
-              child: TextField(
-                controller: controller,
-                focusNode: focusNode,
-                enabled: enabled,
-                autofocus: true,
-                keyboardType: TextInputType.number,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(6),
-                ],
-                style: const TextStyle(color: Colors.transparent),
-                cursorColor: Colors.transparent,
-                showCursor: false,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TotpCell extends StatelessWidget {
-  const _TotpCell({required this.digit, required this.isCurrent});
-  final String digit;
-  final bool isCurrent;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 44,
-      height: 56,
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: isCurrent
-              ? ArenaColors.signalBlue
-              : digit.isNotEmpty
-                  ? ArenaColors.bone.withValues(alpha: 0.4)
-                  : ArenaColors.border,
-          width: isCurrent ? 2 : 1,
-        ),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        digit,
-        style: ArenaText.bigNumber.copyWith(fontSize: 24),
-      ),
-    );
-  }
-}
-
-class _ExpiryCard extends StatelessWidget {
-  const _ExpiryCard({required this.secondsLeft});
+/// Cadran : 60 traits, allumés au prorata du temps restant.
+class _ExpiryDial extends StatelessWidget {
+  const _ExpiryDial({required this.secondsLeft});
   final int secondsLeft;
 
   @override
   Widget build(BuildContext context) {
     final mm = (secondsLeft ~/ 60).toString().padLeft(2, '0');
     final ss = (secondsLeft % 60).toString().padLeft(2, '0');
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: ArenaSpacing.md,
-        vertical: ArenaSpacing.sm,
-      ),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: ArenaColors.border),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text('⏱ Code expire dans', style: ArenaText.small),
-          Text(
-            '$mm:$ss',
-            style: ArenaText.mono.copyWith(
-              color: ArenaColors.neonRed,
-              fontWeight: FontWeight.w700,
+    return Center(
+      child: CustomPaint(
+        painter: _DialPainter(
+          lit: secondsLeft * 2,
+          color: Theme.of(context).colorScheme.primary,
+        ),
+        child: SizedBox.square(
+          dimension: 168,
+          child: Padding(
+            padding: const EdgeInsets.all(26),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ArenaChromeText(
+                    '$mm:$ss',
+                    style: ArenaText.display.copyWith(fontSize: 68),
+                  ),
+                  const SizedBox(height: ArenaSpacing.xs),
+                  Text('⏱ Code expire dans', style: ArenaText.body),
+                ],
+              ),
             ),
           ),
-        ],
+        ),
       ),
     );
   }
+}
+
+class _DialPainter extends CustomPainter {
+  const _DialPainter({required this.lit, required this.color});
+  final int lit;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final outer = size.shortestSide / 2;
+    for (var i = 0; i < 60; i++) {
+      final angle = i * math.pi / 30 - math.pi / 2;
+      final dir = Offset(math.cos(angle), math.sin(angle));
+      canvas.drawLine(
+        center + dir * (outer - (i % 5 == 0 ? 15 : 9)),
+        center + dir * outer,
+        Paint()
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round
+          ..color = i < lit ? color : ArenaColors.steel,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DialPainter old) =>
+      old.lit != lit || old.color != color;
 }
 
 class _AttemptsCard extends StatelessWidget {
@@ -365,21 +316,12 @@ class _AttemptsCard extends StatelessWidget {
   final int attempts;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: ArenaColors.carbon,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: ArenaColors.border),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        'Tentatives ${attempts.clamp(0, 3)}/3 · Lock 5 min après 3 échecs',
-        style: ArenaText.small.copyWith(color: ArenaColors.bone),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ArenaNotice(
+        color: ArenaColors.warning,
+        icon: Icons.lock_clock,
+        message:
+            'Tentatives ${attempts.clamp(0, 3)}/3 · Lock 5 min après 3 échecs',
+      );
 }
 
 AuthFailure _asFailure(Object? error) {

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/arena_match.dart';
 import 'package:arena/data/models/competition.dart';
@@ -14,6 +16,7 @@ import 'package:arena/data/repositories/competition_repository.dart';
 import 'package:arena/data/repositories/match_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_admin_desktop/competitions/desktop_competition_visuals.dart';
+import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:arena/features_shared/admin/bracket_orchestration.dart';
 import 'package:arena/features_shared/admin_result_gate.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
@@ -23,7 +26,6 @@ import 'package:arena/features_shared/widgets/arena_bracket_tree.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 part 'desktop_bracket_page_widgets.dart';
 
@@ -47,7 +49,11 @@ class DesktopBracketPage extends ConsumerWidget {
     final matchesAsync = ref.watch(competitionMatchesProvider(competitionId));
 
     return ScaffoldPage(
-      header: const PageHeader(title: Text('GESTION DU BRACKET')),
+      padding: EdgeInsets.zero,
+      header: const DesktopPageTitle(
+        'GESTION DU BRACKET',
+        padding: kDesktopPageInsets,
+      ),
       content: compAsync.when(
         loading: () => const Center(child: ProgressRing()),
         error: (e, _) => _errorBar('$e'),
@@ -100,69 +106,56 @@ class _EmptyBracketStateState extends ConsumerState<_EmptyBracketState> {
     return Padding(
       padding: const EdgeInsets.all(ArenaDesktop.pagePadding),
       child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                FluentIcons.org,
-                size: 48,
-                color: ArenaColors.silver,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Aucun bracket pour cette compétition.',
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.bone,
-                  fontSize: 15,
+        child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const ArenaOrb(asset: ArenaVisuals.trophy, size: 180),
+                ArenaChromeText(
+                  'Aucun bracket pour cette compétition.',
+                  style: ArenaText.bigNumber,
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Format : ${competitionFormatLabel(comp.format)} · '
-                'Inscrits ${comp.currentPlayers}/${comp.maxPlayers}',
-                style: GoogleFonts.spaceGrotesk(
-                  color: ArenaColors.silver,
-                  fontSize: 13,
+                const SizedBox(height: 8),
+                Text(
+                  'Format : ${competitionFormatLabel(comp.format)} · '
+                  'Inscrits ${comp.currentPlayers}/${comp.maxPlayers}',
+                  style: ArenaText.bodyMuted.copyWith(fontSize: 13),
+                  textAlign: TextAlign.center,
                 ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              if (_error != null) ...[
-                InfoBar(
-                  title: const Text('Échec'),
-                  content: Text(_error!),
-                  severity: InfoBarSeverity.error,
-                  onClose: () => setState(() => _error = null),
-                ),
-                const SizedBox(height: 16),
-              ],
-              if (_generating)
-                const ProgressRing()
-              else
-                FilledButton(
-                  onPressed: _confirmGenerate,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    child: Text('Générer le bracket'),
+                const SizedBox(height: 24),
+                if (_error != null) ...[
+                  InfoBar(
+                    title: const Text('Échec'),
+                    content: Text(_error!),
+                    severity: InfoBarSeverity.error,
+                    onClose: () => setState(() => _error = null),
                   ),
+                  const SizedBox(height: 16),
+                ],
+                if (_generating)
+                  const ProgressRing()
+                else
+                  DesktopCta(
+                    label: 'Générer le bracket',
+                    icon: FluentIcons.org,
+                    large: true,
+                    onPressed: _confirmGenerate,
+                  ),
+                const SizedBox(height: 16),
+                const InfoBar(
+                  title: Text('Action irréversible'),
+                  content: Text(
+                    'Les matchs seront créés et chaque joueur inscrit reçoit '
+                    'son premier adversaire.',
+                  ),
+                  severity: InfoBarSeverity.warning,
+                  isLong: true,
                 ),
-              const SizedBox(height: 16),
-              const InfoBar(
-                title: Text('Action irréversible'),
-                content: Text(
-                  'Les matchs seront créés et chaque joueur inscrit reçoit '
-                  'son premier adversaire.',
-                ),
-                severity: InfoBarSeverity.warning,
-                isLong: true,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -238,13 +231,13 @@ class _EmptyBracketStateState extends ConsumerState<_EmptyBracketState> {
           'Crée le bracket avec $playerCount joueurs. Action irréversible.',
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Annuler',
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Annuler'),
           ),
-          FilledButton(
+          DesktopCta(
+            label: 'Générer',
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Générer'),
           ),
         ],
       ),
@@ -265,6 +258,9 @@ class _EmptyBracketStateState extends ConsumerState<_EmptyBracketState> {
             InfoLabel(
               label: 'Nombre de poules',
               child: TextBox(
+                padding: kDesktopFieldPadding,
+                decoration: kDesktopFieldDecoration,
+                foregroundDecoration: kDesktopFieldBorder,
                 controller: groupsCtrl,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               ),
@@ -273,6 +269,9 @@ class _EmptyBracketStateState extends ConsumerState<_EmptyBracketState> {
             InfoLabel(
               label: 'Qualifiés par poule',
               child: TextBox(
+                padding: kDesktopFieldPadding,
+                decoration: kDesktopFieldDecoration,
+                foregroundDecoration: kDesktopFieldBorder,
                 controller: qualCtrl,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               ),
@@ -280,18 +279,18 @@ class _EmptyBracketStateState extends ConsumerState<_EmptyBracketState> {
           ],
         ),
         actions: [
-          Button(
+          DesktopGhostButton(
+            label: 'Annuler',
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Annuler'),
           ),
-          FilledButton(
+          DesktopCta(
+            label: 'OK',
             onPressed: () {
               final g = int.tryParse(groupsCtrl.text) ?? 0;
               final q = int.tryParse(qualCtrl.text) ?? 0;
               if (g < 2 || q < 1) return;
               Navigator.of(ctx).pop(GroupsConfig(g, q));
             },
-            child: const Text('OK'),
           ),
         ],
       ),
@@ -332,15 +331,22 @@ class _BracketView extends ConsumerWidget {
         );
 
     return ListView(
-      padding: const EdgeInsets.all(ArenaDesktop.pagePadding),
+      padding: kDesktopPageInsets.copyWith(top: 0),
       children: [
-        Text(
-          '${competition.name} · ${matches.length} '
-          'match${matches.length > 1 ? 's' : ''}',
-          style: GoogleFonts.spaceGrotesk(
-            color: ArenaColors.silver,
-            fontSize: 13,
-          ),
+        Wrap(
+          spacing: ArenaSpacing.lg,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            ArenaChromeText(
+              competition.name,
+              style: ArenaText.bigNumber,
+              color: ArenaColors.tierGoldWarm,
+            ),
+            Text(
+              '${matches.length} match${matches.length > 1 ? 's' : ''}',
+              style: ArenaText.bodyMuted.copyWith(fontSize: 13),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         if (showTree)
@@ -351,10 +357,14 @@ class _BracketView extends ConsumerWidget {
               560,
               ArenaBracketTree.viewportHeightFor(matches.length),
             ),
-            child: ArenaBracketTree(
-              matches: matches,
-              usernamesByPlayerId: usernames,
-              onTapMatch: (m) => _showMatchActions(context, ref, m, usernames),
+            child: DesktopUltraCard(
+              padding: const EdgeInsets.all(12),
+              child: ArenaBracketTree(
+                matches: matches,
+                usernamesByPlayerId: usernames,
+                onTapMatch: (m) =>
+                    _showMatchActions(context, ref, m, usernames),
+              ),
             ),
           )
         else
@@ -364,12 +374,11 @@ class _BracketView extends ConsumerWidget {
             onTapMatch: (m) => _showMatchActions(context, ref, m, usernames),
           ),
         const SizedBox(height: 16),
-        const InfoBar(
-          title: Text('Audit'),
-          content: Text(
-            'Toutes les actions sont enregistrées (admin_audit_log).',
-          ),
-          severity: InfoBarSeverity.info,
+        const ArenaNotice(
+          color: ArenaColors.signalBlue,
+          icon: FluentIcons.info,
+          title: 'Audit',
+          message: 'Toutes les actions sont enregistrées (admin_audit_log).',
         ),
         const SizedBox(height: 24),
       ],
@@ -389,9 +398,9 @@ class _BracketView extends ConsumerWidget {
           title: Text('Match M-${match.id.substring(0, 6)}'),
           content: const Text('Match validé — actions clôturées.'),
           actions: [
-            FilledButton(
+            DesktopCta(
+              label: 'Fermer',
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Fermer'),
             ),
           ],
         ),
@@ -414,9 +423,9 @@ class _BracketView extends ConsumerWidget {
           title: const Text('Réservé au super-admin'),
           content: const Text(superAdminOnlyHint),
           actions: [
-            FilledButton(
+            DesktopCta(
+              label: 'Fermer',
               onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Fermer'),
             ),
           ],
         ),
