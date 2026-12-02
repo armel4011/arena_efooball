@@ -1073,5 +1073,12 @@
       "countries": { "type": "String" }
     }
   },
-  "adminScopeOutOfPerimeter": "Action outside your scope."
+  "adminScopeOutOfPerimeter": "Action outside your scope.",
+  "freeCreditsTitle": "Free competitions with rewards",
+  "freeCreditsBalance": "{count, plural, =0{None left} =1{1 left} other{{count} left}}",
+  "freeCreditsHowTo": "Each confirmed paid registration earns you more: +1 per 500 CFA francs of entry fee.",
+  "freeCreditsEmpty": "You have no free competitions with rewards left. Register for a paid competition to earn more: +1 per 500 CFA francs of entry fee.",
+  "freeCreditsWillConsume": "This registration uses 1 of your free competitions with rewards.",
+  "freeCreditsCtaEmpty": "NO FREE COMPETITIONS LEFT",
+  "freeCreditsPaidGain": "{count, plural, =1{Once your payment is confirmed, you earn +1 free competition with rewards.} other{Once your payment is confirmed, you earn +{count} free competitions with rewards.}}"
 }

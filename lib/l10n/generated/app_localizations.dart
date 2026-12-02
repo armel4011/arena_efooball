@@ -6343,6 +6343,48 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Action hors de votre périmètre.'**
   String get adminScopeOutOfPerimeter;
+
+  /// No description provided for @freeCreditsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compétitions gratuites avec récompense'**
+  String get freeCreditsTitle;
+
+  /// No description provided for @freeCreditsBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune restante} =1{1 restante} other{{count} restantes}}'**
+  String freeCreditsBalance(int count);
+
+  /// No description provided for @freeCreditsHowTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Chaque inscription payante validée t\'en rapporte : +1 par tranche de 500 F CFA de frais.'**
+  String get freeCreditsHowTo;
+
+  /// No description provided for @freeCreditsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu n\'as plus de compétition gratuite avec récompense. Inscris-toi à une compétition payante pour en regagner : +1 par tranche de 500 F CFA de frais.'**
+  String get freeCreditsEmpty;
+
+  /// No description provided for @freeCreditsWillConsume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette inscription utilise 1 de tes compétitions gratuites avec récompense.'**
+  String get freeCreditsWillConsume;
+
+  /// No description provided for @freeCreditsCtaEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'PLUS DE COMPÉTITION GRATUITE'**
+  String get freeCreditsCtaEmpty;
+
+  /// No description provided for @freeCreditsPaidGain.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Une fois ton paiement validé, tu gagnes +1 compétition gratuite avec récompense.} other{Une fois ton paiement validé, tu gagnes +{count} compétitions gratuites avec récompense.}}'**
+  String freeCreditsPaidGain(int count);
 }
 
 class _AppLocalizationsDelegate

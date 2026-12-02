@@ -3464,4 +3464,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get adminScopeOutOfPerimeter => 'Action hors de votre périmètre.';
+
+  @override
+  String get freeCreditsTitle => 'Compétitions gratuites avec récompense';
+
+  @override
+  String freeCreditsBalance(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restantes',
+      one: '1 restante',
+      zero: 'Aucune restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get freeCreditsHowTo =>
+      'Chaque inscription payante validée t\'en rapporte : +1 par tranche de 500 F CFA de frais.';
+
+  @override
+  String get freeCreditsEmpty =>
+      'Tu n\'as plus de compétition gratuite avec récompense. Inscris-toi à une compétition payante pour en regagner : +1 par tranche de 500 F CFA de frais.';
+
+  @override
+  String get freeCreditsWillConsume =>
+      'Cette inscription utilise 1 de tes compétitions gratuites avec récompense.';
+
+  @override
+  String get freeCreditsCtaEmpty => 'PLUS DE COMPÉTITION GRATUITE';
+
+  @override
+  String freeCreditsPaidGain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Une fois ton paiement validé, tu gagnes +$count compétitions gratuites avec récompense.',
+      one:
+          'Une fois ton paiement validé, tu gagnes +1 compétition gratuite avec récompense.',
+    );
+    return '$_temp0';
+  }
 }

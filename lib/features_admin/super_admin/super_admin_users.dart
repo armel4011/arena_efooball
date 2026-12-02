@@ -7,6 +7,7 @@ import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_users_repository.dart';
 import 'package:arena/features_admin/auth_admin/widgets/totp_gate.dart';
+import 'package:arena/features_admin/super_admin/super_admin_free_credits.dart';
 import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/whatsapp_export.dart';
@@ -609,6 +610,10 @@ class _UserCard extends ConsumerWidget {
                   style: ArenaText.bodyMuted,
                 ),
             ],
+          ),
+          SuperAdminFreeCreditsLine(
+            playerId: profile.id,
+            username: profile.username,
           ),
           Row(
             children: [

@@ -7,6 +7,7 @@ import 'package:arena/data/models/player_stats.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/models/tutorial_video.dart';
 import 'package:arena/data/repositories/account_health_repository.dart';
+import 'package:arena/data/repositories/free_reward_credits_repository.dart';
 import 'package:arena/data/repositories/friends_repository.dart';
 import 'package:arena/data/repositories/match_stats_repository.dart';
 import 'package:arena/data/repositories/referral_repository.dart';
@@ -14,6 +15,7 @@ import 'package:arena/features_shared/avatar_palette.dart';
 import 'package:arena/features_shared/player_tier.dart';
 import 'package:arena/features_shared/widgets/arena_card.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
+import 'package:arena/features_shared/widgets/free_reward_credits_card.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/home/widgets/tutorial_video_section.dart';
@@ -81,7 +83,8 @@ class _ProfileBody extends ConsumerWidget {
       ..invalidate(accountHealthProvider)
       // Le compteur d'invités est un FutureProvider (pas de Realtime sur
       // `profiles`) : sans cette invalidation il reste figé au pull-to-refresh.
-      ..invalidate(myReferralCountProvider);
+      ..invalidate(myReferralCountProvider)
+      ..invalidate(myFreeRewardCreditsProvider);
     await ref.read(currentProfileProvider.future);
   }
 
@@ -105,6 +108,7 @@ class _ProfileBody extends ConsumerWidget {
           const SizedBox(height: ArenaSpacing.lg),
           const _AccountHealthCard(),
           const SizedBox(height: ArenaSpacing.lg),
+          const _FreeRewardCreditsSection(),
           ArenaSectionTitle(l10n.playerProfileSuccessHeader),
           const SizedBox(height: ArenaSpacing.sm),
           _AchievementsRow(stats: statsAsync),

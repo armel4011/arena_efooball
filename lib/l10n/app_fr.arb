@@ -1585,5 +1585,26 @@
       "countries": { "type": "String" }
     }
   },
-  "adminScopeOutOfPerimeter": "Action hors de votre périmètre."
+  "adminScopeOutOfPerimeter": "Action hors de votre périmètre.",
+  "freeCreditsTitle": "Compétitions gratuites avec récompense",
+  "freeCreditsBalance": "{count, plural, =0{Aucune restante} =1{1 restante} other{{count} restantes}}",
+  "@freeCreditsBalance": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeCreditsHowTo": "Chaque inscription payante validée t'en rapporte : +1 par tranche de 500 F CFA de frais.",
+  "freeCreditsEmpty": "Tu n'as plus de compétition gratuite avec récompense. Inscris-toi à une compétition payante pour en regagner : +1 par tranche de 500 F CFA de frais.",
+  "freeCreditsWillConsume": "Cette inscription utilise 1 de tes compétitions gratuites avec récompense.",
+  "freeCreditsCtaEmpty": "PLUS DE COMPÉTITION GRATUITE",
+  "freeCreditsPaidGain": "{count, plural, =1{Une fois ton paiement validé, tu gagnes +1 compétition gratuite avec récompense.} other{Une fois ton paiement validé, tu gagnes +{count} compétitions gratuites avec récompense.}}",
+  "@freeCreditsPaidGain": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

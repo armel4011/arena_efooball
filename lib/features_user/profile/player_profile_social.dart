@@ -184,3 +184,19 @@ class _ReferralBadgeCard extends ConsumerWidget {
     );
   }
 }
+
+/// Solde « compétitions gratuites avec récompense ». Masqué tant que le solde
+/// est inconnu (chargement, ou serveur pas encore migré).
+class _FreeRewardCreditsSection extends ConsumerWidget {
+  const _FreeRewardCreditsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final balance = ref.watch(myFreeRewardCreditsProvider).valueOrNull;
+    if (balance == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: ArenaSpacing.lg),
+      child: FreeRewardCreditsCard(balance: balance),
+    );
+  }
+}

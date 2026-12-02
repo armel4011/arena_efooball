@@ -3440,4 +3440,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminScopeOutOfPerimeter => 'Action outside your scope.';
+
+  @override
+  String get freeCreditsTitle => 'Free competitions with rewards';
+
+  @override
+  String freeCreditsBalance(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count left',
+      one: '1 left',
+      zero: 'None left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get freeCreditsHowTo =>
+      'Each confirmed paid registration earns you more: +1 per 500 CFA francs of entry fee.';
+
+  @override
+  String get freeCreditsEmpty =>
+      'You have no free competitions with rewards left. Register for a paid competition to earn more: +1 per 500 CFA francs of entry fee.';
+
+  @override
+  String get freeCreditsWillConsume =>
+      'This registration uses 1 of your free competitions with rewards.';
+
+  @override
+  String get freeCreditsCtaEmpty => 'NO FREE COMPETITIONS LEFT';
+
+  @override
+  String freeCreditsPaidGain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Once your payment is confirmed, you earn +$count free competitions with rewards.',
+      one:
+          'Once your payment is confirmed, you earn +1 free competition with rewards.',
+    );
+    return '$_temp0';
+  }
 }

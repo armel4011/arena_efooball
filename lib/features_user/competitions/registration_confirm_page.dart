@@ -6,11 +6,13 @@ import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/models/competition_payment_option.dart';
 import 'package:arena/data/repositories/competition_repository.dart';
+import 'package:arena/data/repositories/free_reward_credits_repository.dart';
 import 'package:arena/data/repositories/referral_repository.dart';
 import 'package:arena/features_shared/prize_ranks.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
+import 'package:arena/features_shared/widgets/free_reward_credits_card.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/competitions/app_check_dialog.dart';
 import 'package:arena/features_user/competitions/widgets/country_pick_dialog.dart';
@@ -113,6 +115,9 @@ class _RegistrationConfirmPageState
 
   bool get _isFree => widget.entryFeeXaf == 0;
 
+  /// Gratuite AVEC récompense : consomme un crédit (le serveur tranche).
+  bool get _isFreeReward => _isFree && widget.totalPrizeXaf > 0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -125,7 +130,13 @@ class _RegistrationConfirmPageState
     final eligibility = eligibilityAsync.valueOrNull;
     final hasGating = eligibility != null && eligibility.target > 0;
     final isEligible = eligibility?.eligible ?? !hasGating;
-    final canSubmit = _ack && !_submitting && isEligible;
+    // Crédits « gratuite avec récompense » : solde inconnu (null) = on laisse
+    // le serveur trancher ; solde à 0 = bouton désactivé + explication.
+    final freeCredits = _isFreeReward
+        ? ref.watch(myFreeRewardCreditsProvider).valueOrNull
+        : null;
+    final outOfFreeCredits = freeCredits != null && freeCredits <= 0;
+    final canSubmit = _ack && !_submitting && isEligible && !outOfFreeCredits;
 
     return Scaffold(
       appBar: ArenaAppBar(title: l10n.regConfirmAppBarTitle),
@@ -166,6 +177,20 @@ class _RegistrationConfirmPageState
                   iosUrl: widget.iosStoreUrl,
                 ),
               ],
+              if (freeCredits != null) ...[
+                const SizedBox(height: ArenaSpacing.lg),
+                FreeRewardCreditsCard(balance: freeCredits, consumeHint: true),
+              ],
+              if (!_isFree) ...[
+                const SizedBox(height: ArenaSpacing.lg),
+                Text(
+                  l10n.freeCreditsPaidGain(
+                    freeCreditsForFee(widget.entryFeeXaf),
+                  ),
+                  style:
+                      ArenaText.bodyMuted.copyWith(color: ArenaColors.statusOk),
+                ),
+              ],
               const SizedBox(height: ArenaSpacing.lg),
               _AckTile(
                 checked: _ack,
@@ -175,11 +200,13 @@ class _RegistrationConfirmPageState
               ArenaButton(
                 label: hasGating && !isEligible
                     ? l10n.regConfirmCtaReferralsInsufficient
-                    : _isFree
-                        ? l10n.regConfirmCtaRegisterFree
-                        : '${l10n.regConfirmCtaProceedPaymentPrefix}'
-                            '${_formatXaf(widget.entryFeeXaf)}'
-                            '${l10n.regConfirmCtaXafSuffix}',
+                    : outOfFreeCredits
+                        ? l10n.freeCreditsCtaEmpty
+                        : _isFree
+                            ? l10n.regConfirmCtaRegisterFree
+                            : '${l10n.regConfirmCtaProceedPaymentPrefix}'
+                                '${_formatXaf(widget.entryFeeXaf)}'
+                                '${l10n.regConfirmCtaXafSuffix}',
                 fullWidth: true,
                 size: ArenaButtonSize.large,
                 isLoading: _submitting,
@@ -213,6 +240,7 @@ class _RegistrationConfirmPageState
                   competitionId: widget.competitionId,
                   playerId: playerId,
                 );
+        ref.invalidate(myFreeRewardCreditsProvider);
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
