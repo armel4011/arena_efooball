@@ -232,6 +232,13 @@ class AdminDashboardPage extends ConsumerWidget {
                         onTap: () => context.push(AdminRoutes.superGames),
                       ),
                       _ActionTile(
+                        label: 'COMPÉTITIONS GRATUITES',
+                        icon: Icons.card_giftcard,
+                        color: ArenaColors.statusOk,
+                        onTap: () =>
+                            context.push(AdminRoutes.superFreeCredits),
+                      ),
+                      _ActionTile(
                         label: 'GROUPE WHATSAPP',
                         icon: Icons.forum,
                         color: ArenaColors.statusOk,

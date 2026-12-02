@@ -27,6 +27,7 @@ import 'package:arena/features_admin/super_admin/super_admin_app_update.dart';
 import 'package:arena/features_admin/super_admin/super_admin_broadcast.dart';
 import 'package:arena/features_admin/super_admin/super_admin_collectors_page.dart';
 import 'package:arena/features_admin/super_admin/super_admin_dashboard.dart';
+import 'package:arena/features_admin/super_admin/super_admin_free_credits_settings.dart';
 import 'package:arena/features_admin/super_admin/super_admin_game_rules.dart';
 import 'package:arena/features_admin/super_admin/super_admin_games.dart';
 import 'package:arena/features_admin/super_admin/super_admin_invitations.dart';
@@ -102,6 +103,7 @@ abstract final class AdminRoutes {
   static const superCollectors = '/super/collectors';
   static const superWhatsAppGroup = '/super/whatsapp-group';
   static const superGames = '/super/games';
+  static const superFreeCredits = '/super/free-credits';
 
   static const devPreview = '/_dev/widgets';
   static const intro = '/intro';
@@ -422,6 +424,11 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
         path: AdminRoutes.superGames,
         name: 'admin.superGames',
         builder: (context, state) => const SuperAdminGames(),
+      ),
+      GoRoute(
+        path: AdminRoutes.superFreeCredits,
+        name: 'admin.superFreeCredits',
+        builder: (context, state) => const SuperAdminFreeCreditsSettings(),
       ),
       GoRoute(
         path: AdminRoutes.collectorConsole,

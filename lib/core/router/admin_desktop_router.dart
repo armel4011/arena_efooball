@@ -26,6 +26,7 @@ import 'package:arena/features_admin_desktop/streams/desktop_stream_moderation_p
 import 'package:arena/features_admin_desktop/streams/desktop_watch_stream_page.dart';
 import 'package:arena/features_admin_desktop/super_admin/desktop_anticheat_page.dart';
 import 'package:arena/features_admin_desktop/super_admin/desktop_app_update_page.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_free_credits_page.dart';
 import 'package:arena/features_admin_desktop/super_admin/desktop_game_rules_page.dart';
 import 'package:arena/features_admin_desktop/super_admin/desktop_games_page.dart';
 import 'package:arena/features_admin_desktop/super_admin/desktop_invitations_page.dart';
@@ -83,6 +84,7 @@ abstract final class AdminDesktopRoutes {
   static const superAppUpdate = '/super/app-update';
   static const superWhatsAppGroup = '/super/whatsapp-group';
   static const superGames = '/super/games';
+  static const superFreeCredits = '/super/free-credits';
   static const superTutorialBanners = '/super/tutorial-banners';
   static const superGameRules = '/super/game-rules';
   static const superAntiCheat = '/super/anticheat';
@@ -355,6 +357,11 @@ final adminDesktopRouterProvider = Provider<GoRouter>((ref) {
             path: AdminDesktopRoutes.superGames,
             name: 'desktop.superGames',
             builder: (context, state) => const DesktopGamesPage(),
+          ),
+          GoRoute(
+            path: AdminDesktopRoutes.superFreeCredits,
+            name: 'desktop.superFreeCredits',
+            builder: (context, state) => const DesktopFreeCreditsPage(),
           ),
           GoRoute(
             path: AdminDesktopRoutes.superTutorialBanners,
