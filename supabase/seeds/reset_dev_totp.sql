@@ -2,8 +2,7 @@
 -- ARENA — Dev: reset TOTP enrolment for the super-admin test account
 -- =============================================================================
 -- Met l'admin de test dans l'état "jamais enrôlé" pour rejouer le vrai flow
--- setup-totp (QR + scan + backup codes). Inverse de dev_super_admin.sql qui
--- force totp_enabled=true pour sauter l'écran de setup.
+-- setup-totp (QR + scan + backup codes).
 --
 --   ./bin/supabase.exe db query --file supabase/seeds/reset_dev_totp.sql
 -- =============================================================================
