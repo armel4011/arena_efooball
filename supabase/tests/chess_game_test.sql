@@ -45,7 +45,9 @@ exception when others then perform set_config('ch.autre_jeu', sqlstate, true);
 end $$;
 select pg_temp.t('partie hors echecs', current_setting('ch.autre_jeu'), '42501');
 select pg_temp.t('ecriture joueur', pg_temp.p(1, $q$insert into public.chess_games(match_id, white_id, black_id, fen) values ('c5000000-0000-0000-0000-000000000601', 'c5000000-0000-0000-0000-000000000001', 'c5000000-0000-0000-0000-000000000002', 'x')$q$), '42501');
-select pg_temp.t('rpc joueur', pg_temp.p(1, $q$select public.chess_commit('{}'::jsonb)$q$), '42501');
+select pg_temp.t('rpc joueur', (has_function_privilege('authenticated', 'public.chess_commit(jsonb)', 'execute')
+  or has_function_privilege('authenticated', 'public.chess_finish(uuid,text,text,uuid)', 'execute')
+  or has_function_privilege('anon', 'public.chess_commit(jsonb)', 'execute'))::text, 'false');
 select pg_temp.t('litige refuse', pg_temp.p(1, $q$select public.flag_score_dispute('c5000000-0000-0000-0000-000000000601')$q$), '22023');
 
 -- ─── Coups atomiques + mort subite ───────────────────────────────────
