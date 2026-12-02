@@ -6577,6 +6577,18 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Solde : {count}'**
   String freeCreditsBalanceAfter(int count);
+
+  /// No description provided for @splashUltraPitch.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joue. Gagne. Encaisse.'**
+  String get splashUltraPitch;
+
+  /// No description provided for @splashUltraSkip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touche l\'écran pour passer'**
+  String get splashUltraSkip;
 }
 
 class _AppLocalizationsDelegate

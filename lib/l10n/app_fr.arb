@@ -1644,5 +1644,7 @@
   "@freeCreditsMoveTransferIn": {"placeholders": {"name": {"type": "String"}}},
   "freeCreditsSomeone": "un joueur",
   "freeCreditsBalanceAfter": "Solde : {count}",
-  "@freeCreditsBalanceAfter": {"placeholders": {"count": {"type": "int"}}}
+  "@freeCreditsBalanceAfter": {"placeholders": {"count": {"type": "int"}}},
+  "splashUltraPitch": "Joue. Gagne. Encaisse.",
+  "splashUltraSkip": "Touche l'écran pour passer"
 }

@@ -47,6 +47,7 @@ import 'package:arena/data/repositories/match_stats_repository.dart';
 import 'package:arena/data/repositories/match_stream_repository.dart';
 import 'package:arena/data/repositories/notification_repository.dart';
 import 'package:arena/data/repositories/payment_repository.dart';
+import 'package:arena/features/splash/ultra_splash_screen.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/auth/banned_account_page.dart';
 import 'package:arena/features_user/auth/cgu_acceptance_page.dart';
@@ -162,14 +163,13 @@ Future<Widget> _buildApp({
   );
 }
 
-/// Le route `/intro` (cold-start splash) affiche d'abord
-/// `_SplashLoadingState` (FutureProvider lit SharedPreferences), puis
-/// `_ShortSplashScreen` qui attend 3500ms avant `widget.onComplete()`.
-/// On avance le temps de 3600ms pour franchir le `Future.delayed` puis
-/// laisser le redirect GoRouter aiguiller vers la route cible.
+/// Le route `/intro` (cold-start) de l'app joueur affiche l'écran ULTRA+
+/// animé (`UltraSplashScreen`, 7 s) avant `onComplete()`. On avance le temps
+/// au-delà de cette durée puis on laisse le redirect GoRouter aiguiller vers la
+/// route cible.
 Future<void> _pumpPastSplash(WidgetTester tester) async {
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 3600));
+  await tester.pump(kUltraSplashDuration + const Duration(milliseconds: 100));
 }
 
 /// MainLayout embarks a continuously-pulsing LIVE card, so
@@ -206,7 +206,8 @@ void main() {
       expect(find.text('TOURNOIS E-SPORT PANAFRICAINS'), findsOneWidget);
     });
 
-    testWidgets('onboarding done + no session lands on /splash', (tester) async {
+    testWidgets('onboarding done + no session lands on /splash',
+        (tester) async {
       await _bumpViewport(tester);
       await tester.pumpWidget(await _buildApp());
       await _pumpPastSplash(tester);
@@ -217,7 +218,8 @@ void main() {
       expect(find.text('CRÉER UN COMPTE'), findsOneWidget);
     });
 
-    testWidgets('authed + CGU accepted lands on MainLayout (/)', (tester) async {
+    testWidgets('authed + CGU accepted lands on MainLayout (/)',
+        (tester) async {
       await _bumpViewport(tester);
       await tester.pumpWidget(await _buildApp(profile: _player()));
       await _pumpAuthed(tester);
