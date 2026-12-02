@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:arena/core/router/admin_desktop_router.dart';
 import 'package:arena/core/theme/arena_fluent_theme.dart';
 import 'package:arena/core/theme/arena_theme.dart';
@@ -7,6 +9,7 @@ import 'package:arena/data/repositories/admin/admin_competitions_repository.dart
 import 'package:arena/features_admin_desktop/competitions/desktop_competition_visuals.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
+import 'package:arena/features_shared/widgets/arena_perspective_gallery.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -30,6 +33,9 @@ class _DesktopCompetitionsListPageState
   CompetitionStatus? _statusFilter;
   GameType? _gameFilter;
 
+  /// Galerie par défaut ; le tableau reste à un clic pour comparer.
+  bool _table = false;
+
   @override
   Widget build(BuildContext context) {
     final filter = AdminCompetitionsFilter(
@@ -47,6 +53,11 @@ class _DesktopCompetitionsListPageState
         actions: [
           _statusCombo(),
           _gameCombo(),
+          DesktopIconAction(
+            icon: _table ? FluentIcons.tiles : FluentIcons.table,
+            tooltip: _table ? 'Afficher en galerie' : 'Afficher en tableau',
+            onPressed: () => setState(() => _table = !_table),
+          ),
           DesktopIconAction(
             icon: FluentIcons.refresh,
             tooltip: 'Actualiser',
@@ -75,7 +86,19 @@ class _DesktopCompetitionsListPageState
               child: Text('Aucune compétition pour ce filtre.'),
             );
           }
-          return _CompetitionsTable(competitions: comps);
+          if (_table) return _CompetitionsTable(competitions: comps);
+          return Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ArenaDesktop.pagePadding,
+            ),
+            child: ArenaPerspectiveGallery(
+              // Changer de filtre repart de la première carte.
+              key: ValueKey((_statusFilter, _gameFilter)),
+              ids: [for (final c in comps) c.id],
+              itemBuilder: (context, i) =>
+                  _CompetitionCard(competition: comps[i]),
+            ),
+          );
         },
       ),
     );
@@ -119,6 +142,114 @@ class _DesktopCompetitionsListPageState
 }
 
 // ─────────────────────────────────────────────────────────────────────
+// Galerie
+// ─────────────────────────────────────────────────────────────────────
+
+class _CompetitionCard extends StatelessWidget {
+  const _CompetitionCard({required this.competition});
+
+  final Competition competition;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = competition;
+    final visual = competitionStatusVisual(c.status);
+    final start = DateFormat('dd/MM/yyyy HH:mm', 'fr').format(
+      c.startDate.toLocal(),
+    );
+    void open() => context.go(AdminDesktopRoutes.competitionDetailPath(c.id));
+
+    return DesktopUltraCard(
+      accent: visual.color,
+      image: desktopGameVisual(c.game),
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: DesktopStatusBadge(visual: visual),
+                ),
+              ),
+              if (c.isPinned) ...[
+                const SizedBox(width: 8),
+                const Icon(
+                  FluentIcons.pinned,
+                  size: 13,
+                  color: ArenaColors.tierGoldWarm,
+                ),
+              ],
+              const Spacer(),
+              Text(
+                '#${c.id.substring(0, math.min(6, c.id.length)).toUpperCase()}',
+                style: ArenaText.mono,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Text(
+            c.name.toUpperCase(),
+            style: ArenaText.display.copyWith(fontSize: 34, height: 1.05),
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${c.game.label} · ${competitionFormatLabel(c.format)}',
+            style: ArenaText.bodyMuted.copyWith(color: ArenaColors.bone),
+          ),
+          const SizedBox(height: 18),
+          Wrap(
+            spacing: 32,
+            runSpacing: 10,
+            children: [
+              _Figure('${c.currentPlayers}/${c.maxPlayers}', 'Inscrits'),
+              _Figure(start, 'Début'),
+            ],
+          ),
+          const SizedBox(height: 22),
+          Row(
+            children: [
+              Expanded(child: DesktopCta(label: 'Ouvrir', onPressed: open)),
+              const SizedBox(width: 10),
+              Expanded(
+                child: DesktopGhostButton(
+                  label: 'Bracket',
+                  onPressed: () =>
+                      context.go(AdminDesktopRoutes.bracketPath(c.id)),
+                ),
+              ),
+              const SizedBox(width: 10),
+              _CompetitionActions(competition: c, size: 40),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Figure extends StatelessWidget {
+  const _Figure(this.value, this.label);
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(value, style: ArenaText.h1.copyWith(fontSize: 22)),
+          Text(label, style: ArenaText.bodyMuted),
+        ],
+      );
+}
+
+// ─────────────────────────────────────────────────────────────────────
 // Tableau
 // ─────────────────────────────────────────────────────────────────────
 
@@ -154,25 +285,10 @@ const List<DesktopColumn> _competitionColumns = [
   DesktopColumn('', width: 36),
 ];
 
-class _CompetitionRow extends ConsumerStatefulWidget {
+class _CompetitionRow extends StatelessWidget {
   const _CompetitionRow({required this.competition});
 
   final Competition competition;
-
-  @override
-  ConsumerState<_CompetitionRow> createState() => _CompetitionRowState();
-}
-
-class _CompetitionRowState extends ConsumerState<_CompetitionRow> {
-  final _flyoutController = FlyoutController();
-
-  Competition get competition => widget.competition;
-
-  @override
-  void dispose() {
-    _flyoutController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -233,10 +349,43 @@ class _CompetitionRowState extends ConsumerState<_CompetitionRow> {
           startFmt.format(competition.startDate.toLocal()),
           style: ArenaText.mono,
         ),
-        FlyoutTarget(
-          controller: _flyoutController,
+        _CompetitionActions(competition: competition),
+      ],
+    );
+  }
+}
+
+/// Bouton « ⋯ » et ses actions (détail, épingle, bracket, statut, annuler,
+/// supprimer) : partagé par la ligne du tableau et la carte de la galerie.
+class _CompetitionActions extends ConsumerStatefulWidget {
+  const _CompetitionActions({required this.competition, this.size = 34});
+
+  final Competition competition;
+  final double size;
+
+  @override
+  ConsumerState<_CompetitionActions> createState() =>
+      _CompetitionActionsState();
+}
+
+class _CompetitionActionsState extends ConsumerState<_CompetitionActions> {
+  final _flyoutController = FlyoutController();
+
+  Competition get competition => widget.competition;
+
+  @override
+  void dispose() {
+    _flyoutController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FlyoutTarget(
+        controller: _flyoutController,
+        child: Tooltip(
+          message: 'Actions',
           child: SizedBox.square(
-            dimension: 34,
+            dimension: widget.size,
             child: Button(
               style: const ButtonStyle(
                 padding: WidgetStatePropertyAll(EdgeInsets.zero),
@@ -246,9 +395,7 @@ class _CompetitionRowState extends ConsumerState<_CompetitionRow> {
             ),
           ),
         ),
-      ],
-    );
-  }
+      );
 
   void _openActions() {
     final c = competition;

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 /// Galerie en perspective : la carte choisie fait face, ses voisines pivotent,
 /// reculent et s'estompent. On glisse du doigt, on touche une voisine ou on
@@ -27,6 +28,7 @@ class _ArenaPerspectiveGalleryState extends State<ArenaPerspectiveGallery>
     with SingleTickerProviderStateMixin {
   /// Position continue dans la galerie (0 = première carte).
   late final _pos = AnimationController.unbounded(vsync: this, value: 0);
+  final _focus = FocusNode(debugLabel: 'ArenaPerspectiveGallery');
   int _active = 0;
 
   int get _last => widget.ids.length - 1;
@@ -46,7 +48,23 @@ class _ArenaPerspectiveGalleryState extends State<ArenaPerspectiveGallery>
   @override
   void dispose() {
     _pos.dispose();
+    _focus.dispose();
     super.dispose();
+  }
+
+  /// Flèches du clavier (console Windows), une fois la galerie touchée.
+  KeyEventResult _key(FocusNode _, KeyEvent e) {
+    if (e is! KeyDownEvent && e is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (e.logicalKey == LogicalKeyboardKey.arrowLeft) {
+      _go(_active - 1);
+    } else if (e.logicalKey == LogicalKeyboardKey.arrowRight) {
+      _go(_active + 1);
+    } else {
+      return KeyEventResult.ignored;
+    }
+    return KeyEventResult.handled;
   }
 
   void _go(int index) {
@@ -71,6 +89,18 @@ class _ArenaPerspectiveGalleryState extends State<ArenaPerspectiveGallery>
 
   @override
   Widget build(BuildContext context) {
+    return Focus(
+      focusNode: _focus,
+      onKeyEvent: _key,
+      child: Listener(
+        // Ne prend pas part aux gestes : donne seulement le focus clavier.
+        onPointerDown: (_) => _focus.requestFocus(),
+        child: _body(context),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context) {
     return Column(
       children: [
         Expanded(
@@ -133,7 +163,11 @@ class _ArenaPerspectiveGalleryState extends State<ArenaPerspectiveGallery>
   }
 
   Widget _controls(BuildContext context) {
-    final m = MaterialLocalizations.of(context);
+    // La console Windows (Fluent) n'a pas les traductions Material.
+    final m = Localizations.of<MaterialLocalizations>(
+      context,
+      MaterialLocalizations,
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
       child: Row(
@@ -141,7 +175,7 @@ class _ArenaPerspectiveGalleryState extends State<ArenaPerspectiveGallery>
         children: [
           _Arrow(
             icon: Icons.chevron_left,
-            tooltip: m.previousPageTooltip,
+            tooltip: m?.previousPageTooltip ?? 'Précédente',
             onTap: _active > 0 ? () => _go(_active - 1) : null,
           ),
           SizedBox(
@@ -157,7 +191,7 @@ class _ArenaPerspectiveGalleryState extends State<ArenaPerspectiveGallery>
           ),
           _Arrow(
             icon: Icons.chevron_right,
-            tooltip: m.nextPageTooltip,
+            tooltip: m?.nextPageTooltip ?? 'Suivante',
             onTap: _active < _last ? () => _go(_active + 1) : null,
           ),
         ],
@@ -255,21 +289,31 @@ class _Arrow extends StatelessWidget {
   final String tooltip;
   final VoidCallback? onTap;
 
+  // Sans Material : la même galerie sert aussi dans la console Windows.
   @override
-  Widget build(BuildContext context) => Opacity(
-        opacity: onTap == null ? 0.3 : 1,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: ArenaUltra.glass,
-            border: Border.all(color: ArenaColors.borderHi),
-          ),
-          child: IconButton(
-            constraints: const BoxConstraints.tightFor(width: 44, height: 44),
-            padding: EdgeInsets.zero,
-            icon: Icon(icon, color: ArenaColors.bone),
-            tooltip: tooltip,
-            onPressed: onTap,
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: tooltip,
+        excludeSemantics: true,
+        child: MouseRegion(
+          cursor: onTap == null ? MouseCursor.defer : SystemMouseCursors.click,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: Opacity(
+              opacity: onTap == null ? 0.3 : 1,
+              child: Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: ArenaUltra.glass,
+                  border: Border.all(color: ArenaColors.borderHi),
+                ),
+                child: Icon(icon, color: ArenaColors.bone),
+              ),
+            ),
           ),
         ),
       );
