@@ -20,6 +20,8 @@ class ChessBoardTheme {
   static const Color selection = Color(0xFFC9A227);
   static const Color lastMove = Color(0x66C9A227);
   static const Color target = Color(0x8CF2E6D0);
+  static const Color cream = Color(0xFFF2E6D0);
+  static const Color ebonyGlint = Color(0xFF4A3B2C);
   static const Color check = Color(0xCCFF2D55);
   static const Color checkFade = Color(0x00FF2D55);
 }
