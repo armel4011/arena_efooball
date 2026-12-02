@@ -13,6 +13,8 @@
 //   * start   : crée/retourne la partie active (couleurs : home_player = blancs)
 //   * move    : { from, to, captured? } — valide & applique un coup
 //   * timeout : réclame la chute de drapeau de l'adversaire au trait
+//   * resign  : l'appelant abandonne (à tout moment) → l'adversaire gagne
+//               le match (même en mort subite)
 //
 // Fin de partie :
 //   * décisive → matches.completed + winner_id (score 1-0)
@@ -42,6 +44,7 @@ import {
   hashFen,
   matchRefusal,
   needsSuddenDeath,
+  resignWinner,
   selectMove,
   winnerSideOf,
 } from "./logic.ts";
@@ -221,7 +224,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse({ game: created, created: true });
   }
 
-  // Charge la partie active pour move / timeout.
+  // Charge la partie active pour move / timeout / resign.
   const { data: game } = await service
     .from("draughts_games")
     .select("*")
@@ -237,6 +240,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const turnSide = game.current_turn === "white" ? Side.White : Side.Black;
   const elapsedMs = Date.now() - new Date(game.last_move_at).getTime();
+
+  // ────────────────────────────── resign ────────────────────────────────
+  if (action === "resign") {
+    // Abandon : permis à tout moment, au trait ou non.
+    const winnerSide = resignWinner(callerSide);
+    if (!await finishGame(service, game.id, winnerSide, uid)) {
+      return jsonResponse({ error: "move_conflict" }, 409);
+    }
+    return jsonResponse({ status: "finished", reason: "resign", winnerSide });
+  }
 
   // ────────────────────────────── timeout ───────────────────────────────
   if (action === "timeout") {

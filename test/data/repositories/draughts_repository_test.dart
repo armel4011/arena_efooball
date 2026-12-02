@@ -188,6 +188,15 @@ void main() {
       expect(capturedBody()['action'], 'timeout');
     });
 
+    test('resign → action=resign, sans coup', () async {
+      stubInvoke(<String, dynamic>{'status': 'finished', 'reason': 'resign'});
+      await repo.resign('m1');
+      final body = capturedBody();
+      expect(body['action'], 'resign');
+      expect(body['matchId'], 'm1');
+      expect(body.containsKey('move'), isFalse);
+    });
+
     test('move → action=move + sérialise from/to/captured', () async {
       stubInvoke(<String, dynamic>{'status': 'active', 'ply': 1});
       const m = DraughtsMove(

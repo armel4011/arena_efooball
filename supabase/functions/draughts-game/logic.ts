@@ -120,3 +120,8 @@ export function selectMove(
   }
   return candidates[0];
 }
+
+/// Camp vainqueur quand `side` abandonne : toujours l'adversaire.
+export function resignWinner(side: Side): Side {
+  return side === Side.White ? Side.Black : Side.White;
+}

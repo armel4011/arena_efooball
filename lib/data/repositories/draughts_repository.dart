@@ -3,7 +3,7 @@
 // =============================================================================
 // Lecture : stream Realtime de la partie active (`draughts_games`).
 // Écriture : AUCUNE directe (RLS) — tout passe par l'Edge Function
-// `draughts-game` (start / move / timeout), qui valide et fait foi.
+// `draughts-game` (start / move / timeout / resign), qui valide et fait foi.
 // =============================================================================
 
 import 'package:arena/data/models/draughts_game_row.dart';
@@ -57,6 +57,9 @@ class DraughtsRepository {
       },);
 
   Future<void> claimTimeout(String matchId) => _invoke('timeout', matchId);
+
+  /// Abandon : l'adversaire remporte le match (définitif).
+  Future<void> resign(String matchId) => _invoke('resign', matchId);
 
   Future<Map<String, dynamic>> _invoke(
     String action,
