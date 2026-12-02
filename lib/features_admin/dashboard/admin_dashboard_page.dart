@@ -5,6 +5,8 @@ import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/admin_audit_log.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_kpis_repository.dart';
+import 'package:arena/data/repositories/free_reward_credits_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_free_credits_stats.dart';
 import 'package:arena/features_shared/admin_sections.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
@@ -101,7 +103,8 @@ class AdminDashboardPage extends ConsumerWidget {
             onRefresh: () async {
               ref
                 ..invalidate(adminKpisProvider)
-                ..invalidate(adminAuditLogProvider);
+                ..invalidate(adminAuditLogProvider)
+                ..invalidate(freeRewardCreditStatsProvider);
             },
             child: ListView(
               padding: const EdgeInsets.all(ArenaSpacing.lg),
@@ -116,6 +119,13 @@ class AdminDashboardPage extends ConsumerWidget {
                 _PayoutsKpi(kpis: kpis).animate(delay: 100.ms).fadeIn(
                       duration: ArenaDurations.medium,
                     ),
+                const SizedBox(height: ArenaSpacing.lg),
+                // Solde de compétitions gratuites (pays de l'admin).
+                FreeCreditsStatsCard(
+                  onTap: isSuperAdmin
+                      ? () => context.push(AdminRoutes.superFreeCredits)
+                      : null,
+                ),
                 const SizedBox(height: ArenaSpacing.lg),
                 ArenaSectionTitle('🚨 ALERTES', color: accent),
                 const SizedBox(height: ArenaSpacing.sm),

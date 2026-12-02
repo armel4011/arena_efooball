@@ -112,6 +112,14 @@ class FreeRewardCreditsRepository {
     ];
   }
 
+  /// Super-admin : statistiques globales (tableau de bord).
+  Future<FreeRewardCreditStats> fetchStats() async {
+    final res = await _client.rpc<dynamic>('free_reward_credits_stats');
+    return FreeRewardCreditStats.fromJson(
+      Map<String, dynamic>.from(res as Map),
+    );
+  }
+
   /// Réglages globaux : solde de départ et plafond (0 = sans plafond).
   Future<FreeRewardCreditSettings> fetchSettings() async {
     final res = await _client.rpc<dynamic>('get_free_reward_credit_settings');
@@ -207,6 +215,49 @@ class FreeRewardCreditMove {
       );
 }
 
+/// Vue d'ensemble super-admin (RPC `free_reward_credits_stats`).
+class FreeRewardCreditStats {
+  const FreeRewardCreditStats({
+    required this.players,
+    required this.totalBalance,
+    required this.playersWith,
+    required this.playersAtZero,
+    required this.consumed30d,
+    required this.earnedPaid30d,
+    required this.referral30d,
+    required this.transferred30d,
+    required this.admin30d,
+  });
+
+  factory FreeRewardCreditStats.fromJson(Map<String, dynamic> j) {
+    int n(String k) => (j[k] as num?)?.toInt() ?? 0;
+    return FreeRewardCreditStats(
+      players: n('players'),
+      totalBalance: n('total_balance'),
+      playersWith: n('players_with'),
+      playersAtZero: n('players_at_zero'),
+      consumed30d: n('consumed_30d'),
+      earnedPaid30d: n('earned_paid_30d'),
+      referral30d: n('referral_30d'),
+      transferred30d: n('transferred_30d'),
+      admin30d: n('admin_30d'),
+    );
+  }
+
+  final int players;
+  final int totalBalance;
+  final int playersWith;
+  final int playersAtZero;
+  final int consumed30d;
+  final int earnedPaid30d;
+  final int referral30d;
+  final int transferred30d;
+  final int admin30d;
+
+  /// Part des joueurs à 0 (0..1).
+  double get zeroRatio => players == 0 ? 0 : playersAtZero / players;
+}
+
 class FreeRewardCreditSettings {
   const FreeRewardCreditSettings({required this.initial, required this.cap});
 
@@ -260,4 +311,10 @@ final myFreeRewardCreditMovesProvider =
 final playerFreeRewardCreditMovesProvider = FutureProvider.autoDispose
     .family<List<FreeRewardCreditMove>, String>((ref, userId) {
   return ref.watch(freeRewardCreditsRepositoryProvider).fetchMoves(userId);
+});
+
+/// Statistiques super-admin (tableau de bord).
+final freeRewardCreditStatsProvider =
+    FutureProvider.autoDispose<FreeRewardCreditStats>((ref) {
+  return ref.watch(freeRewardCreditsRepositoryProvider).fetchStats();
 });

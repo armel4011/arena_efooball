@@ -1,9 +1,12 @@
+import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/admin/admin_users_repository.dart';
 import 'package:arena/data/repositories/admin/super_admin_dashboard_repository.dart';
+import 'package:arena/data/repositories/free_reward_credits_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_free_credits_stats.dart';
 import 'package:arena/features_admin/super_admin/super_admin_ultra.dart';
 import 'package:arena/features_shared/admin/admin_formatters.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
@@ -12,6 +15,7 @@ import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 /// PHASE 11 · SA1 — super-admin global dashboard.
@@ -51,7 +55,8 @@ class SuperAdminDashboard extends ConsumerWidget {
                 ..invalidate(superAdminCountryBreakdownProvider)
                 ..invalidate(superAdminMonthlySignupsProvider)
                 ..invalidate(superAdminMonthlyRevenueProvider)
-                ..invalidate(gameInterestStatsProvider);
+                ..invalidate(gameInterestStatsProvider)
+                ..invalidate(freeRewardCreditStatsProvider);
               await ref.read(superAdminKpisProvider.future);
             },
             child: ListView(
@@ -67,6 +72,10 @@ class SuperAdminDashboard extends ConsumerWidget {
                 _MarginCard(kpisAsync: kpisAsync),
                 const SizedBox(height: ArenaSpacing.lg),
                 _KpiRow(kpisAsync: kpisAsync),
+                const SizedBox(height: ArenaSpacing.lg),
+                FreeCreditsStatsCard(
+                  onTap: () => context.push(AdminRoutes.superFreeCredits),
+                ),
                 const SizedBox(height: ArenaSpacing.lg),
                 const ArenaSectionTitle('📈 Inscriptions / mois'),
                 const SizedBox(height: ArenaSpacing.sm),
