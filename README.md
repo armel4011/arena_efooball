@@ -146,7 +146,6 @@ lib/
 
 supabase/
 ├── migrations/              # 80 migrations SQL (schéma, RLS, triggers, index, crons)
-├── seeds/                   # Fixtures dev (dev_phase5_match_room.sql, reset_dev_totp.sql)
 └── functions/               # 14 Edge Functions Deno + dossier _shared
 ```
 
