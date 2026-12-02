@@ -10,6 +10,7 @@ import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_badge.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
+import 'package:arena/features_shared/widgets/arena_perspective_gallery.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,51 +63,69 @@ class _AdminCompetitionsListPageState
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
         child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(ArenaSpacing.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const ArenaSectionTitle('FILTRES', color: ArenaColors.neonRed),
-              const SizedBox(height: ArenaSpacing.sm),
-              _StatusChipsRow(
-                current: _statusFilter,
-                onTap: (s) => setState(() => _statusFilter = s),
-              ),
-              const SizedBox(height: ArenaSpacing.sm),
-              _GameChipsRow(
-                current: _gameFilter,
-                onTap: (g) => setState(() => _gameFilter = g),
-              ),
-              const SizedBox(height: ArenaSpacing.lg),
-              list.when(
-                loading: () => const Padding(
-                  padding: EdgeInsets.all(ArenaSpacing.lg),
-                  child: Center(child: CircularProgressIndicator()),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  ArenaSpacing.lg,
+                  ArenaSpacing.lg,
+                  ArenaSpacing.lg,
+                  0,
                 ),
-                error: (e, _) => Padding(
-                  padding: const EdgeInsets.all(ArenaSpacing.md),
-                  child: Text(
-                    'Erreur de chargement : $e',
-                    style: ArenaText.bodyMuted,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const ArenaSectionTitle(
+                      'FILTRES',
+                      color: ArenaColors.neonRed,
+                    ),
+                    const SizedBox(height: ArenaSpacing.sm),
+                    _StatusChipsRow(
+                      current: _statusFilter,
+                      onTap: (s) => setState(() => _statusFilter = s),
+                    ),
+                    const SizedBox(height: ArenaSpacing.sm),
+                    _GameChipsRow(
+                      current: _gameFilter,
+                      onTap: (g) => setState(() => _gameFilter = g),
+                    ),
+                  ],
                 ),
-                data: (comps) => comps.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.all(ArenaSpacing.lg),
-                        child: Text(
-                          'Aucune compétition pour ce filtre.',
-                          style: ArenaText.bodyMuted,
-                          textAlign: TextAlign.center,
-                        ),
-                      )
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          for (final c in comps) ...[
-                            _CompCard(competition: c),
-                            const SizedBox(height: ArenaSpacing.md),
-                          ],
-                        ],
+              ),
+              Expanded(
+                child: list.when(
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (e, _) => Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(ArenaSpacing.lg),
+                      child: Text(
+                        'Erreur de chargement : $e',
+                        style: ArenaText.bodyMuted,
+                        textAlign: TextAlign.center,
                       ),
+                    ),
+                  ),
+                  data: (comps) => comps.isEmpty
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(ArenaSpacing.lg),
+                            child: Text(
+                              'Aucune compétition pour ce filtre.',
+                              style: ArenaText.bodyMuted,
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        )
+                      : ArenaPerspectiveGallery(
+                          // Changer de filtre repart de la première carte.
+                          key: ValueKey((_statusFilter, _gameFilter)),
+                          ids: [for (final c in comps) c.id],
+                          itemBuilder: (context, i) =>
+                              _CompCard(competition: comps[i]),
+                        ),
+                ),
               ),
             ],
           ),
