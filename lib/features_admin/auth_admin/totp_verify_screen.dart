@@ -117,7 +117,9 @@ class _TotpVerifyScreenState extends ConsumerState<TotpVerifyScreen> {
     return Scaffold(
       appBar: ArenaAppBar(
         title: 'Vérification 2FA',
-        onBack: () => context.go(AdminRoutes.login),
+        // La session ouverte par le mot de passe ramènerait ici : on la
+        // ferme d'abord, sinon le retour vers la connexion est sans effet.
+        onBack: _leave,
       ),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
@@ -210,6 +212,11 @@ class _TotpVerifyScreenState extends ConsumerState<TotpVerifyScreen> {
       ref.read(adminTotpSessionProvider.notifier).markVerified(uid);
     }
     context.go(AdminRoutes.home);
+  }
+
+  Future<void> _leave() async {
+    await ref.read(signOutProvider)();
+    if (mounted) context.go(AdminRoutes.login);
   }
 
   void _backupCodeStub() {

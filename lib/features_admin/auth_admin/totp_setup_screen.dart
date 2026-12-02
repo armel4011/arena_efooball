@@ -60,6 +60,11 @@ class _TotpSetupScreenState extends ConsumerState<TotpSetupScreen> {
   /// attend la ré-émission du profil frais (`totpEnabled=true`) AVANT de
   /// naviguer, sinon boucle de redirection. Timeout de garde si le réseau
   /// traîne : on navigue quand même, le guard se stabilisera au refresh.
+  Future<void> _leave() async {
+    await ref.read(signOutProvider)();
+    if (mounted) context.go(AdminRoutes.login);
+  }
+
   Future<void> _finishSetup() async {
     ref.invalidate(currentProfileProvider);
     final ready = Completer<void>();
@@ -95,7 +100,13 @@ class _TotpSetupScreenState extends ConsumerState<TotpSetupScreen> {
     final showBackup = backupCodes != null && backupCodes.isNotEmpty;
 
     return Scaffold(
-      appBar: const ArenaAppBar(title: 'Configurer 2FA', showBack: false),
+      // Retour = changer de compte (déconnexion). Masqué une fois les codes de
+      // secours affichés : il faut d'abord confirmer les avoir notés.
+      appBar: ArenaAppBar(
+        title: 'Configurer 2FA',
+        showBack: !showBackup,
+        onBack: _leave,
+      ),
       body: ArenaScreenBackground(
         accent: ArenaColors.neonRed,
         child: SafeArea(

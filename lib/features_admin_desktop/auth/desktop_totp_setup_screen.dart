@@ -4,6 +4,8 @@ import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/features_admin/auth_admin/admin_auth_providers.dart';
 import 'package:arena/features_admin_desktop/auth/desktop_auth_scaffold.dart';
+import 'package:arena/features_admin_desktop/auth/desktop_totp_verify_screen.dart'
+    show DesktopSwitchAccountButton;
 import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
@@ -187,6 +189,12 @@ class _DesktopTotpSetupScreenState
                       .read(adminTotpSetupControllerProvider.notifier)
                       .requestChallenge(),
             ),
+
+          // Masqué une fois les codes affichés : il faut d'abord les noter.
+          if (backupCodes == null) ...[
+            const SizedBox(height: 12),
+            DesktopSwitchAccountButton(enabled: !isLoading),
+          ],
         ],
       ),
     );
