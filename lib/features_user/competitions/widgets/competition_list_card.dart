@@ -62,6 +62,7 @@ class CompetitionListCard extends StatelessWidget {
         GameType.draughts => ArenaVisuals.draughts,
         GameType.eaSportsFc => ArenaVisuals.mobileFc,
         GameType.dreamLeague => ArenaVisuals.dreamLeague,
+        GameType.chess => ArenaVisuals.chess,
       };
 
   @override
@@ -242,6 +243,7 @@ class CompetitionListCard extends StatelessWidget {
         GameType.draughts => '🔴',
         GameType.eaSportsFc => '🎮',
         GameType.dreamLeague => '🥅',
+        GameType.chess => '♟️',
       };
 
   static String _money(double v) =>

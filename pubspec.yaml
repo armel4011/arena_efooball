@@ -175,6 +175,7 @@ dependencies:
   # métier (repositories/providers/models) est partagé avec le mobile.
   fluent_ui: ^4.9.0
   window_manager: ^0.4.2
+  chess: ^0.8.1
 
   # ─── DEFERRED (à activer dans leur PHASE) ──────────────────
   #

@@ -706,6 +706,7 @@ String deskGameVisual(GameType g) => switch (g) {
       GameType.draughts => ArenaVisuals.draughts,
       GameType.eaSportsFc => ArenaVisuals.mobileFc,
       GameType.dreamLeague => ArenaVisuals.dreamLeague,
+      GameType.chess => ArenaVisuals.chess,
     };
 
 /// Couleur d'accent d'un jeu.
@@ -714,4 +715,5 @@ Color deskGameColor(GameType g) => switch (g) {
       GameType.draughts => ArenaColors.neonRed,
       GameType.eaSportsFc => ArenaColors.statusWarn,
       GameType.dreamLeague => ArenaColors.statusOk,
+      GameType.chess => ArenaColors.gameChess,
     };

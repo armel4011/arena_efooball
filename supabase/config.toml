@@ -440,6 +440,9 @@ verify_jwt = true
 [functions."draughts-game"]
 verify_jwt = true
 
+[functions."chess-game"]
+verify_jwt = true
+
 [functions."export-user-data"]
 verify_jwt = true
 

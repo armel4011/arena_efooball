@@ -17,6 +17,7 @@ String superGameVisual(GameType g) => switch (g) {
       GameType.draughts => ArenaVisuals.draughts,
       GameType.eaSportsFc => ArenaVisuals.mobileFc,
       GameType.dreamLeague => ArenaVisuals.dreamLeague,
+      GameType.chess => ArenaVisuals.chess,
     };
 
 /// Couleur associée à un jeu.
@@ -25,6 +26,7 @@ Color superGameColor(GameType g) => switch (g) {
       GameType.draughts => ArenaColors.gameDraughts,
       GameType.eaSportsFc => ArenaColors.gameFc,
       GameType.dreamLeague => ArenaColors.gameDream,
+      GameType.chess => ArenaColors.gameChess,
     };
 
 /// Nom en capitales condensées (sans dégradé : utilisable en liste).

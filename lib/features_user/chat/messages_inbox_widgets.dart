@@ -183,6 +183,7 @@ class _CompetitionThreadRow extends StatelessWidget {
       'efootball' => '⚽',
       'draughts' => '🔴',
       'ea_sports_fc' => '🎯',
+      'chess' => '♟️',
       _ => '🏆',
     };
     final statusLabel = switch (c.status.value) {

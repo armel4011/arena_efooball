@@ -78,6 +78,7 @@ class _GameInterestsDialogState extends ConsumerState<_GameInterestsDialog> {
         GameType.efootball => ArenaColors.gameEfoot,
         GameType.eaSportsFc => ArenaColors.gameFc,
         GameType.dreamLeague => ArenaColors.gameDream,
+        GameType.chess => ArenaColors.gameChess,
       };
 
   Future<void> _submit() async {

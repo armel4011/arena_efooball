@@ -25,6 +25,7 @@ class ArenaVisuals {
   static const String draughts = '$_base/draughts.jpg';
   static const String mobileFc = '$_base/mobile_fc.jpg';
   static const String dreamLeague = '$_base/dream_league.jpg';
+  static const String chess = '$_base/chess.jpg';
   static const String winnings = '$_base/winnings.jpg';
   static const String shield = '$_base/shield.jpg';
   static const String duel = '$_base/duel.jpg';

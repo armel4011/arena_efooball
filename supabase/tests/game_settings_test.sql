@@ -49,6 +49,7 @@ do $$ begin
   perform public.set_game_enabled('efootball', false);
   perform public.set_game_enabled('draughts', false);
   perform public.set_game_enabled('ea_sports_fc', false);
+  perform public.set_game_enabled('chess', false);
   insert into _r values ('disable_all', 'allowed');
 exception when others then
   insert into _r values ('disable_all', 'blocked');
@@ -94,8 +95,8 @@ select is((select is_enabled from game_settings where game = 'dream_league'), fa
   'super-admin : dream_league désactivé');
 select is((select result from _r where test = 'disable_all'), 'blocked',
   'le dernier jeu actif ne peut pas être désactivé');
-select is((select count(*) from game_settings where is_enabled), 3::bigint,
-  'les 3 autres jeux restent actifs (rollback de la tentative)');
+select is((select count(*) from game_settings where is_enabled), 4::bigint,
+  'les 4 autres jeux restent actifs (rollback de la tentative)');
 select is((select result from _r where test = 'create_disabled'), 'blocked',
   'création refusée sur un jeu désactivé');
 select is((select result from _r where test = 'create_enabled'), 'allowed',

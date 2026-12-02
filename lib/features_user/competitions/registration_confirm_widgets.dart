@@ -57,6 +57,7 @@ class _Ticket extends StatelessWidget {
         GameType.draughts => ArenaVisuals.draughts,
         GameType.eaSportsFc => ArenaVisuals.mobileFc,
         GameType.dreamLeague => ArenaVisuals.dreamLeague,
+        GameType.chess => ArenaVisuals.chess,
         null => ArenaVisuals.trophy,
       };
 

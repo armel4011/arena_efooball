@@ -53,6 +53,7 @@ class ArenaColors {
   static const Color gameDraughts = Color(0xFFD62828);   // Jeu de Dames (rouge dames)
   static const Color gameFc = Color(0xFFF77F00);         // Mobile FC (EA SPORTS FC Mobile)
   static const Color gameDream = Color(0xFF2A9D8F);      // Dream League Soccer (vert terrain)
+  static const Color gameChess = Color(0xFFC9A227);      // Échecs (or)
 
   // ─── Borders ──────────────────────────────────────────────────────────────
   static const Color border = Color(0x0FFFFFFF);         // 6% white

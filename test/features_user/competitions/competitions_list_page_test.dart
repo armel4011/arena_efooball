@@ -63,10 +63,10 @@ void main() {
     // dédié au jeu, et expose les filtres en chips directs (statut + tarif)
     // au lieu de l'ancien menu groupé « FILTRES ».
     expect(find.byType(TabBar), findsOneWidget);
-    // 4 onglets par jeu (Dames · eFootball · Mobile FC · Dream League). Le
+    // 5 onglets par jeu (Dames · eFootball · Mobile FC · Dream League · Échecs). Le
     // « Prochain match » vit désormais sur chaque page de compétition, plus
     // dans cette liste.
-    expect(find.byType(Tab), findsNWidgets(4));
+    expect(find.byType(Tab), findsNWidgets(5));
     expect(find.text('Aucune compétition sur Jeu de Dames'), findsOneWidget);
     // Chips de statut (À venir par défaut) + chip de tarif distinctif.
     expect(find.text('À venir'), findsOneWidget);
