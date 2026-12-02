@@ -159,6 +159,7 @@ class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
   Timer? _ticker;
   bool _startRequested = false;
   String? _timeoutClaimedForGame;
+  bool _resigning = false;
 
   @override
   void initState() {
@@ -215,6 +216,46 @@ class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
           _timeoutClaimedForGame = null;
         }
       });
+    }
+  }
+
+  Future<void> _resign() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('Abandonner la partie ?', style: ArenaText.section),
+        content: Text(
+          'Ton adversaire remportera le match. Cette décision est définitive.',
+          style: ArenaText.body,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Continuer'),
+          ),
+          TextButton(
+            key: const ValueKey('draughts-resign-confirm'),
+            style: TextButton.styleFrom(foregroundColor: ArenaColors.danger),
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Abandonner'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _resigning = true);
+    try {
+      await ref.read(draughtsRepositoryProvider).resign(widget.match.id);
+    } on DraughtsActionException catch (e) {
+      _snack(
+        e.code == 'move_conflict'
+            ? 'La partie est déjà terminée'
+            : "Impossible d'abandonner",
+      );
+    } catch (_) {
+      _snack("Impossible d'abandonner");
+    } finally {
+      if (mounted) setState(() => _resigning = false);
     }
   }
 
@@ -353,6 +394,17 @@ class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
                   style: ArenaText.section,
                 ),
               ),
+            if (!widget.spectator && myColor != null && game.isActive) ...[
+              const SizedBox(height: ArenaSpacing.lg),
+              ArenaButton(
+                key: const ValueKey('draughts-resign'),
+                label: _resigning ? 'Abandon…' : 'Abandonner',
+                icon: Icons.flag_outlined,
+                variant: ArenaButtonVariant.ghost,
+                fullWidth: true,
+                onPressed: _resigning ? null : _resign,
+              ),
+            ],
           ],
         );
       },

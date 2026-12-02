@@ -11,6 +11,7 @@ import {
   matchRefusal,
   matchResult,
   needsSuddenDeath,
+  resignWinner,
   selectMove,
   winnerSideOf,
 } from "./logic.ts";
@@ -105,4 +106,9 @@ Deno.test("matchRefusal : dames en cours uniquement", () => {
   ) {
     assertEquals(matchRefusal("draughts", s), "match_not_in_progress");
   }
+});
+
+Deno.test("resignWinner : l'adversaire gagne, quel que soit le trait", () => {
+  assertEquals(resignWinner(Side.White), Side.Black);
+  assertEquals(resignWinner(Side.Black), Side.White);
 });
