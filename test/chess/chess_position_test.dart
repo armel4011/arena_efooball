@@ -15,7 +15,7 @@ void main() {
   });
 
   group('ChessPosition', () {
-    test('position initiale : pièces, trait, pas d\'échec', () {
+    test('position initiale : pièces, trait, sans échec', () {
       final p = ChessPosition.fromFen(kChessInitialFen);
       expect(p.turn, ChessSide.white);
       expect(p.inCheck, isFalse);

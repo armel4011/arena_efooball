@@ -69,7 +69,7 @@ void main() {
       expect(played, [const ChessMoveIntent('e2', 'e4')]);
     });
 
-    testWidgets('pièce adverse / case vide : rien n\'est joué', (tester) async {
+    testWidgets('pièce adverse / case vide : aucun coup joué', (tester) async {
       final played = <ChessMoveIntent>[];
       await tester.pumpWidget(
         board(ChessPosition.fromFen(kChessInitialFen), played, flip: true),
@@ -250,7 +250,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('partie terminée : motif affiché, pas d\'abandon',
+    testWidgets('partie terminée : motif affiché, sans abandon',
         (tester) async {
       final repo = _MockChessRepository();
       await tester.pumpWidget(
@@ -287,7 +287,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('salle d\'attente : bouton actif avec les deux joueurs',
+    testWidgets('attente : bouton actif avec les deux joueurs',
         (tester) async {
       final repo = _MockChessRepository();
       await tester.pumpWidget(
