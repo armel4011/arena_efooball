@@ -129,7 +129,7 @@ begin
     values (v_sponsor, 'free_credit_referral',
       'Compétition gratuite gagnée',
       'Ton filleul ' || coalesce(v_name, '') || ' a joué : tu gagnes 1 compétition gratuite avec récompense.',
-      jsonb_build_object('route', '/profile'));
+      jsonb_build_object('route', '/profile/free-credits'));
   end if;
 end;
 $$;
@@ -249,7 +249,7 @@ begin
     coalesce(v_my_name, 'Un ami') || ' t''a donné ' || p_amount
       || case when p_amount > 1 then ' compétitions gratuites avec récompense.'
               else ' compétition gratuite avec récompense.' end,
-    jsonb_build_object('route', '/profile', 'from', v_me));
+    jsonb_build_object('route', '/profile/free-credits', 'from', v_me));
 
   return v_left;
 end;
