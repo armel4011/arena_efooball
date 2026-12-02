@@ -1,7 +1,7 @@
 // Tests du rate-limit TOTP (_shared/totp_rate_limit.ts). Le module enrobe des
 // RPC SQL atomiques ; on injecte un faux client `service` pour valider le
-// mapping des réponses ET la posture en panne : checkTotpLock = fail-open (ne
-// bloque pas un admin légitime à la lecture du verrou), recordTotpFailure =
+// mapping des réponses ET la posture en panne : checkTotpLock = fail-closed (
+// verrou illisible → refus temporaire), recordTotpFailure =
 // fail-closed (verrouille si l'incrément d'échec est indisponible, anti-bruteforce).
 //
 // Lancer : deno test --allow-all  (depuis supabase/functions/)
@@ -62,12 +62,12 @@ Deno.test("checkTotpLock → non verrouillé quand la RPC le dit", async () => {
   assertEquals(state.retryAfterSeconds, 0);
 });
 
-Deno.test("checkTotpLock → fail-open si la RPC échoue", async () => {
+Deno.test("checkTotpLock → refuse si la RPC échoue", async () => {
   const svc = fakeService(() => ({ error: { message: "db down" } }));
   const state = await checkTotpLock(svc, "user-1");
-  // Fail-open : on n'empêche pas la connexion, le code TOTP reste vérifié.
-  assertFalse(state.locked);
-  assertEquals(state.attemptsRemaining, 3);
+  // Verrou illisible → refus court : jamais d'essais non comptés.
+  assert(state.locked);
+  assertEquals(state.attemptsRemaining, 0);
 });
 
 Deno.test("recordTotpFailure → verrou détecté via locked_until", async () => {

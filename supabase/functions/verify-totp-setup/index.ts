@@ -19,19 +19,19 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import {
   generateBackupCodes,
   hashBackupCodes,
-  verifyTotp,
+  verifyTotpStep,
 } from "../_shared/totp.ts";
 import {
-  checkTotpLock,
   lockedBody,
-  recordTotpFailure,
   recordTotpSuccess,
 } from "../_shared/totp_rate_limit.ts";
 import {
   hasBearer,
-  isAdminRole,
+  canUseTotp,
+  isUsableAccount,
   isSixDigitCode,
 } from "../_shared/auth_guards.ts";
+import { reserveAttempt } from "../_shared/totp_verify.ts";
 import { safeDetail } from "../_shared/errors.ts";
 
 const corsHeaders = {
@@ -96,13 +96,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   const { data: profile, error: profileErr } = await service
     .from("profiles")
-    .select("id, role, totp_secret, totp_enabled")
+    .select("id, role, totp_secret, totp_enabled, is_active, permanent_ban, deleted_at")
     .eq("id", user.id)
     .maybeSingle();
   if (profileErr || !profile) {
     return jsonResponse({ error: "profile_not_found" }, 404);
   }
-  if (!isAdminRole(profile.role)) {
+  if (!canUseTotp(profile.role) || !isUsableAccount(profile)) {
     return jsonResponse({ error: "forbidden_role" }, 403);
   }
   if (profile.totp_enabled) {
@@ -112,28 +112,19 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return jsonResponse({ error: "no_secret_pending" }, 412);
   }
 
-  // Rate-limit (M-4, audit 2026-06-14) : même protection que admin-verify-totp
-  // / admin-stepup-totp — 3 échecs consécutifs → verrou 30 min, compteur
-  // partagé via la table `totp_attempts`. Empêche le brute-force du code à
-  // l'enrôlement. Lock vérifié AVANT verifyTotp (pas d'oracle).
-  const lock = await checkTotpLock(service, user.id);
-  if (lock.locked) {
-    return jsonResponse(lockedBody(lock), 429);
-  }
-
-  const ok = await verifyTotp({
+  const slot = await reserveAttempt(service, user.id);
+  if ("refused" in slot) return jsonResponse(lockedBody(slot.refused), 429);
+  const step = await verifyTotpStep({
     secretBase32: profile.totp_secret,
     code,
   });
-  if (!ok) {
-    const failure = await recordTotpFailure(service, user.id);
-    if (failure.locked) {
-      return jsonResponse(lockedBody(failure), 429);
-    }
-    return jsonResponse({
-      error: "invalid_code",
-      attempts_remaining: failure.attemptsRemaining,
-    }, 401);
+  if (step === null) {
+    return slot.attempt.locked
+      ? jsonResponse(lockedBody(slot.attempt), 429)
+      : jsonResponse({
+        error: "invalid_code",
+        attempts_remaining: slot.attempt.attemptsRemaining,
+      }, 401);
   }
   await recordTotpSuccess(service, user.id);
 
@@ -144,8 +135,11 @@ Deno.serve(async (req: Request): Promise<Response> => {
     .update({
       totp_enabled: true,
       backup_codes: backupCodesHashed,
+      // Le code d'activation ne resservira pas à la connexion.
+      last_totp_step: Number(step),
     })
-    .eq("id", user.id);
+    .eq("id", user.id)
+    .eq("totp_enabled", false);
   if (updateErr) {
     return jsonResponse(
       {

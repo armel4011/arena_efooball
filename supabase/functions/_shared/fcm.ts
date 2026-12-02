@@ -153,7 +153,8 @@ export async function sendFcmNotification(opts: FcmPayload): Promise<void> {
   if (!opts.dataOnly) {
     const notif: Record<string, string> = {
       title: opts.title,
-      body: opts.body,
+      // FCM refuse au-delà de 4 Ko tout compris.
+      body: opts.body.slice(0, 900),
     };
     if (opts.imageUrl) notif.image = opts.imageUrl;
     message.notification = notif;
@@ -190,6 +191,7 @@ export async function sendFcmNotification(opts: FcmPayload): Promise<void> {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ message }),
+    signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {
     const txt = await res.text();
@@ -218,10 +220,12 @@ export async function sendFcmNotification(opts: FcmPayload): Promise<void> {
     // Token mort : 404 UNREGISTERED est le cas classique post-désinstall.
     // INVALID_ARGUMENT côté token (mauvais format) et SENDER_ID_MISMATCH
     // (token d'un autre projet Firebase) sont aussi définitifs.
-    const tokenInvalid = res.status === 404 ||
-        errorCode === 'UNREGISTERED' ||
+    const tokenInvalid = errorCode === 'UNREGISTERED' ||
         errorCode === 'SENDER_ID_MISMATCH' ||
-        (res.status === 400 && errorCode === 'INVALID_ARGUMENT');
+        // 400 : le jeton n'est en cause que si FCM le désigne. Un message trop
+        // long renvoie le même code et ne doit pas effacer un jeton valide.
+        (res.status === 400 && errorCode === 'INVALID_ARGUMENT' &&
+            /message\.token|registration token/i.test(txt));
     if (tokenInvalid) {
       throw new FcmTokenInvalidError(errorCode || `HTTP_${res.status}`, txt);
     }

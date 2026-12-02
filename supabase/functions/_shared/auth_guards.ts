@@ -38,3 +38,18 @@ export function isBackupCodeFormat(code: string): boolean {
 export function isAdminRole(role: string | null | undefined): boolean {
   return role === "admin" || role === "super_admin";
 }
+
+/** Comptes qui protègent leur connexion par TOTP : admins et collecteurs. Ne
+ *  donne AUCUN droit d'administration (cf. [isAdminRole]). */
+export function canUseTotp(role: string | null | undefined): boolean {
+  return isAdminRole(role) || role === "collector";
+}
+
+/** Compte utilisable : ni désactivé, ni banni, ni supprimé. */
+export function isUsableAccount(p: {
+  is_active?: boolean | null;
+  permanent_ban?: boolean | null;
+  deleted_at?: string | null;
+}): boolean {
+  return p.is_active === true && p.permanent_ban !== true && !p.deleted_at;
+}

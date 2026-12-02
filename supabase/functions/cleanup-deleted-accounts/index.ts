@@ -24,7 +24,6 @@
 // =============================================================================
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
-import type { ServiceClient } from "../_shared/db.ts";
 import { timingSafeEqual } from "../_shared/timing.ts";
 import { safeDetail } from "../_shared/errors.ts";
 
@@ -40,37 +39,6 @@ function jsonResponse(body: unknown, status = 200): Response {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-/// Listing récursif des objets dans un bucket sous un préfixe arbitraire.
-/// Supabase ne fait pas de glob `*/userId/*` — on doit lister par dossier
-/// puis filtrer. On se limite à 1000 entrées par appel (max API) ; pour
-/// V1.0 c'est largement assez (< 100 utilisateurs supprimés / mois
-/// attendus).
-async function listAllUnderUser(
-  client: ServiceClient,
-  bucket: string,
-  userId: string,
-): Promise<string[]> {
-  const out: string[] = [];
-  const { data: roots, error: rootErr } = await client.storage
-    .from(bucket)
-    .list("", { limit: 1000 });
-  if (rootErr || !roots) return out;
-
-  for (const root of roots) {
-    if (root.id !== null) continue;
-    const prefix = `${root.name}/${userId}`;
-    const { data: files } = await client.storage
-      .from(bucket)
-      .list(prefix, { limit: 1000 });
-    if (!files) continue;
-    for (const f of files) {
-      if (f.id === null) continue;
-      out.push(`${prefix}/${f.name}`);
-    }
-  }
-  return out;
 }
 
 Deno.serve(async (req: Request): Promise<Response> => {
@@ -111,7 +79,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     .lt("deleted_at", cutoff)
     .eq("is_active", false)
     .is("anonymized_at", null) // idempotence : pas de retraitement.
-    .limit(100);
+    .order("deleted_at")
+    .limit(20); // reste sous la durée maximale d'une fonction
   if (queryErr) {
     return jsonResponse(
       { error: "candidates_lookup_failed", detail: safeDetail(queryErr.message, "cleanup-deleted-accounts") },
@@ -127,59 +96,59 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   for (const profile of candidates) {
     const userId = profile.id as string;
-    let failed = false;
+    // Étape en échec → on s'arrête là pour ce compte : il sera repris demain.
+    // `anonymized_at` n'est posé qu'à la toute fin.
+    const fail = (step: string, message: string) =>
+      errors.push({ id: userId, step, message });
 
-    // 1. Purge des médias personnels (preuves / enregistrements de match).
-    for (const bucket of ["match-recordings", "match-proofs"]) {
-      try {
-        const paths = await listAllUnderUser(service, bucket, userId);
-        if (paths.length > 0) {
-          const { error: rmErr } = await service.storage
-            .from(bucket)
-            .remove(paths);
-          if (rmErr) {
-            errors.push({ id: userId, step: `storage:${bucket}`, message: rmErr.message });
-          }
+    // 1. Fichiers personnels, tous compartiments.
+    const { data: objects, error: objErr } = await service.rpc(
+      "personal_storage_objects",
+      { p_user_id: userId },
+    );
+    if (objErr) {
+      fail("storage:list", objErr.message);
+      continue;
+    }
+    const byBucket = new Map<string, string[]>();
+    for (const o of (objects ?? []) as Array<{ bucket: string; path: string }>) {
+      byBucket.set(o.bucket, [...(byBucket.get(o.bucket) ?? []), o.path]);
+    }
+    let storageOk = true;
+    for (const [bucket, paths] of byBucket) {
+      for (let k = 0; k < paths.length; k += 500) {
+        const { error: rmErr } = await service.storage
+          .from(bucket)
+          .remove(paths.slice(k, k + 500));
+        if (rmErr) {
+          fail(`storage:${bucket}`, rmErr.message);
+          storageOk = false;
         }
-      } catch (e) {
-        errors.push({
-          id: userId,
-          step: `storage:${bucket}`,
-          message: e instanceof Error ? e.message : String(e),
-        });
       }
     }
+    if (!storageOk) continue;
 
-    // 2. Scrub des PII du profile + pose anonymized_at (RPC service_role).
-    //    Les lignes compta (payments/payouts) survivent anonymisées.
+    // 2. Connexion : email anonymisé, mot de passe aléatoire, bannie. On garde la
+    //    ligne auth.users (profiles et pièces comptables y sont rattachés).
+    const { error: authErr } = await service.auth.admin.updateUserById(userId, {
+      email: `${userId}@deleted.invalid`,
+      password: crypto.randomUUID() + crypto.randomUUID(),
+      ban_duration: "876000h", // ~100 ans : login définitivement désactivé.
+    });
+    if (authErr && !/not found|404/i.test(authErr.message ?? "")) {
+      fail("auth.updateUserById", authErr.message ?? "");
+      continue;
+    }
+
+    // 3. Données personnelles + marque « traité ».
     const { error: rpcErr } = await service.rpc("anonymize_deleted_account", {
       p_user_id: userId,
     });
     if (rpcErr) {
-      errors.push({ id: userId, step: "anonymize_rpc", message: rpcErr.message });
-      failed = true;
+      fail("anonymize_rpc", rpcErr.message);
+      continue;
     }
-
-    // 3. Scrub l'identité auth.users (on garde la ligne, on retire les PII et
-    //    on désactive le login). On ne supprime PAS l'utilisateur auth car
-    //    profiles.id y est rattaché et porte les FK comptables.
-    const { error: authErr } = await service.auth.admin.updateUserById(userId, {
-      email: `${userId}@deleted.invalid`,
-      password: crypto.randomUUID() + crypto.randomUUID(),
-      user_metadata: {},
-      app_metadata: {},
-      ban_duration: "876000h", // ~100 ans : login définitivement désactivé.
-    });
-    if (authErr) {
-      const msg = authErr.message ?? "";
-      // 404 = déjà supprimé manuellement → on ignore (le profile reste géré).
-      if (!/not found/i.test(msg) && !/404/.test(msg)) {
-        errors.push({ id: userId, step: "auth.updateUserById", message: msg });
-        failed = true;
-      }
-    }
-
-    if (!failed) anonymized++;
+    anonymized++;
   }
 
   return jsonResponse({ processed: candidates.length, anonymized, errors, cutoff });

@@ -251,6 +251,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (r1.error) {
       purgeErrors.push({ matchId, bucket: "match-recordings", msg: r1.error });
     }
+    // Échec de suppression → on garde le lien, rejoué au prochain passage.
+    if (r1.error) continue;
     // Reset url/storage_path des captures purgées (lien mort sinon). On ne
     // touche qu'aux rows anti-triche déjà terminées depuis > 1j.
     await sb
@@ -330,102 +332,80 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   // ─────────────────────────────────────────────────────────────────
-  // 3) Preuves utilisateur (match-proofs) — rétention J+30 (matchs
-  //    completed). Pièces de litige, gardées plus longtemps.
+  // 3) Preuves utilisateur (match-proofs) et 4) blobs orphelins de
+  //    match-recordings : dossiers de matchs terminés depuis plus de 30 jours,
+  //    hors litige. On part des DOSSIERS présents (un dossier purgé disparaît),
+  //    par lots de 100.
+  //    Toute lecture en échec → le dossier est gardé.
   // ─────────────────────────────────────────────────────────────────
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
     .toISOString();
 
-  const { data: oldMatches, error: omErr } = await sb
-    .from("matches")
-    .select("id")
-    .eq("status", "completed")
-    .lt("finished_at", thirtyDaysAgo)
-    .limit(50);
-  if (omErr) {
-    return jsonResponse(
-      { error: "old_matches_lookup_failed", detail: safeDetail(omErr.message, "cleanup-streams") },
-      500,
-    );
-  }
-
-  let proofsDeleted = 0;
-  for (const m of oldMatches ?? []) {
-    const matchId = m.id as string;
-    const r2 = await purgeMatchStorage(sb, "match-proofs", matchId);
-    proofsDeleted += r2.deleted;
-    if (r2.error) {
-      purgeErrors.push({ matchId, bucket: "match-proofs", msg: r2.error });
-    }
-  }
-
-  // ─────────────────────────────────────────────────────────────────
-  // 4) BLOBS ORPHELINS (audit 2026-07-07) : objets match-recordings/{matchId}/
-  //    qu'AUCUNE row streams ne référence (storage_path/url) — ex. blob uploadé
-  //    sans que proof-verify soit jamais appelé (ni ended_at ni expires_at). On
-  //    purge par dossier de match, UNIQUEMENT pour un match TERMINAL et ancien
-  //    (> J+30), hors litige ouvert, ET si AUCUN blob n'est encore référencé
-  //    pour ce match (sinon on laisse les sections 2/2b faire — jamais de
-  //    suppression d'une preuve encore référencée). Batch borné (100 dossiers
-  //    listés, 30 purges max/run) : le rattrapage se fait sur plusieurs passes.
-  // ─────────────────────────────────────────────────────────────────
-  let orphanBlobsDeleted = 0;
-  const { data: recDirs, error: recDirsErr } = await sb.storage
-    .from("match-recordings")
-    .list("", { limit: 100 });
-  if (recDirsErr) {
-    console.error("orphan_sweep list failed:", recDirsErr.message);
-  } else if (recDirs) {
-    let processed = 0;
-    for (const dir of recDirs) {
-      if (processed >= 30) break;
-      if (dir.id !== null) continue; // fichier au niveau racine, pas un dossier
-      const matchId = dir.name;
-      const { data: mrow } = await sb
-        .from("matches")
-        .select("status, finished_at")
-        .eq("id", matchId)
-        .maybeSingle();
-      if (!mrow) continue; // match inconnu → on ne devine pas (conservateur)
-      const st = mrow.status as string;
-      if (st !== "completed" && st !== "cancelled" && st !== "forfeited") {
-        continue;
+  const sweep = async (bucket: string, keepReferenced: boolean) => {
+    let deleted = 0;
+    let purged = 0;
+    for (let offset = 0; offset < 2000 && purged < 30; offset += 100) {
+      const { data: dirs, error: dirErr } = await sb.storage
+        .from(bucket)
+        .list("", { limit: 100, offset, sortBy: { column: "name", order: "asc" } });
+      if (dirErr) {
+        console.error(`${bucket} sweep list failed:`, dirErr.message);
+        break;
       }
-      const fin = mrow.finished_at as string | null;
-      if (!fin || fin >= thirtyDaysAgo) continue;
-      processed += 1;
-      // Un blob est-il ENCORE référencé pour ce match ? (géré par sections 2/2b)
-      const { data: refRows } = await sb
-        .from("streams")
-        .select("id")
-        .eq("match_id", matchId)
-        .or("storage_path.not.is.null,url.not.is.null")
-        .limit(1);
-      if (refRows && refRows.length > 0) continue;
-      // Litige ouvert → on garde la preuve.
-      const { data: disp } = await sb
-        .from("disputes")
-        .select("id")
-        .eq("match_id", matchId)
-        .in("status", OPEN_DISPUTE_STATUS)
-        .limit(1);
-      if (disp && disp.length > 0) continue;
-      const r3 = await purgeMatchStorage(sb, "match-recordings", matchId);
-      orphanBlobsDeleted += r3.deleted;
-      if (r3.error) {
-        purgeErrors.push({ matchId, bucket: "match-recordings", msg: r3.error });
+      const ids = (dirs ?? [])
+        .filter((d) => d.id === null && /^[0-9a-f-]{36}$/i.test(d.name))
+        .map((d) => d.name);
+      if (ids.length > 0) {
+        const { data: old, error: oldErr } = await sb
+          .from("matches")
+          .select("id")
+          .in("id", ids)
+          .in("status", ["completed", "cancelled", "forfeited"])
+          .lt("finished_at", thirtyDaysAgo);
+        const { data: disp, error: dispErr } = await sb
+          .from("disputes")
+          .select("match_id")
+          .in("match_id", ids)
+          .in("status", OPEN_DISPUTE_STATUS);
+        const { data: refs, error: refErr } = keepReferenced
+          ? await sb
+            .from("streams")
+            .select("match_id")
+            .in("match_id", ids)
+            .or("storage_path.not.is.null,url.not.is.null")
+          : { data: [], error: null };
+        if (oldErr || dispErr || refErr) {
+          console.error(`${bucket} sweep lookup failed, nothing purged`);
+          break;
+        }
+        const keep = new Set(
+          [...(disp ?? []), ...(refs ?? [])].map((r) => r.match_id as string),
+        );
+        for (const m of old ?? []) {
+          const matchId = m.id as string;
+          if (keep.has(matchId) || purged >= 30) continue;
+          const r = await purgeMatchStorage(sb, bucket, matchId);
+          deleted += r.deleted;
+          purged += 1;
+          if (r.error) purgeErrors.push({ matchId, bucket, msg: r.error });
+        }
       }
+      if (!dirs || dirs.length < 100) break;
     }
-  }
+    return { deleted, purged };
+  };
+
+  const proofs = await sweep("match-proofs", false);
+  const orphans = await sweep("match-recordings", true);
 
   return jsonResponse({
     streamsClosed,
     recordingMatchesPurged: recordingMatchIds.length,
     recordingsDeleted,
     expiredProofsDeleted,
-    orphanBlobsDeleted,
-    proofsPurgedMatches: (oldMatches ?? []).length,
-    proofsDeleted,
+    orphanBlobsDeleted: orphans.deleted,
+    proofsPurgedMatches: proofs.purged,
+    proofsDeleted: proofs.deleted,
     purgeErrors,
   });
 });

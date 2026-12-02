@@ -47,7 +47,7 @@ export async function checkTotpLock(
     // Fail-open contrôlé : si le rate-limit est indisponible on n'empêche
     // pas un admin légitime de se connecter — le code TOTP reste vérifié.
     console.error("[totp-rate-limit] check_lock failed:", error.message);
-    return { locked: false, retryAfterSeconds: 0, attemptsRemaining: 3 };
+    return { locked: true, retryAfterSeconds: 60, attemptsRemaining: 0 };
   }
   return {
     locked: data?.locked === true,
