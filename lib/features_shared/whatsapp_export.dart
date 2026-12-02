@@ -23,7 +23,14 @@ import 'package:arena/data/models/profile.dart';
 ///     chaînes en nombre → notation scientifique (2,37E+11), perte du « + »
 ///     et des zéros de tête.
 ///   * BOM UTF-8 (`EF BB BF`) → Excel ouvre correctement les accents.
-Uint8List buildWhatsappCsvBytes(List<Profile> users) {
+///
+/// [freeCredits] (id → solde) ajoute une dernière colonne « Compétitions
+/// gratuites » (solde de compétitions gratuites avec récompense) ; un joueur
+/// absent de la map a une cellule vide. `null` = colonne omise.
+Uint8List buildWhatsappCsvBytes(
+  List<Profile> users, {
+  Map<String, int>? freeCredits,
+}) {
   const sep = ';';
   const eol = '\r\n';
 
@@ -34,16 +41,20 @@ Uint8List buildWhatsappCsvBytes(List<Profile> users) {
   // Cellule forçant le format TEXTE dans Excel via la formule `="..."`.
   // Indispensable pour les numéros : préserve le « + », les zéros de tête et
   // évite la notation scientifique. Vide → cellule vide.
-  String textCell(String v) =>
-      v.isEmpty ? '' : '="${v.replaceAll('"', '""')}"';
+  String textCell(String v) => v.isEmpty ? '' : '="${v.replaceAll('"', '""')}"';
 
   final buffer = StringBuffer()
     // Force le séparateur `;` côté Excel, indépendamment de la locale.
     ..write('sep=$sep$eol')
     ..write(
-      ['Username', 'Pays', 'Indicatif', 'Numéro WhatsApp', 'Numéro complet']
-          .map(cell)
-          .join(sep),
+      [
+        'Username',
+        'Pays',
+        'Indicatif',
+        'Numéro WhatsApp',
+        'Numéro complet',
+        if (freeCredits != null) 'Compétitions gratuites',
+      ].map(cell).join(sep),
     )
     ..write(eol);
 
@@ -61,6 +72,7 @@ Uint8List buildWhatsappCsvBytes(List<Profile> users) {
           textCell(dialCodeFor(u.countryCode)),
           textCell(local),
           textCell(full),
+          if (freeCredits != null) freeCredits[u.id]?.toString() ?? '',
         ].join(sep),
       )
       ..write(eol);

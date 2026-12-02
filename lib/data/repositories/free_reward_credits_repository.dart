@@ -33,6 +33,32 @@ class FreeRewardCreditsRepository {
     }
   }
 
+  /// Soldes de plusieurs joueurs (exports admin ; RLS : admin), par lots
+  /// pour garder des URL courtes. En cas d'erreur (serveur pas encore migré,
+  /// droits), renvoie une map vide : l'export reste possible sans la colonne.
+  Future<Map<String, int>> fetchBalances(Iterable<String> ids) async {
+    final list = ids.toSet().toList();
+    final out = <String, int>{};
+    try {
+      for (var i = 0; i < list.length; i += 200) {
+        final chunk =
+            list.sublist(i, i + 200 > list.length ? list.length : i + 200);
+        final rows = await _client
+            .from('profiles')
+            .select('id, free_reward_credits')
+            .inFilter('id', chunk);
+        for (final r in rows as List<dynamic>) {
+          final m = r as Map<String, dynamic>;
+          final v = m['free_reward_credits'] as num?;
+          if (v != null) out[m['id'] as String] = v.toInt();
+        }
+      }
+    } on PostgrestException {
+      return const {};
+    }
+    return out;
+  }
+
   /// Historique des mouvements du joueur [userId] (plus récents d'abord),
   /// enrichi du nom de la compétition et du pseudo du joueur lié.
   Future<List<FreeRewardCreditMove>> fetchMoves(

@@ -6,6 +6,7 @@ import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_users_repository.dart';
+import 'package:arena/data/repositories/free_reward_credits_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_audience_filters.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_totp_gate.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
@@ -55,7 +56,10 @@ class _DesktopUsersPageState extends ConsumerState<DesktopUsersPage> {
             filter: _filter,
             limit: 100000,
           );
-      final bytes = buildWhatsappCsvBytes(users);
+      final credits = await ref
+          .read(freeRewardCreditsRepositoryProvider)
+          .fetchBalances(users.map((u) => u.id));
+      final bytes = buildWhatsappCsvBytes(users, freeCredits: credits);
       final savedPath = await FilePicker.platform.saveFile(
         dialogTitle: 'Exporter les numéros WhatsApp',
         fileName: 'arena-whatsapp.csv',
