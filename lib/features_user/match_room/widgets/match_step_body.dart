@@ -1,7 +1,9 @@
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/data/models/arena_match.dart';
+import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/models/match_status.dart';
 import 'package:arena/features_shared/widgets/empty_state.dart';
+import 'package:arena/features_user/chess/ui/chess_match_view.dart';
 import 'package:arena/features_user/draughts/ui/draughts_match_view.dart';
 import 'package:arena/features_user/match_room/match_room_page.dart'
     show MatchRole;
@@ -21,7 +23,7 @@ class StepBody extends StatelessWidget {
     required this.match,
     required this.role,
     required this.selfId,
-    this.isDraughts = false,
+    this.inAppGame,
     super.key,
   });
 
@@ -29,9 +31,19 @@ class StepBody extends StatelessWidget {
   final MatchRole role;
   final String? selfId;
 
-  /// Compétition de jeu de dames → plateau jouable in-app au lieu du flux
-  /// déclaratif (code room + saisie de score).
-  final bool isDraughts;
+  /// Jeu joué DANS l'app (dames, échecs) → plateau jouable au lieu du flux
+  /// déclaratif (code room + saisie de score). `null` pour les jeux externes.
+  final GameType? inAppGame;
+
+  bool get _isInApp => inAppGame != null;
+
+  Widget _lobby() => inAppGame == GameType.chess
+      ? ChessLobbyView(match: match, selfId: selfId)
+      : DraughtsLobbyView(match: match, selfId: selfId);
+
+  Widget _board({bool spectator = false}) => inAppGame == GameType.chess
+      ? ChessMatchView(match: match, selfId: selfId, spectator: spectator)
+      : DraughtsMatchView(match: match, selfId: selfId, spectator: spectator);
 
   @override
   Widget build(BuildContext context) {
@@ -46,35 +58,29 @@ class StepBody extends StatelessWidget {
       MatchStatus.pending ||
       MatchStatus.scheduled ||
       MatchStatus.ready =>
-        isDraughts
-            ? (role == MatchRole.observer
-                ? _observerWaiting(context)
-                : DraughtsLobbyView(match: match, selfId: selfId))
+        _isInApp
+            ? (role == MatchRole.observer ? _observerWaiting(context) : _lobby())
             : _stepPrepare(context),
       MatchStatus.inProgress ||
       MatchStatus.scorePending ||
       MatchStatus.awaitingValidation =>
         role == MatchRole.observer
-            ? (isDraughts
-                // Les dames se regardent in-app (lecture seule) ; les jeux
-                // tiers n'ont rien à montrer côté observateur.
-                ? DraughtsMatchView(
-                    match: match,
-                    selfId: selfId,
-                    spectator: true,
-                  )
+            ? (_isInApp
+                // Dames et échecs se regardent in-app (lecture seule) ; les
+                // jeux tiers n'ont rien à montrer côté observateur.
+                ? _board(spectator: true)
                 : ObserverWaitingPlaceholder(
                     icon: Icons.sports_esports,
                     title: l10n.stepBodyMatchInProgressTitle,
                     description: l10n.stepBodyMatchInProgressDesc,
                   ))
-            : isDraughts
-                ? DraughtsMatchView(match: match, selfId: selfId)
+            : _isInApp
+                ? _board()
                 : _inProgressPlayerBody(context),
       MatchStatus.disputed =>
-        DisputedView(match: match, selfId: selfId, isDraughts: isDraughts),
+        DisputedView(match: match, selfId: selfId, isInAppGame: _isInApp),
       MatchStatus.completed =>
-        CompletedView(match: match, selfId: selfId, isDraughts: isDraughts),
+        CompletedView(match: match, selfId: selfId, isInAppGame: _isInApp),
       MatchStatus.cancelled => TerminalCard(
           icon: Icons.block,
           color: ArenaColors.silverDim,

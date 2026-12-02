@@ -1,13 +1,14 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-/// Mirror of Postgres enum `public.competitions.game`. Four games are
+/// Mirror of Postgres enum `public.competitions.game`. Five games are
 /// supported — extending requires both a CHECK update (migration) and a
 /// new couleur/emoji sur le client (pas de logo image : emoji + couleur).
 enum GameType {
   efootball('efootball', 'eFootball'),
   draughts('draughts', 'Jeu de Dames'),
   eaSportsFc('ea_sports_fc', 'Mobile FC'),
-  dreamLeague('dream_league', 'Dream League Soccer');
+  dreamLeague('dream_league', 'Dream League Soccer'),
+  chess('chess', 'Échecs');
 
   const GameType(this.value, this.label);
 
@@ -21,12 +22,12 @@ enum GameType {
     );
   }
 
-  /// `true` si le jeu se joue DANS Arena (Dames). Les autres jeux se jouent
-  /// dans une app EXTERNE (eFootball, Mobile FC, Dream League) — d'où le
-  /// dialogue de contrôle d'installation avant inscription.
-  bool get isInApp => this == GameType.draughts;
+  /// `true` si le jeu se joue DANS Arena (Dames, Échecs). Les autres jeux se
+  /// jouent dans une app EXTERNE (eFootball, Mobile FC, Dream League) — d'où
+  /// le dialogue de contrôle d'installation avant inscription.
+  bool get isInApp => this == GameType.draughts || this == GameType.chess;
 
-  /// `true` si le jeu requiert une app EXTERNE (tous sauf les Dames).
+  /// `true` si le jeu requiert une app EXTERNE (tous sauf Dames et Échecs).
   bool get isExternal => !isInApp;
 }
 

@@ -183,6 +183,7 @@ class _GameChipsRow extends StatelessWidget {
     (GameType.draughts, 'Dames'),
     (GameType.eaSportsFc, 'Mobile FC'),
     (GameType.dreamLeague, 'Dream League'),
+    (GameType.chess, 'Échecs'),
   ];
 
   @override

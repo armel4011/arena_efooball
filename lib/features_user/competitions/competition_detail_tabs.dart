@@ -607,6 +607,7 @@ String _gameEmoji(GameType g) => switch (g) {
       GameType.draughts => '🔴',
       GameType.eaSportsFc => '🎮',
       GameType.dreamLeague => '🥅',
+      GameType.chess => '♟️',
     };
 
 String _formatLabel(TournamentFormat f, AppLocalizations l10n) => switch (f) {

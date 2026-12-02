@@ -188,7 +188,7 @@ class _MatchRoomBody extends ConsumerWidget {
   /// leur jeu est ouvert. Dames exclues (partie in-app), observateur exclu.
   bool _needsSyncGate(GameType? game) =>
       game != null &&
-      game != GameType.draughts &&
+      !game.isInApp &&
       role != MatchRole.observer &&
       (match.status == MatchStatus.pending ||
           match.status == MatchStatus.scheduled) &&
@@ -251,7 +251,7 @@ class _MatchRoomBody extends ConsumerWidget {
               ),
             ),
             data: (gameType) {
-              final isDraughts = gameType == GameType.draughts;
+              final isInApp = gameType.isInApp;
               final isPlayer = role != MatchRole.observer;
               final body = Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -261,7 +261,7 @@ class _MatchRoomBody extends ConsumerWidget {
                   // le déroulé ne continue qu'après « J'ai compris ». Clé stable
                   // → l'intro n'est PAS re-déclenchée quand on passe de l'étape 0
                   // au reste (one-shot par rôle, garde serveur). Foot + joueur.
-                  if (!isDraughts && isPlayer)
+                  if (!isInApp && isPlayer)
                     MatchRoleIntroGate(
                       key: const ValueKey('role-intro-gate'),
                       match: match,
@@ -276,12 +276,12 @@ class _MatchRoomBody extends ConsumerWidget {
                   else ...[
                     // EXTÉRIEUR (foot) : trace `room_joined` dès l'entrée en
                     // salle — signal d'engagement pour l'arbitrage du no-show.
-                    if (!isDraughts && isPlayer && !role.isHomeOf(match))
+                    if (!isInApp && isPlayer && !role.isHomeOf(match))
                       MatchRoomJoinMarker(matchId: match.id),
                     // Anti-cheat recording banner (Android-only, no-op ailleurs).
                     // Inutile pour les dames : la partie est jouée in-app, le
                     // serveur tient l'historique des coups (pas d'écran à filmer).
-                    if (!isDraughts)
+                    if (!isInApp)
                       MatchRecordingLifecycle(match: match, selfId: selfId),
                     if (isPlayer) StartStreamingBanner(matchId: match.id),
                     const SizedBox(height: ArenaSpacing.lg),
@@ -289,7 +289,7 @@ class _MatchRoomBody extends ConsumerWidget {
                       match: match,
                       role: role,
                       selfId: selfId,
-                      isDraughts: isDraughts,
+                      inAppGame: isInApp ? gameType : null,
                     ),
                   ],
                 ],
@@ -331,6 +331,7 @@ String _gameEmoji(GameType g) => switch (g) {
       GameType.draughts => '🔴',
       GameType.eaSportsFc => '🎮',
       GameType.dreamLeague => '🥅',
+      GameType.chess => '♟️',
     };
 
 Color _gameColor(GameType g) => switch (g) {
@@ -338,4 +339,5 @@ Color _gameColor(GameType g) => switch (g) {
       GameType.draughts => ArenaColors.gameDraughts,
       GameType.eaSportsFc => ArenaColors.gameFc,
       GameType.dreamLeague => ArenaColors.gameDream,
+      GameType.chess => ArenaColors.gameChess,
     };

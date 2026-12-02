@@ -85,6 +85,7 @@ class _PremiumBanner extends StatelessWidget {
         GameType.draughts => ArenaVisuals.draughts,
         GameType.eaSportsFc => ArenaVisuals.mobileFc,
         GameType.dreamLeague => ArenaVisuals.dreamLeague,
+        GameType.chess => ArenaVisuals.chess,
       };
 
   static Color _accentFor(GameType g) => switch (g) {
@@ -92,6 +93,7 @@ class _PremiumBanner extends StatelessWidget {
         GameType.draughts => ArenaColors.gameDraughts,
         GameType.eaSportsFc => ArenaColors.gameFc,
         GameType.dreamLeague => ArenaColors.gameDream,
+        GameType.chess => ArenaColors.gameChess,
       };
 
   static String _formatDateRange(DateTime start, DateTime? end) {

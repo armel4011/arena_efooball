@@ -50,6 +50,15 @@ const Map<GameType, String> kDefaultDescriptionTemplates = {
       '📋 Règles : matchs en 1v1, fair-play obligatoire, capture '
       "d'écran du score demandée en cas de litige.\n"
       '⏱️ Sois connecté 5 minutes avant ton match. Bonne chance !',
+  GameType.chess: "♟️ Tournoi d'Échecs ARENA\n"
+      '\n'
+      "Mets ton sens tactique à l'épreuve ! Les parties se jouent "
+      "directement dans l'application, en temps réel contre ton "
+      'adversaire.\n'
+      '\n'
+      '📋 Règles : cadence rapide 10 minutes par joueur, coups vérifiés '
+      'par le serveur, victoire par mat, abandon ou temps.\n'
+      '🧠 Calcule, anticipe, et que le meilleur stratège gagne !',
 };
 
 /// Un modèle de description nommé, réutilisable pour n'importe quel jeu.

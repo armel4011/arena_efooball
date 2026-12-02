@@ -106,6 +106,7 @@ String desktopGameVisual(GameType game) => switch (game) {
       GameType.draughts => ArenaVisuals.draughts,
       GameType.eaSportsFc => ArenaVisuals.mobileFc,
       GameType.dreamLeague => ArenaVisuals.dreamLeague,
+      GameType.chess => ArenaVisuals.chess,
     };
 
 /// Petit badge coloré (pastille + libellé) réutilisé dans les tableaux

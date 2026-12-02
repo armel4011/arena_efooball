@@ -24,16 +24,16 @@ class CompletedView extends StatelessWidget {
   const CompletedView({
     required this.match,
     required this.selfId,
-    this.isDraughts = false,
+    this.isInAppGame = false,
     super.key,
   });
 
   final ArenaMatch match;
   final String? selfId;
 
-  /// Jeu de dames : partie jouée in-app (historique serveur), donc pas de
+  /// Jeu joué in-app (dames, échecs : historique serveur), donc pas de
   /// vidéo de preuve à envoyer → on masque le bouton d'upload manuel.
-  final bool isDraughts;
+  final bool isInAppGame;
 
   bool get _isPlayer =>
       selfId != null &&
@@ -125,7 +125,7 @@ class CompletedView extends StatelessWidget {
           textAlign: TextAlign.center,
           style: ArenaText.inputLabel,
         ),
-        if (_isPlayer && !isDraughts) ...[
+        if (_isPlayer && !isInAppGame) ...[
           const SizedBox(height: ArenaSpacing.xl),
           ManualUploadButton(matchId: match.id, playerId: selfId!),
         ],
@@ -141,16 +141,16 @@ class DisputedView extends ConsumerStatefulWidget {
   const DisputedView({
     required this.match,
     required this.selfId,
-    this.isDraughts = false,
+    this.isInAppGame = false,
     super.key,
   });
 
   final ArenaMatch match;
   final String? selfId;
 
-  /// Jeu de dames : pas de vidéo de preuve (partie jouée in-app) → bouton
+  /// Jeu in-app (dames, échecs) : pas de vidéo de preuve → bouton
   /// d'upload manuel masqué.
-  final bool isDraughts;
+  final bool isInAppGame;
 
   @override
   ConsumerState<DisputedView> createState() => _DisputedViewState();
@@ -222,7 +222,7 @@ class _DisputedViewState extends ConsumerState<DisputedView> {
                 _isPlayer1 ? p1Sub : p2Sub,
               ),
             ),
-            if (!widget.isDraughts) ...[
+            if (!widget.isInAppGame) ...[
               const SizedBox(height: ArenaSpacing.sm),
               ManualUploadButton(
                 matchId: widget.match.id,

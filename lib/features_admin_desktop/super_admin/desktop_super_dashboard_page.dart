@@ -431,6 +431,7 @@ class _GameInterestBreakdown extends StatelessWidget {
         GameType.efootball => ArenaColors.gameEfoot,
         GameType.eaSportsFc => ArenaColors.gameFc,
         GameType.dreamLeague => ArenaColors.gameDream,
+        GameType.chess => ArenaColors.gameChess,
       };
 
   @override

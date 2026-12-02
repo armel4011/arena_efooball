@@ -228,6 +228,7 @@ String adminGameVisual(GameType g) => switch (g) {
       GameType.eaSportsFc => ArenaVisuals.mobileFc,
       GameType.efootball => ArenaVisuals.football,
       GameType.dreamLeague => ArenaVisuals.dreamLeague,
+      GameType.chess => ArenaVisuals.chess,
     };
 
 class ShareRow extends StatelessWidget {

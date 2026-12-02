@@ -67,6 +67,7 @@ const _orderedGames = <GameType>[
   GameType.efootball,
   GameType.eaSportsFc,
   GameType.dreamLeague,
+  GameType.chess,
 ];
 
 /// Couleur d'accent par jeu (indicateur + label actif de l'onglet).
@@ -75,6 +76,7 @@ Color _gameAccent(GameType g) => switch (g) {
       GameType.efootball => ArenaColors.gameEfoot,
       GameType.eaSportsFc => ArenaColors.gameFc,
       GameType.dreamLeague => ArenaColors.gameDream,
+      GameType.chess => ArenaColors.gameChess,
     };
 
 class _CompetitionsListPageState extends State<_GameTabs>
@@ -174,6 +176,7 @@ class _GameTile extends StatelessWidget {
         GameType.draughts => ArenaVisuals.draughts,
         GameType.eaSportsFc => ArenaVisuals.mobileFc,
         GameType.dreamLeague => ArenaVisuals.dreamLeague,
+        GameType.chess => ArenaVisuals.chess,
       };
 
   @override
@@ -236,6 +239,7 @@ String _tabLabel(GameType g) => switch (g) {
       GameType.efootball => 'eFootball',
       GameType.eaSportsFc => 'Mobile FC',
       GameType.dreamLeague => 'Dream League',
+      GameType.chess => 'Échecs',
     };
 
 /// Onglet d'un jeu : la liste filtrée d'un seul [GameType], avec son propre
@@ -557,6 +561,7 @@ String _gameEmoji(GameType g) => switch (g) {
       GameType.draughts => '🔴',
       GameType.eaSportsFc => '🎮',
       GameType.dreamLeague => '🥅',
+      GameType.chess => '♟️',
     };
 
 String _formatLabel(AppLocalizations l10n, TournamentFormat f) => switch (f) {
