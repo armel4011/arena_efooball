@@ -6343,6 +6343,174 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Action hors de votre périmètre.'**
   String get adminScopeOutOfPerimeter;
+
+  /// No description provided for @freeCreditsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Compétitions gratuites avec récompense'**
+  String get freeCreditsTitle;
+
+  /// No description provided for @freeCreditsBalance.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =0{Aucune restante} =1{1 restante} other{{count} restantes}}'**
+  String freeCreditsBalance(int count);
+
+  /// No description provided for @freeCreditsHowTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagne-en : +1 par tranche de 500 F CFA à chaque inscription payante validée, et +1 par filleul qui joue son premier match.'**
+  String get freeCreditsHowTo;
+
+  /// No description provided for @freeCreditsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu n\'as plus de compétition gratuite avec récompense. Pour en regagner : inscris-toi à une compétition payante (+1 par tranche de 500 F CFA), parraine un ami qui joue (+1), ou demande à un ami de t\'en offrir.'**
+  String get freeCreditsEmpty;
+
+  /// No description provided for @freeCreditsWillConsume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette inscription utilise 1 de tes compétitions gratuites avec récompense.'**
+  String get freeCreditsWillConsume;
+
+  /// No description provided for @freeCreditsCtaEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'PLUS DE COMPÉTITION GRATUITE'**
+  String get freeCreditsCtaEmpty;
+
+  /// No description provided for @freeCreditsPaidGain.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{Une fois ton paiement validé, tu gagnes +1 compétition gratuite avec récompense.} other{Une fois ton paiement validé, tu gagnes +{count} compétitions gratuites avec récompense.}}'**
+  String freeCreditsPaidGain(int count);
+
+  /// No description provided for @freeCreditsGiftButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offrir à un ami'**
+  String get freeCreditsGiftButton;
+
+  /// No description provided for @freeCreditsGiftTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offrir des compétitions gratuites'**
+  String get freeCreditsGiftTitle;
+
+  /// No description provided for @freeCreditsGiftNoFriends.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute des amis pour pouvoir leur en offrir.'**
+  String get freeCreditsGiftNoFriends;
+
+  /// No description provided for @freeCreditsGiftAmount.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre à offrir : {count}'**
+  String freeCreditsGiftAmount(int count);
+
+  /// No description provided for @freeCreditsGiftConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'OFFRIR'**
+  String get freeCreditsGiftConfirm;
+
+  /// No description provided for @freeCreditsGiftDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'{count, plural, =1{1 compétition gratuite offerte à {name}.} other{{count} compétitions gratuites offertes à {name}.}}'**
+  String freeCreditsGiftDone(int count, String name);
+
+  /// No description provided for @freeCreditsHistoryLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'historique'**
+  String get freeCreditsHistoryLink;
+
+  /// No description provided for @freeCreditsHistoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'HISTORIQUE'**
+  String get freeCreditsHistoryTitle;
+
+  /// No description provided for @freeCreditsHistoryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mouvement pour l\'instant.'**
+  String get freeCreditsHistoryEmpty;
+
+  /// No description provided for @freeCreditsHistoryError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique indisponible. Tire vers le bas pour réessayer.'**
+  String get freeCreditsHistoryError;
+
+  /// No description provided for @freeCreditsMoveInitialGrant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde de départ'**
+  String get freeCreditsMoveInitialGrant;
+
+  /// No description provided for @freeCreditsMoveFreeConsume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription à une compétition gratuite'**
+  String get freeCreditsMoveFreeConsume;
+
+  /// No description provided for @freeCreditsMoveFreeRefund.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crédit rendu (annulation ou retrait)'**
+  String get freeCreditsMoveFreeRefund;
+
+  /// No description provided for @freeCreditsMovePaidEarn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription payante validée'**
+  String get freeCreditsMovePaidEarn;
+
+  /// No description provided for @freeCreditsMovePaidReverse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement remboursé'**
+  String get freeCreditsMovePaidReverse;
+
+  /// No description provided for @freeCreditsMoveAdminAdjust.
+  ///
+  /// In fr, this message translates to:
+  /// **'Correction par l\'équipe ARENA'**
+  String get freeCreditsMoveAdminAdjust;
+
+  /// No description provided for @freeCreditsMoveReferral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parrainage : {name} a joué'**
+  String freeCreditsMoveReferral(String name);
+
+  /// No description provided for @freeCreditsMoveTransferOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offert à {name}'**
+  String freeCreditsMoveTransferOut(String name);
+
+  /// No description provided for @freeCreditsMoveTransferIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu de {name}'**
+  String freeCreditsMoveTransferIn(String name);
+
+  /// No description provided for @freeCreditsSomeone.
+  ///
+  /// In fr, this message translates to:
+  /// **'un joueur'**
+  String get freeCreditsSomeone;
+
+  /// No description provided for @freeCreditsBalanceAfter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde : {count}'**
+  String freeCreditsBalanceAfter(int count);
 }
 
 class _AppLocalizationsDelegate

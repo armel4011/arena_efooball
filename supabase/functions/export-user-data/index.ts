@@ -128,6 +128,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       chatMessages,
       antiCheatEvents,
       reintegrationRequests,
+      freeRewardCreditMoves,
       friendships,
       calls,
       draughtsGames,
@@ -151,6 +152,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       all("chat_messages", { eq: "sender_id" }),
       all("anti_cheat_events", { eq: "profile_id" }),
       all("reintegration_requests", { eq: "user_id" }),
+      all("free_reward_credit_moves", { eq: "player_id" }),
       all("friendships", {
         or: `requester_id.eq.${userId},addressee_id.eq.${userId}`,
       }),
@@ -182,6 +184,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       chatMessages,
       antiCheatEvents,
       reintegrationRequests,
+      freeRewardCreditMoves,
       extra: {
         friendships,
         calls,

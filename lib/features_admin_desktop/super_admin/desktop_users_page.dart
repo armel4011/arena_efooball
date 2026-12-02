@@ -6,9 +6,12 @@ import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_users_repository.dart';
+import 'package:arena/data/repositories/free_reward_credits_repository.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_audience_filters.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_totp_gate.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_admin_desktop/super_admin/desktop_free_credits_history_page.dart'
+    show DeskFreeCreditsBadge;
 import 'package:arena/features_admin_desktop/super_admin/desktop_ultra_parts.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/whatsapp_export.dart';
@@ -53,7 +56,10 @@ class _DesktopUsersPageState extends ConsumerState<DesktopUsersPage> {
             filter: _filter,
             limit: 100000,
           );
-      final bytes = buildWhatsappCsvBytes(users);
+      final credits = await ref
+          .read(freeRewardCreditsRepositoryProvider)
+          .fetchBalances(users.map((u) => u.id));
+      final bytes = buildWhatsappCsvBytes(users, freeCredits: credits);
       final savedPath = await FilePicker.platform.saveFile(
         dialogTitle: 'Exporter les numéros WhatsApp',
         fileName: 'arena-whatsapp.csv',
@@ -225,7 +231,6 @@ class _WhatsappLine extends StatelessWidget {
         ),
       ),
     );
-
   }
 }
 
@@ -283,6 +288,7 @@ class _UserCard extends ConsumerWidget {
                         _WhatsappLine(profile: profile),
                         if (profile.age != null)
                           Text('🎂 ${profile.age} ans', style: deskMuted),
+                        DeskFreeCreditsBadge(playerId: profile.id),
                       ],
                     ),
                   ],
@@ -307,6 +313,22 @@ class _UserCard extends ConsumerWidget {
                   expand: true,
                   onPressed: () => context.go(
                     AdminDesktopRoutes.superChatThreadPath(profile.id),
+                  ),
+                ),
+              ),
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: DeskButton(
+                  label: 'Gratuites',
+                  icon: FluentIcons.giftbox,
+                  solid: false,
+                  color: ArenaColors.statusOk,
+                  expand: true,
+                  onPressed: () => context.go(
+                    AdminDesktopRoutes.superFreeCreditsHistoryPath(
+                      profile.id,
+                      profile.username,
+                    ),
                   ),
                 ),
               ),

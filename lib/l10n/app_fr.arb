@@ -1585,5 +1585,53 @@
       "countries": { "type": "String" }
     }
   },
-  "adminScopeOutOfPerimeter": "Action hors de votre périmètre."
+  "adminScopeOutOfPerimeter": "Action hors de votre périmètre.",
+  "freeCreditsTitle": "Compétitions gratuites avec récompense",
+  "freeCreditsBalance": "{count, plural, =0{Aucune restante} =1{1 restante} other{{count} restantes}}",
+  "@freeCreditsBalance": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeCreditsHowTo": "Gagne-en : +1 par tranche de 500 F CFA à chaque inscription payante validée, et +1 par filleul qui joue son premier match.",
+  "freeCreditsEmpty": "Tu n'as plus de compétition gratuite avec récompense. Pour en regagner : inscris-toi à une compétition payante (+1 par tranche de 500 F CFA), parraine un ami qui joue (+1), ou demande à un ami de t'en offrir.",
+  "freeCreditsWillConsume": "Cette inscription utilise 1 de tes compétitions gratuites avec récompense.",
+  "freeCreditsCtaEmpty": "PLUS DE COMPÉTITION GRATUITE",
+  "freeCreditsPaidGain": "{count, plural, =1{Une fois ton paiement validé, tu gagnes +1 compétition gratuite avec récompense.} other{Une fois ton paiement validé, tu gagnes +{count} compétitions gratuites avec récompense.}}",
+  "@freeCreditsPaidGain": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeCreditsGiftButton": "Offrir à un ami",
+  "freeCreditsGiftTitle": "Offrir des compétitions gratuites",
+  "freeCreditsGiftNoFriends": "Ajoute des amis pour pouvoir leur en offrir.",
+  "freeCreditsGiftAmount": "Nombre à offrir : {count}",
+  "@freeCreditsGiftAmount": {"placeholders": {"count": {"type": "int"}}},
+  "freeCreditsGiftConfirm": "OFFRIR",
+  "freeCreditsGiftDone": "{count, plural, =1{1 compétition gratuite offerte à {name}.} other{{count} compétitions gratuites offertes à {name}.}}",
+  "@freeCreditsGiftDone": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
+  "freeCreditsHistoryLink": "Voir l'historique",
+  "freeCreditsHistoryTitle": "HISTORIQUE",
+  "freeCreditsHistoryEmpty": "Aucun mouvement pour l'instant.",
+  "freeCreditsHistoryError": "Historique indisponible. Tire vers le bas pour réessayer.",
+  "freeCreditsMoveInitialGrant": "Solde de départ",
+  "freeCreditsMoveFreeConsume": "Inscription à une compétition gratuite",
+  "freeCreditsMoveFreeRefund": "Crédit rendu (annulation ou retrait)",
+  "freeCreditsMovePaidEarn": "Inscription payante validée",
+  "freeCreditsMovePaidReverse": "Paiement remboursé",
+  "freeCreditsMoveAdminAdjust": "Correction par l'équipe ARENA",
+  "freeCreditsMoveReferral": "Parrainage : {name} a joué",
+  "@freeCreditsMoveReferral": {"placeholders": {"name": {"type": "String"}}},
+  "freeCreditsMoveTransferOut": "Offert à {name}",
+  "@freeCreditsMoveTransferOut": {"placeholders": {"name": {"type": "String"}}},
+  "freeCreditsMoveTransferIn": "Reçu de {name}",
+  "@freeCreditsMoveTransferIn": {"placeholders": {"name": {"type": "String"}}},
+  "freeCreditsSomeone": "un joueur",
+  "freeCreditsBalanceAfter": "Solde : {count}",
+  "@freeCreditsBalanceAfter": {"placeholders": {"count": {"type": "int"}}}
 }

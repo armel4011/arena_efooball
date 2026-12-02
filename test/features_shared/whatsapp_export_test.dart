@@ -60,5 +60,21 @@ void main() {
       );
       expect(csv.split('\r\n')[2], '"a;""b";"CM";="+237";;');
     });
+
+    test('colonne « Compétitions gratuites » quand les soldes sont fournis',
+        () {
+      final lines = decode(
+        buildWhatsappCsvBytes(
+          const [
+            Profile(id: 'u1', username: 'Ama', countryCode: 'CM'),
+            Profile(id: 'u2', username: 'Bob', countryCode: 'CM'),
+          ],
+          freeCredits: const {'u1': 4},
+        ),
+      ).split('\r\n');
+      expect(lines[1], endsWith(';"Compétitions gratuites"'));
+      expect(lines[2], '"Ama";"CM";="+237";;;4');
+      expect(lines[3], '"Bob";"CM";="+237";;;', reason: 'solde inconnu → vide');
+    });
   });
 }

@@ -3467,4 +3467,131 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get adminScopeOutOfPerimeter => 'Ação fora do teu perímetro.';
+
+  @override
+  String get freeCreditsTitle => 'Competições gratuitas com prémio';
+
+  @override
+  String freeCreditsBalance(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count restantes',
+      one: '1 restante',
+      zero: 'Nenhuma restante',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get freeCreditsHowTo =>
+      'Ganha mais: +1 por cada 500 francos CFA em cada inscrição paga validada, e +1 por cada afilhado que jogue o primeiro jogo.';
+
+  @override
+  String get freeCreditsEmpty =>
+      'Já não tens competições gratuitas com prémio. Para ganhar mais: inscreve-te numa competição paga (+1 por cada 500 francos CFA), convida um amigo que jogue (+1) ou pede a um amigo que te ofereça.';
+
+  @override
+  String get freeCreditsWillConsume =>
+      'Esta inscrição usa 1 das tuas competições gratuitas com prémio.';
+
+  @override
+  String get freeCreditsCtaEmpty => 'SEM COMPETIÇÕES GRATUITAS';
+
+  @override
+  String freeCreditsPaidGain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Quando o teu pagamento for validado, ganhas +$count competições gratuitas com prémio.',
+      one:
+          'Quando o teu pagamento for validado, ganhas +1 competição gratuita com prémio.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get freeCreditsGiftButton => 'Oferecer a um amigo';
+
+  @override
+  String get freeCreditsGiftTitle => 'Oferecer competições gratuitas';
+
+  @override
+  String get freeCreditsGiftNoFriends =>
+      'Adiciona amigos para lhes poderes oferecer.';
+
+  @override
+  String freeCreditsGiftAmount(int count) {
+    return 'Número a oferecer: $count';
+  }
+
+  @override
+  String get freeCreditsGiftConfirm => 'OFERECER';
+
+  @override
+  String freeCreditsGiftDone(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count competições gratuitas oferecidas a $name.',
+      one: '1 competição gratuita oferecida a $name.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get freeCreditsHistoryLink => 'Ver o histórico';
+
+  @override
+  String get freeCreditsHistoryTitle => 'HISTÓRICO';
+
+  @override
+  String get freeCreditsHistoryEmpty => 'Ainda sem movimentos.';
+
+  @override
+  String get freeCreditsHistoryError =>
+      'Histórico indisponível. Puxa para baixo para tentar de novo.';
+
+  @override
+  String get freeCreditsMoveInitialGrant => 'Saldo inicial';
+
+  @override
+  String get freeCreditsMoveFreeConsume => 'Inscrição numa competição gratuita';
+
+  @override
+  String get freeCreditsMoveFreeRefund =>
+      'Crédito devolvido (cancelamento ou desistência)';
+
+  @override
+  String get freeCreditsMovePaidEarn => 'Inscrição paga validada';
+
+  @override
+  String get freeCreditsMovePaidReverse => 'Pagamento reembolsado';
+
+  @override
+  String get freeCreditsMoveAdminAdjust => 'Correção pela equipa ARENA';
+
+  @override
+  String freeCreditsMoveReferral(String name) {
+    return 'Convite: $name jogou';
+  }
+
+  @override
+  String freeCreditsMoveTransferOut(String name) {
+    return 'Oferecido a $name';
+  }
+
+  @override
+  String freeCreditsMoveTransferIn(String name) {
+    return 'Recebido de $name';
+  }
+
+  @override
+  String get freeCreditsSomeone => 'um jogador';
+
+  @override
+  String freeCreditsBalanceAfter(int count) {
+    return 'Saldo: $count';
+  }
 }

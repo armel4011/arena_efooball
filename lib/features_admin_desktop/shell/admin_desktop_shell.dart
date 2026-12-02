@@ -161,6 +161,12 @@ const List<_NavEntry> _superEntries = [
     superAdminOnly: true,
   ),
   _NavEntry(
+    route: AdminDesktopRoutes.superFreeCredits,
+    icon: FluentIcons.giftbox,
+    label: 'Compétitions gratuites',
+    superAdminOnly: true,
+  ),
+  _NavEntry(
     route: AdminDesktopRoutes.superWhatsAppGroup,
     icon: FluentIcons.chat,
     label: 'Groupe WhatsApp',

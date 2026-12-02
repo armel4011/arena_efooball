@@ -5,7 +5,10 @@ import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/repositories/admin/admin_audit_log_repository.dart';
 import 'package:arena/data/repositories/admin/admin_kpis_repository.dart';
+import 'package:arena/data/repositories/free_reward_credits_repository.dart';
+import 'package:arena/features_admin/super_admin/super_admin_free_credits_stats.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
+import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -38,7 +41,8 @@ class DesktopDashboardPage extends ConsumerWidget {
             onPressed: () {
               ref
                 ..invalidate(adminKpisProvider)
-                ..invalidate(adminAuditLogProvider);
+                ..invalidate(adminAuditLogProvider)
+                ..invalidate(freeRewardCreditStatsProvider);
             },
           ),
           DesktopCta(
@@ -131,6 +135,21 @@ class DesktopDashboardPage extends ConsumerWidget {
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 32),
+
+          // ─── Compétitions gratuites (pays de l'admin) ────────────
+          // Carte masquée si les statistiques sont indisponibles. Le clic
+          // (réglages) est réservé au super-admin.
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: FreeCreditsStatsCard(
+              onTap: (ref.watch(currentProfileProvider).valueOrNull
+                          ?.isSuperAdmin ??
+                      false)
+                  ? () => context.go(AdminDesktopRoutes.superFreeCredits)
+                  : null,
             ),
           ),
           const SizedBox(height: 32),
