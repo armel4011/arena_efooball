@@ -19,7 +19,7 @@ void main() {
     expect(find.textContaining('+1 par tranche de 500 F CFA'), findsOneWidget);
   });
 
-  testWidgets('écran d\'inscription : rappelle la consommation',
+  testWidgets("écran d'inscription : rappelle la consommation",
       (tester) async {
     await tester.pumpWidget(
       _wrap(const FreeRewardCreditsCard(balance: 1, consumeHint: true)),
@@ -34,7 +34,7 @@ void main() {
     );
     expect(find.text('Aucune restante'), findsOneWidget);
     expect(
-      find.textContaining('Tu n\'as plus de compétition gratuite'),
+      find.textContaining("Tu n'as plus de compétition gratuite"),
       findsOneWidget,
     );
   });
@@ -53,5 +53,14 @@ void main() {
       _wrap(FreeRewardCreditsCard(balance: 0, onGift: () {})),
     );
     expect(find.text('Offrir à un ami'), findsNothing);
+  });
+
+  testWidgets("lien « Voir l'historique »", (tester) async {
+    var opened = false;
+    await tester.pumpWidget(
+      _wrap(FreeRewardCreditsCard(balance: 0, onHistory: () => opened = true)),
+    );
+    await tester.tap(find.text("Voir l'historique"));
+    expect(opened, isTrue);
   });
 }

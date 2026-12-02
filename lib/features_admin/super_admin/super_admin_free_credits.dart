@@ -1,3 +1,4 @@
+import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
 import 'package:arena/data/repositories/free_reward_credits_repository.dart';
@@ -6,6 +7,7 @@ import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Fiche joueur super-admin : solde « compétitions gratuites avec récompense »
 /// + correction manuelle (RPC `admin_adjust_free_reward_credits`, tracée dans
@@ -34,6 +36,13 @@ class SuperAdminFreeCreditsLine extends ConsumerWidget {
               color:
                   balance > 0 ? ArenaColors.statusOk : ArenaColors.statusWarn,
             ),
+          ),
+        ),
+        IconButton(
+          tooltip: 'Historique',
+          icon: const Icon(Icons.history, color: ArenaColors.bone),
+          onPressed: () => context.push(
+            AdminRoutes.superFreeCreditsHistoryPath(playerId, username),
           ),
         ),
         IconButton(

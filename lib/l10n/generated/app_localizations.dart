@@ -6421,6 +6421,96 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'{count, plural, =1{1 compétition gratuite offerte à {name}.} other{{count} compétitions gratuites offertes à {name}.}}'**
   String freeCreditsGiftDone(int count, String name);
+
+  /// No description provided for @freeCreditsHistoryLink.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voir l\'historique'**
+  String get freeCreditsHistoryLink;
+
+  /// No description provided for @freeCreditsHistoryTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'HISTORIQUE'**
+  String get freeCreditsHistoryTitle;
+
+  /// No description provided for @freeCreditsHistoryEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun mouvement pour l\'instant.'**
+  String get freeCreditsHistoryEmpty;
+
+  /// No description provided for @freeCreditsHistoryError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Historique indisponible. Tire vers le bas pour réessayer.'**
+  String get freeCreditsHistoryError;
+
+  /// No description provided for @freeCreditsMoveInitialGrant.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde de départ'**
+  String get freeCreditsMoveInitialGrant;
+
+  /// No description provided for @freeCreditsMoveFreeConsume.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription à une compétition gratuite'**
+  String get freeCreditsMoveFreeConsume;
+
+  /// No description provided for @freeCreditsMoveFreeRefund.
+  ///
+  /// In fr, this message translates to:
+  /// **'Crédit rendu (annulation ou retrait)'**
+  String get freeCreditsMoveFreeRefund;
+
+  /// No description provided for @freeCreditsMovePaidEarn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscription payante validée'**
+  String get freeCreditsMovePaidEarn;
+
+  /// No description provided for @freeCreditsMovePaidReverse.
+  ///
+  /// In fr, this message translates to:
+  /// **'Paiement remboursé'**
+  String get freeCreditsMovePaidReverse;
+
+  /// No description provided for @freeCreditsMoveAdminAdjust.
+  ///
+  /// In fr, this message translates to:
+  /// **'Correction par l\'équipe ARENA'**
+  String get freeCreditsMoveAdminAdjust;
+
+  /// No description provided for @freeCreditsMoveReferral.
+  ///
+  /// In fr, this message translates to:
+  /// **'Parrainage : {name} a joué'**
+  String freeCreditsMoveReferral(String name);
+
+  /// No description provided for @freeCreditsMoveTransferOut.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offert à {name}'**
+  String freeCreditsMoveTransferOut(String name);
+
+  /// No description provided for @freeCreditsMoveTransferIn.
+  ///
+  /// In fr, this message translates to:
+  /// **'Reçu de {name}'**
+  String freeCreditsMoveTransferIn(String name);
+
+  /// No description provided for @freeCreditsSomeone.
+  ///
+  /// In fr, this message translates to:
+  /// **'un joueur'**
+  String get freeCreditsSomeone;
+
+  /// No description provided for @freeCreditsBalanceAfter.
+  ///
+  /// In fr, this message translates to:
+  /// **'Solde : {count}'**
+  String freeCreditsBalanceAfter(int count);
 }
 
 class _AppLocalizationsDelegate

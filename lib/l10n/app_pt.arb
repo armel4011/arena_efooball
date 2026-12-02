@@ -1052,5 +1052,20 @@
   "freeCreditsGiftNoFriends": "Adiciona amigos para lhes poderes oferecer.",
   "freeCreditsGiftAmount": "Número a oferecer: {count}",
   "freeCreditsGiftConfirm": "OFERECER",
-  "freeCreditsGiftDone": "{count, plural, =1{1 competição gratuita oferecida a {name}.} other{{count} competições gratuitas oferecidas a {name}.}}"
+  "freeCreditsGiftDone": "{count, plural, =1{1 competição gratuita oferecida a {name}.} other{{count} competições gratuitas oferecidas a {name}.}}",
+  "freeCreditsHistoryLink": "Ver o histórico",
+  "freeCreditsHistoryTitle": "HISTÓRICO",
+  "freeCreditsHistoryEmpty": "Ainda sem movimentos.",
+  "freeCreditsHistoryError": "Histórico indisponível. Puxa para baixo para tentar de novo.",
+  "freeCreditsMoveInitialGrant": "Saldo inicial",
+  "freeCreditsMoveFreeConsume": "Inscrição numa competição gratuita",
+  "freeCreditsMoveFreeRefund": "Crédito devolvido (cancelamento ou desistência)",
+  "freeCreditsMovePaidEarn": "Inscrição paga validada",
+  "freeCreditsMovePaidReverse": "Pagamento reembolsado",
+  "freeCreditsMoveAdminAdjust": "Correção pela equipa ARENA",
+  "freeCreditsMoveReferral": "Convite: {name} jogou",
+  "freeCreditsMoveTransferOut": "Oferecido a {name}",
+  "freeCreditsMoveTransferIn": "Recebido de {name}",
+  "freeCreditsSomeone": "um jogador",
+  "freeCreditsBalanceAfter": "Saldo: {count}"
 }

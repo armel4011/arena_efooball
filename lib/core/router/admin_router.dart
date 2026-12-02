@@ -27,6 +27,7 @@ import 'package:arena/features_admin/super_admin/super_admin_app_update.dart';
 import 'package:arena/features_admin/super_admin/super_admin_broadcast.dart';
 import 'package:arena/features_admin/super_admin/super_admin_collectors_page.dart';
 import 'package:arena/features_admin/super_admin/super_admin_dashboard.dart';
+import 'package:arena/features_admin/super_admin/super_admin_free_credits_history.dart';
 import 'package:arena/features_admin/super_admin/super_admin_free_credits_settings.dart';
 import 'package:arena/features_admin/super_admin/super_admin_game_rules.dart';
 import 'package:arena/features_admin/super_admin/super_admin_games.dart';
@@ -104,6 +105,12 @@ abstract final class AdminRoutes {
   static const superWhatsAppGroup = '/super/whatsapp-group';
   static const superGames = '/super/games';
   static const superFreeCredits = '/super/free-credits';
+  static const superFreeCreditsHistory = '/super/free-credits/:userId';
+  static String superFreeCreditsHistoryPath(String userId, String username) =>
+      Uri(
+        path: '/super/free-credits/$userId',
+        queryParameters: {'name': username},
+      ).toString();
 
   static const devPreview = '/_dev/widgets';
   static const intro = '/intro';
@@ -429,6 +436,14 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
         path: AdminRoutes.superFreeCredits,
         name: 'admin.superFreeCredits',
         builder: (context, state) => const SuperAdminFreeCreditsSettings(),
+      ),
+      GoRoute(
+        path: AdminRoutes.superFreeCreditsHistory,
+        name: 'admin.superFreeCreditsHistory',
+        builder: (context, state) => SuperAdminFreeCreditsHistory(
+          userId: state.pathParameters['userId']!,
+          username: state.uri.queryParameters['name'],
+        ),
       ),
       GoRoute(
         path: AdminRoutes.collectorConsole,

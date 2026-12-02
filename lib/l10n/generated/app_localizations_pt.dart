@@ -3539,4 +3539,59 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get freeCreditsHistoryLink => 'Ver o histórico';
+
+  @override
+  String get freeCreditsHistoryTitle => 'HISTÓRICO';
+
+  @override
+  String get freeCreditsHistoryEmpty => 'Ainda sem movimentos.';
+
+  @override
+  String get freeCreditsHistoryError =>
+      'Histórico indisponível. Puxa para baixo para tentar de novo.';
+
+  @override
+  String get freeCreditsMoveInitialGrant => 'Saldo inicial';
+
+  @override
+  String get freeCreditsMoveFreeConsume => 'Inscrição numa competição gratuita';
+
+  @override
+  String get freeCreditsMoveFreeRefund =>
+      'Crédito devolvido (cancelamento ou desistência)';
+
+  @override
+  String get freeCreditsMovePaidEarn => 'Inscrição paga validada';
+
+  @override
+  String get freeCreditsMovePaidReverse => 'Pagamento reembolsado';
+
+  @override
+  String get freeCreditsMoveAdminAdjust => 'Correção pela equipa ARENA';
+
+  @override
+  String freeCreditsMoveReferral(String name) {
+    return 'Convite: $name jogou';
+  }
+
+  @override
+  String freeCreditsMoveTransferOut(String name) {
+    return 'Oferecido a $name';
+  }
+
+  @override
+  String freeCreditsMoveTransferIn(String name) {
+    return 'Recebido de $name';
+  }
+
+  @override
+  String get freeCreditsSomeone => 'um jogador';
+
+  @override
+  String freeCreditsBalanceAfter(int count) {
+    return 'Saldo: $count';
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -30,6 +31,59 @@ class FreeRewardCreditsRepository {
     } on PostgrestException {
       return null;
     }
+  }
+
+  /// Historique des mouvements du joueur [userId] (plus récents d'abord),
+  /// enrichi du nom de la compétition et du pseudo du joueur lié.
+  Future<List<FreeRewardCreditMove>> fetchMoves(
+    String userId, {
+    int limit = 100,
+  }) async {
+    final rows = await _client
+        .from('free_reward_credit_moves')
+        .select(
+          'id, kind, delta, balance_after, competition_id, '
+          'related_player_id, created_at',
+        )
+        .eq('player_id', userId)
+        .order('created_at', ascending: false)
+        .limit(limit);
+    final moves = [
+      for (final r in rows as List<dynamic>)
+        FreeRewardCreditMove.fromJson(r as Map<String, dynamic>),
+    ];
+
+    final compIds = {
+      for (final m in moves)
+        if (m.competitionId != null) m.competitionId!,
+    };
+    final comps = <String, String>{};
+    if (compIds.isNotEmpty) {
+      final c = await _client
+          .from('competitions')
+          .select('id, name')
+          .inFilter('id', compIds.toList());
+      for (final r in c as List<dynamic>) {
+        final m = r as Map<String, dynamic>;
+        comps[m['id'] as String] = m['name'] as String? ?? '';
+      }
+    }
+
+    final playerIds = {
+      for (final m in moves)
+        if (m.relatedPlayerId != null) m.relatedPlayerId!,
+    };
+    final names = playerIds.isEmpty
+        ? const <String, Profile>{}
+        : await ProfileRepository(_client).getByIds(playerIds);
+
+    return [
+      for (final m in moves)
+        m.copyWith(
+          competitionName: comps[m.competitionId],
+          relatedUsername: names[m.relatedPlayerId]?.username,
+        ),
+    ];
   }
 
   /// Réglages globaux : solde de départ et plafond (0 = sans plafond).
@@ -72,6 +126,61 @@ class FreeRewardCreditsRepository {
   }
 }
 
+/// Un mouvement de l'historique (`free_reward_credit_moves`).
+class FreeRewardCreditMove {
+  const FreeRewardCreditMove({
+    required this.id,
+    required this.kind,
+    required this.delta,
+    required this.balanceAfter,
+    required this.createdAt,
+    this.competitionId,
+    this.relatedPlayerId,
+    this.competitionName,
+    this.relatedUsername,
+  });
+
+  factory FreeRewardCreditMove.fromJson(Map<String, dynamic> json) =>
+      FreeRewardCreditMove(
+        id: json['id'] as String,
+        kind: json['kind'] as String,
+        delta: (json['delta'] as num).toInt(),
+        balanceAfter: (json['balance_after'] as num).toInt(),
+        createdAt: DateTime.parse(json['created_at'] as String),
+        competitionId: json['competition_id'] as String?,
+        relatedPlayerId: json['related_player_id'] as String?,
+      );
+
+  final String id;
+
+  /// initial_grant, free_consume, free_refund, paid_earn, paid_reverse,
+  /// admin_adjust, referral_reward, transfer_out, transfer_in.
+  final String kind;
+  final int delta;
+  final int balanceAfter;
+  final DateTime createdAt;
+  final String? competitionId;
+  final String? relatedPlayerId;
+  final String? competitionName;
+  final String? relatedUsername;
+
+  FreeRewardCreditMove copyWith({
+    String? competitionName,
+    String? relatedUsername,
+  }) =>
+      FreeRewardCreditMove(
+        id: id,
+        kind: kind,
+        delta: delta,
+        balanceAfter: balanceAfter,
+        createdAt: createdAt,
+        competitionId: competitionId,
+        relatedPlayerId: relatedPlayerId,
+        competitionName: competitionName ?? this.competitionName,
+        relatedUsername: relatedUsername ?? this.relatedUsername,
+      );
+}
+
 class FreeRewardCreditSettings {
   const FreeRewardCreditSettings({required this.initial, required this.cap});
 
@@ -111,4 +220,18 @@ final myFreeRewardCreditsProvider = FutureProvider.autoDispose<int?>((ref) {
 final playerFreeRewardCreditsProvider =
     FutureProvider.autoDispose.family<int?, String>((ref, userId) {
   return ref.watch(freeRewardCreditsRepositoryProvider).fetchBalance(userId);
+});
+
+/// Historique des mouvements du joueur connecté.
+final myFreeRewardCreditMovesProvider =
+    FutureProvider.autoDispose<List<FreeRewardCreditMove>>((ref) {
+  final userId = ref.watch(currentSessionProvider)?.user.id;
+  if (userId == null) return Future.value(const []);
+  return ref.watch(freeRewardCreditsRepositoryProvider).fetchMoves(userId);
+});
+
+/// Historique d'un joueur quelconque (écrans super-admin ; RLS : admin).
+final playerFreeRewardCreditMovesProvider = FutureProvider.autoDispose
+    .family<List<FreeRewardCreditMove>, String>((ref, userId) {
+  return ref.watch(freeRewardCreditsRepositoryProvider).fetchMoves(userId);
 });

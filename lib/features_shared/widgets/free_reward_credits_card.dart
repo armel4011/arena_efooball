@@ -15,6 +15,7 @@ class FreeRewardCreditsCard extends StatelessWidget {
     required this.balance,
     this.consumeHint = false,
     this.onGift,
+    this.onHistory,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class FreeRewardCreditsCard extends StatelessWidget {
 
   /// Bouton « Offrir à un ami » (affiché si non null et solde > 0).
   final VoidCallback? onGift;
+
+  /// Lien « Voir l'historique » (affiché si non null).
+  final VoidCallback? onHistory;
 
   @override
   Widget build(BuildContext context) {
@@ -73,6 +77,15 @@ class FreeRewardCreditsCard extends StatelessWidget {
               variant: ArenaButtonVariant.secondary,
               fullWidth: true,
               onPressed: onGift,
+            ),
+          ],
+          if (onHistory != null) ...[
+            const SizedBox(height: ArenaSpacing.sm),
+            ArenaButton(
+              label: l10n.freeCreditsHistoryLink,
+              variant: ArenaButtonVariant.ghost,
+              fullWidth: true,
+              onPressed: onHistory,
             ),
           ],
         ],

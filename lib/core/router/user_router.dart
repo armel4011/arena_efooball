@@ -40,6 +40,7 @@ import 'package:arena/features_user/profile/about_page.dart';
 import 'package:arena/features_user/profile/admin_messages_page.dart';
 import 'package:arena/features_user/profile/delete_account_page.dart';
 import 'package:arena/features_user/profile/edit_profile_page.dart';
+import 'package:arena/features_user/profile/free_credits_history_page.dart';
 import 'package:arena/features_user/profile/friends_page.dart';
 import 'package:arena/features_user/profile/friends_search_page.dart';
 import 'package:arena/features_user/profile/match_history_page.dart';
@@ -79,6 +80,7 @@ abstract final class UserRoutes {
   static const profileEdit = '/profile/edit';
   static const profileDelete = '/profile/delete';
   static const matchHistory = '/profile/match-history';
+  static const freeCreditsHistory = '/profile/free-credits';
   static const publicProfile = '/profile/u/:username';
   static const friends = '/friends';
   static const friendsSearch = '/friends/search';
@@ -393,6 +395,11 @@ final userRouterProvider = Provider<GoRouter>((ref) {
         path: UserRoutes.matchHistory,
         name: 'user.matchHistory',
         builder: (context, state) => const MatchHistoryPage(),
+      ),
+      GoRoute(
+        path: UserRoutes.freeCreditsHistory,
+        name: 'user.freeCreditsHistory',
+        builder: (context, state) => const FreeCreditsHistoryPage(),
       ),
       GoRoute(
         path: UserRoutes.publicProfile,

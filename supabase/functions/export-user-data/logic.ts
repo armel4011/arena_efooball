@@ -55,6 +55,9 @@ export interface ExportParts {
   chatMessages?: unknown[] | null;
   antiCheatEvents?: unknown[] | null;
   reintegrationRequests?: unknown[] | null;
+  /** Historique des compétitions gratuites avec récompense (solde, gains,
+   *  consommations, parrainages, dons). */
+  freeRewardCreditMoves?: unknown[] | null;
   /** Collections supplémentaires, recopiées telles quelles. */
   extra?: Record<string, unknown[]>;
 }
@@ -83,6 +86,7 @@ export function buildExportBundle(
     chatMessages: parts.chatMessages ?? [],
     antiCheatEvents: parts.antiCheatEvents ?? [],
     reintegrationRequests: parts.reintegrationRequests ?? [],
+    freeRewardCreditMoves: parts.freeRewardCreditMoves ?? [],
     ...(parts.extra ?? {}),
   };
 }

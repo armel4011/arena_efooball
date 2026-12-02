@@ -81,6 +81,7 @@ Deno.test("buildExportBundle : collections nulles → tableaux vides", () => {
       "chatMessages",
       "antiCheatEvents",
       "reintegrationRequests",
+      "freeRewardCreditMoves",
     ]
   ) {
     assertEquals(b[k], [], `${k} doit retomber sur []`);
@@ -95,4 +96,11 @@ Deno.test("buildExportBundle : conserve les données fournies", () => {
   assertEquals(b.matches, [{ id: "m1" }]);
   assertEquals(b.payments, [{ id: "p1" }, { id: "p2" }]);
   assertEquals(b.notifications, []); // non fourni → []
+});
+
+Deno.test("buildExportBundle : inclut l'historique des compétitions gratuites", () => {
+  const b = buildExportBundle("u1", "2026-12-02T00:00:00.000Z", { id: "u1" }, {
+    freeRewardCreditMoves: [{ kind: "initial_grant", delta: 5 }],
+  });
+  assertEquals(b.freeRewardCreditMoves, [{ kind: "initial_grant", delta: 5 }]);
 });

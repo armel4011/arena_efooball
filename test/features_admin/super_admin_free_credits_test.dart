@@ -24,6 +24,7 @@ void main() {
     await tester.pump();
     expect(find.text('🎁 Gratuites avec récompense : 3'), findsOneWidget);
     expect(find.byTooltip('Corriger le solde'), findsOneWidget);
+    expect(find.byTooltip('Historique'), findsOneWidget);
   });
 
   testWidgets('ouvre la saisie de correction', (tester) async {

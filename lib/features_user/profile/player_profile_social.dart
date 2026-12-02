@@ -199,6 +199,7 @@ class _FreeRewardCreditsSection extends ConsumerWidget {
       child: FreeRewardCreditsCard(
         balance: balance,
         onGift: () => showFreeCreditsGiftDialog(context, balance: balance),
+        onHistory: () => context.push(UserRoutes.freeCreditsHistory),
       ),
     );
   }

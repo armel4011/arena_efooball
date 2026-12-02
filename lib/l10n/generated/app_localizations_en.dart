@@ -3512,4 +3512,59 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get freeCreditsHistoryLink => 'See history';
+
+  @override
+  String get freeCreditsHistoryTitle => 'HISTORY';
+
+  @override
+  String get freeCreditsHistoryEmpty => 'No activity yet.';
+
+  @override
+  String get freeCreditsHistoryError =>
+      'History unavailable. Pull down to try again.';
+
+  @override
+  String get freeCreditsMoveInitialGrant => 'Starting balance';
+
+  @override
+  String get freeCreditsMoveFreeConsume => 'Free competition registration';
+
+  @override
+  String get freeCreditsMoveFreeRefund =>
+      'Credit returned (cancellation or withdrawal)';
+
+  @override
+  String get freeCreditsMovePaidEarn => 'Paid registration confirmed';
+
+  @override
+  String get freeCreditsMovePaidReverse => 'Payment refunded';
+
+  @override
+  String get freeCreditsMoveAdminAdjust => 'Adjustment by the ARENA team';
+
+  @override
+  String freeCreditsMoveReferral(String name) {
+    return 'Referral: $name played';
+  }
+
+  @override
+  String freeCreditsMoveTransferOut(String name) {
+    return 'Given to $name';
+  }
+
+  @override
+  String freeCreditsMoveTransferIn(String name) {
+    return 'Received from $name';
+  }
+
+  @override
+  String get freeCreditsSomeone => 'a player';
+
+  @override
+  String freeCreditsBalanceAfter(int count) {
+    return 'Balance: $count';
+  }
 }

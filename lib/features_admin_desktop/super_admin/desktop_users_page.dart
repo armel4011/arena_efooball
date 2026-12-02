@@ -313,6 +313,22 @@ class _UserCard extends ConsumerWidget {
               const SizedBox(width: ArenaSpacing.md),
               Expanded(
                 child: DeskButton(
+                  label: 'Gratuites',
+                  icon: FluentIcons.giftbox,
+                  solid: false,
+                  color: ArenaColors.statusOk,
+                  expand: true,
+                  onPressed: () => context.go(
+                    AdminDesktopRoutes.superFreeCreditsHistoryPath(
+                      profile.id,
+                      profile.username,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: ArenaSpacing.md),
+              Expanded(
+                child: DeskButton(
                   label: banned ? 'Débannir' : 'Bannir',
                   icon: banned ? FluentIcons.check_mark : FluentIcons.blocked2,
                   color: banned ? ArenaColors.statusOk : ArenaColors.neonRed,
