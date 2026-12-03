@@ -1,3 +1,4 @@
+import 'package:arena/core/legal/legal_docs.dart';
 import 'package:arena/core/router/admin_desktop_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/utils/arena_error_message.dart';
@@ -9,7 +10,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Version CGU admin acceptée à l'inscription (alignée sur le mobile).
-const String _kAdminCguVersion = '2026-05-01';
 
 /// Inscription admin par code d'invitation — version desktop (Fluent UI).
 ///
@@ -94,7 +94,7 @@ class _DesktopInvitationRedeemScreenState
           password: _passwordCtrl.text,
           username: _usernameCtrl.text.trim(),
           cguAcceptedAt: DateTime.now().toUtc(),
-          cguVersionAccepted: _kAdminCguVersion,
+          cguVersionAccepted: kCguVersion,
         );
     if (!mounted) return;
     final state = ref.read(invitationRedeemControllerProvider);
@@ -216,8 +216,8 @@ class _DesktopInvitationRedeemScreenState
             content: const SizedBox(
               width: 400,
               child: Text(
-              "J'accepte les CGU admin (responsabilité accrue, audit, "
-              'accès aux données joueurs).',
+                "J'accepte les CGU admin (responsabilité accrue, audit, "
+                'accès aux données joueurs).',
               ),
             ),
           ),

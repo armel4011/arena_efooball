@@ -228,6 +228,26 @@ class AppLocalizationsPt extends AppLocalizations {
       'Faltam algumas informações antes de poderes jogar.';
 
   @override
+  String get aboutLinkRules => 'Regulamento das competições';
+
+  @override
+  String get aboutLinkRefunds => 'Reembolsos';
+
+  @override
+  String get aboutLinkLegalNotice => 'Aviso legal';
+
+  @override
+  String get cguUpdatedTitle => 'Os nossos termos mudaram';
+
+  @override
+  String get cguUpdatedSubtitle =>
+      'Lê os novos termos de utilização e a política de privacidade e aceita-os para continuar.';
+
+  @override
+  String get cguOpenLinkFailed =>
+      'Não foi possível abrir a página. Tenta de novo.';
+
+  @override
   String get cguWhatsappHint => 'Ex. 07 07 07 07 07';
 
   @override

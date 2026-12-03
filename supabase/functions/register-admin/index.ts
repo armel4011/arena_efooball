@@ -300,7 +300,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       admin_allowed_sections: invite.allowed_sections ?? null,
       auth_provider: "email",
       cgu_accepted_at: cguAcceptedAt || new Date().toISOString(),
-      cgu_version_accepted: cguVersionAccepted || "2026-05-01",
+      cgu_version_accepted: cguVersionAccepted || "2026-12-03",
       privacy_policy_accepted_at: cguAcceptedAt || new Date().toISOString(),
     })
     .select("*")

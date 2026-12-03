@@ -1,3 +1,4 @@
+import 'package:arena/core/legal/legal_docs.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/models/user_role.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -90,6 +91,11 @@ sealed class Profile with _$Profile {
   bool get canAccessAdminApp => isAdmin || isCollector;
 
   bool get hasAcceptedCgu => cguAcceptedAt != null;
+
+  /// CGU jamais acceptées, ou acceptées dans une version antérieure à
+  /// [kCguVersion] : le joueur doit (ré)accepter avant de continuer.
+  bool get needsCguAcceptance =>
+      cguAcceptedAt == null || cguVersionAccepted != kCguVersion;
   bool get isDeleted => deletedAt != null;
 
   /// Compte ouvert via Google (ou autre SSO) : pas de mot de passe Arena.

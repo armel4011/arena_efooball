@@ -227,7 +227,7 @@ final userRouterProvider = Provider<GoRouter>((ref) {
         return UserRoutes.home;
       }
 
-      if (profile != null && !profile.hasAcceptedCgu) {
+      if (profile != null && profile.needsCguAcceptance) {
         return loc == UserRoutes.cguAcceptance
             ? null
             : UserRoutes.cguAcceptance;
@@ -619,9 +619,9 @@ class PaymentPickerArgs {
     required this.options,
     this.currency = 'XAF',
   });
+
   /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
   final String currency;
-
 
   final int amountXaf;
   final String contextLabel;
@@ -639,6 +639,7 @@ class PaymentMomoArgs {
     required this.competitionName,
     this.currency = 'XAF',
   });
+
   /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
   final String currency;
 
@@ -659,9 +660,9 @@ class PaymentProcessingArgs {
     required this.maskedPhone,
     this.currency = 'XAF',
   });
+
   /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
   final String currency;
-
 
   final String paymentId;
   final PaymentOperator operator;
@@ -681,9 +682,9 @@ class PaymentResultArgs {
     this.competitionId,
     this.currency = 'XAF',
   });
+
   /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
   final String currency;
-
 
   final PaymentOperator operator;
   final int amountXaf;
@@ -734,9 +735,9 @@ class RegistrationConfirmArgs {
     this.iosStoreUrl,
     this.currency = 'XAF',
   });
+
   /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
   final String currency;
-
 
   final String competitionName;
 

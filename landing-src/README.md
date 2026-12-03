@@ -10,6 +10,9 @@ Site **statique, sans build** (aucun npm/Next.js requis). Le HTML est la **sourc
 index.html              ← page d'accueil (hero, jeux, vidéos, téléchargement)
 conditions/index.html   ← /conditions
 confidentialite/index.html ← /confidentialite
+reglement/index.html    ← /reglement
+remboursement/index.html ← /remboursement
+mentions-legales/index.html ← /mentions-legales
 404.html
 css/styles.css          ← styles compilés (Tailwind) + règles de reveal
 js/site.js              ← reveal au scroll + lecture des vidéos (vanilla, sans framework)

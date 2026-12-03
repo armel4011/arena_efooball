@@ -1,3 +1,4 @@
+import 'package:arena/core/legal/legal_docs.dart';
 import 'package:arena/core/router/admin_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
@@ -22,7 +23,6 @@ import 'package:go_router/go_router.dart';
 /// step 3: TOTP → step 4: success" lives in PHASE 2bis sub-flows; here
 /// we ship a compact form because TOTP setup is its own dedicated route
 /// ([TotpSetupScreen]). Once redeem succeeds, we send the user there.
-const String _kAdminCguVersion = '2026-05-01';
 
 class InvitationRedeemScreen extends ConsumerStatefulWidget {
   const InvitationRedeemScreen({super.key});
@@ -107,7 +107,7 @@ class _InvitationRedeemScreenState
           password: _passwordCtrl.text,
           username: _usernameCtrl.text.trim(),
           cguAcceptedAt: DateTime.now().toUtc(),
-          cguVersionAccepted: _kAdminCguVersion,
+          cguVersionAccepted: kCguVersion,
         );
     if (!mounted) return;
     final state = ref.read(invitationRedeemControllerProvider);

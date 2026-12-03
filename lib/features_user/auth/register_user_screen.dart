@@ -1,3 +1,4 @@
+import 'package:arena/core/legal/legal_docs.dart';
 import 'package:arena/core/i18n/i18n_service.dart';
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/device_id_service.dart';
@@ -23,8 +24,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-const _cguVersion = '2026-05-01';
 
 class RegisterUserScreen extends ConsumerStatefulWidget {
   const RegisterUserScreen({super.key});
@@ -132,7 +131,7 @@ class _RegisterUserScreenState extends ConsumerState<RegisterUserScreen> {
             local: _whatsappCtrl.text,
           ),
           cguAcceptedAt: now,
-          cguVersionAccepted: _cguVersion,
+          cguVersionAccepted: kCguVersion,
           privacyPolicyAcceptedAt: now,
           marketingConsent: _marketingAccepted,
           referredBy: referral.isEmpty ? null : referral,
@@ -425,7 +424,8 @@ class _AccountStepState extends State<_AccountStep> {
             enabled: !widget.isLoading,
             suffixIcon: _visibilityToggle(
               obscured: _obscureConfirm,
-              onToggle: () => setState(() => _obscureConfirm = !_obscureConfirm),
+              onToggle: () =>
+                  setState(() => _obscureConfirm = !_obscureConfirm),
             ),
             errorText: widget.passwordConfirmCtrl.text.isEmpty
                 ? null

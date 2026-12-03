@@ -351,7 +351,7 @@ class AcceptCguController extends AsyncNotifier<bool> {
   /// par cette page sans avoir besoin de mettre à jour ces champs.
   Future<void> accept({
     required String cguVersion,
-    bool marketingConsent = false,
+    bool? marketingConsent,
     String? countryCode,
     String? whatsappNumber,
     String? birthDate,
@@ -372,8 +372,10 @@ class AcceptCguController extends AsyncNotifier<bool> {
         'cgu_accepted_at': now.toIso8601String(),
         'cgu_version_accepted': cguVersion,
         'privacy_policy_accepted_at': now.toIso8601String(),
-        'marketing_consent': marketingConsent,
       };
+      if (marketingConsent != null) {
+        patch['marketing_consent'] = marketingConsent;
+      }
       if (countryCode != null) patch['country_code'] = countryCode;
       if (whatsappNumber != null) patch['whatsapp_number'] = whatsappNumber;
       if (birthDate != null) patch['birth_date'] = birthDate;

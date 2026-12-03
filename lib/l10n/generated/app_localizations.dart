@@ -506,6 +506,42 @@ abstract class AppLocalizations {
   /// **'Quelques infos manquantes avant de pouvoir jouer.'**
   String get cguCompleteProfileSubtitle;
 
+  /// No description provided for @aboutLinkRules.
+  ///
+  /// In fr, this message translates to:
+  /// **'Règlement des compétitions'**
+  String get aboutLinkRules;
+
+  /// No description provided for @aboutLinkRefunds.
+  ///
+  /// In fr, this message translates to:
+  /// **'Remboursements'**
+  String get aboutLinkRefunds;
+
+  /// No description provided for @aboutLinkLegalNotice.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mentions légales'**
+  String get aboutLinkLegalNotice;
+
+  /// No description provided for @cguUpdatedTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nos conditions ont changé'**
+  String get cguUpdatedTitle;
+
+  /// No description provided for @cguUpdatedSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lis les nouvelles conditions d\'utilisation et la politique de confidentialité, puis accepte-les pour continuer.'**
+  String get cguUpdatedSubtitle;
+
+  /// No description provided for @cguOpenLinkFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Impossible d\'ouvrir la page. Réessaie.'**
+  String get cguOpenLinkFailed;
+
   /// No description provided for @cguWhatsappHint.
   ///
   /// In fr, this message translates to:
