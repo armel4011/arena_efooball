@@ -374,15 +374,25 @@ final matchByIdProvider = StreamProvider.family
 /// — utilisé uniquement dans le MatchRoom; rien ne le consomme après
 /// la fin du match. Cache offline-safe : le flow de score reste fige sur
 /// les derniers events au lieu d'une ErrorState dans la room.
+///
+/// Après un REJEU (`matches.replayed_at`), seules les soumissions de la manche
+/// en cours sont rendues : sans ça, l'ancien score bloquait le formulaire et
+/// la capture ne redémarrait pas pour la manche rejouée.
 final matchScoreSubmissionsProvider = StreamProvider.family
     .autoDispose<List<Map<String, dynamic>>, String>((ref, matchId) async* {
   final cache = await ref.watch(persistentCacheProvider.future);
-  yield* cache.hydrate<Map<String, dynamic>>(
-    namespace: 'score_submissions.$matchId',
-    source: ref.watch(matchRepositoryProvider).watchScoreSubmissions(matchId),
-    fromJson: (json) => json,
-    toJson: (m) => m,
+  final replayedAt = await ref.watch(
+    matchByIdProvider(matchId).selectAsync((m) => m?.replayedAt),
   );
+  yield* cache
+      .hydrate<Map<String, dynamic>>(
+        namespace: 'score_submissions.$matchId',
+        source:
+            ref.watch(matchRepositoryProvider).watchScoreSubmissions(matchId),
+        fromJson: (json) => json,
+        toJson: (m) => m,
+      )
+      .map((events) => eventsSinceReplay(events, replayedAt));
 });
 
 /// Matchs actifs (scheduled / ready / in_progress / awaiting…) du joueur

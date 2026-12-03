@@ -1037,6 +1037,26 @@ class AppLocalizationsPt extends AppLocalizations {
   String get regConfirmErrorPrefix => 'Erro: ';
 
   @override
+  String get regPrecheckClosed =>
+      'As inscrições nesta competição estão fechadas. Não envies dinheiro.';
+
+  @override
+  String get regPrecheckFull =>
+      'Esta competição está completa. Não envies dinheiro.';
+
+  @override
+  String get regPrecheckInactive =>
+      'A tua conta não pode inscrever-se de momento. Contacta o suporte.';
+
+  @override
+  String get regPrecheckAlreadyRegistered =>
+      'Já estás inscrito nesta competição.';
+
+  @override
+  String get regPrecheckPaymentPending =>
+      'Já existe um pagamento para esta competição à espera de validação. Não envies dinheiro uma segunda vez.';
+
+  @override
   String get regConfirmDisplayTitleStart => 'Confirma ';
 
   @override
@@ -1346,6 +1366,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get recordingActionForfeit => 'Parar (desistência)';
+
+  @override
+  String get recordingForfeitConfirmTitle => 'Desistir do jogo?';
+
+  @override
+  String get recordingForfeitConfirmBody =>
+      'O teu adversário vencerá o jogo. Esta decisão é definitiva.';
+
+  @override
+  String get recordingForfeitConfirmCancel => 'Continuar a jogar';
+
+  @override
+  String get recordingForfeitConfirmOk => 'Desistir';
 
   @override
   String get recordingNoRecordingInProgress => 'Nenhuma gravação em curso.';
@@ -2269,6 +2302,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteAccountPasswordLabel => 'Palavra-passe';
 
   @override
+  String get deleteAccountWrongPassword => 'Palavra-passe incorreta.';
+
+  @override
   String get deleteAccountReasonLabel => 'Motivo (opcional)';
 
   @override
@@ -2763,6 +2799,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get updateFailed =>
       'Falha na atualização. Tenta novamente mais tarde.';
+
+  @override
+  String get updateIntegrityFailed =>
+      'O ficheiro transferido não corresponde à versão publicada. Instalação cancelada.';
 
   @override
   String get settingsAboutTitle => 'Sobre';

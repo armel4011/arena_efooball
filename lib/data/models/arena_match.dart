@@ -45,6 +45,9 @@ sealed class ArenaMatch with _$ArenaMatch {
     DateTime? scheduledAt,
     DateTime? startedAt,
     DateTime? finishedAt,
+    // Rejeu décidé par l'arbitrage : tout ce qui précède (scores soumis,
+    // capture) appartient à la manche annulée.
+    DateTime? replayedAt,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) = _ArenaMatch;
@@ -60,4 +63,18 @@ sealed class ArenaMatch with _$ArenaMatch {
 
   /// `true` when the match has produced a winner.
   bool get hasResult => status.isCompleted && winnerId != null;
+}
+
+/// Événements de la manche en cours : ceux postés APRÈS un éventuel rejeu
+/// ([replayedAt]) ; le serveur ignore déjà les précédents à la clôture.
+List<Map<String, dynamic>> eventsSinceReplay(
+  List<Map<String, dynamic>> events,
+  DateTime? replayedAt,
+) {
+  if (replayedAt == null) return events;
+  return [
+    for (final e in events)
+      if (DateTime.tryParse('${e['created_at']}')?.isAfter(replayedAt) ?? false)
+        e,
+  ];
 }

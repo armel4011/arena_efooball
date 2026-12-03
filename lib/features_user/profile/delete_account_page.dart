@@ -96,11 +96,15 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
       _submitError = null;
     });
     try {
-      // Re-authenticate to confirm password ownership before any write.
-      await Supabase.instance.client.auth.signInWithPassword(
-        email: profile.email,
-        password: _passwordCtrl.text,
-      );
+      // Compte e-mail : on revérifie le mot de passe avant toute écriture. Un
+      // compte Google n'a pas de mot de passe : la session ouverte et le mot
+      // à taper suffisent.
+      if (!profile.isSsoAccount) {
+        await Supabase.instance.client.auth.signInWithPassword(
+          email: profile.email,
+          password: _passwordCtrl.text,
+        );
+      }
       await ref.read(profileRepositoryProvider).requestAccountDeletion(
             id: profile.id,
             reason: _reasonCtrl.text.trim().isEmpty
@@ -113,8 +117,15 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
       }
     } catch (e) {
       if (mounted) {
+        final l10n = AppLocalizations.of(context);
         setState(() {
-          _submitError = e.toString();
+          _submitError = switch (e) {
+            // Garde serveur : argent en attente (paiement, remboursement, gain).
+            PostgrestException(code: 'AR002') =>
+              l10n.deleteAccountHasPendingBody,
+            AuthException() => l10n.deleteAccountWrongPassword,
+            _ => e.toString(),
+          };
           _submitting = false;
         });
       }
@@ -181,6 +192,9 @@ class _DeleteAccountPageState extends ConsumerState<DeleteAccountPage> {
           onContinue: () => setState(() => _step = 2),
         ),
       2 => _StepConfirm(
+          needsPassword:
+              !(ref.read(currentProfileProvider).valueOrNull?.isSsoAccount ??
+                  false),
           passwordCtrl: _passwordCtrl,
           confirmCtrl: _confirmCtrl,
           reasonCtrl: _reasonCtrl,
@@ -405,6 +419,7 @@ class _StepPending extends StatelessWidget {
 
 class _StepConfirm extends StatefulWidget {
   const _StepConfirm({
+    required this.needsPassword,
     required this.passwordCtrl,
     required this.confirmCtrl,
     required this.reasonCtrl,
@@ -412,6 +427,7 @@ class _StepConfirm extends StatefulWidget {
     required this.error,
     required this.onSubmit,
   });
+  final bool needsPassword;
   final TextEditingController passwordCtrl;
   final TextEditingController confirmCtrl;
   final TextEditingController reasonCtrl;
@@ -428,7 +444,8 @@ class _StepConfirmState extends State<_StepConfirm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final confirmWord = l10n.deleteAccountConfirmWord;
-    final canSubmit = widget.passwordCtrl.text.length >= 8 &&
+    final canSubmit =
+        (!widget.needsPassword || widget.passwordCtrl.text.length >= 8) &&
         widget.confirmCtrl.text.trim().toUpperCase() == confirmWord &&
         !widget.submitting;
 
@@ -440,13 +457,15 @@ class _StepConfirmState extends State<_StepConfirm> {
           color: ArenaColors.danger,
         ),
         const SizedBox(height: ArenaSpacing.lg),
-        ArenaTextField(
-          label: l10n.deleteAccountPasswordLabel,
-          controller: widget.passwordCtrl,
-          obscureText: true,
-          onChanged: (_) => setState(() {}),
-        ),
-        const SizedBox(height: ArenaSpacing.md),
+        if (widget.needsPassword) ...[
+          ArenaTextField(
+            label: l10n.deleteAccountPasswordLabel,
+            controller: widget.passwordCtrl,
+            obscureText: true,
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: ArenaSpacing.md),
+        ],
         ArenaTextField(
           label: l10n.deleteAccountTypeToConfirmLabel(confirmWord),
           controller: widget.confirmCtrl,

@@ -39,11 +39,14 @@ class PaymentProcessingPage extends ConsumerStatefulWidget {
     required this.competitionName,
     required this.maskedPhone,
     super.key,
+    this.currency = 'XAF',
   });
 
   final String paymentId;
   final PaymentOperator operator;
   final int amountXaf;
+  /// Devise affichée (celle de la compétition).
+  final String currency;
   final String competitionName;
   final String maskedPhone;
 
@@ -66,6 +69,7 @@ class _PaymentProcessingPageState extends ConsumerState<PaymentProcessingPage> {
           extra: PaymentResultArgs(
             operator: widget.operator,
             amountXaf: widget.amountXaf,
+            currency: widget.currency,
             transactionId: 'ARENA-${rec.id.substring(0, 8).toUpperCase()}',
             dateLabel: DateFormat('dd/MM HH:mm').format(
               (rec.validatedAt ?? rec.createdAt).toLocal(),
@@ -159,6 +163,7 @@ class _PaymentProcessingPageState extends ConsumerState<PaymentProcessingPage> {
                 _PaymentRecap(
                   operator: widget.operator,
                   amountXaf: widget.amountXaf,
+                  currency: widget.currency,
                   competitionName: widget.competitionName,
                   maskedPhone: widget.maskedPhone,
                   paymentId: widget.paymentId,
@@ -234,6 +239,7 @@ class _PaymentProcessingPageState extends ConsumerState<PaymentProcessingPage> {
 class _PaymentRecap extends StatelessWidget {
   const _PaymentRecap({
     required this.operator,
+    required this.currency,
     required this.amountXaf,
     required this.competitionName,
     required this.maskedPhone,
@@ -241,6 +247,7 @@ class _PaymentRecap extends StatelessWidget {
   });
 
   final PaymentOperator operator;
+  final String currency;
   final int amountXaf;
   final String competitionName;
   final String maskedPhone;
@@ -260,7 +267,7 @@ class _PaymentRecap extends StatelessWidget {
         ),
         ArenaFactRow(
           label: l10n.paymentProcessingRecapAmount,
-          value: '${_formatXaf(amountXaf)} XAF',
+          value: '${_formatXaf(amountXaf)} $currency',
           valueColor: kMoneyGold,
         ),
         ArenaFactRow(

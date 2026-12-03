@@ -65,6 +65,7 @@ class RegistrationConfirmPage extends ConsumerStatefulWidget {
     this.androidStoreUrl,
     this.iosStoreUrl,
     super.key,
+    this.currency = 'XAF',
   });
 
   final String competitionId;
@@ -78,6 +79,9 @@ class RegistrationConfirmPage extends ConsumerStatefulWidget {
   final String dateLabel;
   final String formatLabel;
   final int entryFeeXaf;
+
+  /// Devise de la compétition (ex. XAF, XOF).
+  final String currency;
   final int totalPrizeXaf;
 
   /// Pourcentages de gains par rang, fournis par la compétition.
@@ -159,6 +163,7 @@ class _RegistrationConfirmPageState
                 entryFeeXaf: widget.entryFeeXaf,
                 totalPrizeXaf: widget.totalPrizeXaf,
                 prizeDistribution: widget.prizeDistribution,
+                currency: widget.currency,
               ).animate(delay: 80.ms).fadeIn(duration: ArenaDurations.medium),
               if (hasGating) ...[
                 const SizedBox(height: ArenaSpacing.lg),
@@ -206,7 +211,7 @@ class _RegistrationConfirmPageState
                             ? l10n.regConfirmCtaRegisterFree
                             : '${l10n.regConfirmCtaProceedPaymentPrefix}'
                                 '${_formatXaf(widget.entryFeeXaf)}'
-                                '${l10n.regConfirmCtaXafSuffix}',
+                                ' ${widget.currency}',
                 fullWidth: true,
                 size: ArenaButtonSize.large,
                 isLoading: _submitting,
@@ -256,6 +261,20 @@ class _RegistrationConfirmPageState
         );
         context.go(UserRoutes.home);
       } else {
+        // AVANT d'afficher les instructions de paiement : le serveur
+        // accepterait-il l'inscription ? Sinon le joueur enverrait de l'argent
+        // pour rien (refus et remboursement seulement après validation).
+        final block = await ref
+            .read(competitionRepositoryProvider)
+            .paidRegistrationBlock(widget.competitionId);
+        if (!mounted) return;
+        if (block != null) {
+          setState(() => _submitting = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(_blockMessage(l10n, block))),
+          );
+          return;
+        }
         // Récupère les options de paiement (pays × opérateur × code) AVEC leur
         // disponibilité (collecteur non bloqué) via la RPC de checkout.
         final allOptions = await ref
@@ -325,6 +344,7 @@ class _RegistrationConfirmPageState
           UserRoutes.paymentMethodPicker,
           extra: PaymentPickerArgs(
             amountXaf: widget.entryFeeXaf,
+            currency: widget.currency,
             contextLabel: widget.competitionName,
             options: countryOptions,
           ),
@@ -346,6 +366,7 @@ class _RegistrationConfirmPageState
           extra: PaymentMomoArgs(
             operator: operator,
             amountXaf: widget.entryFeeXaf,
+            currency: widget.currency,
             competitionId: widget.competitionId,
             competitionName: widget.competitionName,
           ),
@@ -365,4 +386,14 @@ class _RegistrationConfirmPageState
       );
     }
   }
+
+  String _blockMessage(AppLocalizations l10n, PaidRegistrationBlock b) =>
+      switch (b) {
+        PaidRegistrationBlock.closed => l10n.regPrecheckClosed,
+        PaidRegistrationBlock.full => l10n.regPrecheckFull,
+        PaidRegistrationBlock.inactive => l10n.regPrecheckInactive,
+        PaidRegistrationBlock.alreadyRegistered =>
+          l10n.regPrecheckAlreadyRegistered,
+        PaidRegistrationBlock.paymentPending => l10n.regPrecheckPaymentPending,
+      };
 }

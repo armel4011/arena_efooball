@@ -32,9 +32,12 @@ class PaymentSuccessPage extends StatelessWidget {
     this.onSeeMyEntries,
     this.onBackHome,
     super.key,
+    this.currency = 'XAF',
   });
 
   final int amountXaf;
+  /// Devise affichée (celle de la compétition).
+  final String currency;
   final PaymentOperator operator;
   final String transactionId;
   final String dateLabel;
@@ -89,6 +92,7 @@ class PaymentSuccessPage extends StatelessWidget {
               const SizedBox(height: ArenaSpacing.lg),
               _Receipt(
                 amountXaf: amountXaf,
+                currency: currency,
                 operator: operator,
                 transactionId: transactionId,
                 dateLabel: dateLabel,
@@ -133,12 +137,14 @@ class PaymentSuccessPage extends StatelessWidget {
 
 class _Receipt extends StatelessWidget {
   const _Receipt({
+    required this.currency,
     required this.amountXaf,
     required this.operator,
     required this.transactionId,
     required this.dateLabel,
   });
 
+  final String currency;
   final int amountXaf;
   final PaymentOperator operator;
   final String transactionId;
@@ -153,7 +159,7 @@ class _Receipt extends StatelessWidget {
       children: [
         ArenaFactRow(
           label: l10n.paymentSuccessReceiptAmount,
-          value: '${_formatXaf(amountXaf)} XAF',
+          value: '${_formatXaf(amountXaf)} $currency',
         ),
         ArenaFactRow(
           label: l10n.paymentSuccessReceiptMethod,

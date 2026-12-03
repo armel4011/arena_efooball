@@ -1040,6 +1040,26 @@ class AppLocalizationsFr extends AppLocalizations {
   String get regConfirmErrorPrefix => 'Erreur : ';
 
   @override
+  String get regPrecheckClosed =>
+      'Les inscriptions à cette compétition sont fermées. N\'envoie pas d\'argent.';
+
+  @override
+  String get regPrecheckFull =>
+      'Cette compétition est complète. N\'envoie pas d\'argent.';
+
+  @override
+  String get regPrecheckInactive =>
+      'Ton compte ne peut pas s\'inscrire pour le moment. Contacte le support.';
+
+  @override
+  String get regPrecheckAlreadyRegistered =>
+      'Tu es déjà inscrit à cette compétition.';
+
+  @override
+  String get regPrecheckPaymentPending =>
+      'Un paiement pour cette compétition est déjà en cours de validation. N\'envoie pas d\'argent une deuxième fois.';
+
+  @override
   String get regConfirmDisplayTitleStart => 'Confirme ';
 
   @override
@@ -1348,6 +1368,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get recordingActionForfeit => 'Arrêter (forfait)';
+
+  @override
+  String get recordingForfeitConfirmTitle => 'Déclarer forfait ?';
+
+  @override
+  String get recordingForfeitConfirmBody =>
+      'Ton adversaire remportera le match. Cette décision est définitive.';
+
+  @override
+  String get recordingForfeitConfirmCancel => 'Continuer le match';
+
+  @override
+  String get recordingForfeitConfirmOk => 'Déclarer forfait';
 
   @override
   String get recordingNoRecordingInProgress => 'Aucun enregistrement en cours.';
@@ -2272,6 +2305,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get deleteAccountPasswordLabel => 'Mot de passe';
 
   @override
+  String get deleteAccountWrongPassword => 'Mot de passe incorrect.';
+
+  @override
   String get deleteAccountReasonLabel => 'Raison (optionnel)';
 
   @override
@@ -2763,6 +2799,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get updateFailed => 'Échec de la mise à jour. Réessaie plus tard.';
+
+  @override
+  String get updateIntegrityFailed =>
+      'Le fichier téléchargé ne correspond pas à la version publiée. Installation annulée.';
 
   @override
   String get settingsAboutTitle => 'À propos';

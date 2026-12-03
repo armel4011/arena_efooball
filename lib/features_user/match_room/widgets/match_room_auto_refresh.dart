@@ -112,7 +112,7 @@ class _MatchRoomAutoRefreshState extends ConsumerState<MatchRoomAutoRefresh>
   String _flowSignature(ArenaMatch? m) =>
       '${m?.status}|${m?.roomCode}|${m?.homePlayerId}|${m?.score1}|'
       '${m?.score2}|${m?.winnerId}|${m?.player1TeamName}|${m?.player2TeamName}|'
-      '${m?.player1Ready}|${m?.player2Ready}';
+      '${m?.player1Ready}|${m?.player2Ready}|${m?.replayedAt}';
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();

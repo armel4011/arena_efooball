@@ -46,7 +46,10 @@ mixin _$ArenaMatch {
   bool get isStreamed => throw _privateConstructorUsedError;
   DateTime? get scheduledAt => throw _privateConstructorUsedError;
   DateTime? get startedAt => throw _privateConstructorUsedError;
-  DateTime? get finishedAt => throw _privateConstructorUsedError;
+  DateTime? get finishedAt =>
+      throw _privateConstructorUsedError; // Rejeu décidé par l'arbitrage : tout ce qui précède (scores soumis,
+// capture) appartient à la manche annulée.
+  DateTime? get replayedAt => throw _privateConstructorUsedError;
   DateTime? get createdAt => throw _privateConstructorUsedError;
   DateTime? get updatedAt => throw _privateConstructorUsedError;
 
@@ -91,6 +94,7 @@ abstract class $ArenaMatchCopyWith<$Res> {
       DateTime? scheduledAt,
       DateTime? startedAt,
       DateTime? finishedAt,
+      DateTime? replayedAt,
       DateTime? createdAt,
       DateTime? updatedAt});
 }
@@ -134,6 +138,7 @@ class _$ArenaMatchCopyWithImpl<$Res, $Val extends ArenaMatch>
     Object? scheduledAt = freezed,
     Object? startedAt = freezed,
     Object? finishedAt = freezed,
+    Object? replayedAt = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -234,6 +239,10 @@ class _$ArenaMatchCopyWithImpl<$Res, $Val extends ArenaMatch>
           ? _value.finishedAt
           : finishedAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      replayedAt: freezed == replayedAt
+          ? _value.replayedAt
+          : replayedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -279,6 +288,7 @@ abstract class _$$ArenaMatchImplCopyWith<$Res>
       DateTime? scheduledAt,
       DateTime? startedAt,
       DateTime? finishedAt,
+      DateTime? replayedAt,
       DateTime? createdAt,
       DateTime? updatedAt});
 }
@@ -320,6 +330,7 @@ class __$$ArenaMatchImplCopyWithImpl<$Res>
     Object? scheduledAt = freezed,
     Object? startedAt = freezed,
     Object? finishedAt = freezed,
+    Object? replayedAt = freezed,
     Object? createdAt = freezed,
     Object? updatedAt = freezed,
   }) {
@@ -420,6 +431,10 @@ class __$$ArenaMatchImplCopyWithImpl<$Res>
           ? _value.finishedAt
           : finishedAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      replayedAt: freezed == replayedAt
+          ? _value.replayedAt
+          : replayedAt // ignore: cast_nullable_to_non_nullable
+              as DateTime?,
       createdAt: freezed == createdAt
           ? _value.createdAt
           : createdAt // ignore: cast_nullable_to_non_nullable
@@ -460,6 +475,7 @@ class _$ArenaMatchImpl extends _ArenaMatch {
       this.scheduledAt,
       this.startedAt,
       this.finishedAt,
+      this.replayedAt,
       this.createdAt,
       this.updatedAt})
       : super._();
@@ -523,6 +539,10 @@ class _$ArenaMatchImpl extends _ArenaMatch {
   final DateTime? startedAt;
   @override
   final DateTime? finishedAt;
+// Rejeu décidé par l'arbitrage : tout ce qui précède (scores soumis,
+// capture) appartient à la manche annulée.
+  @override
+  final DateTime? replayedAt;
   @override
   final DateTime? createdAt;
   @override
@@ -530,7 +550,7 @@ class _$ArenaMatchImpl extends _ArenaMatch {
 
   @override
   String toString() {
-    return 'ArenaMatch(id: $id, competitionId: $competitionId, phaseId: $phaseId, groupId: $groupId, round: $round, matchNumber: $matchNumber, player1Id: $player1Id, player2Id: $player2Id, score1: $score1, score2: $score2, winnerId: $winnerId, status: $status, homePlayerId: $homePlayerId, roomCode: $roomCode, player1TeamName: $player1TeamName, player2TeamName: $player2TeamName, player1Ready: $player1Ready, player2Ready: $player2Ready, nextMatchId: $nextMatchId, isThirdPlace: $isThirdPlace, isStreamed: $isStreamed, scheduledAt: $scheduledAt, startedAt: $startedAt, finishedAt: $finishedAt, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'ArenaMatch(id: $id, competitionId: $competitionId, phaseId: $phaseId, groupId: $groupId, round: $round, matchNumber: $matchNumber, player1Id: $player1Id, player2Id: $player2Id, score1: $score1, score2: $score2, winnerId: $winnerId, status: $status, homePlayerId: $homePlayerId, roomCode: $roomCode, player1TeamName: $player1TeamName, player2TeamName: $player2TeamName, player1Ready: $player1Ready, player2Ready: $player2Ready, nextMatchId: $nextMatchId, isThirdPlace: $isThirdPlace, isStreamed: $isStreamed, scheduledAt: $scheduledAt, startedAt: $startedAt, finishedAt: $finishedAt, replayedAt: $replayedAt, createdAt: $createdAt, updatedAt: $updatedAt)';
   }
 
   @override
@@ -579,6 +599,8 @@ class _$ArenaMatchImpl extends _ArenaMatch {
                 other.startedAt == startedAt) &&
             (identical(other.finishedAt, finishedAt) ||
                 other.finishedAt == finishedAt) &&
+            (identical(other.replayedAt, replayedAt) ||
+                other.replayedAt == replayedAt) &&
             (identical(other.createdAt, createdAt) ||
                 other.createdAt == createdAt) &&
             (identical(other.updatedAt, updatedAt) ||
@@ -613,6 +635,7 @@ class _$ArenaMatchImpl extends _ArenaMatch {
         scheduledAt,
         startedAt,
         finishedAt,
+        replayedAt,
         createdAt,
         updatedAt
       ]);
@@ -659,6 +682,7 @@ abstract class _ArenaMatch extends ArenaMatch {
       final DateTime? scheduledAt,
       final DateTime? startedAt,
       final DateTime? finishedAt,
+      final DateTime? replayedAt,
       final DateTime? createdAt,
       final DateTime? updatedAt}) = _$ArenaMatchImpl;
   const _ArenaMatch._() : super._();
@@ -716,7 +740,11 @@ abstract class _ArenaMatch extends ArenaMatch {
   @override
   DateTime? get startedAt;
   @override
-  DateTime? get finishedAt;
+  DateTime?
+      get finishedAt; // Rejeu décidé par l'arbitrage : tout ce qui précède (scores soumis,
+// capture) appartient à la manche annulée.
+  @override
+  DateTime? get replayedAt;
   @override
   DateTime? get createdAt;
   @override

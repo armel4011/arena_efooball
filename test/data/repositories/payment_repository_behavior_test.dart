@@ -74,9 +74,15 @@ void main() {
       () async {
         final client = MockSupabaseClient();
         final probe = stubFrom(client, 'payments', <Map<String, dynamic>>[]);
+        final payouts = stubFrom(client, 'payouts', <Map<String, dynamic>>[]);
         final repo = PaymentRepository(client);
 
         await repo.hasPendingPayments('user-7');
+        // Gains pas encore versés : bloquent aussi la suppression.
+        final payoutStatus =
+            payouts.filters.firstWhere((f) => f.startsWith('in:status='));
+        expect(payoutStatus, contains('pending_admin_validation'));
+        expect(payouts.hasFilter('eq', 'user_id'), isTrue);
 
         expect(probe.hasFilter('eq', 'user_id'), isTrue);
         expect(probe.hasFilter('in', 'status'), isTrue);
@@ -85,12 +91,14 @@ void main() {
         expect(statusFilter, contains('awaiting_admin'));
         expect(statusFilter, contains('pending'));
         expect(statusFilter, contains('processing'));
+        expect(statusFilter, contains('refund_pending'));
       },
     );
 
     test('true si au moins un paiement en vol, false sinon', () async {
       final clientEmpty = MockSupabaseClient();
       stubFrom(clientEmpty, 'payments', <Map<String, dynamic>>[]);
+      stubFrom(clientEmpty, 'payouts', <Map<String, dynamic>>[]);
       expect(
         await PaymentRepository(clientEmpty).hasPendingPayments('u'),
         isFalse,
@@ -102,6 +110,16 @@ void main() {
       ]);
       expect(
         await PaymentRepository(clientHit).hasPendingPayments('u'),
+        isTrue,
+      );
+
+      final clientPayout = MockSupabaseClient();
+      stubFrom(clientPayout, 'payments', <Map<String, dynamic>>[]);
+      stubFrom(clientPayout, 'payouts', [
+        {'id': 'po-1'},
+      ]);
+      expect(
+        await PaymentRepository(clientPayout).hasPendingPayments('u'),
         isTrue,
       );
     });

@@ -14,6 +14,7 @@ class AppReleaseConfig {
     this.changelog,
     this.mandatory = false,
     this.minSupportedVersion,
+    this.apkSha256,
   });
 
   factory AppReleaseConfig.fromJson(Map<String, dynamic> json) =>
@@ -24,6 +25,7 @@ class AppReleaseConfig {
         changelog: json['changelog'] as String?,
         mandatory: (json['mandatory'] as bool?) ?? false,
         minSupportedVersion: json['min_supported_version'] as String?,
+        apkSha256: (json['apk_sha256'] as String?)?.trim().toLowerCase(),
       );
 
   final String latestVersion;
@@ -32,6 +34,10 @@ class AppReleaseConfig {
   final String? changelog;
   final bool mandatory;
   final String? minSupportedVersion;
+
+  /// Empreinte SHA-256 attendue de l'APK (hex minuscules). Sans elle, pas
+  /// d'installation in-app : renvoi vers le navigateur.
+  final String? apkSha256;
 }
 
 /// Résultat de la vérification de MAJ (null = à jour / pas de config).
@@ -87,6 +93,7 @@ class AppUpdateRepository {
     String? changelog,
     bool mandatory = false,
     String? minSupportedVersion,
+    String? apkSha256,
   }) async {
     final payload = <String, dynamic>{
       'platform': 'android',
@@ -98,6 +105,8 @@ class AppUpdateRepository {
       'min_supported_version': minSupportedVersion?.trim(),
       'is_active': true,
       'updated_by': _client.auth.currentUser?.id,
+      // Clé absente tant que la colonne n'existe pas partout.
+      if (apkSha256 != null) 'apk_sha256': apkSha256.trim().toLowerCase(),
     };
     if (id != null) {
       await _client.from(_table).update(payload).eq('id', id);
@@ -139,15 +148,53 @@ List<int> _versionParts(String v) {
       .toList();
 }
 
+/// Hôtes d'où l'app accepte de télécharger un APK de mise à jour (https
+/// uniquement). Une config pointant ailleurs n'est jamais proposée.
+const kTrustedApkHosts = <String>{
+  'arena237.com',
+  'www.arena237.com',
+  'mamfuexzadeejtjrtzrq.supabase.co',
+};
+
+bool isTrustedApkUrl(String url) {
+  final uri = Uri.tryParse(url.trim());
+  return uri != null &&
+      uri.scheme == 'https' &&
+      kTrustedApkHosts.contains(uri.host.toLowerCase());
+}
+
+/// Séquence de build : le millier du versionCode distingue le type d'APK
+/// (universel, 64 bits…), la séquence est le reste.
+int buildSequence(int versionCode) => versionCode % 1000;
+
+/// Une MAJ est-elle à proposer ? Par numéro de build quand les deux sont
+/// connus (un nom de version peut rester identique d'un build à l'autre),
+/// sinon par nom de version.
+bool isUpdateAvailable({
+  required AppReleaseConfig config,
+  required String installedVersion,
+  required int installedBuild,
+}) {
+  if (config.latestBuild > 0 && installedBuild > 0) {
+    return buildSequence(config.latestBuild) > buildSequence(installedBuild);
+  }
+  return isNewerVersion(config.latestVersion, installedVersion);
+}
+
 /// Vérifie s'il existe une MAJ proposable pour la version installée.
 /// Renvoie `null` si l'app est à jour, s'il n'y a pas de config, ou hors
 /// Android. Best-effort : toute erreur réseau est avalée (→ null).
 final updateStatusProvider = FutureProvider.autoDispose<UpdateStatus?>((ref) async {
   try {
     final cfg = await ref.watch(appUpdateRepositoryProvider).fetchActiveAndroidConfig();
-    if (cfg == null) return null;
+    if (cfg == null || !isTrustedApkUrl(cfg.apkUrl)) return null;
     final info = await PackageInfo.fromPlatform();
-    if (!isNewerVersion(cfg.latestVersion, info.version)) return null;
+    final available = isUpdateAvailable(
+      config: cfg,
+      installedVersion: info.version,
+      installedBuild: int.tryParse(info.buildNumber) ?? 0,
+    );
+    if (!available) return null;
     final mustForce = cfg.mandatory &&
         cfg.minSupportedVersion != null &&
         isNewerVersion(cfg.minSupportedVersion!, info.version);

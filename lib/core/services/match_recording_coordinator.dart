@@ -36,15 +36,25 @@ class CoordinatorPaused extends CoordinatorState {
 }
 
 class CoordinatorForfeited extends CoordinatorState {
-  const CoordinatorForfeited({required this.matchId, required this.reason});
+  const CoordinatorForfeited({
+    required this.matchId,
+    required this.reason,
+    this.endedAt,
+  });
   final String matchId;
   final String reason;
+  final DateTime? endedAt;
 }
 
 class CoordinatorStopped extends CoordinatorState {
-  const CoordinatorStopped({required this.matchId, this.localRecordingPath});
+  const CoordinatorStopped({
+    required this.matchId,
+    this.localRecordingPath,
+    this.endedAt,
+  });
   final String matchId;
   final String? localRecordingPath;
+  final DateTime? endedAt;
 }
 
 /// Orchestrates a recorded match end-to-end.
@@ -102,6 +112,8 @@ class MatchRecordingCoordinator {
   Stream<String> get goLiveRequests => _goLiveController.stream;
 
   StreamSubscription<OverlayAction>? _actionsSub;
+  // Plafond de durée atteint : arrêt PROPRE (fichier récupéré, preuve scellée).
+  StreamSubscription<void>? _maxDurationSub;
   // Codes room saisis dans le bouton flottant (nouveau flux : le HOME envoie
   // son code depuis le bouton rouge, pendant l'enregistrement).
   StreamSubscription<String>? _roomCodeSub;
@@ -170,6 +182,10 @@ class MatchRecordingCoordinator {
     await _actionsSub?.cancel();
     _actionsSub = _overlay.actions.listen(_onOverlayAction);
 
+    await _maxDurationSub?.cancel();
+    _maxDurationSub =
+        _recording.maxDurationReached.listen((_) => unawaited(stopCleanly()));
+
     // Le HOME envoie son code eFootball depuis le bouton flottant → persiste
     // en base (room_code uniquement, sans toucher au statut in_progress).
     await _roomCodeSub?.cancel();
@@ -224,6 +240,8 @@ class MatchRecordingCoordinator {
     _graceTimer = null;
     await _actionsSub?.cancel();
     _actionsSub = null;
+    await _maxDurationSub?.cancel();
+    _maxDurationSub = null;
     await _roomCodeSub?.cancel();
     _roomCodeSub = null;
     final matchId = _matchId ?? '';
@@ -231,6 +249,7 @@ class MatchRecordingCoordinator {
       CoordinatorStopped(
         matchId: matchId,
         localRecordingPath: result?.localPath,
+        endedAt: DateTime.now(),
       ),
     );
     _matchId = null;
@@ -247,6 +266,7 @@ class MatchRecordingCoordinator {
       await _overlay.stop();
     } catch (_) {}
     await _actionsSub?.cancel();
+    await _maxDurationSub?.cancel();
     await _roomCodeSub?.cancel();
     await _stateController.close();
     await _focusController.close();
@@ -266,7 +286,10 @@ class MatchRecordingCoordinator {
       case OverlayAction.pause:
         await _onPause();
       case OverlayAction.forfeit:
-        await _declareForfeit('user_chose_forfeit');
+        // Jamais de forfait en un appui depuis le bouton flottant : on ramène
+        // l'app et on ouvre la feuille d'actions, où le forfait se confirme.
+        await _bringToFront.bringArenaToFront();
+        _focusController.add(null);
       case OverlayAction.saveAndStop:
         // Stop the recorder first (closes the file), then publish the
         // local path so the listener can hand it to GalleryExporter.
@@ -406,7 +429,13 @@ class MatchRecordingCoordinator {
       reason: reason,
     );
 
-    _emit(CoordinatorForfeited(matchId: matchId, reason: reason));
+    _emit(
+      CoordinatorForfeited(
+        matchId: matchId,
+        reason: reason,
+        endedAt: DateTime.now(),
+      ),
+    );
 
     _matchId = null;
     _playerId = null;
@@ -430,3 +459,27 @@ final matchRecordingCoordinatorProvider =
   ref.onDispose(coord.dispose);
   return coord;
 });
+
+/// Une capture peut-elle démarrer pour [matchId] ? Non si une capture tourne
+/// (un seul MediaProjection à la fois), ni si celle de CE match s'est déjà
+/// arrêtée (un arrêt est définitif)… sauf si le match a été REJOUÉ depuis
+/// ([replayedAt]) : la manche rejouée doit être filmée. Une capture terminée
+/// pour un AUTRE match ne bloque rien : sans ça, le 2ᵉ match d'une même
+/// session n'était jamais filmé.
+bool recordingStartBlocked(
+  CoordinatorState state,
+  String matchId, {
+  DateTime? replayedAt,
+}) {
+  bool endedForThisRound(String m, DateTime? endedAt) =>
+      m == matchId &&
+      (replayedAt == null || endedAt == null || endedAt.isAfter(replayedAt));
+  return switch (state) {
+    CoordinatorRecording() || CoordinatorPaused() => true,
+    CoordinatorStopped(:final matchId, :final endedAt) =>
+      endedForThisRound(matchId, endedAt),
+    CoordinatorForfeited(:final matchId, :final endedAt) =>
+      endedForThisRound(matchId, endedAt),
+    CoordinatorIdle() => false,
+  };
+}

@@ -1028,6 +1028,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get regConfirmErrorPrefix => 'خطأ: ';
 
   @override
+  String get regPrecheckClosed =>
+      'التسجيل في هذه المسابقة مغلق. لا ترسل أي مال.';
+
+  @override
+  String get regPrecheckFull => 'هذه المسابقة مكتملة. لا ترسل أي مال.';
+
+  @override
+  String get regPrecheckInactive =>
+      'لا يمكن لحسابك التسجيل حاليًا. تواصل مع الدعم.';
+
+  @override
+  String get regPrecheckAlreadyRegistered => 'أنت مسجل بالفعل في هذه المسابقة.';
+
+  @override
+  String get regPrecheckPaymentPending =>
+      'يوجد دفع لهذه المسابقة قيد التحقق بالفعل. لا ترسل المال مرة ثانية.';
+
+  @override
   String get regConfirmDisplayTitleStart => 'أكّد ';
 
   @override
@@ -1335,6 +1353,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recordingActionForfeit => 'إيقاف (انسحاب)';
+
+  @override
+  String get recordingForfeitConfirmTitle => 'الانسحاب من المباراة؟';
+
+  @override
+  String get recordingForfeitConfirmBody =>
+      'سيفوز خصمك بالمباراة. هذا القرار نهائي.';
+
+  @override
+  String get recordingForfeitConfirmCancel => 'متابعة المباراة';
+
+  @override
+  String get recordingForfeitConfirmOk => 'انسحاب';
 
   @override
   String get recordingNoRecordingInProgress => 'لا يوجد تسجيل جارٍ.';
@@ -2246,6 +2277,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteAccountPasswordLabel => 'كلمة المرور';
 
   @override
+  String get deleteAccountWrongPassword => 'كلمة المرور غير صحيحة.';
+
+  @override
   String get deleteAccountReasonLabel => 'السبب (اختياري)';
 
   @override
@@ -2731,6 +2765,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateFailed => 'فشل التحديث. حاول لاحقًا.';
+
+  @override
+  String get updateIntegrityFailed =>
+      'الملف الذي تم تنزيله لا يطابق الإصدار المنشور. تم إلغاء التثبيت.';
 
   @override
   String get settingsAboutTitle => 'حول';

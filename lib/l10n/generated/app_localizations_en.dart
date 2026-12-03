@@ -1032,6 +1032,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get regConfirmErrorPrefix => 'Error: ';
 
   @override
+  String get regPrecheckClosed =>
+      'Registration for this competition is closed. Do not send any money.';
+
+  @override
+  String get regPrecheckFull =>
+      'This competition is full. Do not send any money.';
+
+  @override
+  String get regPrecheckInactive =>
+      'Your account cannot register right now. Please contact support.';
+
+  @override
+  String get regPrecheckAlreadyRegistered =>
+      'You are already registered for this competition.';
+
+  @override
+  String get regPrecheckPaymentPending =>
+      'A payment for this competition is already awaiting validation. Do not send money a second time.';
+
+  @override
   String get regConfirmDisplayTitleStart => 'Confirm ';
 
   @override
@@ -1340,6 +1360,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recordingActionForfeit => 'Stop (forfeit)';
+
+  @override
+  String get recordingForfeitConfirmTitle => 'Forfeit the match?';
+
+  @override
+  String get recordingForfeitConfirmBody =>
+      'Your opponent will win the match. This cannot be undone.';
+
+  @override
+  String get recordingForfeitConfirmCancel => 'Keep playing';
+
+  @override
+  String get recordingForfeitConfirmOk => 'Forfeit';
 
   @override
   String get recordingNoRecordingInProgress => 'No recording in progress.';
@@ -2256,6 +2289,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountPasswordLabel => 'Password';
 
   @override
+  String get deleteAccountWrongPassword => 'Incorrect password.';
+
+  @override
   String get deleteAccountReasonLabel => 'Reason (optional)';
 
   @override
@@ -2743,6 +2779,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateFailed => 'Update failed. Please try again later.';
+
+  @override
+  String get updateIntegrityFailed =>
+      'The downloaded file does not match the published version. Installation cancelled.';
 
   @override
   String get settingsAboutTitle => 'About';

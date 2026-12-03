@@ -438,6 +438,7 @@ final userRouterProvider = Provider<GoRouter>((ref) {
                 extra?.prizeDistribution ?? const [50, 25, 15, 10],
             androidStoreUrl: extra?.androidStoreUrl,
             iosStoreUrl: extra?.iosStoreUrl,
+            currency: extra?.currency ?? 'XAF',
           );
         },
       ),
@@ -490,6 +491,7 @@ final userRouterProvider = Provider<GoRouter>((ref) {
             amountXaf: extra?.amountXaf ?? 0,
             contextLabel: extra?.contextLabel ?? '',
             options: extra?.options ?? const [],
+            currency: extra?.currency ?? 'XAF',
           );
         },
       ),
@@ -503,6 +505,7 @@ final userRouterProvider = Provider<GoRouter>((ref) {
             amountXaf: extra?.amountXaf ?? 0,
             competitionId: extra?.competitionId ?? '',
             competitionName: extra?.competitionName ?? '',
+            currency: extra?.currency ?? 'XAF',
           );
         },
       ),
@@ -517,6 +520,7 @@ final userRouterProvider = Provider<GoRouter>((ref) {
             amountXaf: extra?.amountXaf ?? 0,
             competitionName: extra?.competitionName ?? '',
             maskedPhone: extra?.maskedPhone ?? '+••• •• •• ••',
+            currency: extra?.currency ?? 'XAF',
           );
         },
       ),
@@ -532,6 +536,7 @@ final userRouterProvider = Provider<GoRouter>((ref) {
             dateLabel: extra?.dateLabel ?? '',
             tournamentName: extra?.tournamentName ?? 'COMPÉTITION',
             competitionId: extra?.competitionId,
+            currency: extra?.currency ?? 'XAF',
           );
         },
       ),
@@ -612,7 +617,11 @@ class PaymentPickerArgs {
     required this.amountXaf,
     required this.contextLabel,
     required this.options,
+    this.currency = 'XAF',
   });
+  /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
+  final String currency;
+
 
   final int amountXaf;
   final String contextLabel;
@@ -628,7 +637,11 @@ class PaymentMomoArgs {
     required this.amountXaf,
     required this.competitionId,
     required this.competitionName,
+    this.currency = 'XAF',
   });
+  /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
+  final String currency;
+
   final PaymentOperator operator;
   final int amountXaf;
   final String competitionId;
@@ -644,7 +657,11 @@ class PaymentProcessingArgs {
     required this.amountXaf,
     required this.competitionName,
     required this.maskedPhone,
+    this.currency = 'XAF',
   });
+  /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
+  final String currency;
+
 
   final String paymentId;
   final PaymentOperator operator;
@@ -662,7 +679,11 @@ class PaymentResultArgs {
     required this.dateLabel,
     this.tournamentName = 'COMPÉTITION',
     this.competitionId,
+    this.currency = 'XAF',
   });
+  /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
+  final String currency;
+
 
   final PaymentOperator operator;
   final int amountXaf;
@@ -711,7 +732,11 @@ class RegistrationConfirmArgs {
     required this.prizeDistribution,
     this.androidStoreUrl,
     this.iosStoreUrl,
+    this.currency = 'XAF',
   });
+  /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
+  final String currency;
+
 
   final String competitionName;
 

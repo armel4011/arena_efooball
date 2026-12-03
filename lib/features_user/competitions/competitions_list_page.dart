@@ -552,6 +552,7 @@ void _openInscriptionFlow(BuildContext context, Competition c) {
       prizeDistribution: c.prizeDistribution,
       androidStoreUrl: c.androidStoreUrl,
       iosStoreUrl: c.iosStoreUrl,
+      currency: c.registrationCurrency,
     ),
   );
 }

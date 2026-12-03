@@ -2054,6 +2054,36 @@ abstract class AppLocalizations {
   /// **'Erreur : '**
   String get regConfirmErrorPrefix;
 
+  /// No description provided for @regPrecheckClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les inscriptions à cette compétition sont fermées. N\'envoie pas d\'argent.'**
+  String get regPrecheckClosed;
+
+  /// No description provided for @regPrecheckFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette compétition est complète. N\'envoie pas d\'argent.'**
+  String get regPrecheckFull;
+
+  /// No description provided for @regPrecheckInactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton compte ne peut pas s\'inscrire pour le moment. Contacte le support.'**
+  String get regPrecheckInactive;
+
+  /// No description provided for @regPrecheckAlreadyRegistered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu es déjà inscrit à cette compétition.'**
+  String get regPrecheckAlreadyRegistered;
+
+  /// No description provided for @regPrecheckPaymentPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un paiement pour cette compétition est déjà en cours de validation. N\'envoie pas d\'argent une deuxième fois.'**
+  String get regPrecheckPaymentPending;
+
   /// No description provided for @regConfirmDisplayTitleStart.
   ///
   /// In fr, this message translates to:
@@ -2647,6 +2677,30 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Arrêter (forfait)'**
   String get recordingActionForfeit;
+
+  /// No description provided for @recordingForfeitConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer forfait ?'**
+  String get recordingForfeitConfirmTitle;
+
+  /// No description provided for @recordingForfeitConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton adversaire remportera le match. Cette décision est définitive.'**
+  String get recordingForfeitConfirmBody;
+
+  /// No description provided for @recordingForfeitConfirmCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer le match'**
+  String get recordingForfeitConfirmCancel;
+
+  /// No description provided for @recordingForfeitConfirmOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer forfait'**
+  String get recordingForfeitConfirmOk;
 
   /// No description provided for @recordingNoRecordingInProgress.
   ///
@@ -4334,6 +4388,12 @@ abstract class AppLocalizations {
   /// **'Mot de passe'**
   String get deleteAccountPasswordLabel;
 
+  /// No description provided for @deleteAccountWrongPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe incorrect.'**
+  String get deleteAccountWrongPassword;
+
   /// No description provided for @deleteAccountReasonLabel.
   ///
   /// In fr, this message translates to:
@@ -5287,6 +5347,12 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Échec de la mise à jour. Réessaie plus tard.'**
   String get updateFailed;
+
+  /// No description provided for @updateIntegrityFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier téléchargé ne correspond pas à la version publiée. Installation annulée.'**
+  String get updateIntegrityFailed;
 
   /// No description provided for @settingsAboutTitle.
   ///

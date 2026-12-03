@@ -23,6 +23,7 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
   final _version = TextEditingController();
   final _build = TextEditingController();
   final _apkUrl = TextEditingController();
+  final _apkSha = TextEditingController();
   final _changelog = TextEditingController();
   final _minSupported = TextEditingController();
   bool _mandatory = false;
@@ -43,6 +44,7 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
     _version.dispose();
     _build.dispose();
     _apkUrl.dispose();
+    _apkSha.dispose();
     _changelog.dispose();
     _minSupported.dispose();
     super.dispose();
@@ -57,6 +59,7 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
         _version.text = (row['latest_version'] as String?) ?? '';
         _build.text = ((row['latest_build'] as int?) ?? 0).toString();
         _apkUrl.text = (row['apk_url'] as String?) ?? '';
+        _apkSha.text = (row['apk_sha256'] as String?) ?? '';
         _changelog.text = (row['changelog'] as String?) ?? '';
         _minSupported.text = (row['min_supported_version'] as String?) ?? '';
         _mandatory = (row['mandatory'] as bool?) ?? false;
@@ -73,6 +76,15 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
       setState(() => _error = "Version et URL de l'APK sont obligatoires.");
       return;
     }
+    final sha = _apkSha.text.trim().toLowerCase();
+    if (sha.isNotEmpty && !RegExp(r'^[0-9a-f]{64}$').hasMatch(sha)) {
+      setState(() => _error = 'Empreinte SHA-256 invalide (64 caractères hexadécimaux).');
+      return;
+    }
+    if (!isTrustedApkUrl(_apkUrl.text)) {
+      setState(() => _error = "URL de l'APK refusée : https sur arena237.com ou le stockage Supabase.");
+      return;
+    }
     setState(() {
       _saving = true;
       _error = null;
@@ -83,6 +95,7 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
             latestVersion: _version.text,
             latestBuild: int.tryParse(_build.text.trim()) ?? 0,
             apkUrl: _apkUrl.text,
+            apkSha256: sha.isEmpty ? null : sha,
             changelog: _changelog.text,
             mandatory: _mandatory,
             minSupportedVersion: _minSupported.text.trim().isEmpty
@@ -148,7 +161,7 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
                             hint: '1.1.0',
                           ),
                           const SizedBox(height: ArenaSpacing.md),
-                          _label('Build (versionCode, informatif)'),
+                          _label('Build (versionCode)'),
                           ArenaTextField(
                             controller: _build,
                             hint: '11',
@@ -161,6 +174,12 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
                             prefixIcon: Icons.link,
                             hint: 'https://arena237.com/downloads/'
                                 'arena-android-universel.apk',
+                          ),
+                          const SizedBox(height: ArenaSpacing.md),
+                          _label("Empreinte SHA-256 de l'APK"),
+                          ArenaTextField(
+                            controller: _apkSha,
+                            hint: 'certutil -hashfile arena.apk SHA256',
                           ),
                           const SizedBox(height: ArenaSpacing.md),
                           _label('Notes de version'),

@@ -50,6 +50,29 @@ void main() {
     expect(find.textContaining('Démarre'), findsNothing);
   });
 
+  testWidgets('montant affiché dans la devise de la compétition', (tester) async {
+    await bumpViewport(tester);
+    await tester.pumpWidget(
+      _scoped(
+        const PaymentSuccessPage(
+          amountXaf: 1500,
+          currency: 'XOF',
+          operator: PaymentOperator(
+            label: 'Orange Money',
+            code: 'ORANGE_MONEY',
+            countryCode: 'SN',
+          ),
+          transactionId: 'ARENA-ABCD1234',
+          dateLabel: '14/06 10:30',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('XOF'), findsWidgets);
+    expect(find.textContaining('XAF'), findsNothing);
+  });
+
   testWidgets('sans competitionId → un seul bouton (retour) → onBackHome',
       (tester) async {
     await bumpViewport(tester);

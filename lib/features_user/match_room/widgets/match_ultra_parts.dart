@@ -183,6 +183,8 @@ class MatchCodeTiles extends StatelessWidget {
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Row(
+              // Un code se lit toujours de gauche à droite, même en arabe.
+              textDirection: TextDirection.ltr,
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final c in code.characters)
