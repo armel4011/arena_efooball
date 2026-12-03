@@ -205,6 +205,12 @@ flutter build appbundle --flavor admin --target lib/main_admin.dart --release
 flutter build apk --split-per-abi --flavor user --target lib/main_user.dart --release
 ```
 
+**Publication des APK du site** : `scripts/release_android.sh <BUILD>` (BUILD
+entre 4001 et 4999). Il construit l'universel et les APK 32/64 bits, vérifie
+leurs numéros de build, calcule les empreintes SHA-256 et affiche les valeurs
+à saisir dans l'écran super-admin « Mise à jour ». Sans `android/key.properties`,
+un build release est refusé (sauf en CI).
+
 VS Code / Cursor : configurations `Run user` et `Run admin` disponibles
 dans `.vscode/launch.json` (à créer si absent).
 

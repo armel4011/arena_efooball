@@ -11,9 +11,8 @@ plugins {
 }
 
 // Charge `android/key.properties` quand il existe. C'est là que vivent
-// les credentials de signature release (jamais commités). Si le fichier
-// est absent, le build release retombe sur la config debug — utile en
-// dev pour `flutter build apk --release` sans avoir à gérer un keystore.
+// les credentials de signature release (jamais commités). Absent : build
+// release refusé, sauf en CI (voir plus bas).
 val keystoreProperties = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) {
@@ -21,6 +20,22 @@ val keystoreProperties = Properties().apply {
     }
 }
 val hasReleaseKey = keystoreProperties.getProperty("storeFile")?.isNotBlank() == true
+
+// Un APK release signé avec la clé de debug ne peut PAS mettre à jour un APK
+// signé avec la vraie clé (Android refuse) : hors CI, on l'interdit. La CI
+// (variable CI posée par GitHub Actions) garde le repli pour vérifier que
+// le build passe, sans rien publier.
+val allowDebugSignedRelease = System.getenv("CI") != null
+if (!hasReleaseKey && !allowDebugSignedRelease) {
+    gradle.taskGraph.whenReady {
+        if (allTasks.any { it.name.contains("Release") }) {
+            throw GradleException(
+                "Build release sans android/key.properties : il serait signé " +
+                    "avec la clé de debug. Ajoute la vraie clé (voir README).",
+            )
+        }
+    }
+}
 
 android {
     namespace = "com.arena.arena"
@@ -107,9 +122,8 @@ android {
                 "proguard-rules.pro",
             )
 
-            // Vraie signature release si key.properties dispo, sinon
-            // fallback sur debug — l'APK reste installable mais ne sera
-            // PAS publiable sur le Play Store.
+            // Vraie signature release si key.properties dispo ; repli debug
+            // seulement en CI (voir allowDebugSignedRelease plus haut).
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else {

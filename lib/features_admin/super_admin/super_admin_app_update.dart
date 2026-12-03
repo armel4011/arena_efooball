@@ -24,6 +24,8 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
   final _build = TextEditingController();
   final _apkUrl = TextEditingController();
   final _apkSha = TextEditingController();
+  final _apkShaAncien = TextEditingController();
+  final _apkShaModerne = TextEditingController();
   final _changelog = TextEditingController();
   final _minSupported = TextEditingController();
   bool _mandatory = false;
@@ -45,6 +47,8 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
     _build.dispose();
     _apkUrl.dispose();
     _apkSha.dispose();
+    _apkShaAncien.dispose();
+    _apkShaModerne.dispose();
     _changelog.dispose();
     _minSupported.dispose();
     super.dispose();
@@ -60,6 +64,8 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
         _build.text = ((row['latest_build'] as int?) ?? 0).toString();
         _apkUrl.text = (row['apk_url'] as String?) ?? '';
         _apkSha.text = (row['apk_sha256'] as String?) ?? '';
+        _apkShaAncien.text = (row['apk_sha256_ancien'] as String?) ?? '';
+        _apkShaModerne.text = (row['apk_sha256_moderne'] as String?) ?? '';
         _changelog.text = (row['changelog'] as String?) ?? '';
         _minSupported.text = (row['min_supported_version'] as String?) ?? '';
         _mandatory = (row['mandatory'] as bool?) ?? false;
@@ -77,7 +83,11 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
       return;
     }
     final sha = _apkSha.text.trim().toLowerCase();
-    if (sha.isNotEmpty && !RegExp(r'^[0-9a-f]{64}$').hasMatch(sha)) {
+    final shaAncien = _apkShaAncien.text.trim().toLowerCase();
+    final shaModerne = _apkShaModerne.text.trim().toLowerCase();
+    final shaFormat = RegExp(r'^[0-9a-f]{64}$');
+    if ([sha, shaAncien, shaModerne]
+        .any((h) => h.isNotEmpty && !shaFormat.hasMatch(h))) {
       setState(() => _error = 'Empreinte SHA-256 invalide (64 caractères hexadécimaux).');
       return;
     }
@@ -96,6 +106,8 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
             latestBuild: int.tryParse(_build.text.trim()) ?? 0,
             apkUrl: _apkUrl.text,
             apkSha256: sha.isEmpty ? null : sha,
+            apkSha256Ancien: shaAncien.isEmpty ? null : shaAncien,
+            apkSha256Moderne: shaModerne.isEmpty ? null : shaModerne,
             changelog: _changelog.text,
             mandatory: _mandatory,
             minSupportedVersion: _minSupported.text.trim().isEmpty
@@ -176,11 +188,17 @@ class _SuperAdminAppUpdateState extends ConsumerState<SuperAdminAppUpdate> {
                                 'arena-android-universel.apk',
                           ),
                           const SizedBox(height: ArenaSpacing.md),
-                          _label("Empreinte SHA-256 de l'APK"),
+                          _label("Empreinte SHA-256 de l'APK universel"),
                           ArenaTextField(
                             controller: _apkSha,
                             hint: 'certutil -hashfile arena.apk SHA256',
                           ),
+                          const SizedBox(height: ArenaSpacing.md),
+                          _label('Empreinte APK « moderne » (64 bits)'),
+                          ArenaTextField(controller: _apkShaModerne),
+                          const SizedBox(height: ArenaSpacing.md),
+                          _label('Empreinte APK « ancien » (32 bits)'),
+                          ArenaTextField(controller: _apkShaAncien),
                           const SizedBox(height: ArenaSpacing.md),
                           _label('Notes de version'),
                           ArenaTextField(

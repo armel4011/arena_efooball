@@ -15,6 +15,8 @@ class AppReleaseConfig {
     this.mandatory = false,
     this.minSupportedVersion,
     this.apkSha256,
+    this.apkSha256Ancien,
+    this.apkSha256Moderne,
   });
 
   factory AppReleaseConfig.fromJson(Map<String, dynamic> json) =>
@@ -25,7 +27,9 @@ class AppReleaseConfig {
         changelog: json['changelog'] as String?,
         mandatory: (json['mandatory'] as bool?) ?? false,
         minSupportedVersion: json['min_supported_version'] as String?,
-        apkSha256: (json['apk_sha256'] as String?)?.trim().toLowerCase(),
+        apkSha256: _sha(json['apk_sha256']),
+        apkSha256Ancien: _sha(json['apk_sha256_ancien']),
+        apkSha256Moderne: _sha(json['apk_sha256_moderne']),
       );
 
   final String latestVersion;
@@ -38,6 +42,57 @@ class AppReleaseConfig {
   /// Empreinte SHA-256 attendue de l'APK (hex minuscules). Sans elle, pas
   /// d'installation in-app : renvoi vers le navigateur.
   final String? apkSha256;
+
+  /// Empreintes des APK par architecture (32 bits « ancien », 64 bits
+  /// « moderne »), publiés à côté de l'universel.
+  final String? apkSha256Ancien;
+  final String? apkSha256Moderne;
+
+  static String? _sha(Object? v) {
+    final t = (v as String?)?.trim().toLowerCase();
+    return (t == null || t.isEmpty) ? null : t;
+  }
+}
+
+/// Variante d'APK publiée sur le site. Le build split-per-abi ajoute
+/// 1000 × l'ABI au numéro de build de l'universel (32 bits +1000, 64 bits
+/// +2000) : un téléphone ne peut installer que SA variante, sinon Android
+/// refuse un numéro plus petit (retour en arrière).
+enum ApkVariant { universel, ancien, moderne }
+
+ApkVariant apkVariantFor({required int installedBuild, required int latestBuild}) {
+  if (installedBuild <= 0 || latestBuild <= 0) return ApkVariant.universel;
+  return switch (installedBuild ~/ 1000 - latestBuild ~/ 1000) {
+    1 => ApkVariant.ancien,
+    2 => ApkVariant.moderne,
+    _ => ApkVariant.universel,
+  };
+}
+
+/// APK à télécharger pour ce téléphone et son empreinte attendue (null :
+/// pas d'installation in-app, renvoi vers le navigateur).
+class ResolvedApk {
+  const ResolvedApk(this.url, this.sha256);
+  final String url;
+  final String? sha256;
+}
+
+const _universelApkName = 'arena-android-universel.apk';
+
+ResolvedApk resolveApk(AppReleaseConfig cfg, int installedBuild) {
+  final variant =
+      apkVariantFor(installedBuild: installedBuild, latestBuild: cfg.latestBuild);
+  if (variant == ApkVariant.universel) {
+    return ResolvedApk(cfg.apkUrl, cfg.apkSha256);
+  }
+  if (!cfg.apkUrl.contains(_universelApkName)) {
+    // URL non standard : on ne devine pas la variante.
+    return ResolvedApk(cfg.apkUrl, null);
+  }
+  return ResolvedApk(
+    cfg.apkUrl.replaceFirst(_universelApkName, 'arena-android-${variant.name}.apk'),
+    variant == ApkVariant.ancien ? cfg.apkSha256Ancien : cfg.apkSha256Moderne,
+  );
 }
 
 /// Résultat de la vérification de MAJ (null = à jour / pas de config).
@@ -46,9 +101,14 @@ class UpdateStatus {
     required this.config,
     required this.currentVersion,
     required this.mandatory,
-  });
+    ResolvedApk? apk,
+  }) : _apk = apk;
 
   final AppReleaseConfig config;
+  final ResolvedApk? _apk;
+
+  /// APK adapté à ce téléphone (universel par défaut).
+  ResolvedApk get apk => _apk ?? ResolvedApk(config.apkUrl, config.apkSha256);
   final String currentVersion;
 
   /// `true` si la version installée est sous le `min_supported_version`
@@ -94,6 +154,8 @@ class AppUpdateRepository {
     bool mandatory = false,
     String? minSupportedVersion,
     String? apkSha256,
+    String? apkSha256Ancien,
+    String? apkSha256Moderne,
   }) async {
     final payload = <String, dynamic>{
       'platform': 'android',
@@ -107,6 +169,10 @@ class AppUpdateRepository {
       'updated_by': _client.auth.currentUser?.id,
       // Clé absente tant que la colonne n'existe pas partout.
       if (apkSha256 != null) 'apk_sha256': apkSha256.trim().toLowerCase(),
+      if (apkSha256Ancien != null)
+        'apk_sha256_ancien': apkSha256Ancien.trim().toLowerCase(),
+      if (apkSha256Moderne != null)
+        'apk_sha256_moderne': apkSha256Moderne.trim().toLowerCase(),
     };
     if (id != null) {
       await _client.from(_table).update(payload).eq('id', id);
@@ -189,10 +255,11 @@ final updateStatusProvider = FutureProvider.autoDispose<UpdateStatus?>((ref) asy
     final cfg = await ref.watch(appUpdateRepositoryProvider).fetchActiveAndroidConfig();
     if (cfg == null || !isTrustedApkUrl(cfg.apkUrl)) return null;
     final info = await PackageInfo.fromPlatform();
+    final installedBuild = int.tryParse(info.buildNumber) ?? 0;
     final available = isUpdateAvailable(
       config: cfg,
       installedVersion: info.version,
-      installedBuild: int.tryParse(info.buildNumber) ?? 0,
+      installedBuild: installedBuild,
     );
     if (!available) return null;
     final mustForce = cfg.mandatory &&
@@ -202,6 +269,7 @@ final updateStatusProvider = FutureProvider.autoDispose<UpdateStatus?>((ref) asy
       config: cfg,
       currentVersion: info.version,
       mandatory: mustForce,
+      apk: resolveApk(cfg, installedBuild),
     );
   } catch (_) {
     return null;
