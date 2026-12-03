@@ -1118,5 +1118,7 @@
   "freeCreditsMoveTransferOut": "Given to {name}",
   "freeCreditsMoveTransferIn": "Received from {name}",
   "freeCreditsSomeone": "a player",
-  "freeCreditsBalanceAfter": "Balance: {count}"
+  "freeCreditsBalanceAfter": "Balance: {count}",
+  "splashUltraPitch": "Play. Win. Get paid.",
+  "splashUltraSkip": "Tap the screen to skip"
 }

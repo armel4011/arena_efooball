@@ -17,6 +17,7 @@
 
          This Theme is only used starting with V2 of Flutter's Android embedding. -->
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">
-        <item name="android:windowBackground">?android:colorBackground</item>
+        <!-- Fond bleu marine de l'écran natif (pas de flash blanc avant la 1re image Flutter). -->
+        <item name="android:windowBackground">#FF1A2D5C</item>
     </style>
 </resources>
