@@ -1,8 +1,11 @@
+import 'dart:io';
+
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/repositories/app_update_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
+import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
@@ -42,8 +45,23 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
   Future<void> _update() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final apkUrl = widget.status.config.apkUrl;
+    final cfg = widget.status.config;
+    final apkUrl = cfg.apkUrl;
+    if (!isTrustedApkUrl(apkUrl)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).updateFailed)),
+      );
+      setState(() => _busy = false);
+      return;
+    }
+    final expectedSha = cfg.apkSha256;
     try {
+      // Sans empreinte publiée, rien ne prouve que le fichier est le bon :
+      // pas d'installation in-app, le navigateur prend le relais.
+      if (expectedSha == null || expectedSha.isEmpty) {
+        await _openInBrowser(apkUrl);
+        return;
+      }
       // 1. Permission « installer des applis inconnues » (Android 8+).
       final status = await Permission.requestInstallPackages.request();
       if (!status.isGranted) {
@@ -62,11 +80,25 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
           }
         },
       );
-      // 3. Lance l'installateur système.
+      // 3. Le fichier doit avoir exactement l'empreinte publiée.
+      final file = File(path);
+      final digest = await sha256.bind(file.openRead()).first;
+      if (digest.toString() != expectedSha) {
+        await file.delete();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(AppLocalizations.of(context).updateIntegrityFailed),
+            ),
+          );
+        }
+        return;
+      }
+      // 4. Lance l'installateur système.
       final result = await OpenFilex.open(path);
       if (result.type != ResultType.done) {
         await _openInBrowser(apkUrl);
-      } else if (mounted) {
+      } else if (mounted && !widget.status.mandatory) {
         Navigator.of(context).pop();
       }
     } catch (_) {
@@ -85,10 +117,12 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
       mode: LaunchMode.externalApplication,
     );
     if (!mounted) return;
-    if (ok) {
-      Navigator.of(context).pop();
-    } else {
+    if (!ok) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.updateFailed)));
+    } else if (!widget.status.mandatory) {
+      // Obligatoire : le dialogue reste, l'app reste inutilisable tant que
+      // la nouvelle version n'est pas installée.
+      Navigator.of(context).pop();
     }
   }
 
@@ -98,6 +132,19 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
     final cfg = widget.status.config;
     final changelog = cfg.changelog?.trim();
 
+    // Obligatoire : ni Retour ni toucher hors du dialogue ne le ferment.
+    return PopScope(
+      canPop: !widget.status.mandatory,
+      child: _buildDialog(context, l10n, cfg, changelog),
+    );
+  }
+
+  Widget _buildDialog(
+    BuildContext context,
+    AppLocalizations l10n,
+    AppReleaseConfig cfg,
+    String? changelog,
+  ) {
     return AlertDialog(
       scrollable: true,
       title: Text(l10n.updateTitle),

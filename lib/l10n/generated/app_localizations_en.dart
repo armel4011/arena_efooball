@@ -2781,6 +2781,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateFailed => 'Update failed. Please try again later.';
 
   @override
+  String get updateIntegrityFailed =>
+      'The downloaded file does not match the published version. Installation cancelled.';
+
+  @override
   String get settingsAboutTitle => 'About';
 
   @override

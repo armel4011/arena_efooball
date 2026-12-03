@@ -2767,6 +2767,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateFailed => 'فشل التحديث. حاول لاحقًا.';
 
   @override
+  String get updateIntegrityFailed =>
+      'الملف الذي تم تنزيله لا يطابق الإصدار المنشور. تم إلغاء التثبيت.';
+
+  @override
   String get settingsAboutTitle => 'حول';
 
   @override

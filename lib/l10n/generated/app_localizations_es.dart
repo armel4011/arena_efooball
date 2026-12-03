@@ -2798,6 +2798,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Error al actualizar. Inténtalo de nuevo más tarde.';
 
   @override
+  String get updateIntegrityFailed =>
+      'El archivo descargado no coincide con la versión publicada. Instalación cancelada.';
+
+  @override
   String get settingsAboutTitle => 'Acerca de';
 
   @override

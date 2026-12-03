@@ -894,6 +894,7 @@
   "updateLater": "لاحقًا",
   "updateNow": "تحديث",
   "updateFailed": "فشل التحديث. حاول لاحقًا.",
+  "updateIntegrityFailed": "الملف الذي تم تنزيله لا يطابق الإصدار المنشور. تم إلغاء التثبيت.",
   "settingsAboutTitle": "حول",
   "settingsAboutSubtitle": "ARENA V1.0 — منصة بطولات الرياضات الإلكترونية للهواتف",
   "matchOverlayContinue": "▶ متابعة",

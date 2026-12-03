@@ -894,6 +894,7 @@
   "updateLater": "Later",
   "updateNow": "Update",
   "updateFailed": "Update failed. Please try again later.",
+  "updateIntegrityFailed": "The downloaded file does not match the published version. Installation cancelled.",
   "settingsAboutTitle": "About",
   "settingsAboutSubtitle": "ARENA V1.0 — Mobile e-sport tournament platform",
   "matchOverlayContinue": "▶ Resume",

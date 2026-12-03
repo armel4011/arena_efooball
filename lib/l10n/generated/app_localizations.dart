@@ -5348,6 +5348,12 @@ abstract class AppLocalizations {
   /// **'Échec de la mise à jour. Réessaie plus tard.'**
   String get updateFailed;
 
+  /// No description provided for @updateIntegrityFailed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le fichier téléchargé ne correspond pas à la version publiée. Installation annulée.'**
+  String get updateIntegrityFailed;
+
   /// No description provided for @settingsAboutTitle.
   ///
   /// In fr, this message translates to:

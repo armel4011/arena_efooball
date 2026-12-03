@@ -2801,6 +2801,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Falha na atualização. Tenta novamente mais tarde.';
 
   @override
+  String get updateIntegrityFailed =>
+      'O ficheiro transferido não corresponde à versão publicada. Instalação cancelada.';
+
+  @override
   String get settingsAboutTitle => 'Sobre';
 
   @override

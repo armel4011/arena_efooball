@@ -2801,6 +2801,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get updateFailed => 'Échec de la mise à jour. Réessaie plus tard.';
 
   @override
+  String get updateIntegrityFailed =>
+      'Le fichier téléchargé ne correspond pas à la version publiée. Installation annulée.';
+
+  @override
   String get settingsAboutTitle => 'À propos';
 
   @override
