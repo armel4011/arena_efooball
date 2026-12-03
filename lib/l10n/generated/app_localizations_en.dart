@@ -1032,6 +1032,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get regConfirmErrorPrefix => 'Error: ';
 
   @override
+  String get regPrecheckClosed =>
+      'Registration for this competition is closed. Do not send any money.';
+
+  @override
+  String get regPrecheckFull =>
+      'This competition is full. Do not send any money.';
+
+  @override
+  String get regPrecheckInactive =>
+      'Your account cannot register right now. Please contact support.';
+
+  @override
+  String get regPrecheckAlreadyRegistered =>
+      'You are already registered for this competition.';
+
+  @override
+  String get regPrecheckPaymentPending =>
+      'A payment for this competition is already awaiting validation. Do not send money a second time.';
+
+  @override
   String get regConfirmDisplayTitleStart => 'Confirm ';
 
   @override

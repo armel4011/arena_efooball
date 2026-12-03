@@ -197,6 +197,51 @@ class CompetitionRepository {
         .map((rows) => rows.isEmpty ? null : Competition.fromJson(rows.first));
   }
 
+  /// Contrôle AVANT que le joueur envoie l'argent d'une inscription payante :
+  /// `null` si rien ne s'y oppose. Sans ce contrôle, le refus (compétition
+  /// complète, inscriptions fermées, déjà inscrit) n'arrivait qu'après le
+  /// paiement, et un 2ᵉ envoi d'argent restait possible.
+  Future<PaidRegistrationBlock?> paidRegistrationBlock(
+    String competitionId,
+  ) async {
+    final userId = _client.auth.currentUser?.id;
+    if (userId == null) return PaidRegistrationBlock.inactive;
+    final regs = await _client
+        .from('competition_registrations')
+        .select('id')
+        .eq('competition_id', competitionId)
+        .eq('player_id', userId)
+        .inFilter('status', const ['pending', 'confirmed'])
+        .limit(1);
+    if ((regs as List).isNotEmpty) {
+      return PaidRegistrationBlock.alreadyRegistered;
+    }
+    final pays = await _client
+        .from('payments')
+        .select('id')
+        .eq('competition_id', competitionId)
+        .eq('user_id', userId)
+        .inFilter('status', const [
+          'pending',
+          'processing',
+          'awaiting_admin',
+          'succeeded',
+        ])
+        .limit(1);
+    if ((pays as List).isNotEmpty) return PaidRegistrationBlock.paymentPending;
+    final refusal = await _client.rpc<dynamic>(
+      '_registration_refusal',
+      params: {'p_competition_id': competitionId, 'p_player_id': userId},
+    );
+    return switch (refusal) {
+      null => null,
+      final String r when r.contains('complete') => PaidRegistrationBlock.full,
+      final String r when r.contains('ouvertes') =>
+        PaidRegistrationBlock.closed,
+      _ => PaidRegistrationBlock.inactive,
+    };
+  }
+
   /// PHASE 11bis — inscription directe sur compétition GRATUITE.
   /// L'INSERT passe par la policy `registrations_free_self_insert` qui
   /// vérifie côté DB que `competitions.registration_fee = 0`.
@@ -467,3 +512,13 @@ final myRegisteredCompetitionIdsProvider =
     }
   }
 });
+
+/// Pourquoi une inscription payante ne peut pas partir (voir
+/// [CompetitionRepository.paidRegistrationBlock]).
+enum PaidRegistrationBlock {
+  closed,
+  full,
+  inactive,
+  alreadyRegistered,
+  paymentPending,
+}

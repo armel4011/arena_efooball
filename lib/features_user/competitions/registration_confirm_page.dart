@@ -256,6 +256,20 @@ class _RegistrationConfirmPageState
         );
         context.go(UserRoutes.home);
       } else {
+        // AVANT d'afficher les instructions de paiement : le serveur
+        // accepterait-il l'inscription ? Sinon le joueur enverrait de l'argent
+        // pour rien (refus et remboursement seulement après validation).
+        final block = await ref
+            .read(competitionRepositoryProvider)
+            .paidRegistrationBlock(widget.competitionId);
+        if (!mounted) return;
+        if (block != null) {
+          setState(() => _submitting = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(_blockMessage(l10n, block))),
+          );
+          return;
+        }
         // Récupère les options de paiement (pays × opérateur × code) AVEC leur
         // disponibilité (collecteur non bloqué) via la RPC de checkout.
         final allOptions = await ref
@@ -365,4 +379,14 @@ class _RegistrationConfirmPageState
       );
     }
   }
+
+  String _blockMessage(AppLocalizations l10n, PaidRegistrationBlock b) =>
+      switch (b) {
+        PaidRegistrationBlock.closed => l10n.regPrecheckClosed,
+        PaidRegistrationBlock.full => l10n.regPrecheckFull,
+        PaidRegistrationBlock.inactive => l10n.regPrecheckInactive,
+        PaidRegistrationBlock.alreadyRegistered =>
+          l10n.regPrecheckAlreadyRegistered,
+        PaidRegistrationBlock.paymentPending => l10n.regPrecheckPaymentPending,
+      };
 }

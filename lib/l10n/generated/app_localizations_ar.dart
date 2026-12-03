@@ -1028,6 +1028,24 @@ class AppLocalizationsAr extends AppLocalizations {
   String get regConfirmErrorPrefix => 'خطأ: ';
 
   @override
+  String get regPrecheckClosed =>
+      'التسجيل في هذه المسابقة مغلق. لا ترسل أي مال.';
+
+  @override
+  String get regPrecheckFull => 'هذه المسابقة مكتملة. لا ترسل أي مال.';
+
+  @override
+  String get regPrecheckInactive =>
+      'لا يمكن لحسابك التسجيل حاليًا. تواصل مع الدعم.';
+
+  @override
+  String get regPrecheckAlreadyRegistered => 'أنت مسجل بالفعل في هذه المسابقة.';
+
+  @override
+  String get regPrecheckPaymentPending =>
+      'يوجد دفع لهذه المسابقة قيد التحقق بالفعل. لا ترسل المال مرة ثانية.';
+
+  @override
   String get regConfirmDisplayTitleStart => 'أكّد ';
 
   @override

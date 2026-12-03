@@ -2054,6 +2054,36 @@ abstract class AppLocalizations {
   /// **'Erreur : '**
   String get regConfirmErrorPrefix;
 
+  /// No description provided for @regPrecheckClosed.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les inscriptions à cette compétition sont fermées. N\'envoie pas d\'argent.'**
+  String get regPrecheckClosed;
+
+  /// No description provided for @regPrecheckFull.
+  ///
+  /// In fr, this message translates to:
+  /// **'Cette compétition est complète. N\'envoie pas d\'argent.'**
+  String get regPrecheckFull;
+
+  /// No description provided for @regPrecheckInactive.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton compte ne peut pas s\'inscrire pour le moment. Contacte le support.'**
+  String get regPrecheckInactive;
+
+  /// No description provided for @regPrecheckAlreadyRegistered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu es déjà inscrit à cette compétition.'**
+  String get regPrecheckAlreadyRegistered;
+
+  /// No description provided for @regPrecheckPaymentPending.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un paiement pour cette compétition est déjà en cours de validation. N\'envoie pas d\'argent une deuxième fois.'**
+  String get regPrecheckPaymentPending;
+
   /// No description provided for @regConfirmDisplayTitleStart.
   ///
   /// In fr, this message translates to:
