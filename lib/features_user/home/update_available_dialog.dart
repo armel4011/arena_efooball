@@ -45,8 +45,8 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
   Future<void> _update() async {
     if (_busy) return;
     setState(() => _busy = true);
-    final cfg = widget.status.config;
-    final apkUrl = cfg.apkUrl;
+    final apk = widget.status.apk;
+    final apkUrl = apk.url;
     if (!isTrustedApkUrl(apkUrl)) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(AppLocalizations.of(context).updateFailed)),
@@ -54,7 +54,7 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
       setState(() => _busy = false);
       return;
     }
-    final expectedSha = cfg.apkSha256;
+    final expectedSha = apk.sha256;
     try {
       // Sans empreinte publiée, rien ne prouve que le fichier est le bon :
       // pas d'installation in-app, le navigateur prend le relais.

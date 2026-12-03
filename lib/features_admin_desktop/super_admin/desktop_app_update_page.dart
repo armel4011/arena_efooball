@@ -21,6 +21,8 @@ class _DesktopAppUpdatePageState extends ConsumerState<DesktopAppUpdatePage> {
   final _build = TextEditingController();
   final _apkUrl = TextEditingController();
   final _apkSha = TextEditingController();
+  final _apkShaAncien = TextEditingController();
+  final _apkShaModerne = TextEditingController();
   final _changelog = TextEditingController();
   final _minSupported = TextEditingController();
   bool _mandatory = false;
@@ -43,6 +45,8 @@ class _DesktopAppUpdatePageState extends ConsumerState<DesktopAppUpdatePage> {
     _build.dispose();
     _apkUrl.dispose();
     _apkSha.dispose();
+    _apkShaAncien.dispose();
+    _apkShaModerne.dispose();
     _changelog.dispose();
     _minSupported.dispose();
     super.dispose();
@@ -58,6 +62,8 @@ class _DesktopAppUpdatePageState extends ConsumerState<DesktopAppUpdatePage> {
         _build.text = ((row['latest_build'] as int?) ?? 0).toString();
         _apkUrl.text = (row['apk_url'] as String?) ?? '';
         _apkSha.text = (row['apk_sha256'] as String?) ?? '';
+        _apkShaAncien.text = (row['apk_sha256_ancien'] as String?) ?? '';
+        _apkShaModerne.text = (row['apk_sha256_moderne'] as String?) ?? '';
         _changelog.text = (row['changelog'] as String?) ?? '';
         _minSupported.text = (row['min_supported_version'] as String?) ?? '';
         _mandatory = (row['mandatory'] as bool?) ?? false;
@@ -75,7 +81,11 @@ class _DesktopAppUpdatePageState extends ConsumerState<DesktopAppUpdatePage> {
       return;
     }
     final sha = _apkSha.text.trim().toLowerCase();
-    if (sha.isNotEmpty && !RegExp(r'^[0-9a-f]{64}$').hasMatch(sha)) {
+    final shaAncien = _apkShaAncien.text.trim().toLowerCase();
+    final shaModerne = _apkShaModerne.text.trim().toLowerCase();
+    final shaFormat = RegExp(r'^[0-9a-f]{64}$');
+    if ([sha, shaAncien, shaModerne]
+        .any((h) => h.isNotEmpty && !shaFormat.hasMatch(h))) {
       setState(() => _error = 'Empreinte SHA-256 invalide (64 caractères hexadécimaux).');
       return;
     }
@@ -95,6 +105,8 @@ class _DesktopAppUpdatePageState extends ConsumerState<DesktopAppUpdatePage> {
             latestBuild: int.tryParse(_build.text.trim()) ?? 0,
             apkUrl: _apkUrl.text,
             apkSha256: sha.isEmpty ? null : sha,
+            apkSha256Ancien: shaAncien.isEmpty ? null : shaAncien,
+            apkSha256Moderne: shaModerne.isEmpty ? null : shaModerne,
             changelog: _changelog.text,
             mandatory: _mandatory,
             minSupportedVersion: _minSupported.text.trim().isEmpty
@@ -157,9 +169,19 @@ class _DesktopAppUpdatePageState extends ConsumerState<DesktopAppUpdatePage> {
                         'https://arena237.com/downloads/arena-android-universel.apk',
                       ),
                       _field(
-                        "Empreinte SHA-256 de l'APK",
+                        "Empreinte SHA-256 de l'APK universel",
                         _apkSha,
                         'certutil -hashfile arena.apk SHA256',
+                      ),
+                      _field(
+                        'Empreinte APK « moderne » (64 bits)',
+                        _apkShaModerne,
+                        'scripts/release_android.sh l’affiche',
+                      ),
+                      _field(
+                        'Empreinte APK « ancien » (32 bits)',
+                        _apkShaAncien,
+                        'scripts/release_android.sh l’affiche',
                       ),
                       _field(
                         'Notes de version',

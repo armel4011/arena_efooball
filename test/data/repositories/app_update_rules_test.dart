@@ -76,4 +76,45 @@ void main() {
     });
     expect(c.apkSha256, 'ab' * 32);
   });
+
+  group('resolveApk : la variante du téléphone', () {
+    const cfg = AppReleaseConfig(
+      latestVersion: '1.0.16',
+      apkUrl: 'https://arena237.com/downloads/arena-android-universel.apk',
+      latestBuild: 4071,
+      apkSha256: 'u',
+      apkSha256Ancien: 'a',
+      apkSha256Moderne: 'm',
+    );
+
+    test('universel installé → universel', () {
+      final a = resolveApk(cfg, 4070);
+      expect(a.url, endsWith('arena-android-universel.apk'));
+      expect(a.sha256, 'u');
+    });
+
+    test('64 bits installé (6070) → moderne', () {
+      final a = resolveApk(cfg, 6070);
+      expect(a.url, endsWith('arena-android-moderne.apk'));
+      expect(a.sha256, 'm');
+    });
+
+    test('32 bits installé (5049) → ancien', () {
+      final a = resolveApk(cfg, 5049);
+      expect(a.url, endsWith('arena-android-ancien.apk'));
+      expect(a.sha256, 'a');
+    });
+
+    test('URL non standard : pas de devinette, pas d empreinte', () {
+      const other = AppReleaseConfig(
+        latestVersion: '1.0.16',
+        apkUrl: 'https://arena237.com/downloads/autre.apk',
+        latestBuild: 4071,
+        apkSha256: 'u',
+      );
+      final a = resolveApk(other, 6070);
+      expect(a.url, endsWith('autre.apk'));
+      expect(a.sha256, isNull);
+    });
+  });
 }
