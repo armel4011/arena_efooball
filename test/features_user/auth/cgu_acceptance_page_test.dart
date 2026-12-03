@@ -1,4 +1,7 @@
+import 'package:arena/core/legal/legal_docs.dart';
 import 'package:arena/core/router/user_router.dart';
+import 'package:arena/data/models/profile.dart';
+import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_user/auth/cgu_acceptance_page.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -98,15 +101,53 @@ void main() {
     expect(marketingCheckbox.value, isTrue);
   });
 
-  testWidgets('tapping a doc link opens a placeholder dialog', (tester) async {
-    await tester.pumpWidget(_scoped());
-    await tester.pumpAndSettle();
+  testWidgets(
+    'nouvelle version des CGU : seulement les liens et la case, profil gardé',
+    (tester) async {
+      final profile = Profile(
+        id: 'u1',
+        username: 'joueur',
+        email: 'u1@arena.test',
+        countryCode: 'CM',
+        whatsappNumber: '+237690000000',
+        birthDate: DateTime.utc(2000),
+        cguAcceptedAt: DateTime.utc(2026),
+        cguVersionAccepted: '2026-05-01',
+      );
+      expect(profile.needsCguAcceptance, isTrue);
+      expect(
+        profile.copyWith(cguVersionAccepted: kCguVersion).needsCguAcceptance,
+        isFalse,
+      );
 
-    await tester.ensureVisible(find.textContaining('Lire les Conditions'));
-    await tester.tap(find.textContaining('Lire les Conditions'));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            currentProfileProvider.overrideWith((ref) => Stream.value(profile)),
+          ],
+          child: MaterialApp.router(
+            locale: const Locale('fr'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            routerConfig: _router(const CguAcceptancePage()),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('OK'), findsOneWidget);
-  });
+      expect(find.textContaining('ont changé'), findsOneWidget);
+      expect(find.textContaining('WHATSAPP'), findsNothing);
+      expect(find.text('Choisir ta date de naissance'), findsNothing);
+      // Une seule case : l'accord marketing déjà donné ne change pas.
+      expect(find.byType(Checkbox), findsOneWidget);
+
+      var btn = tester.widget<ArenaButton>(find.byType(ArenaButton));
+      expect(btn.onPressed, isNull);
+      await tester.ensureVisible(find.byType(Checkbox));
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      btn = tester.widget<ArenaButton>(find.byType(ArenaButton));
+      expect(btn.onPressed, isNotNull);
+    },
+  );
 }

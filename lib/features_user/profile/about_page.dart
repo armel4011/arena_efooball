@@ -1,3 +1,4 @@
+import 'package:arena/core/legal/legal_docs.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
@@ -32,20 +33,31 @@ class AboutPage extends StatelessWidget {
     _AboutLink(
       icon: Icons.description_outlined,
       id: _AboutLinkId.cgu,
-      url: '$_siteBase/conditions/',
+      url: LegalUrls.terms,
       external: true,
     ),
     _AboutLink(
       icon: Icons.lock_outline,
       id: _AboutLinkId.privacy,
-      url: '$_siteBase/confidentialite/',
+      url: LegalUrls.privacy,
       external: true,
     ),
-    // Pas de page Cookies dédiée → repli sur la Politique de confidentialité.
     _AboutLink(
-      icon: Icons.cookie_outlined,
-      id: _AboutLinkId.cookies,
-      url: '$_siteBase/confidentialite/',
+      icon: Icons.gavel_outlined,
+      id: _AboutLinkId.rules,
+      url: LegalUrls.rules,
+      external: true,
+    ),
+    _AboutLink(
+      icon: Icons.currency_exchange,
+      id: _AboutLinkId.refunds,
+      url: LegalUrls.refunds,
+      external: true,
+    ),
+    _AboutLink(
+      icon: Icons.info_outline,
+      id: _AboutLinkId.legalNotice,
+      url: LegalUrls.legalNotice,
       external: true,
     ),
     _AboutLink(icon: Icons.support_agent, id: _AboutLinkId.support),
@@ -74,10 +86,7 @@ class AboutPage extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   child: ArenaLogo(fontSize: 104, letterSpacing: 2),
                 ),
-              )
-                  .animate()
-                  .fadeIn(duration: ArenaDurations.long)
-                  .slideY(
+              ).animate().fadeIn(duration: ArenaDurations.long).slideY(
                     begin: -0.1,
                     end: 0,
                     curve: Curves.easeOutCubic,
@@ -133,7 +142,7 @@ class AboutPage extends StatelessWidget {
   }
 }
 
-enum _AboutLinkId { cgu, privacy, cookies, support, site }
+enum _AboutLinkId { cgu, privacy, rules, refunds, legalNotice, support, site }
 
 class _AboutLink {
   const _AboutLink({
@@ -157,8 +166,12 @@ class _AboutLink {
         return l10n.aboutLinkCgu;
       case _AboutLinkId.privacy:
         return l10n.aboutLinkPrivacy;
-      case _AboutLinkId.cookies:
-        return l10n.aboutLinkCookies;
+      case _AboutLinkId.rules:
+        return l10n.aboutLinkRules;
+      case _AboutLinkId.refunds:
+        return l10n.aboutLinkRefunds;
+      case _AboutLinkId.legalNotice:
+        return l10n.aboutLinkLegalNotice;
       case _AboutLinkId.support:
         return l10n.aboutLinkSupport;
       case _AboutLinkId.site:

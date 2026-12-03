@@ -227,6 +227,25 @@ class AppLocalizationsEn extends AppLocalizations {
       'A few details are missing before you can play.';
 
   @override
+  String get aboutLinkRules => 'Competition rules';
+
+  @override
+  String get aboutLinkRefunds => 'Refunds';
+
+  @override
+  String get aboutLinkLegalNotice => 'Legal notice';
+
+  @override
+  String get cguUpdatedTitle => 'Our terms have changed';
+
+  @override
+  String get cguUpdatedSubtitle =>
+      'Read the new terms of use and privacy policy, then accept them to continue.';
+
+  @override
+  String get cguOpenLinkFailed => 'Couldn\'t open the page. Try again.';
+
+  @override
   String get cguWhatsappHint => 'E.g. 07 07 07 07 07';
 
   @override

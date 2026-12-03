@@ -226,6 +226,25 @@ class AppLocalizationsAr extends AppLocalizations {
       'بعض المعلومات ناقصة قبل أن تتمكن من اللعب.';
 
   @override
+  String get aboutLinkRules => 'قواعد المسابقات';
+
+  @override
+  String get aboutLinkRefunds => 'الاسترداد';
+
+  @override
+  String get aboutLinkLegalNotice => 'الإشعار القانوني';
+
+  @override
+  String get cguUpdatedTitle => 'تغيّرت شروطنا';
+
+  @override
+  String get cguUpdatedSubtitle =>
+      'اقرأ شروط الاستخدام وسياسة الخصوصية الجديدة، ثم وافق عليها للمتابعة.';
+
+  @override
+  String get cguOpenLinkFailed => 'تعذّر فتح الصفحة. حاول مرة أخرى.';
+
+  @override
   String get cguWhatsappHint => 'مثال 07 07 07 07 07';
 
   @override

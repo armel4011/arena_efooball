@@ -31,6 +31,7 @@
 // because of the `IndexedStack`, so any unguarded provider would crash
 // the whole tree.
 
+import 'package:arena/core/legal/legal_docs.dart';
 import 'package:arena/core/flavors/flavor_config.dart';
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/onboarding_service.dart';
@@ -93,6 +94,7 @@ Profile _player({
       email: '$id@arena.test',
       countryCode: 'CM',
       cguAcceptedAt: cguAcceptedAt ?? DateTime.utc(2026),
+      cguVersionAccepted: kCguVersion,
       permanentBan: permanentBan,
       // A déjà répondu au sondage jeux → pas de dialogue obligatoire par-dessus
       // MainLayout (déclenché uniquement si game_interests IS NULL).
@@ -206,7 +208,8 @@ void main() {
       expect(find.text('TOURNOIS E-SPORT PANAFRICAINS'), findsOneWidget);
     });
 
-    testWidgets('onboarding done + no session lands on /splash', (tester) async {
+    testWidgets('onboarding done + no session lands on /splash',
+        (tester) async {
       await _bumpViewport(tester);
       await tester.pumpWidget(await _buildApp());
       await _pumpPastSplash(tester);
@@ -217,7 +220,8 @@ void main() {
       expect(find.text('CRÉER UN COMPTE'), findsOneWidget);
     });
 
-    testWidgets('authed + CGU accepted lands on MainLayout (/)', (tester) async {
+    testWidgets('authed + CGU accepted lands on MainLayout (/)',
+        (tester) async {
       await _bumpViewport(tester);
       await tester.pumpWidget(await _buildApp(profile: _player()));
       await _pumpAuthed(tester);
