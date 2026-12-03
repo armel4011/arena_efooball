@@ -1350,6 +1350,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get recordingActionForfeit => 'Arrêter (forfait)';
 
   @override
+  String get recordingForfeitConfirmTitle => 'Déclarer forfait ?';
+
+  @override
+  String get recordingForfeitConfirmBody =>
+      'Ton adversaire remportera le match. Cette décision est définitive.';
+
+  @override
+  String get recordingForfeitConfirmCancel => 'Continuer le match';
+
+  @override
+  String get recordingForfeitConfirmOk => 'Déclarer forfait';
+
+  @override
   String get recordingNoRecordingInProgress => 'Aucun enregistrement en cours.';
 
   @override

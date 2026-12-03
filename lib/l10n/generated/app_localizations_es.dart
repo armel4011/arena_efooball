@@ -1348,6 +1348,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get recordingActionForfeit => 'Detener (forfait)';
 
   @override
+  String get recordingForfeitConfirmTitle => '¿Abandonar el partido?';
+
+  @override
+  String get recordingForfeitConfirmBody =>
+      'Tu rival ganará el partido. Esta decisión es definitiva.';
+
+  @override
+  String get recordingForfeitConfirmCancel => 'Seguir jugando';
+
+  @override
+  String get recordingForfeitConfirmOk => 'Abandonar';
+
+  @override
   String get recordingNoRecordingInProgress => 'Ninguna grabación en curso.';
 
   @override

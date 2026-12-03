@@ -2648,6 +2648,30 @@ abstract class AppLocalizations {
   /// **'Arrêter (forfait)'**
   String get recordingActionForfeit;
 
+  /// No description provided for @recordingForfeitConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer forfait ?'**
+  String get recordingForfeitConfirmTitle;
+
+  /// No description provided for @recordingForfeitConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ton adversaire remportera le match. Cette décision est définitive.'**
+  String get recordingForfeitConfirmBody;
+
+  /// No description provided for @recordingForfeitConfirmCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Continuer le match'**
+  String get recordingForfeitConfirmCancel;
+
+  /// No description provided for @recordingForfeitConfirmOk.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclarer forfait'**
+  String get recordingForfeitConfirmOk;
+
   /// No description provided for @recordingNoRecordingInProgress.
   ///
   /// In fr, this message translates to:

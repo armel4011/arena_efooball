@@ -1337,6 +1337,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recordingActionForfeit => 'إيقاف (انسحاب)';
 
   @override
+  String get recordingForfeitConfirmTitle => 'الانسحاب من المباراة؟';
+
+  @override
+  String get recordingForfeitConfirmBody =>
+      'سيفوز خصمك بالمباراة. هذا القرار نهائي.';
+
+  @override
+  String get recordingForfeitConfirmCancel => 'متابعة المباراة';
+
+  @override
+  String get recordingForfeitConfirmOk => 'انسحاب';
+
+  @override
   String get recordingNoRecordingInProgress => 'لا يوجد تسجيل جارٍ.';
 
   @override

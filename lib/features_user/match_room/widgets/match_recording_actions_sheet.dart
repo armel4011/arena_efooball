@@ -91,6 +91,8 @@ class MatchRecordingActionsSheet extends ConsumerWidget {
                     color: ArenaColors.danger,
                     label: l10n.recordingActionForfeit,
                     onTap: () async {
+                      final ok = await confirmForfeit(context);
+                      if (!ok || !context.mounted) return;
                       Navigator.of(context).pop();
                       await coord.declareForfeit();
                     },
@@ -137,6 +139,31 @@ class MatchRecordingActionsSheet extends ConsumerWidget {
         CoordinatorStopped() => l10n.recordingStateStopped,
         CoordinatorIdle() => l10n.recordingStateIdle,
       };
+}
+
+/// Le forfait donne la victoire à l'adversaire : toujours confirmé.
+Future<bool> confirmForfeit(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(l10n.recordingForfeitConfirmTitle, style: ArenaText.section),
+      content: Text(l10n.recordingForfeitConfirmBody, style: ArenaText.body),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(false),
+          child: Text(l10n.recordingForfeitConfirmCancel),
+        ),
+        TextButton(
+          key: const ValueKey('forfeit-confirm'),
+          style: TextButton.styleFrom(foregroundColor: ArenaColors.danger),
+          onPressed: () => Navigator.of(ctx).pop(true),
+          child: Text(l10n.recordingForfeitConfirmOk),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
 }
 
 class _ActionTile extends StatelessWidget {

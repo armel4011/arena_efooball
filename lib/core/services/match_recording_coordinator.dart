@@ -266,7 +266,10 @@ class MatchRecordingCoordinator {
       case OverlayAction.pause:
         await _onPause();
       case OverlayAction.forfeit:
-        await _declareForfeit('user_chose_forfeit');
+        // Jamais de forfait en un appui depuis le bouton flottant : on ramène
+        // l'app et on ouvre la feuille d'actions, où le forfait se confirme.
+        await _bringToFront.bringArenaToFront();
+        _focusController.add(null);
       case OverlayAction.saveAndStop:
         // Stop the recorder first (closes the file), then publish the
         // local path so the listener can hand it to GalleryExporter.

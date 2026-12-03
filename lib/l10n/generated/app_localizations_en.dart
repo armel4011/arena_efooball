@@ -1342,6 +1342,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordingActionForfeit => 'Stop (forfeit)';
 
   @override
+  String get recordingForfeitConfirmTitle => 'Forfeit the match?';
+
+  @override
+  String get recordingForfeitConfirmBody =>
+      'Your opponent will win the match. This cannot be undone.';
+
+  @override
+  String get recordingForfeitConfirmCancel => 'Keep playing';
+
+  @override
+  String get recordingForfeitConfirmOk => 'Forfeit';
+
+  @override
   String get recordingNoRecordingInProgress => 'No recording in progress.';
 
   @override
