@@ -217,7 +217,11 @@ class _MatchRecordingLifecycleState
       final coordState = ref.read(matchRecordingCoordinatorProvider).state;
       final liveKitCapturing =
           ref.read(liveKitCaptureServiceProvider).state is! LiveKitCaptureIdle;
-      if (recordingStartBlocked(coordState, widget.match.id) ||
+      if (recordingStartBlocked(
+            coordState,
+            widget.match.id,
+            replayedAt: widget.match.replayedAt,
+          ) ||
           liveKitCapturing) {
         return;
       }

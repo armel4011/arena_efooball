@@ -360,6 +360,32 @@ void main() {
     );
   });
 
+  test('rejeu : la manche rejouée peut être filmée, pas l’ancienne reprise',
+      () {
+    final stoppedAt = DateTime(2026, 12, 3, 10);
+    final stopped = CoordinatorStopped(matchId: 'm', endedAt: stoppedAt);
+    // Pas de rejeu : arrêt définitif.
+    expect(recordingStartBlocked(stopped, 'm'), isTrue);
+    // Rejeu décidé APRÈS l'arrêt : nouvelle manche, capture permise.
+    expect(
+      recordingStartBlocked(
+        stopped,
+        'm',
+        replayedAt: stoppedAt.add(const Duration(minutes: 5)),
+      ),
+      isFalse,
+    );
+    // Arrêt survenu APRÈS le rejeu (manche rejouée déjà filmée) : bloqué.
+    expect(
+      recordingStartBlocked(
+        stopped,
+        'm',
+        replayedAt: stoppedAt.subtract(const Duration(minutes: 5)),
+      ),
+      isTrue,
+    );
+  });
+
   test('2e match : startForMatch repart après un match arrêté', () async {
     await coordinator.startForMatch(
       matchId: 'match-1',

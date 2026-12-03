@@ -36,15 +36,25 @@ class CoordinatorPaused extends CoordinatorState {
 }
 
 class CoordinatorForfeited extends CoordinatorState {
-  const CoordinatorForfeited({required this.matchId, required this.reason});
+  const CoordinatorForfeited({
+    required this.matchId,
+    required this.reason,
+    this.endedAt,
+  });
   final String matchId;
   final String reason;
+  final DateTime? endedAt;
 }
 
 class CoordinatorStopped extends CoordinatorState {
-  const CoordinatorStopped({required this.matchId, this.localRecordingPath});
+  const CoordinatorStopped({
+    required this.matchId,
+    this.localRecordingPath,
+    this.endedAt,
+  });
   final String matchId;
   final String? localRecordingPath;
+  final DateTime? endedAt;
 }
 
 /// Orchestrates a recorded match end-to-end.
@@ -239,6 +249,7 @@ class MatchRecordingCoordinator {
       CoordinatorStopped(
         matchId: matchId,
         localRecordingPath: result?.localPath,
+        endedAt: DateTime.now(),
       ),
     );
     _matchId = null;
@@ -418,7 +429,13 @@ class MatchRecordingCoordinator {
       reason: reason,
     );
 
-    _emit(CoordinatorForfeited(matchId: matchId, reason: reason));
+    _emit(
+      CoordinatorForfeited(
+        matchId: matchId,
+        reason: reason,
+        endedAt: DateTime.now(),
+      ),
+    );
 
     _matchId = null;
     _playerId = null;
@@ -445,14 +462,24 @@ final matchRecordingCoordinatorProvider =
 
 /// Une capture peut-elle démarrer pour [matchId] ? Non si une capture tourne
 /// (un seul MediaProjection à la fois), ni si celle de CE match s'est déjà
-/// arrêtée (un arrêt est définitif). Une capture terminée pour un AUTRE match
-/// ne bloque rien : sans ça, le 2ᵉ match d'une même session n'était jamais
-/// filmé.
-bool recordingStartBlocked(CoordinatorState state, String matchId) =>
-    switch (state) {
-      CoordinatorRecording() || CoordinatorPaused() => true,
-      CoordinatorStopped(matchId: final m) ||
-      CoordinatorForfeited(matchId: final m) =>
-        m == matchId,
-      CoordinatorIdle() => false,
-    };
+/// arrêtée (un arrêt est définitif)… sauf si le match a été REJOUÉ depuis
+/// ([replayedAt]) : la manche rejouée doit être filmée. Une capture terminée
+/// pour un AUTRE match ne bloque rien : sans ça, le 2ᵉ match d'une même
+/// session n'était jamais filmé.
+bool recordingStartBlocked(
+  CoordinatorState state,
+  String matchId, {
+  DateTime? replayedAt,
+}) {
+  bool endedForThisRound(String m, DateTime? endedAt) =>
+      m == matchId &&
+      (replayedAt == null || endedAt == null || endedAt.isAfter(replayedAt));
+  return switch (state) {
+    CoordinatorRecording() || CoordinatorPaused() => true,
+    CoordinatorStopped(:final matchId, :final endedAt) =>
+      endedForThisRound(matchId, endedAt),
+    CoordinatorForfeited(:final matchId, :final endedAt) =>
+      endedForThisRound(matchId, endedAt),
+    CoordinatorIdle() => false,
+  };
+}

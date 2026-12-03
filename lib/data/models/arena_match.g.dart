@@ -40,6 +40,9 @@ _$ArenaMatchImpl _$$ArenaMatchImplFromJson(Map<String, dynamic> json) =>
       finishedAt: json['finished_at'] == null
           ? null
           : DateTime.parse(json['finished_at'] as String),
+      replayedAt: json['replayed_at'] == null
+          ? null
+          : DateTime.parse(json['replayed_at'] as String),
       createdAt: json['created_at'] == null
           ? null
           : DateTime.parse(json['created_at'] as String),
@@ -81,6 +84,8 @@ Map<String, dynamic> _$$ArenaMatchImplToJson(_$ArenaMatchImpl instance) =>
         'started_at': value,
       if (instance.finishedAt?.toIso8601String() case final value?)
         'finished_at': value,
+      if (instance.replayedAt?.toIso8601String() case final value?)
+        'replayed_at': value,
       if (instance.createdAt?.toIso8601String() case final value?)
         'created_at': value,
       if (instance.updatedAt?.toIso8601String() case final value?)
