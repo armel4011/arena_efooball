@@ -709,6 +709,7 @@
   "deleteAccountConfirmWord": "ELIMINAR",
   "deleteAccountConfirmTitle": "Confirma a eliminação",
   "deleteAccountPasswordLabel": "Palavra-passe",
+  "deleteAccountWrongPassword": "Palavra-passe incorreta.",
   "deleteAccountReasonLabel": "Motivo (opcional)",
   "deleteAccountDeletePermanently": "ELIMINAR DEFINITIVAMENTE",
   "deleteAccountDoneTitle": "Conta desativada",

@@ -749,6 +749,7 @@
   "deleteAccountConfirmWord": "SUPPRIMER",
   "deleteAccountConfirmTitle": "Confirme la suppression",
   "deleteAccountPasswordLabel": "Mot de passe",
+  "deleteAccountWrongPassword": "Mot de passe incorrect.",
   "deleteAccountReasonLabel": "Raison (optionnel)",
   "deleteAccountDeletePermanently": "SUPPRIMER DÉFINITIVEMENT",
   "deleteAccountDoneTitle": "Compte désactivé",

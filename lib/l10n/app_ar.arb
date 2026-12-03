@@ -729,6 +729,7 @@
   "deleteAccountConfirmWord": "حذف",
   "deleteAccountConfirmTitle": "أكّد الحذف",
   "deleteAccountPasswordLabel": "كلمة المرور",
+  "deleteAccountWrongPassword": "كلمة المرور غير صحيحة.",
   "deleteAccountReasonLabel": "السبب (اختياري)",
   "deleteAccountDeletePermanently": "حذف نهائي",
   "deleteAccountDoneTitle": "تم تعطيل الحساب",

@@ -174,23 +174,34 @@ class PaymentRepository {
         .eq('id', paymentId);
   }
 
-  /// Retourne `true` si le joueur a au moins un paiement non réglé.
-  /// Utilisé par le flux de suppression de compte pour bloquer la
-  /// suppression tant qu'un paiement est en cours.
-  ///
-  /// Couvre les trois statuts « en vol » : `awaiting_admin` (P2P manuel V1,
-  /// en attente de validation super-admin — c'est le cas réel aujourd'hui),
-  /// plus `pending`/`processing` (passerelles CinetPay/NowPayments V2). Le
-  /// filtre sur `'pending'` seul laissait passer la suppression d'un compte
-  /// avec un paiement `awaiting_admin` non validé (fix audit P0).
+  /// Retourne `true` si le joueur a de l'argent en attente : un paiement non
+  /// réglé, un remboursement à faire, ou un gain pas encore versé. Utilisé
+  /// par le flux de suppression de compte ; mêmes statuts que la garde
+  /// serveur `request_account_deletion` (erreur AR002), qui reste l'autorité.
   Future<bool> hasPendingPayments(String userId) async {
-    final rows = await _client
+    final payments = await _client
         .from(_table)
         .select('id')
         .eq('user_id', userId)
-        .inFilter('status', const ['pending', 'processing', 'awaiting_admin'])
+        .inFilter('status', const [
+          'pending',
+          'processing',
+          'awaiting_admin',
+          'refund_pending',
+        ])
         .limit(1);
-    return (rows as List).isNotEmpty;
+    if ((payments as List).isNotEmpty) return true;
+    final payouts = await _client
+        .from('payouts')
+        .select('id')
+        .eq('user_id', userId)
+        .inFilter('status', const [
+          'pending_admin_validation',
+          'validated',
+          'processing',
+        ])
+        .limit(1);
+    return (payouts as List).isNotEmpty;
   }
 
   /// Stream de l'historique paiements du joueur courant (P6).

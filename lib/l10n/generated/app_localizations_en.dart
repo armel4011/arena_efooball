@@ -2269,6 +2269,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountPasswordLabel => 'Password';
 
   @override
+  String get deleteAccountWrongPassword => 'Incorrect password.';
+
+  @override
   String get deleteAccountReasonLabel => 'Reason (optional)';
 
   @override

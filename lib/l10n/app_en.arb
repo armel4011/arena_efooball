@@ -729,6 +729,7 @@
   "deleteAccountConfirmWord": "DELETE",
   "deleteAccountConfirmTitle": "Confirm deletion",
   "deleteAccountPasswordLabel": "Password",
+  "deleteAccountWrongPassword": "Incorrect password.",
   "deleteAccountReasonLabel": "Reason (optional)",
   "deleteAccountDeletePermanently": "DELETE PERMANENTLY",
   "deleteAccountDoneTitle": "Account deactivated",

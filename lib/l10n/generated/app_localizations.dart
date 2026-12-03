@@ -4358,6 +4358,12 @@ abstract class AppLocalizations {
   /// **'Mot de passe'**
   String get deleteAccountPasswordLabel;
 
+  /// No description provided for @deleteAccountWrongPassword.
+  ///
+  /// In fr, this message translates to:
+  /// **'Mot de passe incorrect.'**
+  String get deleteAccountWrongPassword;
+
   /// No description provided for @deleteAccountReasonLabel.
   ///
   /// In fr, this message translates to:

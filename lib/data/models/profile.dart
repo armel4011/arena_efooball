@@ -92,6 +92,9 @@ sealed class Profile with _$Profile {
   bool get hasAcceptedCgu => cguAcceptedAt != null;
   bool get isDeleted => deletedAt != null;
 
+  /// Compte ouvert via Google (ou autre SSO) : pas de mot de passe Arena.
+  bool get isSsoAccount => authProvider != 'email';
+
   /// Âge en années révolues, ou `null` si la date de naissance est absente.
   int? get age {
     final b = birthDate;

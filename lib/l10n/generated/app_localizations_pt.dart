@@ -2282,6 +2282,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get deleteAccountPasswordLabel => 'Palavra-passe';
 
   @override
+  String get deleteAccountWrongPassword => 'Palavra-passe incorreta.';
+
+  @override
   String get deleteAccountReasonLabel => 'Motivo (opcional)';
 
   @override

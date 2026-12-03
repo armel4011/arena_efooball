@@ -2259,6 +2259,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteAccountPasswordLabel => 'كلمة المرور';
 
   @override
+  String get deleteAccountWrongPassword => 'كلمة المرور غير صحيحة.';
+
+  @override
   String get deleteAccountReasonLabel => 'السبب (اختياري)';
 
   @override

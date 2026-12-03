@@ -2281,6 +2281,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get deleteAccountPasswordLabel => 'Contraseña';
 
   @override
+  String get deleteAccountWrongPassword => 'Contraseña incorrecta.';
+
+  @override
   String get deleteAccountReasonLabel => 'Motivo (opcional)';
 
   @override
