@@ -211,16 +211,13 @@ class _MatchRecordingLifecycleState
       // déjà — le `startForMatch` refuserait le doublon, mais trop tard (la boîte
       // a déjà été montrée).
       //
-      // Stopped/Forfeited = l'enregistrement a DÉJÀ eu lieu et s'est arrêté pour
-      // ce match : PAS de reprise. Un arrêt en cours de match est DÉFINITIF — on
+      // Stopped/Forfeited POUR CE MATCH = l'enregistrement a DÉJÀ eu lieu et
+      // s'est arrêté : PAS de reprise (un match précédent ne bloque rien). Un arrêt en cours de match est DÉFINITIF — on
       // ne relance jamais (ni ici, ni au retour au premier plan).
       final coordState = ref.read(matchRecordingCoordinatorProvider).state;
       final liveKitCapturing =
           ref.read(liveKitCaptureServiceProvider).state is! LiveKitCaptureIdle;
-      if (coordState is CoordinatorRecording ||
-          coordState is CoordinatorPaused ||
-          coordState is CoordinatorStopped ||
-          coordState is CoordinatorForfeited ||
+      if (recordingStartBlocked(coordState, widget.match.id) ||
           liveKitCapturing) {
         return;
       }

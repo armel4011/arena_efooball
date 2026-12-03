@@ -31,6 +31,7 @@ void main() {
   late _MockBringer bringer;
   late StreamController<OverlayAction> actions;
   late StreamController<String> roomCodes;
+  late StreamController<void> maxReached;
   late MatchRecordingCoordinator coordinator;
 
   setUp(() {
@@ -40,6 +41,9 @@ void main() {
     bringer = _MockBringer();
     actions = StreamController<OverlayAction>.broadcast();
     roomCodes = StreamController<String>.broadcast();
+    maxReached = StreamController<void>.broadcast();
+    when(() => recording.maxDurationReached)
+        .thenAnswer((_) => maxReached.stream);
 
     when(() => overlay.actions).thenAnswer((_) => actions.stream);
     when(() => overlay.roomCodeSubmissions).thenAnswer((_) => roomCodes.stream);
@@ -101,6 +105,7 @@ void main() {
   tearDown(() async {
     await actions.close();
     await roomCodes.close();
+    await maxReached.close();
     await coordinator.dispose();
   });
 
@@ -299,6 +304,76 @@ void main() {
       ),
     ).called(1);
     expect(coordinator.state, isA<CoordinatorForfeited>());
+  });
+
+  test('plafond de 25 min : arrêt propre, chemin du fichier conservé',
+      () async {
+    await coordinator.startForMatch(
+      matchId: 'match-1',
+      playerId: 'player-1',
+      opponentId: 'player-2',
+    );
+    final stopped = coordinator.stateStream
+        .firstWhere((s) => s is CoordinatorStopped)
+        .timeout(const Duration(seconds: 1));
+
+    maxReached.add(null);
+
+    final s = await stopped as CoordinatorStopped;
+    expect(s.localRecordingPath, '/tmp/r.mp4');
+    expect(s.matchId, 'match-1');
+    verify(() => recording.stop()).called(1);
+  });
+
+  test('un match terminé ne bloque pas la capture du match suivant', () {
+    const other = 'match-2';
+    expect(recordingStartBlocked(const CoordinatorIdle(), other), isFalse);
+    expect(
+      recordingStartBlocked(
+        const CoordinatorStopped(matchId: 'match-1', localRecordingPath: 'x'),
+        other,
+      ),
+      isFalse,
+    );
+    expect(
+      recordingStartBlocked(
+        const CoordinatorForfeited(matchId: 'match-1', reason: 'r'),
+        other,
+      ),
+      isFalse,
+    );
+    // Même match : un arrêt est définitif.
+    expect(
+      recordingStartBlocked(
+        const CoordinatorStopped(matchId: other),
+        other,
+      ),
+      isTrue,
+    );
+    // Une capture en cours bloque tout (un seul MediaProjection).
+    expect(
+      recordingStartBlocked(
+        const CoordinatorRecording(matchId: 'match-1', playerId: 'p'),
+        other,
+      ),
+      isTrue,
+    );
+  });
+
+  test('2e match : startForMatch repart après un match arrêté', () async {
+    await coordinator.startForMatch(
+      matchId: 'match-1',
+      playerId: 'player-1',
+      opponentId: 'player-2',
+    );
+    await coordinator.stopCleanly();
+    await coordinator.startForMatch(
+      matchId: 'match-2',
+      playerId: 'player-1',
+      opponentId: 'player-3',
+    );
+    expect(coordinator.state, isA<CoordinatorRecording>());
+    expect((coordinator.state as CoordinatorRecording).matchId, 'match-2');
   });
 
   test('stopCleanly returns local path and emits Stopped', () async {

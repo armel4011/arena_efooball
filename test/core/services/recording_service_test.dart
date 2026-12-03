@@ -32,6 +32,35 @@ void main() {
     await service.dispose();
   });
 
+  test('plafond atteint : prévient le propriétaire au lieu de s’arrêter seul',
+      () async {
+    final capped = RecordingService(
+      streamRepository: repo,
+      platform: platform,
+      maxDuration: const Duration(milliseconds: 20),
+    );
+    addTearDown(capped.dispose);
+    when(() => repo.openSession(matchId: 'match-1', playerId: 'player-1'))
+        .thenAnswer((_) async => _stubSession);
+    when(
+      () => platform.startRecording(
+        filename: any(named: 'filename'),
+        notificationTitle: any(named: 'notificationTitle'),
+        notificationMessage: any(named: 'notificationMessage'),
+        isHome: any(named: 'isHome'),
+        roomCode: any(named: 'roomCode'),
+      ),
+    ).thenAnswer((_) async => true);
+    final reached = capped.maxDurationReached.first;
+
+    await capped.start(matchId: 'match-1', playerId: 'player-1');
+    await reached.timeout(const Duration(seconds: 1));
+
+    // Rien n'est arrêté ici : c'est le coordinator qui récupère le fichier.
+    expect(capped.state, isA<RecordingActive>());
+    verifyNever(() => platform.stopRecording());
+  });
+
   group('RecordingService.start', () {
     test('opens DB session and transitions idle → active', () async {
       when(() => repo.openSession(matchId: 'match-1', playerId: 'player-1'))

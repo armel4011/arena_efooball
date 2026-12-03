@@ -102,6 +102,8 @@ class MatchRecordingCoordinator {
   Stream<String> get goLiveRequests => _goLiveController.stream;
 
   StreamSubscription<OverlayAction>? _actionsSub;
+  // Plafond de durée atteint : arrêt PROPRE (fichier récupéré, preuve scellée).
+  StreamSubscription<void>? _maxDurationSub;
   // Codes room saisis dans le bouton flottant (nouveau flux : le HOME envoie
   // son code depuis le bouton rouge, pendant l'enregistrement).
   StreamSubscription<String>? _roomCodeSub;
@@ -170,6 +172,10 @@ class MatchRecordingCoordinator {
     await _actionsSub?.cancel();
     _actionsSub = _overlay.actions.listen(_onOverlayAction);
 
+    await _maxDurationSub?.cancel();
+    _maxDurationSub =
+        _recording.maxDurationReached.listen((_) => unawaited(stopCleanly()));
+
     // Le HOME envoie son code eFootball depuis le bouton flottant → persiste
     // en base (room_code uniquement, sans toucher au statut in_progress).
     await _roomCodeSub?.cancel();
@@ -224,6 +230,8 @@ class MatchRecordingCoordinator {
     _graceTimer = null;
     await _actionsSub?.cancel();
     _actionsSub = null;
+    await _maxDurationSub?.cancel();
+    _maxDurationSub = null;
     await _roomCodeSub?.cancel();
     _roomCodeSub = null;
     final matchId = _matchId ?? '';
@@ -247,6 +255,7 @@ class MatchRecordingCoordinator {
       await _overlay.stop();
     } catch (_) {}
     await _actionsSub?.cancel();
+    await _maxDurationSub?.cancel();
     await _roomCodeSub?.cancel();
     await _stateController.close();
     await _focusController.close();
@@ -433,3 +442,17 @@ final matchRecordingCoordinatorProvider =
   ref.onDispose(coord.dispose);
   return coord;
 });
+
+/// Une capture peut-elle démarrer pour [matchId] ? Non si une capture tourne
+/// (un seul MediaProjection à la fois), ni si celle de CE match s'est déjà
+/// arrêtée (un arrêt est définitif). Une capture terminée pour un AUTRE match
+/// ne bloque rien : sans ça, le 2ᵉ match d'une même session n'était jamais
+/// filmé.
+bool recordingStartBlocked(CoordinatorState state, String matchId) =>
+    switch (state) {
+      CoordinatorRecording() || CoordinatorPaused() => true,
+      CoordinatorStopped(matchId: final m) ||
+      CoordinatorForfeited(matchId: final m) =>
+        m == matchId,
+      CoordinatorIdle() => false,
+    };

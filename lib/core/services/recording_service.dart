@@ -95,6 +95,14 @@ class RecordingService {
   RecordingState _state = const RecordingIdle();
   Timer? _autoStop;
 
+  // Plafond atteint : le propriétaire de la session (coordinator) arrête
+  // lui-même, pour récupérer le fichier et sceller la preuve. Un stop()
+  // lancé ici perdait le chemin du fichier (personne ne lisait le résultat).
+  final _maxDurationController = StreamController<void>.broadcast();
+
+  /// Émis quand l'enregistrement atteint [maxDuration].
+  Stream<void> get maxDurationReached => _maxDurationController.stream;
+
   RecordingState get state => _state;
   Stream<RecordingState> get stateStream => _stateController.stream;
 
@@ -174,9 +182,11 @@ class RecordingService {
 
     _autoStop?.cancel();
     _autoStop = Timer(maxDuration, () {
-      if (_state is RecordingActive) {
-        // Best-effort: ignore errors in auto-stop, the user will see
-        // an error state surfaced by stop() if anything blew up.
+      if (_state is! RecordingActive) return;
+      if (_maxDurationController.hasListener) {
+        _maxDurationController.add(null);
+      } else {
+        // Personne pour récupérer le fichier : on arrête quand même.
         unawaited(stop());
       }
     });
@@ -229,6 +239,7 @@ class RecordingService {
   Future<void> dispose() async {
     _autoStop?.cancel();
     await _stateController.close();
+    await _maxDurationController.close();
   }
 
   Future<void> _safeMarkEnded(String streamId) async {
