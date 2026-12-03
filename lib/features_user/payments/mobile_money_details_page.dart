@@ -44,12 +44,15 @@ class MobileMoneyDetailsPage extends ConsumerStatefulWidget {
     required this.competitionId,
     required this.competitionName,
     super.key,
+    this.currency = 'XAF',
   });
 
   /// Opérateur choisi en P1 (label libre + code de transfert + pays +
   /// indicatif).
   final PaymentOperator operator;
   final int amountXaf;
+  /// Devise affichée (celle de la compétition).
+  final String currency;
   final String competitionId;
   final String competitionName;
 
@@ -132,7 +135,7 @@ class _MobileMoneyDetailsPageState
               PaymentAmountHero(
                 label: '${l10n.mobileMoneyHeroPayment}${operator.label}',
                 amount: _formatXaf(widget.amountXaf),
-                unit: 'XAF',
+                unit: widget.currency,
                 caption:
                     '${l10n.mobileMoneyHeroForAmount}${widget.competitionName}',
               )
@@ -223,7 +226,7 @@ class _MobileMoneyDetailsPageState
               ArenaButton(
                 label: _submitting
                     ? l10n.mobileMoneySubmitSending
-                    : '${l10n.mobileMoneySubmitPaid}${_formatXaf(widget.amountXaf)} XAF',
+                    : '${l10n.mobileMoneySubmitPaid}${_formatXaf(widget.amountXaf)} ${widget.currency}',
                 fullWidth: true,
                 size: ArenaButtonSize.large,
                 isLoading: _submitting,
@@ -279,7 +282,7 @@ class _MobileMoneyDetailsPageState
       final id = await repo.submitManualPayment(
         competitionId: widget.competitionId,
         amountLocal: widget.amountXaf.toDouble(),
-        currency: 'XAF',
+        currency: widget.currency,
         payerMethodCode: widget.operator.code,
         payerPhone: '$_dialCode ${_phoneCtrl.text.trim()}',
         countryCode: widget.operator.countryCode,
@@ -293,6 +296,7 @@ class _MobileMoneyDetailsPageState
           paymentId: id,
           operator: widget.operator,
           amountXaf: widget.amountXaf,
+          currency: widget.currency,
           competitionName: widget.competitionName,
           maskedPhone: _maskPhone(_phoneCtrl.text.trim(), _dialCode),
         ),

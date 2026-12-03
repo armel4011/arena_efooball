@@ -23,9 +23,12 @@ class PaymentMethodPickerPage extends StatefulWidget {
     required this.options,
     this.onConfirm,
     super.key,
+    this.currency = 'XAF',
   });
 
   final int amountXaf;
+  /// Devise affichée (celle de la compétition).
+  final String currency;
   final String contextLabel;
   final List<CompetitionPaymentOption> options;
   final ValueChanged<CompetitionPaymentOption>? onConfirm;
@@ -52,7 +55,7 @@ class _PaymentMethodPickerPageState extends State<PaymentMethodPickerPage> {
               PaymentAmountHero(
                 label: l10n.paymentPickerAmountLabel,
                 amount: _formatXaf(widget.amountXaf),
-                caption: 'XAF · ${widget.contextLabel}',
+                caption: '${widget.currency} · ${widget.contextLabel}',
               ).animate().fadeIn(duration: ArenaDurations.medium),
               const SizedBox(height: ArenaSpacing.lg),
               PaymentStepTitle(l10n.paymentPickerMobileMoneySection),

@@ -38,6 +38,7 @@ class _Ticket extends StatelessWidget {
     required this.dateLabel,
     required this.formatLabel,
     required this.entryFeeXaf,
+    required this.currency,
     required this.totalPrizeXaf,
     required this.prizeDistribution,
   });
@@ -49,6 +50,7 @@ class _Ticket extends StatelessWidget {
   final String dateLabel;
   final String formatLabel;
   final int entryFeeXaf;
+  final String currency;
   final int totalPrizeXaf;
   final List<int> prizeDistribution;
 
@@ -126,7 +128,7 @@ class _Ticket extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!isFree) ...[
-                  _PaymentBreakdown(entryFeeXaf: entryFeeXaf),
+                  _PaymentBreakdown(entryFeeXaf: entryFeeXaf, currency: currency),
                   const SizedBox(height: ArenaSpacing.lg),
                 ],
                 ArenaSectionTitle(
@@ -136,6 +138,7 @@ class _Ticket extends StatelessWidget {
                 const SizedBox(height: ArenaSpacing.sm),
                 _PrizeDistribution(
                   totalXaf: totalPrizeXaf,
+                  currency: currency,
                   distribution: prizeDistribution,
                 ),
               ],
@@ -194,14 +197,18 @@ class _Pill extends StatelessWidget {
 }
 
 class _PaymentBreakdown extends StatelessWidget {
-  const _PaymentBreakdown({required this.entryFeeXaf});
+  const _PaymentBreakdown({
+    required this.entryFeeXaf,
+    required this.currency,
+  });
 
   final int entryFeeXaf;
+  final String currency;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final total = '${_formatXaf(entryFeeXaf)} XAF';
+    final total = '${_formatXaf(entryFeeXaf)} $currency';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -253,10 +260,12 @@ class _PaymentBreakdown extends StatelessWidget {
 class _PrizeDistribution extends StatelessWidget {
   const _PrizeDistribution({
     required this.totalXaf,
+    required this.currency,
     required this.distribution,
   });
 
   final int totalXaf;
+  final String currency;
 
   /// Montants de gain par rang (en monnaie locale), fournis par la
   /// compétition. Toutes les places configurées par l'admin sont
@@ -295,7 +304,7 @@ class _PrizeDistribution extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ArenaBigValue(
-          '${_formatXaf(totalXaf)} XAF',
+          '${_formatXaf(totalXaf)} $currency',
           color: ArenaColors.statusOk,
           size: 44,
           center: true,

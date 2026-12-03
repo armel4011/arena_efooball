@@ -245,6 +245,7 @@ class _GatedDetailView extends ConsumerWidget {
       prizeDistribution: c.prizeDistribution,
       androidStoreUrl: c.androidStoreUrl,
       iosStoreUrl: c.iosStoreUrl,
+      currency: c.registrationCurrency,
     );
   }
 

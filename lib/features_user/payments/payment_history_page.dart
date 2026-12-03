@@ -592,6 +592,7 @@ class _TxCard extends StatelessWidget {
         paymentId: payment.id,
         operator: operator,
         amountXaf: payment.amountLocal.round(),
+        currency: payment.currency,
         competitionName: l10n.paymentHistoryResumeCompetition,
         maskedPhone: payment.payerPhone ?? '+••• •• •• ••',
       ),

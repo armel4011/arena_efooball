@@ -298,7 +298,7 @@ class SyncQueueService {
       await _persist([...remaining, ...added]);
       if (added.isNotEmpty && _network.isConnected) {
         // Elles n'ont pas pu partir pendant ce passage : on enchaîne.
-        Future<void>.microtask(flush);
+        unawaited(Future<void>.microtask(flush));
       }
     } finally {
       _flushing = false;
