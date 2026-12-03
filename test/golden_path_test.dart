@@ -48,6 +48,7 @@ import 'package:arena/data/repositories/match_stats_repository.dart';
 import 'package:arena/data/repositories/match_stream_repository.dart';
 import 'package:arena/data/repositories/notification_repository.dart';
 import 'package:arena/data/repositories/payment_repository.dart';
+import 'package:arena/features/splash/ultra_splash_screen.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/auth/banned_account_page.dart';
 import 'package:arena/features_user/auth/cgu_acceptance_page.dart';
@@ -164,14 +165,13 @@ Future<Widget> _buildApp({
   );
 }
 
-/// Le route `/intro` (cold-start splash) affiche d'abord
-/// `_SplashLoadingState` (FutureProvider lit SharedPreferences), puis
-/// `_ShortSplashScreen` qui attend 3500ms avant `widget.onComplete()`.
-/// On avance le temps de 3600ms pour franchir le `Future.delayed` puis
-/// laisser le redirect GoRouter aiguiller vers la route cible.
+/// Le route `/intro` (cold-start) de l'app joueur affiche l'écran ULTRA+
+/// animé (`UltraSplashScreen`, 7 s) avant `onComplete()`. On avance le temps
+/// au-delà de cette durée puis on laisse le redirect GoRouter aiguiller vers la
+/// route cible.
 Future<void> _pumpPastSplash(WidgetTester tester) async {
   await tester.pump();
-  await tester.pump(const Duration(milliseconds: 3600));
+  await tester.pump(kUltraSplashDuration + const Duration(milliseconds: 100));
 }
 
 /// MainLayout embarks a continuously-pulsing LIVE card, so

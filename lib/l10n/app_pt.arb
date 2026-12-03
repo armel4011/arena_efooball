@@ -1084,5 +1084,7 @@
   "freeCreditsMoveTransferOut": "Oferecido a {name}",
   "freeCreditsMoveTransferIn": "Recebido de {name}",
   "freeCreditsSomeone": "um jogador",
-  "freeCreditsBalanceAfter": "Saldo: {count}"
+  "freeCreditsBalanceAfter": "Saldo: {count}",
+  "splashUltraPitch": "Joga. Ganha. Recebe.",
+  "splashUltraSkip": "Toca no ecrã para saltar"
 }

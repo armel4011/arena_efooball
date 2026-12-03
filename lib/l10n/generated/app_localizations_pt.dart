@@ -3654,4 +3654,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String freeCreditsBalanceAfter(int count) {
     return 'Saldo: $count';
   }
+
+  @override
+  String get splashUltraPitch => 'Joga. Ganha. Recebe.';
+
+  @override
+  String get splashUltraSkip => 'Toca no ecrã para saltar';
 }

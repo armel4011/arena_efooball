@@ -2,7 +2,8 @@
 // ARENA — Splash Router Wrapper
 // ════════════════════════════════════════════════════════════════════
 // Gère la navigation post-splash :
-//   - Si premier lancement → SplashScreen cinématique 5.3s
+//   - App joueur → UltraSplashScreen (7 s, à chaque ouverture, passable)
+//   - App admin, premier lancement → SplashScreen cinématique 5.3s
 //     (5 phases, matche splash_preview.html)
 //   - Sinon → Splash court 2.5s (fade+scale chevrons + 3 game badges)
 //
@@ -14,6 +15,7 @@ import 'dart:async';
 
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/features/splash/splash_screen.dart';
+import 'package:arena/features/splash/ultra_splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -51,6 +53,11 @@ class SplashPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // App joueur : écran ULTRA+ animé (7 s) à CHAQUE ouverture, passable
+    // d'un toucher. L'admin garde la logique 1er lancement / court ci-dessous.
+    if (!isAdmin) {
+      return UltraSplashScreen(onComplete: () => _navigate(context));
+    }
     final firstLaunchAsync = ref.watch(firstLaunchProvider);
 
     return firstLaunchAsync.when(
@@ -242,8 +249,7 @@ class _SplashLoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accentColor =
-        isAdmin ? ArenaColors.neonRed : ArenaColors.signalBlue;
+    final accentColor = isAdmin ? ArenaColors.neonRed : ArenaColors.signalBlue;
     final midColor =
         isAdmin ? ArenaColors.splashAdminDeep : ArenaColors.splashUserDeep;
 

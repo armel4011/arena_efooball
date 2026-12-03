@@ -1,6 +1,7 @@
 import 'package:arena/core/router/cold_start_navigation.dart';
 import 'package:arena/core/router/user_router.dart';
 import 'package:arena/features/splash/splash_router.dart';
+import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +34,12 @@ Future<void> _pump(WidgetTester tester, GoRouter router) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [firstLaunchProvider.overrideWith((ref) async => false)],
-      child: MaterialApp.router(routerConfig: router),
+      child: MaterialApp.router(
+        routerConfig: router,
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
     ),
   );
   await tester.pump();
@@ -50,8 +56,8 @@ void main() {
 
     pushAboveHome(router, UserRoutes.matchAlarmPath('m1'));
     await tester.pump();
-    // Au-delà du `go('/')` différé du splash (2,5 s).
-    await tester.pump(const Duration(seconds: 4));
+    // Au-delà de la fin du splash joueur (7 s).
+    await tester.pump(const Duration(seconds: 8));
     await tester.pumpAndSettle();
 
     expect(find.text('ALARM m1'), findsOneWidget);
