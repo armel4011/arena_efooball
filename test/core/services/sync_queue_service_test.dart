@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:arena/core/services/network_status_service.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -241,6 +243,22 @@ void main() {
       );
       await queue.flush();
       expect(queue.pending, isEmpty);
+    });
+
+    test('action ajoutée PENDANT un envoi : conservée', () async {
+      await queue.enqueue(chatAction());
+      final slow = Completer<dynamic>();
+      when(() => client.from('chat_messages'))
+          .thenAnswer((_) => FakeFromBuilder(slow.future));
+
+      final flushing = queue.flush();
+      await Future<void>.delayed(Duration.zero);
+      await queue.enqueue(chatAction(id: 'a2')); // pendant l'envoi
+      slow.complete(null);
+      await flushing;
+
+      expect(queue.pending.map((a) => a.id), ['a2']);
+      expect(queue.state.value.pending, 1);
     });
 
     test('dead-letter — droppée après maxAttempts flushes', () async {

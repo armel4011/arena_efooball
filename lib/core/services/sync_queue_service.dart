@@ -287,7 +287,19 @@ class SyncQueueService {
         }
         remaining.add(a.copyWithAttempts(next));
       }
-      await _persist(remaining);
+      // Fusion avec la file ACTUELLE : une action ajoutée pendant l'envoi
+      // (qui peut durer, ex. une preuve vidéo) était effacée par une simple
+      // réécriture de `remaining`.
+      final handled = {for (final a in actions) a.id};
+      final added = [
+        for (final a in pending)
+          if (!handled.contains(a.id)) a,
+      ];
+      await _persist([...remaining, ...added]);
+      if (added.isNotEmpty && _network.isConnected) {
+        // Elles n'ont pas pu partir pendant ce passage : on enchaîne.
+        Future<void>.microtask(flush);
+      }
     } finally {
       _flushing = false;
       state.value = SyncState(pending: pending.length, flushing: false);
@@ -338,14 +350,9 @@ class OfflineAwareActions {
       _ref.read(networkStatusServiceProvider).current == NetworkStatus.offline;
 
   Future<void> _enqueue(SyncAction action) async {
-    final queue = _ref.read(syncQueueServiceProvider).valueOrNull;
-    if (queue == null) {
-      // Queue pas encore prete au tout debut du boot — fallback online.
-      if (kDebugMode) {
-        debugPrint('[sync] queue not ready, dropping action ${action.type}');
-      }
-      return;
-    }
+    // File pas encore prête (tout début du boot) : on l'attend au lieu de
+    // jeter l'action.
+    final queue = await _ref.read(syncQueueServiceProvider.future);
     await queue.enqueue(action);
   }
 
