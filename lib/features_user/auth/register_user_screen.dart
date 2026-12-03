@@ -16,6 +16,7 @@ import 'package:arena/features_shared/widgets/google_sign_in_button.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/auth/widgets/auth_error_banner.dart';
+import 'package:arena/features_user/auth/widgets/birth_date_field.dart';
 import 'package:arena/features_user/auth/widgets/code_verification_view.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -493,17 +494,7 @@ class _ProfileStep extends StatelessWidget {
 
   bool get _isWhatsappValid => isLocalPhoneValid(whatsappCtrl.text);
 
-  /// Âge minimum requis à l'inscription (Arena = jeu en argent réel).
-  static const _minAge = 18;
-
-  bool get _birthDateValid {
-    final b = birthDate;
-    if (b == null) return false;
-    final now = DateTime.now();
-    var a = now.year - b.year;
-    if (now.month < b.month || (now.month == b.month && now.day < b.day)) a--;
-    return a >= _minAge;
-  }
+  bool get _birthDateValid => isAdult(birthDate);
 
   bool get _canSubmit =>
       cgu &&
@@ -541,11 +532,11 @@ class _ProfileStep extends StatelessWidget {
             isLoading: isLoading,
           ),
           const SizedBox(height: ArenaSpacing.md),
-          _BirthDateField(
+          BirthDateField(
             value: birthDate,
             onChanged: onBirthDate,
             enabled: !isLoading,
-            minAge: _minAge,
+            minAge: kMinPlayerAge,
             invalid: birthDate != null && !_birthDateValid,
           ),
           const SizedBox(height: ArenaSpacing.md),
@@ -659,102 +650,6 @@ class _AvatarColorPicker extends StatelessWidget {
               ),
             ),
           ),
-      ],
-    );
-  }
-}
-
-/// Champ « date de naissance » : tappable → `showDatePicker`. Le sélecteur
-/// borne `lastDate` à aujourd'hui − [minAge] ans → impossible de choisir une
-/// date rendant l'utilisateur trop jeune (Arena = jeu en argent réel).
-class _BirthDateField extends StatelessWidget {
-  const _BirthDateField({
-    required this.value,
-    required this.onChanged,
-    required this.enabled,
-    required this.minAge,
-    required this.invalid,
-  });
-
-  final DateTime? value;
-  final ValueChanged<DateTime?> onChanged;
-  final bool enabled;
-  final int minAge;
-  final bool invalid;
-
-  String _fmt(DateTime d) => '${d.day.toString().padLeft(2, '0')}/'
-      '${d.month.toString().padLeft(2, '0')}/${d.year}';
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final latest = DateTime(now.year - minAge, now.month, now.day);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Date de naissance', style: ArenaTypography.labelMedium),
-        const SizedBox(height: ArenaSpacing.sm),
-        InkWell(
-          borderRadius: BorderRadius.circular(ArenaRadius.lg),
-          onTap: enabled
-              ? () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate:
-                        value ?? DateTime(now.year - 20, now.month, now.day),
-                    firstDate: DateTime(now.year - 120),
-                    lastDate: latest,
-                    helpText: 'Ta date de naissance',
-                  );
-                  if (picked != null) onChanged(picked);
-                }
-              : null,
-          child: Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: ArenaSpacing.md,
-              vertical: 14,
-            ),
-            decoration: BoxDecoration(
-              color: ArenaColors.blackPure,
-              borderRadius: BorderRadius.circular(ArenaRadius.lg),
-              border: Border.all(
-                color: invalid ? ArenaColors.neonRed : ArenaColors.borderHi,
-              ),
-            ),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.cake_outlined,
-                  color: ArenaColors.silver,
-                  size: 20,
-                ),
-                const SizedBox(width: ArenaSpacing.sm),
-                Expanded(
-                  child: Text(
-                    value == null
-                        ? 'Choisir ta date de naissance'
-                        : _fmt(value!),
-                    style: ArenaTypography.bodyLarge.copyWith(
-                      color: value == null ? ArenaColors.silver : null,
-                    ),
-                  ),
-                ),
-                const Icon(
-                  Icons.calendar_today_outlined,
-                  color: ArenaColors.silver,
-                  size: 18,
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (invalid) ...[
-          const SizedBox(height: 4),
-          Text(
-            'Tu dois avoir au moins $minAge ans pour t’inscrire.',
-            style: ArenaText.small.copyWith(color: ArenaColors.neonRed),
-          ),
-        ],
       ],
     );
   }

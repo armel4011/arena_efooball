@@ -44,7 +44,7 @@ void main() {
   });
 
   testWidgets(
-    'CTA stays disabled until CGU is checked AND a valid WhatsApp is typed',
+    'CTA stays disabled until CGU, a valid WhatsApp AND an adult birth date',
     (tester) async {
       await tester.pumpWidget(_scoped());
       await tester.pumpAndSettle();
@@ -62,9 +62,19 @@ void main() {
       btn = tester.widget<ArenaButton>(find.byType(ArenaButton));
       expect(btn.onPressed, isNull);
 
-      // Type a valid WhatsApp local number — CTA enables.
+      // Valid WhatsApp but no birth date yet — still disabled (18+ check,
+      // same as the e-mail sign-up).
       await tester.enterText(find.byType(TextField).first, '0707070707');
       await tester.pump();
+      btn = tester.widget<ArenaButton>(find.byType(ArenaButton));
+      expect(btn.onPressed, isNull);
+
+      // Pick the default date offered by the picker (20 years ago) — enables.
+      await tester.ensureVisible(find.text('Choisir ta date de naissance'));
+      await tester.tap(find.text('Choisir ta date de naissance'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
       btn = tester.widget<ArenaButton>(find.byType(ArenaButton));
       expect(btn.onPressed, isNotNull);
     },

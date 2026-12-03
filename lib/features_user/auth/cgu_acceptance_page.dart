@@ -12,6 +12,7 @@ import 'package:arena/features_shared/widgets/arena_text_field.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/auth/widgets/account_ultra.dart';
 import 'package:arena/features_user/auth/widgets/auth_error_banner.dart';
+import 'package:arena/features_user/auth/widgets/birth_date_field.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +21,8 @@ import 'package:go_router/go_router.dart';
 
 /// Forcée après le premier sign-in pour les comptes SSO (Google) qui
 /// arrivent sans `cgu_accepted_at` ni `whatsapp_number`. C'est ici qu'on
-/// collecte l'acceptation légale + le pays + le numéro WhatsApp avant
+/// collecte l'acceptation légale + le pays + le numéro WhatsApp + la date de
+/// naissance (18 ans minimum, comme l'inscription par e-mail) avant
 /// de laisser l'utilisateur accéder à l'app.
 ///
 /// Hard-coded CGU version pour V1.0 — gardée en sync avec
@@ -40,6 +42,7 @@ class _CguAcceptancePageState extends ConsumerState<CguAcceptancePage> {
   bool _cguChecked = false;
   bool _marketingChecked = false;
   bool _seededFromProfile = false;
+  DateTime? _birthDate;
 
   @override
   void initState() {
@@ -61,7 +64,8 @@ class _CguAcceptancePageState extends ConsumerState<CguAcceptancePage> {
 
   bool get _isWhatsappValid => isLocalPhoneValid(_whatsappCtrl.text);
 
-  bool get _canSubmit => _cguChecked && _isWhatsappValid;
+  bool get _canSubmit =>
+      _cguChecked && _isWhatsappValid && isAdult(_birthDate);
 
   Future<void> _submit() async {
     if (!_canSubmit) return;
@@ -74,6 +78,7 @@ class _CguAcceptancePageState extends ConsumerState<CguAcceptancePage> {
             countryCode: _countryCode,
             local: _whatsappCtrl.text,
           ),
+          birthDate: birthDateToSql(_birthDate!),
         );
     if (!mounted) return;
     final state = ref.read(acceptCguControllerProvider);
@@ -126,6 +131,14 @@ class _CguAcceptancePageState extends ConsumerState<CguAcceptancePage> {
                   selected: _countryCode,
                   onSelect: (v) => setState(() => _countryCode = v),
                   isLoading: isLoading,
+                ),
+                const SizedBox(height: ArenaSpacing.md),
+                BirthDateField(
+                  value: _birthDate,
+                  onChanged: (d) => setState(() => _birthDate = d),
+                  enabled: !isLoading,
+                  minAge: kMinPlayerAge,
+                  invalid: _birthDate != null && !isAdult(_birthDate),
                 ),
                 const SizedBox(height: ArenaSpacing.md),
                 ArenaTextField(

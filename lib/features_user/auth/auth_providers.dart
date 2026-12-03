@@ -343,6 +343,9 @@ class AcceptCguController extends AsyncNotifier<bool> {
   /// (Google sign-in qui crée un profil minimal), c'est aussi le moment
   /// où on collecte le pays et le numéro WhatsApp manquants.
   ///
+  /// [birthDate] (AAAA-MM-JJ) : posée ici pour les comptes Google, qui ne
+  /// passent pas par l'inscription par e-mail.
+  ///
   /// Si [countryCode] ou [whatsappNumber] sont null, le champ correspondant
   /// n'est pas modifié — utile pour les rares comptes legacy qui passent
   /// par cette page sans avoir besoin de mettre à jour ces champs.
@@ -351,6 +354,7 @@ class AcceptCguController extends AsyncNotifier<bool> {
     bool marketingConsent = false,
     String? countryCode,
     String? whatsappNumber,
+    String? birthDate,
   }) async {
     final session = ref.read(currentSessionProvider);
     if (session == null) {
@@ -372,6 +376,7 @@ class AcceptCguController extends AsyncNotifier<bool> {
       };
       if (countryCode != null) patch['country_code'] = countryCode;
       if (whatsappNumber != null) patch['whatsapp_number'] = whatsappNumber;
+      if (birthDate != null) patch['birth_date'] = birthDate;
       await ref.read(profileRepositoryProvider).update(session.user.id, patch);
       ref.invalidate(currentProfileProvider);
       return true;
