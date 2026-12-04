@@ -1654,5 +1654,13 @@
   "freeCreditsBalanceAfter": "Solde : {count}",
   "@freeCreditsBalanceAfter": {"placeholders": {"count": {"type": "int"}}},
   "splashUltraPitch": "Joue. Gagne. Encaisse.",
-  "splashUltraSkip": "Touche l'écran pour passer"
+  "splashUltraSkip": "Touche l'écran pour passer",
+  "iosInstallBannerTitle": "Installe ARENA sur ton iPhone",
+  "iosInstallBannerBody": "Ajoute-la à l'écran d'accueil pour recevoir les notifications.",
+  "iosInstallSheetTitle": "Installer ARENA",
+  "iosInstallStep1": "Touche le bouton Partager en bas de Safari.",
+  "iosInstallStep2": "Choisis « Sur l'écran d'accueil », puis « Ajouter ».",
+  "iosInstallStep3": "Ouvre ARENA depuis sa nouvelle icône.",
+  "iosInstallSheetNote": "Les notifications ne marchent que depuis l'icône (iOS 16.4 ou plus). Tu devras te reconnecter une fois dans l'app installée.",
+  "iosInstallSheetClose": "J'ai compris"
 }

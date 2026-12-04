@@ -6637,6 +6637,54 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'Touche l\'écran pour passer'**
   String get splashUltraSkip;
+
+  /// No description provided for @iosInstallBannerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Installe ARENA sur ton iPhone'**
+  String get iosInstallBannerTitle;
+
+  /// No description provided for @iosInstallBannerBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ajoute-la à l\'écran d\'accueil pour recevoir les notifications.'**
+  String get iosInstallBannerBody;
+
+  /// No description provided for @iosInstallSheetTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Installer ARENA'**
+  String get iosInstallSheetTitle;
+
+  /// No description provided for @iosInstallStep1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Touche le bouton Partager en bas de Safari.'**
+  String get iosInstallStep1;
+
+  /// No description provided for @iosInstallStep2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisis « Sur l\'écran d\'accueil », puis « Ajouter ».'**
+  String get iosInstallStep2;
+
+  /// No description provided for @iosInstallStep3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ouvre ARENA depuis sa nouvelle icône.'**
+  String get iosInstallStep3;
+
+  /// No description provided for @iosInstallSheetNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les notifications ne marchent que depuis l\'icône (iOS 16.4 ou plus). Tu devras te reconnecter une fois dans l\'app installée.'**
+  String get iosInstallSheetNote;
+
+  /// No description provided for @iosInstallSheetClose.
+  ///
+  /// In fr, this message translates to:
+  /// **'J\'ai compris'**
+  String get iosInstallSheetClose;
 }
 
 class _AppLocalizationsDelegate

@@ -1092,5 +1092,13 @@
       "countries": { "type": "String" }
     }
   },
-  "adminScopeOutOfPerimeter": "إجراء خارج نطاقك."
+  "adminScopeOutOfPerimeter": "إجراء خارج نطاقك.",
+  "iosInstallBannerTitle": "ثبّت ARENA على iPhone",
+  "iosInstallBannerBody": "أضفه إلى الشاشة الرئيسية لتلقي الإشعارات.",
+  "iosInstallSheetTitle": "تثبيت ARENA",
+  "iosInstallStep1": "اضغط على زر المشاركة أسفل Safari.",
+  "iosInstallStep2": "اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».",
+  "iosInstallStep3": "افتح ARENA من أيقونته الجديدة.",
+  "iosInstallSheetNote": "لا تعمل الإشعارات إلا من الأيقونة (iOS 16.4 أو أحدث). ستحتاج إلى تسجيل الدخول مرة أخرى في التطبيق المثبّت.",
+  "iosInstallSheetClose": "فهمت"
 }

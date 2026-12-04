@@ -71,3 +71,14 @@ window.arenaGetPushToken = async function (vapidKey) {
     serviceWorkerRegistration: reg,
   });
 };
+
+// iPhone / iPad dans le navigateur (pas depuis l'icône de l'écran d'accueil) :
+// l'app doit y être ajoutée pour les notifications (iOS 16.4+).
+window.arenaIsIosBrowserTab = function () {
+  var ua = navigator.userAgent || '';
+  var ios = /iPhone|iPad|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var standalone = navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  return ios && !standalone;
+};

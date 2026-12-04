@@ -1122,5 +1122,13 @@
   "freeCreditsSomeone": "a player",
   "freeCreditsBalanceAfter": "Balance: {count}",
   "splashUltraPitch": "Play. Win. Get paid.",
-  "splashUltraSkip": "Tap the screen to skip"
+  "splashUltraSkip": "Tap the screen to skip",
+  "iosInstallBannerTitle": "Install ARENA on your iPhone",
+  "iosInstallBannerBody": "Add it to your Home Screen to get notifications.",
+  "iosInstallSheetTitle": "Install ARENA",
+  "iosInstallStep1": "Tap the Share button at the bottom of Safari.",
+  "iosInstallStep2": "Choose “Add to Home Screen”, then “Add”.",
+  "iosInstallStep3": "Open ARENA from its new icon.",
+  "iosInstallSheetNote": "Notifications only work from the icon (iOS 16.4 or later). You will need to sign in once more in the installed app.",
+  "iosInstallSheetClose": "Got it"
 }

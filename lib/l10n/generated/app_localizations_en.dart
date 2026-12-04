@@ -3639,4 +3639,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splashUltraSkip => 'Tap the screen to skip';
+
+  @override
+  String get iosInstallBannerTitle => 'Install ARENA on your iPhone';
+
+  @override
+  String get iosInstallBannerBody =>
+      'Add it to your Home Screen to get notifications.';
+
+  @override
+  String get iosInstallSheetTitle => 'Install ARENA';
+
+  @override
+  String get iosInstallStep1 => 'Tap the Share button at the bottom of Safari.';
+
+  @override
+  String get iosInstallStep2 => 'Choose “Add to Home Screen”, then “Add”.';
+
+  @override
+  String get iosInstallStep3 => 'Open ARENA from its new icon.';
+
+  @override
+  String get iosInstallSheetNote =>
+      'Notifications only work from the icon (iOS 16.4 or later). You will need to sign in once more in the installed app.';
+
+  @override
+  String get iosInstallSheetClose => 'Got it';
 }
