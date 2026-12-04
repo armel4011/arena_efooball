@@ -82,7 +82,14 @@ class WebPushController extends AutoDisposeAsyncNotifier<WebPushStatus> {
   Future<WebPushStatus> _register(String userId) async {
     final messaging = FirebaseMessaging.instance;
     final repo = ref.read(notificationRepositoryProvider);
-    final token = await messaging.getToken(vapidKey: firebaseWebVapidKey);
+    String? token;
+    try {
+      token = await messaging.getToken(vapidKey: firebaseWebVapidKey);
+    } catch (_) {
+      // 1er appel : le service worker peut ne pas être encore actif.
+      await Future<void>.delayed(const Duration(seconds: 2));
+      token = await messaging.getToken(vapidKey: firebaseWebVapidKey);
+    }
     if (token == null || token.isEmpty) return WebPushStatus.needsPermission;
     await repo.saveFcmToken(userId: userId, token: token);
     await _refreshSub?.cancel();
