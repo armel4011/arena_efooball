@@ -380,6 +380,8 @@
   "pendingPaymentCompetitionFallback": "Competição",
   "pendingPaymentSingleTitle": "Pagamento a aguardar validação",
   "pendingPaymentTapToCheck": "Toca para verificar o estado",
+  "webPushBannerTitle": "Ativa as notificações",
+  "webPushBannerBody": "Lembretes de jogos, resultados e prémios, mesmo com a app fechada.",
   "promoBannerLinkOpenError": "Não foi possível abrir o link.",
   "tutorialWatchCta": "Ver o tutorial",
   "statGridMatchesLabel": "Jogos",
@@ -1086,5 +1088,13 @@
   "freeCreditsSomeone": "um jogador",
   "freeCreditsBalanceAfter": "Saldo: {count}",
   "splashUltraPitch": "Joga. Ganha. Recebe.",
-  "splashUltraSkip": "Toca no ecrã para saltar"
+  "splashUltraSkip": "Toca no ecrã para saltar",
+  "iosInstallBannerTitle": "Instala o ARENA no teu iPhone",
+  "iosInstallBannerBody": "Adiciona-o ao ecrã principal para receber as notificações.",
+  "iosInstallSheetTitle": "Instalar o ARENA",
+  "iosInstallStep1": "Toca no botão Partilhar na parte de baixo do Safari.",
+  "iosInstallStep2": "Escolhe «Adicionar ao ecrã principal» e depois «Adicionar».",
+  "iosInstallStep3": "Abre o ARENA a partir do novo ícone.",
+  "iosInstallSheetNote": "As notificações só funcionam a partir do ícone (iOS 16.4 ou posterior). Vais ter de iniciar sessão mais uma vez na app instalada.",
+  "iosInstallSheetClose": "Percebi"
 }

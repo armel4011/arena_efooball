@@ -1,3 +1,4 @@
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/auth_failure.dart';
 import 'package:arena/data/repositories/auth_repository.dart';
@@ -48,8 +49,16 @@ class GoogleSsoController extends AsyncNotifier<Profile?> {
   Future<void> signIn() async {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
-      final webClientId = dotenv.maybeGet('GOOGLE_WEB_CLIENT_ID')?.trim() ?? '';
       final repo = ref.read(authRepositoryProvider);
+      if (isWebPlatform) {
+        // Web : redirection vers Google ; la page se recharge au retour
+        // avec la session (profil créé dans `main_user.dart`).
+        // Adresse de l'app (dossier compris, ex. https://arena237.com/app/).
+        final home = Uri.base.removeFragment().resolve('./').toString();
+        await repo.startGoogleWebSignIn(redirectTo: home);
+        return null;
+      }
+      final webClientId = dotenv.maybeGet('GOOGLE_WEB_CLIENT_ID')?.trim() ?? '';
       final profile = await repo.signInWithGoogle(webClientId: webClientId);
       enforceRoleForFlavor(profile);
       return profile;

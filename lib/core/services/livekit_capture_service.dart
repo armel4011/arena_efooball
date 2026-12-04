@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'dart:io';
-
 import 'package:arena/core/services/bring_to_front.dart';
 import 'package:arena/core/services/livekit_token_client.dart';
 import 'package:arena/core/services/recording_overlay_controller.dart';
 import 'package:arena/core/utils/error_reporter.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart';
@@ -78,7 +77,7 @@ class LiveKitCaptureService {
         _bringToFront = bringToFront,
         // Capture d'écran = Android uniquement (comme le recorder natif).
         // Injectable pour les tests sur l'hôte.
-        _supportsCapture = supportsCapture ?? Platform.isAndroid;
+        _supportsCapture = supportsCapture ?? isAndroidPlatform;
 
   final LiveKitTokenClient _tokenClient;
   final LiveKitRoomFactory _roomFactory;

@@ -1,5 +1,7 @@
 import 'package:arena/core/services/persistent_cache.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/arena_match.dart';
+import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,12 +62,19 @@ class MatchRepository {
   Future<List<ArenaMatch>> listActiveForPlayer(
     String playerId, {
     int limit = 20,
+    List<String>? onlyGames,
   }) async {
-    final rows = await _client
+    // [onlyGames] (version web) : jointure sur la compétition pour ne garder
+    // que ces jeux.
+    var query = _client
         .from(_table)
-        .select()
+        .select(onlyGames == null ? '*' : '*, competitions!inner(game)')
         .or('player1_id.eq.$playerId,player2_id.eq.$playerId')
-        .not('status', 'in', '(completed,cancelled,forfeited)')
+        .not('status', 'in', '(completed,cancelled,forfeited)');
+    if (onlyGames != null) {
+      query = query.inFilter('competitions.game', onlyGames);
+    }
+    final rows = await query
         .order('scheduled_at', ascending: true, nullsFirst: false)
         .limit(limit);
     return [
@@ -411,7 +420,15 @@ final myActiveMatchesProvider =
   // Source = fetch one-shot wrappe en Stream (le repo n'a pas de stream
   // pour cette query — listActiveForPlayer filtre cote serveur).
   final source = Stream<List<ArenaMatch>>.fromFuture(
-    ref.watch(matchRepositoryProvider).listActiveForPlayer(me),
+    ref.watch(matchRepositoryProvider).listActiveForPlayer(
+          me,
+          onlyGames: isWebPlatform
+              ? [
+                  for (final g in GameType.values)
+                    if (g.isInApp) g.value,
+                ]
+              : null,
+        ),
   );
   yield* cache.hydrate<ArenaMatch>(
     namespace: 'active_matches.$me',

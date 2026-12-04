@@ -1211,6 +1211,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pendingPaymentTapToCheck => 'Toca para verificar o estado';
 
   @override
+  String get webPushBannerTitle => 'Ativa as notificações';
+
+  @override
+  String get webPushBannerBody =>
+      'Lembretes de jogos, resultados e prémios, mesmo com a app fechada.';
+
+  @override
   String get promoBannerLinkOpenError => 'Não foi possível abrir o link.';
 
   @override
@@ -3660,4 +3667,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get splashUltraSkip => 'Toca no ecrã para saltar';
+
+  @override
+  String get iosInstallBannerTitle => 'Instala o ARENA no teu iPhone';
+
+  @override
+  String get iosInstallBannerBody =>
+      'Adiciona-o ao ecrã principal para receber as notificações.';
+
+  @override
+  String get iosInstallSheetTitle => 'Instalar o ARENA';
+
+  @override
+  String get iosInstallStep1 =>
+      'Toca no botão Partilhar na parte de baixo do Safari.';
+
+  @override
+  String get iosInstallStep2 =>
+      'Escolhe «Adicionar ao ecrã principal» e depois «Adicionar».';
+
+  @override
+  String get iosInstallStep3 => 'Abre o ARENA a partir do novo ícone.';
+
+  @override
+  String get iosInstallSheetNote =>
+      'As notificações só funcionam a partir do ícone (iOS 16.4 ou posterior). Vais ter de iniciar sessão mais uma vez na app instalada.';
+
+  @override
+  String get iosInstallSheetClose => 'Percebi';
 }

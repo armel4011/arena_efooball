@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -68,7 +67,7 @@ class PermissionsService {
   /// on top of eFootball. The OS shows a full-screen settings page rather
   /// than a regular permission dialog.
   Future<PermissionOutcome> requestOverlay() {
-    if (!Platform.isAndroid) return _unsupported();
+    if (!isAndroidPlatform) return _unsupported();
     return _requester.request(Permission.systemAlertWindow);
   }
 
@@ -82,7 +81,7 @@ class PermissionsService {
   /// we just open the app settings page so the wrapper has a stable
   /// signature and the caller can route the user there.
   Future<PermissionOutcome> requestUsageStats() async {
-    if (!Platform.isAndroid) return _unsupported();
+    if (!isAndroidPlatform) return _unsupported();
     final opened = await _requester.openSettings();
     return opened ? PermissionOutcome.denied : PermissionOutcome.denied;
   }
@@ -92,7 +91,7 @@ class PermissionsService {
   /// On Android 13+ this maps to READ_MEDIA_VIDEO; on Android 12- it
   /// falls back to READ_EXTERNAL_STORAGE. On iOS it asks for Photos.
   Future<PermissionOutcome> requestMediaLibrary() {
-    final permission = Platform.isAndroid ? Permission.videos : Permission.photos;
+    final permission = isAndroidPlatform ? Permission.videos : Permission.photos;
     return _requester.request(permission);
   }
 

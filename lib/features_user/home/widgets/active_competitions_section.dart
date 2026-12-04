@@ -4,6 +4,7 @@ import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/competition_repository.dart';
+import 'package:arena/data/repositories/game_settings_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_user/home/main_layout.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -49,6 +50,7 @@ class ActiveCompetitionsSection extends ConsumerWidget {
               .where(
                 (c) =>
                     registeredIds.contains(c.id) &&
+                    isGameAvailableOnPlatform(c.game) &&
                     // « Mes tournois » ne liste que l'actif : on retire les
                     // compétitions terminées (completed / cancelled).
                     c.status.phase != CompetitionPhase.finished,

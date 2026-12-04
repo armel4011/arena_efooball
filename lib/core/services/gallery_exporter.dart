@@ -1,7 +1,6 @@
 import 'dart:async';
-import 'dart:io';
-
 import 'package:arena/core/utils/error_reporter.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +22,7 @@ class GalleryExporter {
   /// `content://` URI on success, null on iOS / pre-Android 10 / missing
   /// source / OS denial.
   Future<String?> saveVideoToGallery(String localPath) async {
-    if (!Platform.isAndroid) return null;
+    if (!isAndroidPlatform) return null;
     if (localPath.isEmpty) return null;
     try {
       return await _channel.invokeMethod<String>(

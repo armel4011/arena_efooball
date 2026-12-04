@@ -15,7 +15,10 @@ import 'package:arena/core/services/notification_service.dart';
 import 'package:arena/core/services/proof_claim_service.dart';
 import 'package:arena/core/services/proof_commitment_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/utils/error_reporter.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/call_record.dart';
+import 'package:arena/data/repositories/auth_repository.dart';
 import 'package:arena/data/repositories/call_repository.dart';
 import 'package:arena/data/repositories/notification_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
@@ -29,6 +32,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthChangeEvent, AuthState;
 
 Future<void> main() async {
   await bootstrap(
@@ -103,28 +108,38 @@ class _ArenaUserAppState extends ConsumerState<ArenaUserApp> {
     // Écoute des actions de l'UI d'appel native dès le tout début : un
     // décroché en démarrage à froid (app tuée, réveillée par CallKit)
     // peut arriver avant même le premier frame.
-    _callkitSub = CallkitService.events.listen(_onCallkitEvent);
-    unawaited(CallkitService.ensureFullScreenIntentPermission());
+    // Version web : retour de la redirection Google → crée le profil d'une
+    // première connexion (sur Android c'est fait dans signInWithGoogle).
+    if (isWebPlatform) _listenWebGoogleSignIn();
+    // Version web (iPhone) : pas d'UI d'appel native.
+    if (!isWebPlatform) {
+      _callkitSub = CallkitService.events.listen(_onCallkitEvent);
+      unawaited(CallkitService.ensureFullScreenIntentPermission());
+    }
     // Wire the deep link listener after the first frame so the router is
     // fully built. Supabase already hydrates the recovery session via its
     // own internal listener — we only forward navigation.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final router = ref.read(userRouterProvider);
       _deepLinkService = DeepLinkService(router: router)..start();
-      _notifications = NotificationService(
-        repository: ref.read(notificationRepositoryProvider),
-        router: router,
-        // Anti-triche Phase 3 : push `proof_claim_request` → upload du fichier
-        // engagé (via la sync queue).
-        onProofClaimRequest: (matchId, streamId) {
-          unawaited(
-            ref.read(proofClaimServiceProvider).handleClaim(
-                  matchId: matchId,
-                  streamId: streamId,
-                ),
-          );
-        },
-      );
+      // Version web : Firebase n'est pas initialisé (notifications web à
+      // brancher séparément) → pas de service de notifications.
+      if (!isWebPlatform) {
+        _notifications = NotificationService(
+          repository: ref.read(notificationRepositoryProvider),
+          router: router,
+          // Anti-triche Phase 3 : push `proof_claim_request` → upload du
+          // fichier engagé (via la sync queue).
+          onProofClaimRequest: (matchId, streamId) {
+            unawaited(
+              ref.read(proofClaimServiceProvider).handleClaim(
+                    matchId: matchId,
+                    streamId: streamId,
+                  ),
+            );
+          },
+        );
+      }
       // Démarrage à froid avec session déjà restaurée : le `listen` de session
       // ne se déclenche pas pour la valeur initiale → on lance le rattrapage
       // des réclamations ici aussi (dédup interne).
@@ -132,6 +147,23 @@ class _ArenaUserAppState extends ConsumerState<ArenaUserApp> {
       // Réveillé à froid par l'alarme de rappel (full-screen intent sans
       // payload délivré) : on atterrit sur l'écran de réveil.
       unawaited(_maybeShowPendingMatchAlarm(router));
+    });
+  }
+
+  StreamSubscription<AuthState>? _webAuthSub;
+
+  void _listenWebGoogleSignIn() {
+    final client = ref.read(supabaseClientProvider);
+    _webAuthSub = client.auth.onAuthStateChange.listen((data) async {
+      final user = data.session?.user;
+      if (data.event != AuthChangeEvent.signedIn || user == null) return;
+      if (user.appMetadata['provider'] != 'google') return;
+      try {
+        await ref.read(authRepositoryProvider).ensureGoogleProfile(user);
+        ref.invalidate(currentProfileProvider);
+      } catch (e, st) {
+        unawaited(reportError(e, st, context: 'web.ensureGoogleProfile'));
+      }
     });
   }
 
@@ -151,6 +183,7 @@ class _ArenaUserAppState extends ConsumerState<ArenaUserApp> {
     _deepLinkService?.dispose();
     _notifications?.detach();
     unawaited(_callkitSub?.cancel());
+    unawaited(_webAuthSub?.cancel());
     super.dispose();
   }
 

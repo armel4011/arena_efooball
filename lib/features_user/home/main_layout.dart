@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:arena/core/services/network_status_service.dart';
 import 'package:arena/core/services/realtime_resume_service.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
@@ -7,6 +5,7 @@ import 'package:arena/core/theme/arena_motion.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_stage.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/app_update_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
@@ -94,7 +93,7 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
   /// Best-effort : propose une mise à jour si une version plus récente est
   /// publiée. Toute erreur (réseau, plateforme non Android) est silencieuse.
   Future<void> _maybePromptUpdate() async {
-    if (_updateChecked || !Platform.isAndroid) return;
+    if (_updateChecked || !isAndroidPlatform) return;
     _updateChecked = true;
     try {
       final status = await ref.read(updateStatusProvider.future);

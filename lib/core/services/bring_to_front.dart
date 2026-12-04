@@ -1,7 +1,6 @@
 import 'dart:async';
-import 'dart:io';
-
 import 'package:arena/core/utils/error_reporter.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,7 +22,7 @@ class BringToFront {
   /// process was fully killed and relaunching it would require a fresh
   /// launcher intent).
   Future<bool> bringArenaToFront() async {
-    if (!Platform.isAndroid) return false;
+    if (!isAndroidPlatform) return false;
     try {
       final result = await _channel.invokeMethod<bool>('bringToFront');
       return result ?? false;

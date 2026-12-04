@@ -197,7 +197,9 @@ final networkStatusServiceProvider = Provider<NetworkStatusService>((ref) {
   // le service retombe sur la detection d'interface seule.
   String? probeUrl;
   String? probeApiKey;
-  if (dotenv.isInitialized) {
+  // Web : la sonde passe par `HttpClient` (dart:io), absent du navigateur →
+  // détection d'interface seule.
+  if (dotenv.isInitialized && !kIsWeb) {
     final base = dotenv.env['SUPABASE_URL']?.trim() ?? '';
     if (base.isNotEmpty) probeUrl = '$base/auth/v1/health';
     probeApiKey = dotenv.env['SUPABASE_ANON_KEY']?.trim();

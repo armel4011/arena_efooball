@@ -170,8 +170,20 @@ void _attachSentryUserBinder(SupabaseClient client) {
   });
 }
 
+/// Copie du `.env` servie par la version web hébergée (voir
+/// `scripts/build_web.sh`) : LWS refuse toute URL contenant « .env ».
+const _webEnvAsset = 'arena_env.txt';
+
 Future<void> _loadEnv() async {
   try {
+    if (kIsWeb) {
+      try {
+        await dotenv.load(fileName: _webEnvAsset);
+        return;
+      } catch (_) {
+        // `flutter run -d chrome` : pas de copie, on lit le `.env`.
+      }
+    }
     await dotenv.load();
   } catch (_) {
     if (kDebugMode) {
@@ -188,6 +200,10 @@ Future<void> _loadEnv() async {
 /// platform is logged but never crashes the boot.
 Future<void> _initFirebase() async {
   try {
+    // Version web : pas de plugin Firebase (scripts en ligne refusés par la
+    // CSP) ; notifications gérées en JS (`web/arena_boot.js` + service
+    // worker `web/firebase-messaging-sw.js`).
+    if (kIsWeb) return;
     await Firebase.initializeApp();
     FirebaseMessaging.onBackgroundMessage(
       firebaseMessagingBackgroundHandler,

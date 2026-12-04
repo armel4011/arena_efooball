@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:arena/core/utils/error_reporter.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/match_stream.dart';
 import 'package:arena/data/repositories/match_stream_repository.dart';
 import 'package:flutter/services.dart';
@@ -306,7 +307,7 @@ class _DefaultRecordingPlatform implements RecordingPlatform {
     bool isHome = false,
     String? roomCode,
   }) async {
-    if (!Platform.isAndroid) {
+    if (!isAndroidPlatform) {
       // iOS: third-party recording is sandboxed away. Manual upload
       // is the only flow on iOS.
       return false;
@@ -324,7 +325,7 @@ class _DefaultRecordingPlatform implements RecordingPlatform {
 
   @override
   Future<String> stopRecording() async {
-    if (!Platform.isAndroid) return '';
+    if (!isAndroidPlatform) return '';
     final path = await _channel.invokeMethod<String>('stopCustomRecording');
     return path ?? '';
   }
