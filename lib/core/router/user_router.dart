@@ -1,5 +1,6 @@
 import 'package:arena/core/router/router_refresh.dart';
 import 'package:arena/core/services/onboarding_service.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/models/competition_payment_option.dart';
 import 'package:arena/dev/bracket_showcase_page.dart';
@@ -189,7 +190,9 @@ final userRouterProvider = Provider<GoRouter>((ref) {
       // yet (Supabase hydrates a recovery session before we land here).
       if (loc == UserRoutes.resetPassword) return null;
 
-      if (!onboardingDone) {
+      // Version web : pas de présentation (on arrive directement sur
+      // l'écran de connexion).
+      if (!onboardingDone && !isWebPlatform) {
         return loc == UserRoutes.onboarding ? null : UserRoutes.onboarding;
       }
 
