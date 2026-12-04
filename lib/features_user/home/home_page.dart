@@ -17,6 +17,7 @@ import 'package:arena/features_user/home/widgets/promo_banner_section.dart';
 import 'package:arena/features_user/home/widgets/stat_grid.dart';
 import 'package:arena/features_user/home/widgets/tutorial_video_section.dart';
 import 'package:arena/features_user/home/widgets/upcoming_matches_section.dart';
+import 'package:arena/features_user/home/widgets/web_push_banner.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,6 +61,7 @@ class HomePage extends ConsumerWidget {
           children: [
             HomeHeader(profile: profile),
             const PendingPaymentBanner(),
+            const WebPushBanner(),
             const PromoBannerSection(),
             const TutorialBannerSection(page: TutorialPage.home),
             const SizedBox(height: ArenaSpacing.lg),

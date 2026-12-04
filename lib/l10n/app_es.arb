@@ -380,6 +380,8 @@
   "pendingPaymentCompetitionFallback": "Competición",
   "pendingPaymentSingleTitle": "Pago pendiente de validación",
   "pendingPaymentTapToCheck": "Toca para verificar el estado",
+  "webPushBannerTitle": "Activa las notificaciones",
+  "webPushBannerBody": "Recordatorios de partidos, resultados y premios, incluso con la app cerrada.",
   "promoBannerLinkOpenError": "No se pudo abrir el enlace.",
   "tutorialWatchCta": "Ver el tutorial",
   "statGridMatchesLabel": "Partidos",

@@ -2384,6 +2384,18 @@ abstract class AppLocalizations {
   /// **'Tape pour vérifier le statut'**
   String get pendingPaymentTapToCheck;
 
+  /// No description provided for @webPushBannerTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Active les notifications'**
+  String get webPushBannerTitle;
+
+  /// No description provided for @webPushBannerBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Rappels de match, résultats et gains, même app fermée.'**
+  String get webPushBannerBody;
+
   /// No description provided for @promoBannerLinkOpenError.
   ///
   /// In fr, this message translates to:

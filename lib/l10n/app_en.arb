@@ -380,6 +380,8 @@
   "pendingPaymentCompetitionFallback": "Competition",
   "pendingPaymentSingleTitle": "Payment awaiting validation",
   "pendingPaymentTapToCheck": "Tap to check the status",
+  "webPushBannerTitle": "Turn on notifications",
+  "webPushBannerBody": "Match reminders, results and winnings, even when the app is closed.",
   "promoBannerLinkOpenError": "Unable to open the link.",
   "tutorialWatchCta": "Watch the tutorial",
   "statGridMatchesLabel": "Matches",

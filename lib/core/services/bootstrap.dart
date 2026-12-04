@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:arena/core/config/firebase_web_options.dart';
 import 'package:arena/core/flavors/flavor_config.dart';
 import 'package:arena/core/services/notification_service.dart';
 import 'package:arena/core/services/onboarding_service.dart';
@@ -188,6 +189,12 @@ Future<void> _loadEnv() async {
 /// platform is logged but never crashes the boot.
 Future<void> _initFirebase() async {
   try {
+    if (kIsWeb) {
+      // Version web : options explicites ; la réception en arrière-plan est
+      // gérée par le service worker `web/firebase-messaging-sw.js`.
+      await Firebase.initializeApp(options: firebaseWebOptions);
+      return;
+    }
     await Firebase.initializeApp();
     FirebaseMessaging.onBackgroundMessage(
       firebaseMessagingBackgroundHandler,

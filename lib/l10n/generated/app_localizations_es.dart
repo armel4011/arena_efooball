@@ -1211,6 +1211,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get pendingPaymentTapToCheck => 'Toca para verificar el estado';
 
   @override
+  String get webPushBannerTitle => 'Activa las notificaciones';
+
+  @override
+  String get webPushBannerBody =>
+      'Recordatorios de partidos, resultados y premios, incluso con la app cerrada.';
+
+  @override
   String get promoBannerLinkOpenError => 'No se pudo abrir el enlace.';
 
   @override

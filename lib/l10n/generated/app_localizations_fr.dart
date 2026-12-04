@@ -1212,6 +1212,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pendingPaymentTapToCheck => 'Tape pour vérifier le statut';
 
   @override
+  String get webPushBannerTitle => 'Active les notifications';
+
+  @override
+  String get webPushBannerBody =>
+      'Rappels de match, résultats et gains, même app fermée.';
+
+  @override
   String get promoBannerLinkOpenError => 'Impossible d\'ouvrir le lien.';
 
   @override

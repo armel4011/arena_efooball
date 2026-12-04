@@ -380,6 +380,8 @@
   "pendingPaymentCompetitionFallback": "المسابقة",
   "pendingPaymentSingleTitle": "دفعة في انتظار التحقق",
   "pendingPaymentTapToCheck": "اضغط للتحقق من الحالة",
+  "webPushBannerTitle": "فعّل الإشعارات",
+  "webPushBannerBody": "تذكيرات المباريات والنتائج والأرباح، حتى عند إغلاق التطبيق.",
   "promoBannerLinkOpenError": "تعذر فتح الرابط.",
   "tutorialWatchCta": "شاهد البرنامج التعليمي",
   "statGridMatchesLabel": "المباريات",

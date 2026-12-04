@@ -1197,6 +1197,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pendingPaymentTapToCheck => 'اضغط للتحقق من الحالة';
 
   @override
+  String get webPushBannerTitle => 'فعّل الإشعارات';
+
+  @override
+  String get webPushBannerBody =>
+      'تذكيرات المباريات والنتائج والأرباح، حتى عند إغلاق التطبيق.';
+
+  @override
   String get promoBannerLinkOpenError => 'تعذر فتح الرابط.';
 
   @override

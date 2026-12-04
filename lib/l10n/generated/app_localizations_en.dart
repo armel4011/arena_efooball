@@ -1204,6 +1204,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pendingPaymentTapToCheck => 'Tap to check the status';
 
   @override
+  String get webPushBannerTitle => 'Turn on notifications';
+
+  @override
+  String get webPushBannerBody =>
+      'Match reminders, results and winnings, even when the app is closed.';
+
+  @override
   String get promoBannerLinkOpenError => 'Unable to open the link.';
 
   @override
