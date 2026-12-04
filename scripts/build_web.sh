@@ -6,7 +6,8 @@
 # charge jamais mais que Flutter web téléchargerait au démarrage :
 #   - polices d'icônes fluent_ui (console Windows uniquement, ~950 Ko).
 #
-# Usage : scripts/build_web.sh
+# Usage : scripts/build_web.sh            (app servie sous /app/)
+#         BASE_HREF=/ scripts/build_web.sh  (app à la racine d'un domaine)
 # Prérequis : .env de production (servi tel quel : valeurs publiques).
 # ════════════════════════════════════════════════════════════════════
 set -euo pipefail
@@ -33,7 +34,8 @@ fi
 restore_generated() { git restore windows/flutter 2>/dev/null || true; }
 trap restore_generated EXIT
 
-"$FLUTTER" build web --release -t lib/main_user.dart
+# MSYS_NO_PATHCONV : Git Bash convertirait « /app/ » en chemin Windows.
+MSYS_NO_PATHCONV=1 "$FLUTTER" build web --release --base-href "${BASE_HREF:-/app/}" -t lib/main_user.dart
 
 OUT=build/web
 python - "$OUT" <<'PY'
@@ -58,7 +60,7 @@ echo "Poids compressé (gzip) des fichiers chargés au démarrage :"
 for f in main.dart.js canvaskit/canvaskit.wasm canvaskit/chromium/canvaskit.wasm; do
   [[ -f "$OUT/$f" ]] && printf '  %-36s %6s Ko\n' "$f" "$(( $(gzip -c "$OUT/$f" | wc -c) / 1024 ))"
 done
-# Archive à déposer sur l'hébergement (app.arena237.com) : chemins à « / »
+# Archive à extraire dans le dossier app/ du site (arena237.com/app) : chemins à « / »
 # (spec ZIP), sans canvaskit/ (le moteur est chargé depuis www.gstatic.com)
 # ni les fichiers de symboles.
 mkdir -p dist

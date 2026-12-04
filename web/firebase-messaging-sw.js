@@ -3,6 +3,9 @@
 // la bonne page au clic. Configuration PUBLIQUE, alignée avec
 // lib/core/config/firebase_web_options.dart.
 
+// Dossier de l'app (/app/ en production, / en local) = portée du worker.
+const appBase = new URL(self.registration.scope).pathname;
+
 // Clic : déclaré AVANT le SDK Firebase pour garder la main sur la navigation.
 self.addEventListener('notificationclick', (event) => {
   event.stopImmediatePropagation();
@@ -12,11 +15,12 @@ self.addEventListener('notificationclick', (event) => {
   const route = typeof payload.route === 'string' && payload.route.startsWith('/')
     ? payload.route
     : '/';
-  const url = new URL('/#' + route, self.location.origin).href;
+  const url = new URL(appBase + '#' + route, self.location.origin).href;
   event.waitUntil((async () => {
     const wins = await clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const w of wins) {
-      if (new URL(w.url).origin === self.location.origin) {
+      const u = new URL(w.url);
+      if (u.origin === self.location.origin && u.pathname.startsWith(appBase)) {
         await w.focus();
         return w.navigate(url);
       }
@@ -50,8 +54,8 @@ messaging.onBackgroundMessage((message) => {
   const route = isMatch && d.scope_id ? '/match/' + d.scope_id : '/';
   return self.registration.showNotification(d.caller_name || 'ARENA', {
     body: isMatch ? 'Ton match commence : ouvre ARENA.' : 'Appel entrant sur ARENA.',
-    icon: '/icons/Icon-192.png',
-    badge: '/icons/Icon-192.png',
+    icon: appBase + 'icons/Icon-192.png',
+    badge: appBase + 'icons/Icon-192.png',
     tag: d.call_id || undefined,
     data: { route },
   });

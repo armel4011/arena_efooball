@@ -1,12 +1,11 @@
 import 'dart:async';
 
 import 'package:arena/core/config/firebase_web_options.dart';
+import 'package:arena/core/services/web_push_token.dart';
 import 'package:arena/core/utils/error_reporter.dart';
 import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/repositories/notification_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// État des notifications sur la version web.
@@ -35,26 +34,18 @@ final webPushControllerProvider =
 );
 
 class WebPushController extends AutoDisposeAsyncNotifier<WebPushStatus> {
-  StreamSubscription<String>? _refreshSub;
-
   @override
   Future<WebPushStatus> build() async {
-    ref.onDispose(() => _refreshSub?.cancel());
     final userId = ref.watch(currentSessionProvider)?.user.id;
     if (!isWebPlatform || userId == null || firebaseWebVapidKey.isEmpty) {
       return WebPushStatus.unsupported;
     }
     try {
-      if (Firebase.apps.isEmpty) return WebPushStatus.unsupported;
-      final messaging = FirebaseMessaging.instance;
-      if (!await messaging.isSupported()) return WebPushStatus.unsupported;
-      final settings = await messaging.getNotificationSettings();
-      return switch (settings.authorizationStatus) {
-        AuthorizationStatus.authorized ||
-        AuthorizationStatus.provisional =>
-          await _register(userId),
-        AuthorizationStatus.denied => WebPushStatus.denied,
-        AuthorizationStatus.notDetermined => WebPushStatus.needsPermission,
+      return switch (webPushPermission()) {
+        'granted' => await _register(userId),
+        'denied' => WebPushStatus.denied,
+        'default' => WebPushStatus.needsPermission,
+        _ => WebPushStatus.unsupported,
       };
     } catch (e, st) {
       unawaited(reportError(e, st, context: 'WebPush.build'));
@@ -67,12 +58,13 @@ class WebPushController extends AutoDisposeAsyncNotifier<WebPushStatus> {
     final userId = ref.read(currentSessionProvider)?.user.id;
     if (userId == null) return;
     try {
-      final settings = await FirebaseMessaging.instance.requestPermission();
-      final granted =
-          settings.authorizationStatus == AuthorizationStatus.authorized ||
-              settings.authorizationStatus == AuthorizationStatus.provisional;
+      final permission = await requestWebPushPermission();
       state = AsyncData(
-        granted ? await _register(userId) : WebPushStatus.denied,
+        permission == 'granted'
+            ? await _register(userId)
+            : permission == 'denied'
+                ? WebPushStatus.denied
+                : WebPushStatus.needsPermission,
       );
     } catch (e, st) {
       unawaited(reportError(e, st, context: 'WebPush.enable'));
@@ -80,28 +72,19 @@ class WebPushController extends AutoDisposeAsyncNotifier<WebPushStatus> {
   }
 
   Future<WebPushStatus> _register(String userId) async {
-    final messaging = FirebaseMessaging.instance;
-    final repo = ref.read(notificationRepositoryProvider);
     String? token;
     try {
-      token = await messaging.getToken(vapidKey: firebaseWebVapidKey);
+      token = await requestWebPushToken(firebaseWebVapidKey);
     } catch (_) {
       // 1er appel : le service worker peut ne pas être encore actif.
       await Future<void>.delayed(const Duration(seconds: 2));
-      token = await messaging.getToken(vapidKey: firebaseWebVapidKey);
+      token = await requestWebPushToken(firebaseWebVapidKey);
     }
     if (token == null || token.isEmpty) return WebPushStatus.needsPermission;
-    await repo.saveFcmToken(userId: userId, token: token);
-    await _refreshSub?.cancel();
-    _refreshSub = messaging.onTokenRefresh.listen((t) {
-      if (t.isEmpty) return;
-      unawaited(
-        repo.saveFcmToken(userId: userId, token: t).catchError(
-              (Object e, StackTrace st) =>
-                  reportError(e, st, context: 'WebPush.onTokenRefresh'),
-            ),
-      );
-    });
+    // Jeton relu à chaque ouverture : un renouvellement est donc repris.
+    await ref
+        .read(notificationRepositoryProvider)
+        .saveFcmToken(userId: userId, token: token);
     return WebPushStatus.enabled;
   }
 }

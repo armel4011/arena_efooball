@@ -1,7 +1,7 @@
 {
   "name": "ARENA",
   "short_name": "ARENA",
-  "start_url": "/",
+  "start_url": ".",
   "display": "standalone",
   "background_color": "#1A2D5C",
   "theme_color": "#1A2D5C",
@@ -33,6 +33,6 @@
     }
   ],
   "lang": "fr",
-  "scope": "/",
-  "id": "/"
+  "scope": ".",
+  "id": "."
 }

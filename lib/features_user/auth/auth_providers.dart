@@ -53,7 +53,9 @@ class GoogleSsoController extends AsyncNotifier<Profile?> {
       if (isWebPlatform) {
         // Web : redirection vers Google ; la page se recharge au retour
         // avec la session (profil créé dans `main_user.dart`).
-        await repo.startGoogleWebSignIn(redirectTo: '${Uri.base.origin}/');
+        // Adresse de l'app (dossier compris, ex. https://arena237.com/app/).
+        final home = Uri.base.removeFragment().resolve('./').toString();
+        await repo.startGoogleWebSignIn(redirectTo: home);
         return null;
       }
       final webClientId = dotenv.maybeGet('GOOGLE_WEB_CLIENT_ID')?.trim() ?? '';

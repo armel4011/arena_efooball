@@ -1,8 +1,10 @@
 # ════════════════════════════════════════════════════════════════════
-#  ARENA — app web joueur (app.arena237.com) — Apache / LWS
+#  ARENA — app web joueur (arena237.com/app/) — Apache / LWS
 # ════════════════════════════════════════════════════════════════════
 #  Copié tel quel dans build/web par `flutter build web`.
 #  Routage par « # » : aucune réécriture d'URL nécessaire.
+#  « Header set » (et non « always ») : remplace les en-têtes posés par le
+#  .htaccess du site vitrine, à la racine (sinon deux CSP se cumuleraient).
 # ════════════════════════════════════════════════════════════════════
 
 # ─── HTTPS forcé ────────────────────────────────────────────────────
@@ -49,12 +51,12 @@ AddType application/json .json
 
 # ─── En-têtes de sécurité ───────────────────────────────────────────
 <IfModule mod_headers.c>
-  Header always set Strict-Transport-Security "max-age=31536000"
-  Header always set X-Content-Type-Options "nosniff"
-  Header always set Referrer-Policy "strict-origin-when-cross-origin"
-  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  Header set Strict-Transport-Security "max-age=31536000"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
   # CSP : moteur Flutter (CanvasKit) et Firebase chargés depuis gstatic,
   # Sentry, Supabase (API + temps réel), Firebase (notifications),
   # LiveKit (directs), vidéos YouTube. Pas de script en ligne.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://mamfuexzadeejtjrtzrq.supabase.co wss://mamfuexzadeejtjrtzrq.supabase.co https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com https://*.ingest.us.sentry.io wss://*.livekit.cloud https://*.livekit.cloud; frame-src https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+  Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://mamfuexzadeejtjrtzrq.supabase.co wss://mamfuexzadeejtjrtzrq.supabase.co https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com https://*.ingest.us.sentry.io wss://*.livekit.cloud https://*.livekit.cloud; frame-src https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
 </IfModule>
