@@ -37,7 +37,7 @@ AddType application/json .json
 # le code est revalidé à chaque ouverture (ETag → 304, quasi gratuit),
 # les images et polices gardées une semaine.
 <IfModule mod_headers.c>
-  <FilesMatch "\.(html|js|json|wasm|webmanifest)$|^\.env$|^NOTICES$">
+  <FilesMatch "\.(html|js|json|wasm|webmanifest)$|^arena_env\.txt$|^NOTICES$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
   <FilesMatch "\.(png|jpe?g|webp|gif|svg|ico|otf|ttf|woff2?|mp3|mp4)$">

@@ -5,6 +5,7 @@
 # Compile en release dans build/web puis retire ce que l'app joueur ne
 # charge jamais mais que Flutter web téléchargerait au démarrage :
 #   - polices d'icônes fluent_ui (console Windows uniquement, ~950 Ko).
+# et renomme assets/.env en assets/arena_env.txt (URL « .env » bloquée chez LWS).
 #
 # Usage : scripts/build_web.sh            (app servie sous /app/)
 #         BASE_HREF=/ scripts/build_web.sh  (app à la racine d'un domaine)
@@ -53,6 +54,10 @@ for fam in dropped:
         if os.path.exists(p):
             os.remove(p)
 print("Polices retirées :", ", ".join(f["family"] for f in dropped) or "aucune")
+# LWS refuse toute URL contenant « .env » (406) : le .env est servi sous un
+# autre nom, lu en priorité par bootstrap.dart (_webEnvAsset).
+env = os.path.join(out, "assets", ".env")
+os.replace(env, os.path.join(out, "assets", "arena_env.txt"))
 PY
 
 echo

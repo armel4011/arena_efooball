@@ -170,8 +170,20 @@ void _attachSentryUserBinder(SupabaseClient client) {
   });
 }
 
+/// Copie du `.env` servie par la version web hébergée (voir
+/// `scripts/build_web.sh`) : LWS refuse toute URL contenant « .env ».
+const _webEnvAsset = 'arena_env.txt';
+
 Future<void> _loadEnv() async {
   try {
+    if (kIsWeb) {
+      try {
+        await dotenv.load(fileName: _webEnvAsset);
+        return;
+      } catch (_) {
+        // `flutter run -d chrome` : pas de copie, on lit le `.env`.
+      }
+    }
     await dotenv.load();
   } catch (_) {
     if (kDebugMode) {
