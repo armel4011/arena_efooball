@@ -30,7 +30,12 @@ cd "$ROOT"
 
 FLUTTER="${FLUTTER:-flutter}"
 if ! command -v "$FLUTTER" >/dev/null 2>&1; then
-  [[ -x /c/src/flutter/bin/flutter.bat ]] && FLUTTER=/c/src/flutter/bin/flutter.bat
+  # Git Bash ne marque pas les .bat comme exécutables : tester l'existence.
+  [[ -f /c/src/flutter/bin/flutter.bat ]] && FLUTTER=/c/src/flutter/bin/flutter.bat
+fi
+if ! command -v "$FLUTTER" >/dev/null 2>&1 && [[ ! -f "$FLUTTER" ]]; then
+  echo "Flutter introuvable : ajoute-le au PATH ou lance avec FLUTTER=/chemin/vers/flutter." >&2
+  exit 1
 fi
 
 [[ -f android/key.properties ]] || { echo "android/key.properties manquant : la release serait signée avec la clé de debug." >&2; exit 1; }
@@ -82,7 +87,8 @@ else
 fi
 
 (cd "$OUT" && sha256sum arena-android-*.apk > SHA256SUMS.txt)
-sha() { grep " $1\$" "$OUT/SHA256SUMS.txt" | cut -d' ' -f1; }
+# sha256sum sous Windows écrit « <hash> *<fichier> » (mode binaire).
+sha() { grep -E " \*?$1\$" "$OUT/SHA256SUMS.txt" | cut -d' ' -f1; }
 
 cat <<EOF
 
