@@ -170,7 +170,10 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
     _game = c.game;
     _format = c.format;
     _maxPlayers = c.maxPlayers;
-    _startDate = c.startDate;
+    // Le serveur renvoie de l'UTC : sans toLocal(), le formulaire affichait
+    // et réenregistrait l'heure UTC comme heure locale (décalage d'1 h à
+    // Douala à chaque modification).
+    _startDate = c.startDate.toLocal();
     _countryCode = c.countryCode;
     _entryFeeCtrl.text = c.registrationFee == c.registrationFee.roundToDouble()
         ? c.registrationFee.round().toString()

@@ -53,7 +53,9 @@ class NetworkStatusService {
   NetworkStatusService(
     this._connectivity, {
     String? probeUrl,
-  }) : _probeUrl = probeUrl;
+    String? probeApiKey,
+  })  : _probeUrl = probeUrl,
+        _probeApiKey = probeApiKey;
 
   /// Latence (ms) au-dela de laquelle on bascule en `slow`.
   static const _slowThresholdMs = 1500;
@@ -66,6 +68,10 @@ class NetworkStatusService {
 
   final Connectivity _connectivity;
   final String? _probeUrl;
+
+  /// Clé publique (anon) envoyée en `apikey` : sans elle la passerelle
+  /// Supabase répond 401 à la sonde (bruit dans les journaux serveur).
+  final String? _probeApiKey;
   final _controller = StreamController<NetworkStatus>.broadcast();
   StreamSubscription<List<ConnectivityResult>>? _sub;
   Timer? _probeTimer;
@@ -141,9 +147,10 @@ class NetworkStatusService {
       _httpClient ??= HttpClient()
         ..connectionTimeout = _probeTimeout
         ..idleTimeout = _probeTimeout;
-      final req = await _httpClient!
-          .headUrl(Uri.parse(url))
-          .timeout(_probeTimeout);
+      final req =
+          await _httpClient!.headUrl(Uri.parse(url)).timeout(_probeTimeout);
+      final key = _probeApiKey;
+      if (key != null && key.isNotEmpty) req.headers.set('apikey', key);
       final res = await req.close().timeout(_probeTimeout);
       await res.drain<void>();
       sw.stop();
@@ -182,20 +189,24 @@ class NetworkStatusService {
 /// background et le banner se cache automatiquement quand `online`).
 ///
 /// L'URL de sonde pointe sur l'endpoint health de Supabase Auth (200
-/// rapide, pas d'auth requise). Si `SUPABASE_URL` est absent, la sonde
-/// est desactivee et on retombe sur la detection d'interface seule.
-final networkStatusServiceProvider =
-    Provider<NetworkStatusService>((ref) {
+/// rapide). La passerelle exige la clé publique `apikey`, sinon 401.
+/// Si `SUPABASE_URL` est absent, la sonde est desactivee et on retombe sur la detection d'interface seule.
+final networkStatusServiceProvider = Provider<NetworkStatusService>((ref) {
   // `dotenv` n'est pas charge dans les widget tests — y acceder leverait
   // NotInitializedError. On garde donc la sonde optionnelle : sans URL,
   // le service retombe sur la detection d'interface seule.
   String? probeUrl;
+  String? probeApiKey;
   if (dotenv.isInitialized) {
     final base = dotenv.env['SUPABASE_URL']?.trim() ?? '';
     if (base.isNotEmpty) probeUrl = '$base/auth/v1/health';
+    probeApiKey = dotenv.env['SUPABASE_ANON_KEY']?.trim();
   }
-  final svc = NetworkStatusService(Connectivity(), probeUrl: probeUrl)
-    ..start();
+  final svc = NetworkStatusService(
+    Connectivity(),
+    probeUrl: probeUrl,
+    probeApiKey: probeApiKey,
+  )..start();
   ref.onDispose(svc.dispose);
   return svc;
 });

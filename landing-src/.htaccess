@@ -6,6 +6,9 @@
 # ─── HTTPS forcé (sécurité) ─────────────────────────────────────────
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # www.arena237.com → arena237.com (une seule adresse, en HTTPS)
+  RewriteCond %{HTTP_HOST} ^www\.(arena237\.com)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
   RewriteCond %{HTTPS} off
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 </IfModule>
@@ -46,6 +49,9 @@ AddType application/vnd.android.package-archive .apk
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   Header set X-Frame-Options "SAMEORIGIN"
+  # CSP : tout vient du site lui-même, sauf les vidéos YouTube (lecteur
+  # sans cookies). Styles en ligne autorisés (attributs style= du HTML).
+  Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 </IfModule>
 
 # ─── Page 404 ───────────────────────────────────────────────────────
