@@ -273,13 +273,13 @@ String _footText(ArenaMatch m) {
       if (finished == null) return 'Terminé';
       final diff = DateTime.now().difference(finished);
       if (diff.inHours < 24) return 'Il y a ${diff.inHours}h';
-      return DateFormat('dd/MM').format(finished);
+      return DateFormat('dd/MM').format(finished.toLocal());
     case MatchStatus.scheduled:
     case MatchStatus.pending:
     case MatchStatus.ready:
       final scheduled = m.scheduledAt;
       if (scheduled == null) return 'En attente';
-      return 'Démarre ${DateFormat('dd/MM HH:mm').format(scheduled)}';
+      return 'Démarre ${DateFormat('dd/MM HH:mm').format(scheduled.toLocal())}';
     case MatchStatus.cancelled:
       return 'Annulé';
     case MatchStatus.forfeited:
