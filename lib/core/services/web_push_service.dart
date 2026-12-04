@@ -68,17 +68,23 @@ class WebPushController extends AutoDisposeAsyncNotifier<WebPushStatus> {
       );
     } catch (e, st) {
       unawaited(reportError(e, st, context: 'WebPush.enable'));
+      // Autorisation peut-être accordée : on relit l'état (nouvel essai).
+      ref.invalidateSelf();
     }
   }
 
   Future<WebPushStatus> _register(String userId) async {
+    // Juste après l'autorisation (ou au 1er chargement, service worker pas
+    // encore actif), la demande de jeton peut échouer : jusqu'à 4 essais.
     String? token;
-    try {
-      token = await requestWebPushToken(firebaseWebVapidKey);
-    } catch (_) {
-      // 1er appel : le service worker peut ne pas être encore actif.
-      await Future<void>.delayed(const Duration(seconds: 2));
-      token = await requestWebPushToken(firebaseWebVapidKey);
+    for (var attempt = 1;; attempt++) {
+      try {
+        token = await requestWebPushToken(firebaseWebVapidKey);
+        break;
+      } catch (_) {
+        if (attempt == 4) rethrow;
+        await Future<void>.delayed(Duration(seconds: 2 * attempt));
+      }
     }
     if (token == null || token.isEmpty) return WebPushStatus.needsPermission;
     // Jeton relu à chaque ouverture : un renouvellement est donc repris.
