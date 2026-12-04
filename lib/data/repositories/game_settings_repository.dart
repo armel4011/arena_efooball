@@ -1,3 +1,4 @@
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,14 +91,20 @@ final disabledGamesProvider = FutureProvider<Set<GameType>>((ref) async {
 
 /// Jeux proposés côté joueur / à la création, dans l'ordre de [order]
 /// (par défaut l'ordre de l'enum). Pendant le chargement : tous les jeux.
+/// Version web : seulement les jeux joués DANS Arena (Dames, Échecs).
 List<GameType> enabledGamesOf(
   WidgetRef ref, {
   List<GameType> order = GameType.values,
 }) {
   final disabled =
       ref.watch(disabledGamesProvider).valueOrNull ?? const <GameType>{};
-  final games = order.where((g) => !disabled.contains(g)).toList();
+  final candidates = order.where(isGameAvailableOnPlatform).toList();
+  final games = candidates.where((g) => !disabled.contains(g)).toList();
   // Garde-fou : le serveur impose au moins un jeu actif ; si l'état local est
   // incohérent, on retombe sur la liste complète plutôt qu'un écran vide.
-  return games.isEmpty ? List.of(order) : games;
+  return games.isEmpty ? candidates : games;
 }
+
+/// `false` pour les jeux à app externe (eFootball, Mobile FC, Dream League)
+/// sur la version web : ils exigent l'enregistrement d'écran Android.
+bool isGameAvailableOnPlatform(GameType game) => !isWebPlatform || game.isInApp;
