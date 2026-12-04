@@ -41,6 +41,10 @@ regexes = [
   # Plus aucune allowlist nécessaire ; si la valeur réapparaît, gitleaks doit échouer.
   # Clé Firebase bidon injectée par la CI dans le stub google-services.json.
   '''AIzaSyA-CI-STUB-NOT-A-REAL-KEY-000000''',
+  # Clé API de l'app Firebase WEB « ARENA web » : publique par conception
+  # (servie à tout navigateur), dans web/arena_boot.js et
+  # web/firebase-messaging-sw.js. Ce n'est pas un secret.
+  '''AIzaSyBacJ90A-TkOc8RrSSPwERRxN2jeNE4iZg''',
   # Faux positif `generic-api-key` dans la doc : `key='allowed_countries_v1'`
   # est un identifiant de feature flag, pas un secret.
   '''allowed_countries_v1''',
