@@ -1,0 +1,60 @@
+# ════════════════════════════════════════════════════════════════════
+#  ARENA — app web joueur (app.arena237.com) — Apache / LWS
+# ════════════════════════════════════════════════════════════════════
+#  Copié tel quel dans build/web par `flutter build web`.
+#  Routage par « # » : aucune réécriture d'URL nécessaire.
+# ════════════════════════════════════════════════════════════════════
+
+# ─── HTTPS forcé ────────────────────────────────────────────────────
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# ─── Types ──────────────────────────────────────────────────────────
+AddType application/wasm .wasm
+AddType application/manifest+json .webmanifest
+AddType application/json .json
+
+# ─── Fichiers internes : jamais servis ──────────────────────────────
+<FilesMatch "\.(symbols|map)$">
+  Require all denied
+</FilesMatch>
+
+# ─── Compression (le code de l'app pèse ~8 Mo, ~2 Mo compressé) ─────
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain \
+    application/javascript text/javascript application/json \
+    application/wasm application/manifest+json image/svg+xml font/ttf font/otf
+</IfModule>
+
+# ─── Cache ──────────────────────────────────────────────────────────
+# Les noms de fichiers Flutter ne changent pas d'une version à l'autre :
+# le code est revalidé à chaque ouverture (ETag → 304, quasi gratuit),
+# les images et polices gardées une semaine.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|json|wasm|webmanifest)$|^\.env$|^NOTICES$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "\.(png|jpe?g|webp|gif|svg|ico|otf|ttf|woff2?|mp3|mp4)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  # Service worker des notifications : toujours la dernière version.
+  <Files "firebase-messaging-sw.js">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </Files>
+</IfModule>
+
+# ─── En-têtes de sécurité ───────────────────────────────────────────
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+  # CSP : moteur Flutter (CanvasKit) et Firebase chargés depuis gstatic,
+  # Sentry, Supabase (API + temps réel), Firebase (notifications),
+  # LiveKit (directs), vidéos YouTube. Pas de script en ligne.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com https://browser.sentry-cdn.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://mamfuexzadeejtjrtzrq.supabase.co wss://mamfuexzadeejtjrtzrq.supabase.co https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com https://*.ingest.us.sentry.io wss://*.livekit.cloud https://*.livekit.cloud; frame-src https://www.youtube.com https://www.youtube-nocookie.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+</IfModule>

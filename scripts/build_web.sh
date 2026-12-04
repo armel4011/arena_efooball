@@ -58,5 +58,28 @@ echo "Poids compressé (gzip) des fichiers chargés au démarrage :"
 for f in main.dart.js canvaskit/canvaskit.wasm canvaskit/chromium/canvaskit.wasm; do
   [[ -f "$OUT/$f" ]] && printf '  %-36s %6s Ko\n' "$f" "$(( $(gzip -c "$OUT/$f" | wc -c) / 1024 ))"
 done
+# Archive à déposer sur l'hébergement (app.arena237.com) : chemins à « / »
+# (spec ZIP), sans canvaskit/ (le moteur est chargé depuis www.gstatic.com)
+# ni les fichiers de symboles.
+mkdir -p dist
+ZIP="dist/arena-web-$(git rev-parse --short HEAD).zip"
+python - "$OUT" "$ZIP" <<'PY'
+import os, sys, zipfile
+out, dest = sys.argv[1], sys.argv[2]
+n = 0
+with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
+    for base, dirs, files in os.walk(out):
+        rel = os.path.relpath(base, out).replace(os.sep, "/")
+        if rel == "canvaskit" or rel.startswith("canvaskit/"):
+            continue
+        for f in files:
+            if f.endswith(".symbols"):
+                continue
+            arc = f if rel == "." else f"{rel}/{f}"
+            z.write(os.path.join(base, f), arc)
+            n += 1
+print(f"Archive : {dest} ({n} fichiers, {os.path.getsize(dest)//1024} Ko)")
+PY
+
 echo
 echo "✔ Version web prête dans $OUT (commit $(git rev-parse --short HEAD))"

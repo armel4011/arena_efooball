@@ -40,19 +40,7 @@
     <div class="bar"></div>
     <div>Chargement d'ARENA…</div>
   </div>
-  <script>
-    window.addEventListener('flutter-first-frame', function () {
-      var el = document.getElementById('arena-loading');
-      if (el) el.remove();
-    });
-    // Notifications : service worker installé dès le chargement, pour qu'il
-    // soit actif quand l'app demande le jeton (sinon le 1er essai échoue).
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/firebase-messaging-sw.js', {
-        scope: '/firebase-cloud-messaging-push-scope',
-      }).catch(function () {});
-    }
-  </script>
+  <script src="arena_boot.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
