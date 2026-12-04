@@ -15,8 +15,10 @@ import 'package:arena/core/services/notification_service.dart';
 import 'package:arena/core/services/proof_claim_service.dart';
 import 'package:arena/core/services/proof_commitment_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
+import 'package:arena/core/utils/error_reporter.dart';
 import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/call_record.dart';
+import 'package:arena/data/repositories/auth_repository.dart';
 import 'package:arena/data/repositories/call_repository.dart';
 import 'package:arena/data/repositories/notification_repository.dart';
 import 'package:arena/data/repositories/profile_repository.dart';
@@ -30,6 +32,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_callkit_incoming/entities/entities.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart'
+    show AuthChangeEvent, AuthState;
 
 Future<void> main() async {
   await bootstrap(
@@ -104,6 +108,9 @@ class _ArenaUserAppState extends ConsumerState<ArenaUserApp> {
     // Écoute des actions de l'UI d'appel native dès le tout début : un
     // décroché en démarrage à froid (app tuée, réveillée par CallKit)
     // peut arriver avant même le premier frame.
+    // Version web : retour de la redirection Google → crée le profil d'une
+    // première connexion (sur Android c'est fait dans signInWithGoogle).
+    if (isWebPlatform) _listenWebGoogleSignIn();
     // Version web (iPhone) : pas d'UI d'appel native.
     if (!isWebPlatform) {
       _callkitSub = CallkitService.events.listen(_onCallkitEvent);
@@ -143,6 +150,23 @@ class _ArenaUserAppState extends ConsumerState<ArenaUserApp> {
     });
   }
 
+  StreamSubscription<AuthState>? _webAuthSub;
+
+  void _listenWebGoogleSignIn() {
+    final client = ref.read(supabaseClientProvider);
+    _webAuthSub = client.auth.onAuthStateChange.listen((data) async {
+      final user = data.session?.user;
+      if (data.event != AuthChangeEvent.signedIn || user == null) return;
+      if (user.appMetadata['provider'] != 'google') return;
+      try {
+        await ref.read(authRepositoryProvider).ensureGoogleProfile(user);
+        ref.invalidate(currentProfileProvider);
+      } catch (e, st) {
+        unawaited(reportError(e, st, context: 'web.ensureGoogleProfile'));
+      }
+    });
+  }
+
   /// Ouvre l'écran de réveil si un rappel de match est EN ATTENTE (posé par
   /// [MatchAlarmService] quand la notif alarme a réveillé l'appareil app tuée).
   /// Ne consomme le rappel que si une session est ouverte — sinon on le laisse
@@ -159,6 +183,7 @@ class _ArenaUserAppState extends ConsumerState<ArenaUserApp> {
     _deepLinkService?.dispose();
     _notifications?.detach();
     unawaited(_callkitSub?.cancel());
+    unawaited(_webAuthSub?.cancel());
     super.dispose();
   }
 

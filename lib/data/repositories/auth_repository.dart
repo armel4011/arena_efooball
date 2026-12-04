@@ -231,13 +231,43 @@ class AuthRepository {
       throw const UnknownAuthFailure();
     }
 
+    return ensureGoogleProfile(
+      user,
+      fallbackEmail: account.email,
+      providerId: account.id,
+    );
+  }
+
+  /// Version web : redirige vers la page de connexion Google de Supabase.
+  ///
+  /// Le sélecteur de compte natif (`google_sign_in` + `serverClientId`)
+  /// n'existe pas dans le navigateur. Au retour, `supabase_flutter`
+  /// récupère la session dans l'URL ; le profil d'une première connexion
+  /// est créé par [ensureGoogleProfile] (cf. `main_user.dart`).
+  /// [redirectTo] doit figurer dans les URL autorisées de Supabase Auth.
+  Future<void> startGoogleWebSignIn({required String redirectTo}) async {
+    try {
+      await _client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: redirectTo,
+      );
+    } on AuthException catch (e) {
+      throw UnknownAuthFailure(e);
+    }
+  }
+
+  /// Renvoie le profil de [user], en le créant (profil minimal) à sa
+  /// première connexion Google. `cgu_accepted_at` reste NULL : le router
+  /// redirige vers `/cgu-acceptance` avant tout autre écran.
+  Future<Profile> ensureGoogleProfile(
+    User user, {
+    String? fallbackEmail,
+    String? providerId,
+  }) async {
     final existing = await _profiles.getById(user.id);
     if (existing != null) return existing;
 
-    // Première connexion Google pour cet utilisateur — crée un profil
-    // minimal. `cgu_accepted_at` reste NULL : le router redirige vers
-    // `/cgu-acceptance` avant tout autre écran.
-    final email = user.email ?? account.email;
+    final email = user.email ?? fallbackEmail ?? '';
     final suggested = _suggestUsername(email);
     final profile = Profile(
       id: user.id,
@@ -245,7 +275,9 @@ class AuthRepository {
       email: email,
       countryCode: 'CI',
       authProvider: 'google',
-      authProviderId: account.id,
+      authProviderId: providerId ??
+          (user.userMetadata?['provider_id'] as String?) ??
+          (user.userMetadata?['sub'] as String?),
     );
     try {
       return await _profiles.create(profile);
