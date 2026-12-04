@@ -1,8 +1,7 @@
 import 'dart:async';
-import 'dart:io';
-
 import 'package:app_usage/app_usage.dart';
 import 'package:arena/core/utils/error_reporter.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/target_game.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:installed_apps/installed_apps.dart';
@@ -181,14 +180,14 @@ class _DefaultGameDetectorPlatform implements GameDetectorPlatform {
 
   @override
   Future<bool> isAppInstalled(String packageName) async {
-    if (!Platform.isAndroid) return false;
+    if (!isAndroidPlatform) return false;
     final result = await InstalledApps.isAppInstalled(packageName);
     return result ?? false;
   }
 
   @override
   Future<List<AppUsageInfo>> getAppUsage(DateTime start, DateTime end) {
-    if (!Platform.isAndroid) return Future.value(const <AppUsageInfo>[]);
+    if (!isAndroidPlatform) return Future.value(const <AppUsageInfo>[]);
     return AppUsage().getAppUsage(start, end);
   }
 }

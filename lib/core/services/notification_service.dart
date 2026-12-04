@@ -14,6 +14,7 @@ import 'package:arena/core/services/secure_local_storage.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
 import 'package:arena/core/theme/arena_theme.dart' show ArenaColors;
 import 'package:arena/core/utils/error_reporter.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/repositories/notification_repository.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
@@ -146,7 +147,7 @@ class NotificationService {
   }
 
   Future<void> _ensurePermission() async {
-    if (Platform.isAndroid) {
+    if (isAndroidPlatform) {
       await Permission.notification.request();
     } else {
       await _messaging.requestPermission(

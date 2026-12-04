@@ -1,7 +1,6 @@
 import 'dart:async';
-import 'dart:io';
-
 import 'package:arena/core/utils/error_reporter.dart';
+import 'package:arena/core/utils/platform_info.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,7 +22,7 @@ class MiuiOptimizationService {
 
   /// `true` sur un appareil Xiaomi / Redmi / POCO (MIUI). `false` ailleurs.
   Future<bool> isMiui() async {
-    if (!Platform.isAndroid) return false;
+    if (!isAndroidPlatform) return false;
     try {
       return (await _channel.invokeMethod<bool>('isMiui')) ?? false;
     } on MissingPluginException {
@@ -46,7 +45,7 @@ class MiuiOptimizationService {
   /// renvoie `true` par défaut hors Android / canal absent pour NE PAS harceler
   /// l'utilisateur inutilement.
   Future<bool> isIgnoringBatteryOptimizations() async {
-    if (!Platform.isAndroid) return true;
+    if (!isAndroidPlatform) return true;
     try {
       return (await _channel
               .invokeMethod<bool>('isIgnoringBatteryOptimizations')) ??
@@ -67,7 +66,7 @@ class MiuiOptimizationService {
       _open('requestIgnoreBatteryOptimizations', 'Miui.requestBatteryExemption');
 
   Future<bool> _open(String method, String ctx) async {
-    if (!Platform.isAndroid) return false;
+    if (!isAndroidPlatform) return false;
     try {
       return (await _channel.invokeMethod<bool>(method)) ?? false;
     } on MissingPluginException {

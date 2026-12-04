@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:android_id/android_id.dart';
+import 'package:arena/core/utils/platform_info.dart';
 
 /// Empreinte d'appareil (Settings.Secure.ANDROID_ID) — anti-faux-comptes à
 /// l'inscription (max 5 comptes/appareil + blocage auto-parrainage). Stable
@@ -10,7 +9,7 @@ import 'package:android_id/android_id.dart';
 /// aucune garde n'est appliquée (on ne bloque jamais une inscription faute
 /// d'empreinte — c'est un signal, pas un mur).
 Future<String?> readDeviceId() async {
-  if (!Platform.isAndroid) return null;
+  if (!isAndroidPlatform) return null;
   try {
     final id = await const AndroidId().getId();
     if (id == null || id.trim().isEmpty) return null;
