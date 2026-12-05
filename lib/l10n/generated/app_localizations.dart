@@ -6685,6 +6685,36 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'J\'ai compris'**
   String get iosInstallSheetClose;
+
+  /// No description provided for @giftOfferedBy.
+  ///
+  /// In fr, this message translates to:
+  /// **'Offert par'**
+  String get giftOfferedBy;
+
+  /// No description provided for @giftPrizesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lots à gagner'**
+  String get giftPrizesTitle;
+
+  /// No description provided for @giftPrizeForRank.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lot de la {rank} place'**
+  String giftPrizeForRank(String rank);
+
+  /// No description provided for @giftCashAlternative.
+  ///
+  /// In fr, this message translates to:
+  /// **'ou {amount} en argent, au choix du gagnant'**
+  String giftCashAlternative(String amount);
+
+  /// No description provided for @giftPlusCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'+ {amount} en argent'**
+  String giftPlusCash(String amount);
 }
 
 class _AppLocalizationsDelegate

@@ -43,8 +43,9 @@ mixin _StepBuildersB
           InfoBar(
             title: Text('Montants en $_currency'),
             content: Text(
-              'Saisissez le montant attribué à chaque place — en $_currency. '
-              'La cagnotte est la somme de ces montants.',
+              'Saisissez le montant attribué à chaque place — en $_currency — '
+              'ou offrez un lot physique (places 1 à 4, section plus bas). '
+              'La cagnotte est la somme des montants.',
             ),
             severity: InfoBarSeverity.info,
             isLong: true,
@@ -77,6 +78,7 @@ mixin _StepBuildersB
                 runSpacing: 12,
                 children: [
                   for (var i = 0; i < topCount; i++)
+                    if (!_gifts.ranks[i].isGift)
                     SizedBox(
                       width: width,
                       child: InfoLabel(
@@ -116,6 +118,14 @@ mixin _StepBuildersB
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 16),
+          DesktopGiftPrizesSection(
+            draft: _gifts,
+            topCount: topCount,
+            rewardedCount: _rewardedCount,
+            currency: _currency,
+            onChanged: () => setState(() {}),
           ),
           const SizedBox(height: 12),
           Row(

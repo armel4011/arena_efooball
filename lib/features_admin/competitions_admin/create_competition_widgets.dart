@@ -7,14 +7,20 @@ part of 'create_competition_page.dart';
 /// @protected (réservé aux sous-classes de State) et inaccessible depuis une
 /// extension — ces méthodes restent dans le State.
 extension _CreateCompetitionComputations on _CreateCompetitionPageState {
-  bool get _canAdvance => canAdvanceCompetitionStep(
+  bool get _canAdvance =>
+      canAdvanceCompetitionStep(
         step: _step,
         name: _nameCtrl.text,
         startDate: _startDate,
         maxPlayers: _maxPlayers,
         entryFeeText: _entryFeeCtrl.text,
         paymentCountries: _paymentCountries,
-      );
+      ) &&
+      (_step != 2 || _noReward || _gifts.error(_rewardedCount) == null);
+
+  /// Places du top 4 récompensées par un lot (montant forcé à 0).
+  Set<int> get _giftRanks =>
+      _noReward ? const {} : _gifts.giftRanks(_rewardedCount);
 
   /// Construit la liste plate des **montants** par place : places
   /// individuelles 1-4 puis chaque bloc actif déplié (même montant
@@ -24,6 +30,7 @@ extension _CreateCompetitionComputations on _CreateCompetitionPageState {
         rewardedCount: _rewardedCount,
         topShareTexts: _topShareCtrls.map((c) => c.text).toList(),
         blockShareTexts: _blockShareCtrls.map((c) => c.text).toList(),
+        giftRanks: _giftRanks,
       );
 
   /// Somme des montants : places individuelles + (montant de bloc × sa
@@ -33,6 +40,7 @@ extension _CreateCompetitionComputations on _CreateCompetitionPageState {
         rewardedCount: _rewardedCount,
         topShareTexts: _topShareCtrls.map((c) => c.text).toList(),
         blockShareTexts: _blockShareCtrls.map((c) => c.text).toList(),
+        giftRanks: _giftRanks,
       );
 
   /// Cagnotte à persister dans `prize_pool_local` : la somme des

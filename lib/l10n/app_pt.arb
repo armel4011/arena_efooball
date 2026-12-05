@@ -1096,5 +1096,10 @@
   "iosInstallStep2": "Escolhe «Adicionar ao ecrã principal» e depois «Adicionar».",
   "iosInstallStep3": "Abre o ARENA a partir do novo ícone.",
   "iosInstallSheetNote": "As notificações só funcionam a partir do ícone (iOS 16.4 ou posterior). Vais ter de iniciar sessão mais uma vez na app instalada.",
-  "iosInstallSheetClose": "Percebi"
+  "iosInstallSheetClose": "Percebi",
+  "giftOfferedBy": "Oferecido por",
+  "giftPrizesTitle": "Prémios em jogo",
+  "giftPrizeForRank": "Prémio do {rank} lugar",
+  "giftCashAlternative": "ou {amount} em dinheiro, à escolha do vencedor",
+  "giftPlusCash": "+ {amount} em dinheiro"
 }

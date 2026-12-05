@@ -1,4 +1,5 @@
 import 'package:arena/data/models/competition_enums.dart';
+import 'package:arena/data/models/competition_gift.dart';
 import 'package:arena/features_shared/payment_option_draft.dart';
 
 /// Logique PURE du wizard de création/édition de compétition, partagée par les
@@ -28,17 +29,21 @@ const List<({String label, int size, int lastRank})> prizeBlocks = [
 /// [noReward] court-circuite (compétition sans récompense — toggle mobile ; le
 /// desktop passe `false`, il n'a pas ce toggle). [topShareTexts] = textes bruts
 /// des controllers du top 4 ; [blockShareTexts] = un texte par bloc.
+/// [giftRanks] = places du top 4 récompensées par un lot : leur montant vaut 0.
 List<int> computePrizeDistribution({
   required bool noReward,
   required int rewardedCount,
   required List<String> topShareTexts,
   required List<String> blockShareTexts,
+  Set<int> giftRanks = const {},
 }) {
   if (noReward) return const [];
   final raw = <int>[];
   final topCount = rewardedCount < 4 ? rewardedCount : 4;
   for (var i = 0; i < topCount; i++) {
-    raw.add(int.tryParse(topShareTexts[i]) ?? 0);
+    raw.add(
+      giftRanks.contains(i + 1) ? 0 : int.tryParse(topShareTexts[i]) ?? 0,
+    );
   }
   for (var b = 0; b < prizeBlocks.length; b++) {
     final block = prizeBlocks[b];
@@ -52,17 +57,20 @@ List<int> computePrizeDistribution({
 }
 
 /// Somme des montants distribués (places individuelles + montant de bloc × sa
-/// taille) = la cagnotte totale. Même logique que [computePrizeDistribution].
+/// taille) = la cagnotte totale. Même logique que [computePrizeDistribution] :
+/// les places « lot » ([giftRanks]) ne comptent pas dans la cagnotte.
 int computeShareTotal({
   required bool noReward,
   required int rewardedCount,
   required List<String> topShareTexts,
   required List<String> blockShareTexts,
+  Set<int> giftRanks = const {},
 }) {
   if (noReward) return 0;
   var total = 0;
   final topCount = rewardedCount < 4 ? rewardedCount : 4;
   for (var i = 0; i < topCount; i++) {
+    if (giftRanks.contains(i + 1)) continue;
     total += int.tryParse(topShareTexts[i]) ?? 0;
   }
   for (var b = 0; b < prizeBlocks.length; b++) {
@@ -162,6 +170,9 @@ class CompetitionDraft {
     required this.formatConfig,
     required this.androidStoreUrl,
     required this.iosStoreUrl,
+    this.prizeGifts = const [],
+    this.sponsorName,
+    this.sponsorLogoUrl,
   });
 
   final String name;
@@ -186,7 +197,15 @@ class CompetitionDraft {
   final Map<String, dynamic> formatConfig;
   final String? androidStoreUrl;
   final String? iosStoreUrl;
+
+  /// Lots physiques par rang (rangs à 0 dans [prizeDistribution]).
+  final List<CompetitionGift> prizeGifts;
+  final String? sponsorName;
+  final String? sponsorLogoUrl;
 }
+
+List<Map<String, dynamic>> _giftsJson(List<CompetitionGift> gifts) =>
+    [for (final g in gifts) g.toJson()];
 
 /// Payload d'INSERT d'une compétition (colonnes complètes). `status` dérive de
 /// [CompetitionDraft.publishNow]. [createdBy] = id de l'admin.
@@ -220,6 +239,9 @@ Map<String, dynamic> buildCreateCompetitionPayload(
     'format_config': d.formatConfig,
     'android_store_url': d.androidStoreUrl,
     'ios_store_url': d.iosStoreUrl,
+    'prize_gifts': _giftsJson(d.prizeGifts),
+    'sponsor_name': d.sponsorName,
+    'sponsor_logo_url': d.sponsorLogoUrl,
   };
 }
 
@@ -244,5 +266,8 @@ Map<String, dynamic> buildUpdateCompetitionPayload(CompetitionDraft d) {
     'format_config': d.formatConfig,
     'android_store_url': d.androidStoreUrl,
     'ios_store_url': d.iosStoreUrl,
+    'prize_gifts': _giftsJson(d.prizeGifts),
+    'sponsor_name': d.sponsorName,
+    'sponsor_logo_url': d.sponsorLogoUrl,
   };
 }

@@ -105,6 +105,9 @@ extension _CreateCompetitionSubmit on _CreateCompetitionPageState {
       iosStoreUrl: _iosStoreUrlCtrl.text.trim().isEmpty
           ? null
           : _iosStoreUrlCtrl.text.trim(),
+      prizeGifts: _noReward ? const [] : _gifts.gifts(_rewardedCount),
+      sponsorName: _gifts.sponsorName,
+      sponsorLogoUrl: _gifts.sponsorLogoUrl,
     );
   }
 

@@ -1130,5 +1130,10 @@
   "iosInstallStep2": "Choose “Add to Home Screen”, then “Add”.",
   "iosInstallStep3": "Open ARENA from its new icon.",
   "iosInstallSheetNote": "Notifications only work from the icon (iOS 16.4 or later). You will need to sign in once more in the installed app.",
-  "iosInstallSheetClose": "Got it"
+  "iosInstallSheetClose": "Got it",
+  "giftOfferedBy": "Offered by",
+  "giftPrizesTitle": "Prizes to win",
+  "giftPrizeForRank": "Prize for {rank} place",
+  "giftCashAlternative": "or {amount} in cash, winner's choice",
+  "giftPlusCash": "+ {amount} in cash"
 }

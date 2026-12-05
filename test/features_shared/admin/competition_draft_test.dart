@@ -1,4 +1,5 @@
 import 'package:arena/data/models/competition_enums.dart';
+import 'package:arena/data/models/competition_gift.dart';
 import 'package:arena/features_shared/admin/competition_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -132,6 +133,27 @@ void main() {
       );
     });
 
+    test('un rang « lot » vaut 0 et sort de la cagnotte', () {
+      final dist = computePrizeDistribution(
+        noReward: false,
+        rewardedCount: 4,
+        topShareTexts: const ['50', '25', '15', '10'],
+        blockShareTexts: const [],
+        giftRanks: const {1},
+      );
+      expect(dist, [0, 25, 15, 10]);
+      expect(
+        computeShareTotal(
+          noReward: false,
+          rewardedCount: 4,
+          topShareTexts: const ['50', '25', '15', '10'],
+          blockShareTexts: const [],
+          giftRanks: const {1, 3},
+        ),
+        35,
+      );
+    });
+
     test('rewardedCount=8 déplie le 1er bloc (5-8, taille 4)', () {
       final dist = computePrizeDistribution(
         noReward: false,
@@ -150,6 +172,65 @@ void main() {
         ),
         100 + 12,
       );
+    });
+  });
+
+  group('lots et sponsor dans les payloads', () {
+    const gift = CompetitionGift(
+      rank: 1,
+      title: 'Console de jeu',
+      photoUrl: 'https://cdn.test/a.png',
+      cashAlternative: 250000,
+    );
+    CompetitionDraft withGift() => CompetitionDraft(
+          name: 'Coupe Lot',
+          game: GameType.efootball,
+          format: TournamentFormat.singleElimination,
+          publishNow: true,
+          description: null,
+          startDate: DateTime.utc(2026, 8, 1, 10),
+          maxPlayers: 16,
+          fee: 0,
+          currency: 'XAF',
+          countryCode: 'CM',
+          commissionXaf: 0,
+          commissionPct: 0,
+          pool: 20000,
+          prizeDistribution: const [0, 20000],
+          autoGenerateBracket: true,
+          matchIntervalMinutes: 60,
+          thirdPlaceMatch: false,
+          referralQuota: 0,
+          roundIntervals: null,
+          formatConfig: const {},
+          androidStoreUrl: null,
+          iosStoreUrl: null,
+          prizeGifts: const [gift],
+          sponsorName: 'Boutique Test',
+          sponsorLogoUrl: 'https://cdn.test/logo.png',
+        );
+
+    test('create pousse prize_gifts en JSON snake_case + sponsor', () {
+      final p = buildCreateCompetitionPayload(withGift(), createdBy: 'u1');
+      expect(p['prize_gifts'], [
+        {
+          'rank': 1,
+          'title': 'Console de jeu',
+          'photo_url': 'https://cdn.test/a.png',
+          'cash_alternative': 250000.0,
+        },
+      ]);
+      expect(p['sponsor_name'], 'Boutique Test');
+      expect(p['sponsor_logo_url'], 'https://cdn.test/logo.png');
+    });
+
+    test('update pousse aussi les lots, liste vide par défaut', () {
+      expect(
+        buildUpdateCompetitionPayload(withGift())['prize_gifts'],
+        hasLength(1),
+      );
+      expect(buildUpdateCompetitionPayload(_draft())['prize_gifts'], isEmpty);
+      expect(buildUpdateCompetitionPayload(_draft())['sponsor_name'], isNull);
     });
   });
 

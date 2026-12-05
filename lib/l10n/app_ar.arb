@@ -1100,5 +1100,10 @@
   "iosInstallStep2": "اختر «إضافة إلى الشاشة الرئيسية» ثم «إضافة».",
   "iosInstallStep3": "افتح ARENA من أيقونته الجديدة.",
   "iosInstallSheetNote": "لا تعمل الإشعارات إلا من الأيقونة (iOS 16.4 أو أحدث). ستحتاج إلى تسجيل الدخول مرة أخرى في التطبيق المثبّت.",
-  "iosInstallSheetClose": "فهمت"
+  "iosInstallSheetClose": "فهمت",
+  "giftOfferedBy": "مقدَّم من",
+  "giftPrizesTitle": "جوائز للفوز",
+  "giftPrizeForRank": "جائزة المركز {rank}",
+  "giftCashAlternative": "أو {amount} نقدًا، حسب اختيار الفائز",
+  "giftPlusCash": "+ {amount} نقدًا"
 }

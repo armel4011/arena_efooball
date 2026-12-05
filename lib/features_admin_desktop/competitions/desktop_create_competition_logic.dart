@@ -51,6 +51,7 @@ mixin _SubmitAndCompute on ConsumerState<DesktopCreateCompetitionPage> {
   TextEditingController get _commissionXafCtrl;
   List<TextEditingController> get _topShareCtrls;
   List<TextEditingController> get _blockShareCtrls;
+  GiftPrizesDraft get _gifts;
   TextEditingController get _referralQuotaCtrl;
   TextEditingController get _roundIntervalsCtrl;
   TextEditingController get _groupCountCtrl;
@@ -163,6 +164,10 @@ mixin _SubmitAndCompute on ConsumerState<DesktopCreateCompetitionPage> {
         );
     if (!stepOk(0)) return 'Renseigne le nom (≥ 3 caractères) et la date.';
     if (!stepOk(1)) return 'Choisis une capacité (≥ 2 joueurs).';
+    if (!_noReward) {
+      final giftError = _gifts.error(_rewardedCount);
+      if (giftError != null) return giftError;
+    }
     if (!stepOk(3)) return 'Renseigne des frais valides (≥ 0).';
     if (!stepOk(4)) {
       return 'Compétition payante : renseigne au moins un opérateur '
@@ -208,6 +213,9 @@ mixin _SubmitAndCompute on ConsumerState<DesktopCreateCompetitionPage> {
       formatConfig: _formatConfig(),
       androidStoreUrl: _emptyToNull(_androidStoreUrlCtrl.text),
       iosStoreUrl: _emptyToNull(_iosStoreUrlCtrl.text),
+      prizeGifts: _noReward ? const [] : _gifts.gifts(_rewardedCount),
+      sponsorName: _gifts.sponsorName,
+      sponsorLogoUrl: _gifts.sponsorLogoUrl,
     );
   }
 
@@ -215,11 +223,15 @@ mixin _SubmitAndCompute on ConsumerState<DesktopCreateCompetitionPage> {
 
   String? _emptyToNull(String s) => s.trim().isEmpty ? null : s.trim();
 
+  Set<int> get _giftRanks =>
+      _noReward ? const {} : _gifts.giftRanks(_rewardedCount);
+
   List<int> _prizeDistribution() => computePrizeDistribution(
         noReward: _noReward,
         rewardedCount: _rewardedCount,
         topShareTexts: _topShareCtrls.map((c) => c.text).toList(),
         blockShareTexts: _blockShareCtrls.map((c) => c.text).toList(),
+        giftRanks: _giftRanks,
       );
 
   int _shareTotal() => computeShareTotal(
@@ -227,6 +239,7 @@ mixin _SubmitAndCompute on ConsumerState<DesktopCreateCompetitionPage> {
         rewardedCount: _rewardedCount,
         topShareTexts: _topShareCtrls.map((c) => c.text).toList(),
         blockShareTexts: _blockShareCtrls.map((c) => c.text).toList(),
+        giftRanks: _giftRanks,
       );
 
   double _computedPool() => _shareTotal().toDouble();

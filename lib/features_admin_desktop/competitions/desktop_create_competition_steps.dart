@@ -47,6 +47,7 @@ mixin _StepBuilders on ConsumerState<DesktopCreateCompetitionPage> {
   TextEditingController get _commissionXafCtrl;
   List<TextEditingController> get _topShareCtrls;
   List<TextEditingController> get _blockShareCtrls;
+  GiftPrizesDraft get _gifts;
   TextEditingController get _referralQuotaCtrl;
   TextEditingController get _customIntervalCtrl;
   TextEditingController get _roundIntervalsCtrl;

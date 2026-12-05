@@ -2,6 +2,7 @@ import 'package:arena/core/router/router_refresh.dart';
 import 'package:arena/core/services/onboarding_service.dart';
 import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/competition_enums.dart';
+import 'package:arena/data/models/competition_gift.dart';
 import 'package:arena/data/models/competition_payment_option.dart';
 import 'package:arena/dev/bracket_showcase_page.dart';
 import 'package:arena/dev/design_showcase_page.dart';
@@ -439,6 +440,7 @@ final userRouterProvider = Provider<GoRouter>((ref) {
             totalPrizeXaf: extra?.totalPrizeXaf ?? 0,
             prizeDistribution:
                 extra?.prizeDistribution ?? const [50, 25, 15, 10],
+            prizeGifts: extra?.prizeGifts ?? const [],
             androidStoreUrl: extra?.androidStoreUrl,
             iosStoreUrl: extra?.iosStoreUrl,
             currency: extra?.currency ?? 'XAF',
@@ -734,10 +736,14 @@ class RegistrationConfirmArgs {
     required this.entryFeeXaf,
     required this.totalPrizeXaf,
     required this.prizeDistribution,
+    this.prizeGifts = const [],
     this.androidStoreUrl,
     this.iosStoreUrl,
     this.currency = 'XAF',
   });
+
+  /// Lots physiques par rang (rangs à 0 dans [prizeDistribution]).
+  final List<CompetitionGift> prizeGifts;
 
   /// Devise de la compétition (ex. XAF, XOF) : affichée telle quelle.
   final String currency;

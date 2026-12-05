@@ -2,12 +2,15 @@ import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/competition_form_widgets.dart';
+import 'package:arena/features_admin/competitions_admin/widgets/gift_prize_editor.dart';
 import 'package:arena/features_shared/admin/competition_draft.dart' show prizeBlocks;
+import 'package:arena/features_shared/admin/gift_prize_draft.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:flutter/material.dart';
 
 /// Étape 3 du wizard — répartition des récompenses : nombre de récompensés,
-/// montant par place (top 4) et par bloc (5-8 … 65-128), total cagnotte.
+/// montant ou lot physique par place (top 4), montant par bloc (5-8 … 65-128),
+/// total cagnotte et sponsor facultatif.
 ///
 /// Présentation pure : le calcul du total et la redistribution restent dans le
 /// State du wizard (passés via [shareTotal] / [onRewardedCountChanged]).
@@ -17,6 +20,7 @@ class WizardStepPrizes extends StatelessWidget {
     required this.currency,
     required this.topShareCtrls,
     required this.blockShareCtrls,
+    required this.gifts,
     required this.shareTotal,
     required this.noReward,
     required this.savedTemplateCount,
@@ -32,6 +36,9 @@ class WizardStepPrizes extends StatelessWidget {
   final String currency;
   final List<TextEditingController> topShareCtrls;
   final List<TextEditingController> blockShareCtrls;
+
+  /// Lots physiques du top 4 + sponsor.
+  final GiftPrizesDraft gifts;
   final int shareTotal;
 
   /// Compétition sans aucune récompense (amicale) → masque le barème.
@@ -56,8 +63,9 @@ class WizardStepPrizes extends StatelessWidget {
           message: noReward
               ? 'ℹ Compétition amicale : aucune récompense. La cagnotte '
               'reste à 0.'
-              : 'ℹ Saisis le montant attribué à chaque place — en $currency. '
-              'La cagnotte de la compétition est la somme de ces montants.',
+              : 'ℹ Pour chaque place, saisis un montant en $currency ou '
+              'choisis « Lot » pour offrir un objet (places 1 à 4). '
+              'La cagnotte est la somme des montants.',
         ),
         const SizedBox(height: ArenaSpacing.sm),
         ArenaSurface(
@@ -106,11 +114,13 @@ class WizardStepPrizes extends StatelessWidget {
             onChanged: onRewardedCountChanged,
           ),
           const SizedBox(height: ArenaSpacing.lg),
-          // Places 1 à 4 : une ligne individuelle modifiable chacune.
+          // Places 1 à 4 : montant ou lot, une ligne chacune.
           for (var i = 0; i < topCount; i++) ...[
-            ShareRow(
+            GiftableRankRow(
               position: i,
-              controller: topShareCtrls[i],
+              shareCtrl: topShareCtrls[i],
+              gift: gifts.ranks[i],
+              currency: currency,
               onChanged: onChanged,
             ),
             const SizedBox(height: ArenaSpacing.sm),
@@ -127,6 +137,12 @@ class WizardStepPrizes extends StatelessWidget {
             ],
           const SizedBox(height: ArenaSpacing.md),
           ShareTotalCard(total: shareTotal, currency: currency),
+          if (gifts.error(rewardedCount) case final error?) ...[
+            const SizedBox(height: ArenaSpacing.sm),
+            ArenaNotice(color: ArenaColors.statusWarn, message: '⚠ $error'),
+          ],
+          const SizedBox(height: ArenaSpacing.md),
+          SponsorEditor(draft: gifts, onChanged: onChanged),
         ],
       ],
     );

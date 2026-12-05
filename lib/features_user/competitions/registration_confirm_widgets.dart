@@ -41,6 +41,7 @@ class _Ticket extends StatelessWidget {
     required this.currency,
     required this.totalPrizeXaf,
     required this.prizeDistribution,
+    required this.prizeGifts,
   });
 
   final GameType? game;
@@ -53,6 +54,7 @@ class _Ticket extends StatelessWidget {
   final String currency;
   final int totalPrizeXaf;
   final List<int> prizeDistribution;
+  final List<CompetitionGift> prizeGifts;
 
   String get _visual => switch (game) {
         GameType.efootball => ArenaVisuals.football,
@@ -140,6 +142,7 @@ class _Ticket extends StatelessWidget {
                   totalXaf: totalPrizeXaf,
                   currency: currency,
                   distribution: prizeDistribution,
+                  gifts: prizeGifts,
                 ),
               ],
             ),
@@ -262,10 +265,21 @@ class _PrizeDistribution extends StatelessWidget {
     required this.totalXaf,
     required this.currency,
     required this.distribution,
+    this.gifts = const [],
   });
 
   final int totalXaf;
   final String currency;
+
+  /// Lots physiques : la carte du rang affiche le lot au lieu du montant.
+  final List<CompetitionGift> gifts;
+
+  CompetitionGift? _giftFor(int rank) {
+    for (final g in gifts) {
+      if (g.rank == rank) return g;
+    }
+    return null;
+  }
 
   /// Montants de gain par rang (en monnaie locale), fournis par la
   /// compétition. Toutes les places configurées par l'admin sont
@@ -297,18 +311,28 @@ class _PrizeDistribution extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final ranks = distribution.length > kMaxRewardedRanks
+    var ranks = distribution.length > kMaxRewardedRanks
         ? kMaxRewardedRanks
         : distribution.length;
+    for (final g in gifts) {
+      if (g.rank > ranks && g.rank <= kMaxRewardedRanks) ranks = g.rank;
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ArenaBigValue(
-          '${_formatXaf(totalXaf)} $currency',
-          color: ArenaColors.statusOk,
-          size: 44,
-          center: true,
-        ),
+        if (totalXaf > 0 || gifts.isEmpty)
+          ArenaBigValue(
+            '${_formatXaf(totalXaf)} $currency',
+            color: ArenaColors.statusOk,
+            size: 44,
+            center: true,
+          )
+        else
+          Text(
+            '🎁 ${l10n.giftPrizesTitle}',
+            textAlign: TextAlign.center,
+            style: ArenaText.h1.copyWith(color: ArenaColors.tierGoldWarm),
+          ),
         const SizedBox(height: 2),
         Text(
           ranks <= 1
@@ -332,7 +356,8 @@ class _PrizeDistribution extends StatelessWidget {
                     child: _RankCard(
                       emoji: prizeRankEmoji(i),
                       rankNumber: i + 1,
-                      amount: distribution[i],
+                      amount: i < distribution.length ? distribution[i] : 0,
+                      gift: _giftFor(i + 1),
                       color: _colorForRank(i),
                     ),
                   ),
@@ -353,12 +378,16 @@ class _RankCard extends StatelessWidget {
     required this.rankNumber,
     required this.amount,
     required this.color,
+    this.gift,
   });
 
   final String emoji;
   final int rankNumber;
   final int amount;
   final Color color;
+
+  /// Lot physique du rang : remplace le montant.
+  final CompetitionGift? gift;
 
   @override
   Widget build(BuildContext context) {
@@ -378,13 +407,22 @@ class _RankCard extends StatelessWidget {
                 style: ArenaText.mono.copyWith(color: color),
               ),
             const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                _formatXaf(amount),
-                style: ArenaText.h1.copyWith(fontSize: 26),
+            if (gift != null)
+              Text(
+                '🎁 ${gift!.title}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: ArenaText.h3.copyWith(fontSize: 13),
+              )
+            else
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  _formatXaf(amount),
+                  style: ArenaText.h1.copyWith(fontSize: 26),
+                ),
               ),
-            ),
           ],
         ),
       ),

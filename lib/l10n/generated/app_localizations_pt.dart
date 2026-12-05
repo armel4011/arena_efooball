@@ -3695,4 +3695,25 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get iosInstallSheetClose => 'Percebi';
+
+  @override
+  String get giftOfferedBy => 'Oferecido por';
+
+  @override
+  String get giftPrizesTitle => 'Prémios em jogo';
+
+  @override
+  String giftPrizeForRank(String rank) {
+    return 'Prémio do $rank lugar';
+  }
+
+  @override
+  String giftCashAlternative(String amount) {
+    return 'ou $amount em dinheiro, à escolha do vencedor';
+  }
+
+  @override
+  String giftPlusCash(String amount) {
+    return '+ $amount em dinheiro';
+  }
 }

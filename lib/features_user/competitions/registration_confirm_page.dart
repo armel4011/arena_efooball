@@ -4,6 +4,7 @@ import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
 import 'package:arena/data/models/competition_enums.dart';
+import 'package:arena/data/models/competition_gift.dart';
 import 'package:arena/data/models/competition_payment_option.dart';
 import 'package:arena/data/repositories/competition_repository.dart';
 import 'package:arena/data/repositories/free_reward_credits_repository.dart';
@@ -61,6 +62,7 @@ class RegistrationConfirmPage extends ConsumerStatefulWidget {
     required this.entryFeeXaf,
     required this.totalPrizeXaf,
     required this.prizeDistribution,
+    this.prizeGifts = const [],
     this.game,
     this.androidStoreUrl,
     this.iosStoreUrl,
@@ -86,6 +88,9 @@ class RegistrationConfirmPage extends ConsumerStatefulWidget {
 
   /// Pourcentages de gains par rang, fournis par la compétition.
   final List<int> prizeDistribution;
+
+  /// Lots physiques par rang.
+  final List<CompetitionGift> prizeGifts;
 
   /// Item 1 prompt 2026-05-19 — liens stores du jeu (null = pas affiché).
   final String? androidStoreUrl;
@@ -163,6 +168,7 @@ class _RegistrationConfirmPageState
                 entryFeeXaf: widget.entryFeeXaf,
                 totalPrizeXaf: widget.totalPrizeXaf,
                 prizeDistribution: widget.prizeDistribution,
+                prizeGifts: widget.prizeGifts,
                 currency: widget.currency,
               ).animate(delay: 80.ms).fadeIn(duration: ArenaDurations.medium),
               if (hasGating) ...[

@@ -243,6 +243,7 @@ class _GatedDetailView extends ConsumerWidget {
       entryFeeXaf: c.registrationFee.round(),
       totalPrizeXaf: c.prizePoolLocal.round(),
       prizeDistribution: c.prizeDistribution,
+      prizeGifts: c.prizeGifts,
       androidStoreUrl: c.androidStoreUrl,
       iosStoreUrl: c.iosStoreUrl,
       currency: c.registrationCurrency,
@@ -280,6 +281,10 @@ class _GatedPrizeCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (c.hasGifts) ...[
+          GiftPrizesPanel(competition: c),
+          const SizedBox(height: ArenaSpacing.lg),
+        ],
         ArenaSurface(
           accent: accent,
           child: Column(

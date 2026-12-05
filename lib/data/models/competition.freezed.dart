@@ -39,7 +39,7 @@ mixin _$Competition {
   /// Pays organisateur (ISO alpha-2, ex. `'CM'`). Sert au scoping admin par
   /// pays (un admin restreint ne gère que les compétitions de son pays).
   /// ⚠️ DIFFÉRENT des pays d'inscription autorisés (voir
-  /// [CompetitionPaymentOption]). Mappé sur `country_code`.
+  /// `CompetitionPaymentOption`). Mappé sur `country_code`.
   String get countryCode => throw _privateConstructorUsedError;
   double get commissionPct => throw _privateConstructorUsedError;
   double get prizePoolLocal => throw _privateConstructorUsedError;
@@ -65,6 +65,14 @@ mixin _$Competition {
   /// locale, ex. `[100000, 50000, 25000, 10000]`). Saisie dans le
   /// wizard admin ; `prizePoolLocal` en est la somme.
   List<int> get prizeDistribution => throw _privateConstructorUsedError;
+
+  /// Lots physiques par rang (colonne `prize_gifts`). Un rang cadeau vaut 0
+  /// dans [prizeDistribution].
+  List<CompetitionGift> get prizeGifts => throw _privateConstructorUsedError;
+
+  /// Sponsor facultatif (« offert par ») : nom et logo.
+  String? get sponsorName => throw _privateConstructorUsedError;
+  String? get sponsorLogoUrl => throw _privateConstructorUsedError;
 
   /// Minutes entre la fin d'un round et le scheduled_at du round suivant
   /// (Lot A — auto-management). Typiquement 30/60/120/240/1440.
@@ -179,6 +187,9 @@ abstract class $CompetitionCopyWith<$Res> {
       String? orangeMoneyCode,
       String? mtnMomoCode,
       List<int> prizeDistribution,
+      List<CompetitionGift> prizeGifts,
+      String? sponsorName,
+      String? sponsorLogoUrl,
       int matchIntervalMinutes,
       bool autoGenerateBracket,
       bool thirdPlaceMatch,
@@ -238,6 +249,9 @@ class _$CompetitionCopyWithImpl<$Res, $Val extends Competition>
     Object? orangeMoneyCode = freezed,
     Object? mtnMomoCode = freezed,
     Object? prizeDistribution = null,
+    Object? prizeGifts = null,
+    Object? sponsorName = freezed,
+    Object? sponsorLogoUrl = freezed,
     Object? matchIntervalMinutes = null,
     Object? autoGenerateBracket = null,
     Object? thirdPlaceMatch = null,
@@ -363,6 +377,18 @@ class _$CompetitionCopyWithImpl<$Res, $Val extends Competition>
           ? _value.prizeDistribution
           : prizeDistribution // ignore: cast_nullable_to_non_nullable
               as List<int>,
+      prizeGifts: null == prizeGifts
+          ? _value.prizeGifts
+          : prizeGifts // ignore: cast_nullable_to_non_nullable
+              as List<CompetitionGift>,
+      sponsorName: freezed == sponsorName
+          ? _value.sponsorName
+          : sponsorName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sponsorLogoUrl: freezed == sponsorLogoUrl
+          ? _value.sponsorLogoUrl
+          : sponsorLogoUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
       matchIntervalMinutes: null == matchIntervalMinutes
           ? _value.matchIntervalMinutes
           : matchIntervalMinutes // ignore: cast_nullable_to_non_nullable
@@ -463,6 +489,9 @@ abstract class _$$CompetitionImplCopyWith<$Res>
       String? orangeMoneyCode,
       String? mtnMomoCode,
       List<int> prizeDistribution,
+      List<CompetitionGift> prizeGifts,
+      String? sponsorName,
+      String? sponsorLogoUrl,
       int matchIntervalMinutes,
       bool autoGenerateBracket,
       bool thirdPlaceMatch,
@@ -520,6 +549,9 @@ class __$$CompetitionImplCopyWithImpl<$Res>
     Object? orangeMoneyCode = freezed,
     Object? mtnMomoCode = freezed,
     Object? prizeDistribution = null,
+    Object? prizeGifts = null,
+    Object? sponsorName = freezed,
+    Object? sponsorLogoUrl = freezed,
     Object? matchIntervalMinutes = null,
     Object? autoGenerateBracket = null,
     Object? thirdPlaceMatch = null,
@@ -645,6 +677,18 @@ class __$$CompetitionImplCopyWithImpl<$Res>
           ? _value._prizeDistribution
           : prizeDistribution // ignore: cast_nullable_to_non_nullable
               as List<int>,
+      prizeGifts: null == prizeGifts
+          ? _value._prizeGifts
+          : prizeGifts // ignore: cast_nullable_to_non_nullable
+              as List<CompetitionGift>,
+      sponsorName: freezed == sponsorName
+          ? _value.sponsorName
+          : sponsorName // ignore: cast_nullable_to_non_nullable
+              as String?,
+      sponsorLogoUrl: freezed == sponsorLogoUrl
+          ? _value.sponsorLogoUrl
+          : sponsorLogoUrl // ignore: cast_nullable_to_non_nullable
+              as String?,
       matchIntervalMinutes: null == matchIntervalMinutes
           ? _value.matchIntervalMinutes
           : matchIntervalMinutes // ignore: cast_nullable_to_non_nullable
@@ -740,6 +784,9 @@ class _$CompetitionImpl extends _Competition {
       this.orangeMoneyCode,
       this.mtnMomoCode,
       final List<int> prizeDistribution = const <int>[0, 0, 0, 0],
+      final List<CompetitionGift> prizeGifts = const <CompetitionGift>[],
+      this.sponsorName,
+      this.sponsorLogoUrl,
       this.matchIntervalMinutes = 60,
       this.autoGenerateBracket = true,
       this.thirdPlaceMatch = false,
@@ -756,6 +803,7 @@ class _$CompetitionImpl extends _Competition {
       this.completedAt,
       this.archivedAt})
       : _prizeDistribution = prizeDistribution,
+        _prizeGifts = prizeGifts,
         _roundIntervals = roundIntervals,
         _formatConfig = formatConfig,
         super._();
@@ -797,7 +845,7 @@ class _$CompetitionImpl extends _Competition {
   /// Pays organisateur (ISO alpha-2, ex. `'CM'`). Sert au scoping admin par
   /// pays (un admin restreint ne gère que les compétitions de son pays).
   /// ⚠️ DIFFÉRENT des pays d'inscription autorisés (voir
-  /// [CompetitionPaymentOption]). Mappé sur `country_code`.
+  /// `CompetitionPaymentOption`). Mappé sur `country_code`.
   @override
   @JsonKey()
   final String countryCode;
@@ -856,6 +904,26 @@ class _$CompetitionImpl extends _Competition {
     // ignore: implicit_dynamic_type
     return EqualUnmodifiableListView(_prizeDistribution);
   }
+
+  /// Lots physiques par rang (colonne `prize_gifts`). Un rang cadeau vaut 0
+  /// dans [prizeDistribution].
+  final List<CompetitionGift> _prizeGifts;
+
+  /// Lots physiques par rang (colonne `prize_gifts`). Un rang cadeau vaut 0
+  /// dans [prizeDistribution].
+  @override
+  @JsonKey()
+  List<CompetitionGift> get prizeGifts {
+    if (_prizeGifts is EqualUnmodifiableListView) return _prizeGifts;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_prizeGifts);
+  }
+
+  /// Sponsor facultatif (« offert par ») : nom et logo.
+  @override
+  final String? sponsorName;
+  @override
+  final String? sponsorLogoUrl;
 
   /// Minutes entre la fin d'un round et le scheduled_at du round suivant
   /// (Lot A — auto-management). Typiquement 30/60/120/240/1440.
@@ -970,7 +1038,7 @@ class _$CompetitionImpl extends _Competition {
 
   @override
   String toString() {
-    return 'Competition(id: $id, name: $name, game: $game, format: $format, startDate: $startDate, status: $status, maxPlayers: $maxPlayers, currentPlayers: $currentPlayers, registrationFee: $registrationFee, registrationCurrency: $registrationCurrency, countryCode: $countryCode, commissionPct: $commissionPct, prizePoolLocal: $prizePoolLocal, commissionXaf: $commissionXaf, sponsorBonusLocal: $sponsorBonusLocal, description: $description, bannerUrl: $bannerUrl, registrationOpensAt: $registrationOpensAt, registrationClosesAt: $registrationClosesAt, endDate: $endDate, prizePoolCurrency: $prizePoolCurrency, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt, orangeMoneyCode: $orangeMoneyCode, mtnMomoCode: $mtnMomoCode, prizeDistribution: $prizeDistribution, matchIntervalMinutes: $matchIntervalMinutes, autoGenerateBracket: $autoGenerateBracket, thirdPlaceMatch: $thirdPlaceMatch, referralQuota: $referralQuota, referralActivityMode: $referralActivityMode, roundIntervals: $roundIntervals, formatConfig: $formatConfig, androidStoreUrl: $androidStoreUrl, iosStoreUrl: $iosStoreUrl, lastBracketError: $lastBracketError, lastBracketErrorAt: $lastBracketErrorAt, isPinned: $isPinned, pinnedAt: $pinnedAt, completedAt: $completedAt, archivedAt: $archivedAt)';
+    return 'Competition(id: $id, name: $name, game: $game, format: $format, startDate: $startDate, status: $status, maxPlayers: $maxPlayers, currentPlayers: $currentPlayers, registrationFee: $registrationFee, registrationCurrency: $registrationCurrency, countryCode: $countryCode, commissionPct: $commissionPct, prizePoolLocal: $prizePoolLocal, commissionXaf: $commissionXaf, sponsorBonusLocal: $sponsorBonusLocal, description: $description, bannerUrl: $bannerUrl, registrationOpensAt: $registrationOpensAt, registrationClosesAt: $registrationClosesAt, endDate: $endDate, prizePoolCurrency: $prizePoolCurrency, createdBy: $createdBy, createdAt: $createdAt, updatedAt: $updatedAt, orangeMoneyCode: $orangeMoneyCode, mtnMomoCode: $mtnMomoCode, prizeDistribution: $prizeDistribution, prizeGifts: $prizeGifts, sponsorName: $sponsorName, sponsorLogoUrl: $sponsorLogoUrl, matchIntervalMinutes: $matchIntervalMinutes, autoGenerateBracket: $autoGenerateBracket, thirdPlaceMatch: $thirdPlaceMatch, referralQuota: $referralQuota, referralActivityMode: $referralActivityMode, roundIntervals: $roundIntervals, formatConfig: $formatConfig, androidStoreUrl: $androidStoreUrl, iosStoreUrl: $iosStoreUrl, lastBracketError: $lastBracketError, lastBracketErrorAt: $lastBracketErrorAt, isPinned: $isPinned, pinnedAt: $pinnedAt, completedAt: $completedAt, archivedAt: $archivedAt)';
   }
 
   @override
@@ -1026,6 +1094,12 @@ class _$CompetitionImpl extends _Competition {
                 other.mtnMomoCode == mtnMomoCode) &&
             const DeepCollectionEquality()
                 .equals(other._prizeDistribution, _prizeDistribution) &&
+            const DeepCollectionEquality()
+                .equals(other._prizeGifts, _prizeGifts) &&
+            (identical(other.sponsorName, sponsorName) ||
+                other.sponsorName == sponsorName) &&
+            (identical(other.sponsorLogoUrl, sponsorLogoUrl) ||
+                other.sponsorLogoUrl == sponsorLogoUrl) &&
             (identical(other.matchIntervalMinutes, matchIntervalMinutes) ||
                 other.matchIntervalMinutes == matchIntervalMinutes) &&
             (identical(other.autoGenerateBracket, autoGenerateBracket) ||
@@ -1089,6 +1163,9 @@ class _$CompetitionImpl extends _Competition {
         orangeMoneyCode,
         mtnMomoCode,
         const DeepCollectionEquality().hash(_prizeDistribution),
+        const DeepCollectionEquality().hash(_prizeGifts),
+        sponsorName,
+        sponsorLogoUrl,
         matchIntervalMinutes,
         autoGenerateBracket,
         thirdPlaceMatch,
@@ -1151,6 +1228,9 @@ abstract class _Competition extends Competition {
       final String? orangeMoneyCode,
       final String? mtnMomoCode,
       final List<int> prizeDistribution,
+      final List<CompetitionGift> prizeGifts,
+      final String? sponsorName,
+      final String? sponsorLogoUrl,
       final int matchIntervalMinutes,
       final bool autoGenerateBracket,
       final bool thirdPlaceMatch,
@@ -1200,7 +1280,7 @@ abstract class _Competition extends Competition {
   /// Pays organisateur (ISO alpha-2, ex. `'CM'`). Sert au scoping admin par
   /// pays (un admin restreint ne gère que les compétitions de son pays).
   /// ⚠️ DIFFÉRENT des pays d'inscription autorisés (voir
-  /// [CompetitionPaymentOption]). Mappé sur `country_code`.
+  /// `CompetitionPaymentOption`). Mappé sur `country_code`.
   @override
   String get countryCode;
   @override
@@ -1243,6 +1323,17 @@ abstract class _Competition extends Competition {
   /// wizard admin ; `prizePoolLocal` en est la somme.
   @override
   List<int> get prizeDistribution;
+
+  /// Lots physiques par rang (colonne `prize_gifts`). Un rang cadeau vaut 0
+  /// dans [prizeDistribution].
+  @override
+  List<CompetitionGift> get prizeGifts;
+
+  /// Sponsor facultatif (« offert par ») : nom et logo.
+  @override
+  String? get sponsorName;
+  @override
+  String? get sponsorLogoUrl;
 
   /// Minutes entre la fin d'un round et le scheduled_at du round suivant
   /// (Lot A — auto-management). Typiquement 30/60/120/240/1440.
