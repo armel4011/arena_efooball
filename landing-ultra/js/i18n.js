@@ -986,3 +986,9 @@ window.I18N_MAP = {
 "Aviso legal"
 ]
 };["en","es","pt"].forEach(function(l,i){for(var k in T)window.I18N_MAP[l][k]=T[k][i]})})();
+;(function(){var T={
+"L'app Android se télécharge ici, en direct (hors Play Store). Une seule règle : prends le build adapté à ton téléphone. Sur iPhone, prends la version web : rien à télécharger.":["The Android app downloads right here (outside the Play Store). One rule: pick the build that fits your phone. On iPhone, use the web version: nothing to download.","La app Android se descarga aquí, directamente (fuera de Play Store). Una sola regla: elige la versión adecuada para tu teléfono. En iPhone, usa la versión web: no hay nada que descargar.","A app Android descarrega-se aqui, diretamente (fora da Play Store). Uma só regra: escolhe a versão certa para o teu telemóvel. No iPhone, usa a versão web: não há nada para descarregar."],
+"Version web, sans téléchargement":["Web version, no download","Versión web, sin descarga","Versão web, sem descarga"],
+"Ouvre arena237.com/app dans Safari et ajoute ARENA à ton écran d'accueil. Dames et Échecs, même compte, notifications comprises.":["Open arena237.com/app in Safari and add ARENA to your home screen. Draughts and chess, same account, notifications included.","Abre arena237.com/app en Safari y añade ARENA a tu pantalla de inicio. Damas y ajedrez, misma cuenta, notificaciones incluidas.","Abre arena237.com/app no Safari e adiciona a ARENA ao ecrã principal. Damas e xadrez, a mesma conta, notificações incluídas."],
+"web · iOS 16.4 ou plus":["web · iOS 16.4 or later","web · iOS 16.4 o superior","web · iOS 16.4 ou superior"]
+};["en","es","pt"].forEach(function(l,i){for(var k in T)window.I18N_MAP[l][k]=T[k][i]})})();
