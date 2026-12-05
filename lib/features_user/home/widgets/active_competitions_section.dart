@@ -137,11 +137,12 @@ class _CompetitionBanner extends StatelessWidget {
   final Competition competition;
 
   bool get _isPaid => !competition.isFree;
-  bool get _hasPrize => competition.prizePoolLocal > 0;
+  bool get _hasPrize => competition.hasPrize;
 
   /// Couleur d'accent par tier — partagee avec `CompetitionListCard`.
   Color get _accent {
     if (_isPaid) return ArenaColors.tierGoldWarm;
+    if (competition.hasGifts) return ArenaColors.hotCoral;
     if (_hasPrize) return ArenaColors.iceCyan;
     return ArenaColors.statusOk;
   }
@@ -149,6 +150,7 @@ class _CompetitionBanner extends StatelessWidget {
   /// Mini badge tier en haut-gauche (compact pour la home).
   (String, Color) get _tierBadge {
     if (_isPaid) return ('★ PREMIUM', ArenaColors.tierGoldWarm);
+    if (competition.hasGifts) return ('🎁 LOT', ArenaColors.hotCoral);
     if (_hasPrize) return ('🎁 + GAINS', ArenaColors.iceCyan);
     return ('GRATUIT', ArenaColors.statusOk);
   }

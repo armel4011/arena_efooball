@@ -1096,5 +1096,10 @@
   "iosInstallStep2": "Elige «Añadir a pantalla de inicio» y luego «Añadir».",
   "iosInstallStep3": "Abre ARENA desde su nuevo icono.",
   "iosInstallSheetNote": "Las notificaciones solo funcionan desde el icono (iOS 16.4 o posterior). Tendrás que volver a iniciar sesión una vez en la app instalada.",
-  "iosInstallSheetClose": "Entendido"
+  "iosInstallSheetClose": "Entendido",
+  "giftOfferedBy": "Ofrecido por",
+  "giftPrizesTitle": "Premios en juego",
+  "giftPrizeForRank": "Premio del {rank} puesto",
+  "giftCashAlternative": "o {amount} en efectivo, a elección del ganador",
+  "giftPlusCash": "+ {amount} en efectivo"
 }

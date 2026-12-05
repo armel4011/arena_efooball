@@ -550,6 +550,7 @@ void _openInscriptionFlow(BuildContext context, Competition c) {
       entryFeeXaf: c.registrationFee.round(),
       totalPrizeXaf: c.prizePoolLocal.round(),
       prizeDistribution: c.prizeDistribution,
+      prizeGifts: c.prizeGifts,
       androidStoreUrl: c.androidStoreUrl,
       iosStoreUrl: c.iosStoreUrl,
       currency: c.registrationCurrency,

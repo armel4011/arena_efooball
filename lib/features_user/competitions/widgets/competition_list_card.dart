@@ -5,6 +5,7 @@ import 'package:arena/data/models/competition.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_user/competitions/widgets/competition_phase_ui.dart';
+import 'package:arena/features_user/competitions/widgets/gift_prize_widgets.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -18,7 +19,11 @@ import 'package:intl/intl.dart';
 /// * **Payante** (`registrationFee > 0`) → OR (`tierGoldWarm`), badge PREMIUM.
 /// * **Gratuite + récompense** (`isFree && prizePoolLocal > 0`) → TURQUOISE
 ///   (`iceCyan`), badge + GAINS.
+/// * **Gratuite + lot physique** → CORAIL (`hotCoral`), badge LOT À GAGNER.
 /// * **Gratuite pure** → VERT (`statusOk`), badge GRATUIT — « jeu amical ».
+///
+/// Une compétition avec lot remplace le bloc montant par [GiftRewardBlock]
+/// (photo du lot principal + description discrète + sponsor).
 class CompetitionListCard extends StatelessWidget {
   const CompetitionListCard({
     required this.competition,
@@ -36,11 +41,13 @@ class CompetitionListCard extends StatelessWidget {
   final VoidCallback? onRegister;
 
   bool get _isPaid => !competition.isFree;
-  bool get _hasPrize => competition.prizePoolLocal > 0;
+  bool get _hasPrize => competition.hasPrize;
+  bool get _hasGifts => competition.hasGifts;
 
   /// Couleur d'accent (bande + valeur) par tier.
   Color get _accent {
     if (_isPaid) return ArenaColors.tierGoldWarm;
+    if (_hasGifts) return ArenaColors.hotCoral;
     if (_hasPrize) return ArenaColors.iceCyan;
     return ArenaColors.statusOk;
   }
@@ -48,13 +55,13 @@ class CompetitionListCard extends StatelessWidget {
   /// Libellé du tier (haut, à côté du jeu).
   String get _tierLabel {
     if (_isPaid) return 'PREMIUM';
+    if (_hasGifts) return '🎁 LOT À GAGNER';
     if (_hasPrize) return '+ GAINS';
     return 'GRATUIT';
   }
 
-  /// Nombre de places récompensées = entrées > 0 dans la répartition des gains.
-  int get _rewardedCount =>
-      competition.prizeDistribution.where((m) => m > 0).length;
+  /// Nombre de places récompensées (montant > 0 ou lot).
+  int get _rewardedCount => competition.rewardedCount;
 
   /// Visuel d'affiche du jeu.
   static String _visual(GameType g) => switch (g) {
@@ -130,7 +137,9 @@ class CompetitionListCard extends StatelessWidget {
                       ),
                       const SizedBox(height: ArenaSpacing.sm),
                       // Bloc récompense mis en avant (le plus proéminent)
-                      if (_hasPrize)
+                      if (_hasGifts)
+                        GiftRewardBlock(competition: c, accent: accent)
+                      else if (_hasPrize)
                         _RewardBlock(
                           amount: c.prizePoolLocal,
                           currency: currency,

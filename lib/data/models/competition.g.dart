@@ -52,6 +52,12 @@ _$CompetitionImpl _$$CompetitionImplFromJson(Map<String, dynamic> json) =>
               ?.map((e) => (e as num).toInt())
               .toList() ??
           const <int>[0, 0, 0, 0],
+      prizeGifts: (json['prize_gifts'] as List<dynamic>?)
+              ?.map((e) => CompetitionGift.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <CompetitionGift>[],
+      sponsorName: json['sponsor_name'] as String?,
+      sponsorLogoUrl: json['sponsor_logo_url'] as String?,
       matchIntervalMinutes:
           (json['match_interval_minutes'] as num?)?.toInt() ?? 60,
       autoGenerateBracket: json['auto_generate_bracket'] as bool? ?? true,
@@ -122,6 +128,9 @@ Map<String, dynamic> _$$CompetitionImplToJson(_$CompetitionImpl instance) =>
         'orange_money_code': value,
       if (instance.mtnMomoCode case final value?) 'mtn_momo_code': value,
       'prize_distribution': instance.prizeDistribution,
+      'prize_gifts': instance.prizeGifts.map((e) => e.toJson()).toList(),
+      if (instance.sponsorName case final value?) 'sponsor_name': value,
+      if (instance.sponsorLogoUrl case final value?) 'sponsor_logo_url': value,
       'match_interval_minutes': instance.matchIntervalMinutes,
       'auto_generate_bracket': instance.autoGenerateBracket,
       'third_place_match': instance.thirdPlaceMatch,

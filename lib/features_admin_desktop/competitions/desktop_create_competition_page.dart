@@ -13,8 +13,10 @@ import 'package:arena/data/repositories/admin/payment_collectors_repository.dart
     show PaymentCollector, collectorsListProvider;
 import 'package:arena/data/repositories/game_settings_repository.dart';
 import 'package:arena/features_admin_desktop/competitions/desktop_competition_visuals.dart';
+import 'package:arena/features_admin_desktop/competitions/desktop_gift_prizes_section.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:arena/features_shared/admin/competition_draft.dart';
+import 'package:arena/features_shared/admin/gift_prize_draft.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/competition_description_templates.dart';
 import 'package:arena/features_shared/payment_operator_templates.dart';
@@ -120,6 +122,10 @@ class _DesktopCreateCompetitionPageState
   );
   @override
   int _rewardedCount = 4;
+
+  /// Lots physiques du top 4 + sponsor (brouillon partagé avec le mobile).
+  @override
+  final GiftPrizesDraft _gifts = GiftPrizesDraft();
   @override
   bool _publishNow = true;
   @override
@@ -198,8 +204,9 @@ class _DesktopCreateCompetitionPageState
     final dist = c.prizeDistribution;
     // Compétition amicale (aucune part de cagnotte) → coche « sans récompense »
     // pour ne PAS la transformer en récompensée au save.
-    _noReward = dist.isEmpty;
+    _noReward = dist.isEmpty && !c.hasGifts;
     _rewardedCount = _snapRewardedCount(dist.length);
+    _gifts.loadFrom(c);
     final topCount = _rewardedCount < 4 ? _rewardedCount : 4;
     for (var i = 0; i < topCount && i < dist.length; i++) {
       _topShareCtrls[i].text = dist[i].toString();
@@ -235,6 +242,7 @@ class _DesktopCreateCompetitionPageState
     _qualifiersPerGroupCtrl.dispose();
     _androidStoreUrlCtrl.dispose();
     _iosStoreUrlCtrl.dispose();
+    _gifts.dispose();
     for (final c in _topShareCtrls) {
       c.dispose();
     }
@@ -269,14 +277,16 @@ class _DesktopCreateCompetitionPageState
     }
   }
 
-  bool _stepValid(int step) => canAdvanceCompetitionStep(
+  bool _stepValid(int step) =>
+      canAdvanceCompetitionStep(
         step: step,
         name: _nameCtrl.text,
         startDate: _startDate,
         maxPlayers: _maxPlayers,
         entryFeeText: _entryFeeCtrl.text,
         paymentCountries: _paymentCountries,
-      );
+      ) &&
+      (step != 2 || _noReward || _gifts.error(_rewardedCount) == null);
 
   bool get _canAdvance => _stepValid(_step);
 

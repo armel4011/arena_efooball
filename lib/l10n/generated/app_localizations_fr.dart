@@ -3691,4 +3691,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get iosInstallSheetClose => 'J\'ai compris';
+
+  @override
+  String get giftOfferedBy => 'Offert par';
+
+  @override
+  String get giftPrizesTitle => 'Lots à gagner';
+
+  @override
+  String giftPrizeForRank(String rank) {
+    return 'Lot de la $rank place';
+  }
+
+  @override
+  String giftCashAlternative(String amount) {
+    return 'ou $amount en argent, au choix du gagnant';
+  }
+
+  @override
+  String giftPlusCash(String amount) {
+    return '+ $amount en argent';
+  }
 }

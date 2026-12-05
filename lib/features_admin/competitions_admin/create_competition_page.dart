@@ -15,6 +15,7 @@ import 'package:arena/features_admin/competitions_admin/widgets/wizard_step_info
 import 'package:arena/features_admin/competitions_admin/widgets/wizard_step_prizes.dart';
 import 'package:arena/features_admin/competitions_admin/widgets/wizard_step_review.dart';
 import 'package:arena/features_shared/admin/competition_draft.dart';
+import 'package:arena/features_shared/admin/gift_prize_draft.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/competition_description_templates.dart';
 import 'package:arena/features_shared/payment_operator_templates.dart';
@@ -113,9 +114,9 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
   // Nombre de récompensés : 1 / 2 / 4 (places individuelles seules) puis
   // 8 / 16 / 32 / 64 qui activent les blocs successifs.
   int _rewardedCount = 4;
-  // Compétition sans aucune récompense (amicale) : prize_distribution vide,
-  // cagnotte 0. Masque le barème dans le wizard.
+  // Sans récompense (amicale) : prize_distribution vide, barème masqué.
   bool _noReward = false;
+  final GiftPrizesDraft _gifts = GiftPrizesDraft(); // lots du top 4 + sponsor
   bool _publishNow = true;
 
   // Lot A — auto-management.
@@ -204,8 +205,9 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
     // stockée (best-effort : un bloc relit le % de sa 1ère place).
     final dist = c.prizeDistribution;
     // Distribution vide → compétition sans récompense (amicale).
-    _noReward = dist.isEmpty;
+    _noReward = dist.isEmpty && !c.hasGifts;
     _rewardedCount = _snapRewardedCount(dist.length);
+    _gifts.loadFrom(c);
     final topCount = _rewardedCount < 4 ? _rewardedCount : 4;
     for (var i = 0; i < topCount && i < dist.length; i++) {
       _topShareCtrls[i].text = dist[i].toString();
@@ -232,6 +234,7 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
     _qualifiersPerGroupCtrl.dispose();
     _androidStoreUrlCtrl.dispose();
     _iosStoreUrlCtrl.dispose();
+    _gifts.dispose();
     for (final c in _topShareCtrls) {
       c.dispose();
     }
@@ -378,6 +381,7 @@ class _CreateCompetitionPageState extends ConsumerState<CreateCompetitionPage> {
                         currency: _currency,
                         topShareCtrls: _topShareCtrls,
                         blockShareCtrls: _blockShareCtrls,
+                        gifts: _gifts,
                         shareTotal: _shareTotal(),
                         noReward: _noReward,
                         onNoRewardChanged: (v) =>

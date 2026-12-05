@@ -1,4 +1,5 @@
 import 'package:arena/data/models/competition_enums.dart';
+import 'package:arena/data/models/competition_gift.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'competition.freezed.dart';
@@ -58,6 +59,14 @@ sealed class Competition with _$Competition {
     /// locale, ex. `[100000, 50000, 25000, 10000]`). Saisie dans le
     /// wizard admin ; `prizePoolLocal` en est la somme.
     @Default(<int>[0, 0, 0, 0]) List<int> prizeDistribution,
+
+    /// Lots physiques par rang (colonne `prize_gifts`). Un rang cadeau vaut 0
+    /// dans [prizeDistribution].
+    @Default(<CompetitionGift>[]) List<CompetitionGift> prizeGifts,
+
+    /// Sponsor facultatif (« offert par ») : nom et logo.
+    String? sponsorName,
+    String? sponsorLogoUrl,
 
     /// Minutes entre la fin d'un round et le scheduled_at du round suivant
     /// (Lot A — auto-management). Typiquement 30/60/120/240/1440.
@@ -152,6 +161,38 @@ sealed class Competition with _$Competition {
     if (maxPlayers <= 0) return 0;
     final r = currentPlayers / maxPlayers;
     return r.clamp(0, 1).toDouble();
+  }
+
+  /// `true` si au moins un rang est récompensé par un lot physique.
+  bool get hasGifts => prizeGifts.isNotEmpty;
+
+  /// `true` si la compétition récompense quelqu'un (argent ou lot) — miroir
+  /// de `competition_has_prize` côté serveur.
+  bool get hasPrize =>
+      prizePoolLocal > 0 || prizeDistribution.any((m) => m > 0) || hasGifts;
+
+  /// Lot du rang [rank], s'il y en a un.
+  CompetitionGift? giftForRank(int rank) {
+    for (final g in prizeGifts) {
+      if (g.rank == rank) return g;
+    }
+    return null;
+  }
+
+  /// Lot mis en avant sur la carte : celui du meilleur rang.
+  CompetitionGift? get mainGift {
+    if (prizeGifts.isEmpty) return null;
+    return prizeGifts.reduce((a, b) => a.rank <= b.rank ? a : b);
+  }
+
+  /// Nombre de places récompensées (montant > 0 ou lot).
+  int get rewardedCount {
+    final ranks = <int>{
+      for (var i = 0; i < prizeDistribution.length; i++)
+        if (prizeDistribution[i] > 0) i + 1,
+      for (final g in prizeGifts) g.rank,
+    };
+    return ranks.length;
   }
 
   int get spotsLeft {

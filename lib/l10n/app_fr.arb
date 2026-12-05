@@ -1662,5 +1662,13 @@
   "iosInstallStep2": "Choisis « Sur l'écran d'accueil », puis « Ajouter ».",
   "iosInstallStep3": "Ouvre ARENA depuis sa nouvelle icône.",
   "iosInstallSheetNote": "Les notifications ne marchent que depuis l'icône (iOS 16.4 ou plus). Tu devras te reconnecter une fois dans l'app installée.",
-  "iosInstallSheetClose": "J'ai compris"
+  "iosInstallSheetClose": "J'ai compris",
+  "giftOfferedBy": "Offert par",
+  "giftPrizesTitle": "Lots à gagner",
+  "giftPrizeForRank": "Lot de la {rank} place",
+  "@giftPrizeForRank": {"placeholders": {"rank": {"type": "String"}}},
+  "giftCashAlternative": "ou {amount} en argent, au choix du gagnant",
+  "@giftCashAlternative": {"placeholders": {"amount": {"type": "String"}}},
+  "giftPlusCash": "+ {amount} en argent",
+  "@giftPlusCash": {"placeholders": {"amount": {"type": "String"}}}
 }

@@ -95,6 +95,10 @@ class _InfosTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(ArenaSpacing.lg),
       children: [
+        if (c.hasGifts) ...[
+          GiftPrizesPanel(competition: c),
+          const SizedBox(height: ArenaSpacing.md),
+        ],
         if (c.prizePoolLocal > 0)
           ArenaSurface(
             accent: ArenaColors.tierGoldWarm,
@@ -117,7 +121,7 @@ class _InfosTab extends StatelessWidget {
         const SizedBox(height: ArenaSpacing.md),
         ArenaRowGroup(
           children: [
-            if (c.prizePoolLocal <= 0)
+            if (c.prizePoolLocal <= 0 && !c.hasGifts)
               _InfoRow(
                 emoji: '💰',
                 label: l10n.compDetailInfoPrizeLabel,
@@ -449,6 +453,16 @@ class _RankingEntryRow extends StatelessWidget {
               '${_formatMoney(prize)} $currency',
               style: ArenaText.statValue.copyWith(color: ArenaColors.statusOk),
             ),
+          ] else if (rank != null && competition.giftForRank(rank) != null) ...[
+            const SizedBox(width: ArenaSpacing.sm),
+            Flexible(
+              child: Text(
+                '🎁 ${competition.giftForRank(rank)!.title}',
+                overflow: TextOverflow.ellipsis,
+                style: ArenaText.statValue
+                    .copyWith(color: ArenaColors.tierGoldWarm),
+              ),
+            ),
           ],
         ],
       ),
@@ -567,6 +581,15 @@ class _PodiumPlace extends StatelessWidget {
                 style: ArenaText.statValue.copyWith(
                   color: ArenaColors.statusOk,
                 ),
+              ),
+            )
+          else if (competition.giftForRank(rank) case final gift?)
+            Text(
+              '🎁 ${gift.title}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ArenaText.statValue.copyWith(
+                color: ArenaColors.tierGoldWarm,
               ),
             ),
           const SizedBox(height: ArenaSpacing.xs),

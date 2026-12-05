@@ -18,9 +18,8 @@ import 'package:arena/data/models/match_status.dart';
 /// guard évolue.
 
 /// La compétition a un enjeu financier (miroir de `public.competition_has_prize` :
-/// cagnotte déclarée OU au moins une part de distribution > 0).
-bool competitionHasPrize(Competition c) =>
-    c.prizePoolLocal > 0 || c.prizeDistribution.any((p) => p > 0);
+/// cagnotte déclarée, au moins une part de distribution > 0, OU un lot).
+bool competitionHasPrize(Competition c) => c.hasPrize;
 
 /// `true` si un admin SIMPLE ne peut PAS (re)poser le résultat de [match] :
 /// compétition à prix, acteur non super-admin, ET match déjà décidé (vainqueur

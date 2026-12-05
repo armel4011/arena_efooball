@@ -3651,4 +3651,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get iosInstallSheetClose => 'فهمت';
+
+  @override
+  String get giftOfferedBy => 'مقدَّم من';
+
+  @override
+  String get giftPrizesTitle => 'جوائز للفوز';
+
+  @override
+  String giftPrizeForRank(String rank) {
+    return 'جائزة المركز $rank';
+  }
+
+  @override
+  String giftCashAlternative(String amount) {
+    return 'أو $amount نقدًا، حسب اختيار الفائز';
+  }
+
+  @override
+  String giftPlusCash(String amount) {
+    return '+ $amount نقدًا';
+  }
 }
