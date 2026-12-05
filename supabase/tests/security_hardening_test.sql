@@ -57,12 +57,6 @@ select throws_ok(
   null, null, 'joueur : session 2FA non inscriptible');
 
 insert into _r select 'sec_events_rows', count(*)::text from public.security_events;
-select throws_ok(
-  $$select public.edge_rate_hit('x', 1, 60)$$,
-  '42501', null, 'joueur : edge_rate_hit réservé au service');
-select throws_ok(
-  $$select public.log_security_event('forge')$$,
-  '42501', null, 'joueur : log_security_event réservé au service');
 
 -- ─── Nouvel inscrit : e-mail imposé par le JWT ──────────────────────
 set local request.jwt.claims = '{"sub":"5ec00000-0000-0000-0000-0000000000a4","role":"authenticated","email":"vrai@ci.invalid"}';
@@ -102,6 +96,14 @@ select throws_ok(
 
 reset role;
 
+select ok(
+  not has_function_privilege('authenticated', 'public.edge_rate_hit(text,integer,integer)', 'execute')
+  and not has_function_privilege('anon', 'public.edge_rate_hit(text,integer,integer)', 'execute'),
+  'edge_rate_hit réservé au service');
+select ok(
+  not has_function_privilege('authenticated', 'public.log_security_event(text,text,uuid,text,text,jsonb)', 'execute')
+  and not has_function_privilege('anon', 'public.log_security_event(text,text,uuid,text,text,jsonb)', 'execute'),
+  'log_security_event réservé au service');
 select is((select result from _r where test = 'sec_events_rows'), '0',
   'security_events illisible par un joueur');
 select is((select email from profiles where id = '5ec00000-0000-0000-0000-0000000000a4'),
