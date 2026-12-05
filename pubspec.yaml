@@ -78,25 +78,11 @@ dependencies:
 
   # ─── Internationalisation — PHASE 1bis ─────────────────────
   intl: ^0.20.2
-  devicelocale: ^0.8.2
-  timezone: ^0.9.4
-
-  # ─── Web admin responsive — PHASE 11 ───────────────────────
-  flutter_adaptive_scaffold: ^0.3.3
 
   # ─── Environment variables — PHASE 0 ───────────────────────
   flutter_dotenv: ^5.2.1
 
-  # ─── Icons ─────────────────────────────────────────────────
-  cupertino_icons: ^1.0.8
-
-  # ─── PHASE 2 — Auth (forms validation) ─────────────────────
-  # flutter_onboarding_slider was dropped during wave 1 polish — onboarding
-  # is now a native PageView so the layout matches arena_v2.html.
-  reactive_forms: ^17.0.1
-
   # ─── PHASE 2bis — TOTP admin (Google Authenticator) ────────
-  otp: ^3.1.4
   qr_flutter: ^4.1.0
 
   # ─── PHASE 12.5 — Emoji picker pour le chat ────────────────

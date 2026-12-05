@@ -477,9 +477,9 @@ class _StoreButtons extends StatelessWidget {
   final String? iosUrl;
 
   Future<void> _open(BuildContext context, String url) async {
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final uri = safeExternalUri(url, allowed: kStoreSchemes);
+    final ok = uri != null &&
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok && context.mounted) {
       final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(
