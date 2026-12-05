@@ -19,6 +19,7 @@
 // être obtenue ensuite par un signInWithPassword classique.
 // =============================================================================
 
+import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import {
   rateLimitKeys,
@@ -27,9 +28,10 @@ import {
   validateRegisterFields,
 } from "./logic.ts";
 import { safeDetail } from "../_shared/errors.ts";
+import { logSecurityEvent } from "../_shared/security.ts";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -79,7 +81,7 @@ async function recordFailure(
   }
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
+serveWithCors(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -148,8 +150,18 @@ Deno.serve(async (req: Request): Promise<Response> => {
         service.rpc("register_admin_check_lock", { p_ip: k })
       ),
     );
+    // Échec fermé (audit 2026-12-05) : si le compteur est illisible, on
+    // refuse plutôt que d'ouvrir la porte au brute-force des codes.
+    if (locks.some((l) => l.error)) {
+      console.error("[register-admin] check_lock indisponible");
+      return jsonResponse({ error: "rate_limit_unavailable" }, 503);
+    }
     const locked = locks.find((l) => l.data?.locked === true);
     if (locked) {
+      await logSecurityEvent(service, "register_admin_locked", {
+        req,
+        source: "register-admin",
+      });
       return jsonResponse(
         {
           error: "too_many_attempts",
@@ -159,9 +171,8 @@ Deno.serve(async (req: Request): Promise<Response> => {
       );
     }
   } catch (e) {
-    if (Deno.env.get("ARENA_DEBUG") === "1") {
-      console.error("[register-admin] check_lock failed:", e);
-    }
+    console.error("[register-admin] check_lock failed:", String(e));
+    return jsonResponse({ error: "rate_limit_unavailable" }, 503);
   }
 
   // 1. Charge le code d'invitation. On lit *sans* gate uses_count pour

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/utils/safe_url.dart';
 import 'package:arena/data/models/promo_banner.dart';
 import 'package:arena/data/repositories/promo_banner_repository.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -89,9 +90,9 @@ class PromoBannerSection extends ConsumerWidget {
   Future<void> _launchExternal(BuildContext context, String url) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final uri = Uri.tryParse(url);
-    if (uri == null) return;
-    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final uri = safeExternalUri(url);
+    final ok = uri != null &&
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!ok) {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.promoBannerLinkOpenError)),

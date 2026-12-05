@@ -1,6 +1,7 @@
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
+import 'package:arena/core/utils/safe_url.dart';
 import 'package:arena/data/repositories/whatsapp_group_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_text_field.dart';
@@ -70,7 +71,7 @@ class _WhatsAppGroupDialogState extends ConsumerState<_WhatsAppGroupDialog> {
   }
 
   Future<void> _openGroup() async {
-    final uri = Uri.tryParse(widget.inviteUrl);
+    final uri = safeExternalUri(widget.inviteUrl);
     var opened = false;
     if (uri != null) {
       try {
