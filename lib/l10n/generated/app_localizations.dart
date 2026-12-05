@@ -6715,6 +6715,264 @@ abstract class AppLocalizations {
   /// In fr, this message translates to:
   /// **'+ {amount} en argent'**
   String giftPlusCash(String amount);
+
+  /// No description provided for @giftClaimSectionTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lots gagnés'**
+  String get giftClaimSectionTitle;
+
+  /// No description provided for @giftClaimRank.
+  ///
+  /// In fr, this message translates to:
+  /// **'{rank}e place'**
+  String giftClaimRank(String rank);
+
+  /// No description provided for @giftClaimDeadline.
+  ///
+  /// In fr, this message translates to:
+  /// **'À réclamer avant le {date}'**
+  String giftClaimDeadline(String date);
+
+  /// No description provided for @giftClaimStatusAwaiting.
+  ///
+  /// In fr, this message translates to:
+  /// **'À réclamer'**
+  String get giftClaimStatusAwaiting;
+
+  /// No description provided for @giftClaimStatusRequested.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison demandée'**
+  String get giftClaimStatusRequested;
+
+  /// No description provided for @giftClaimStatusShipped.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expédié'**
+  String get giftClaimStatusShipped;
+
+  /// No description provided for @giftClaimStatusDelivered.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livré'**
+  String get giftClaimStatusDelivered;
+
+  /// No description provided for @giftClaimStatusCash.
+  ///
+  /// In fr, this message translates to:
+  /// **'Argent choisi'**
+  String get giftClaimStatusCash;
+
+  /// No description provided for @giftClaimStatusExpired.
+  ///
+  /// In fr, this message translates to:
+  /// **'Expiré'**
+  String get giftClaimStatusExpired;
+
+  /// No description provided for @giftClaimStatusCancelled.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annulé'**
+  String get giftClaimStatusCancelled;
+
+  /// No description provided for @giftClaimDeliveryInfo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison offerte, uniquement dans le pays de la compétition.'**
+  String get giftClaimDeliveryInfo;
+
+  /// No description provided for @giftClaimDeliveryButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Me le faire livrer'**
+  String get giftClaimDeliveryButton;
+
+  /// No description provided for @giftClaimCashButton.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre {amount} {currency} à la place'**
+  String giftClaimCashButton(String amount, String currency);
+
+  /// No description provided for @giftClaimEditAddress.
+  ///
+  /// In fr, this message translates to:
+  /// **'Modifier l\'adresse'**
+  String get giftClaimEditAddress;
+
+  /// No description provided for @giftClaimDeliverTo.
+  ///
+  /// In fr, this message translates to:
+  /// **'Livraison à : {place}'**
+  String giftClaimDeliverTo(String place);
+
+  /// No description provided for @giftClaimAdminNote.
+  ///
+  /// In fr, this message translates to:
+  /// **'Message de l\'équipe : {note}'**
+  String giftClaimAdminNote(String note);
+
+  /// No description provided for @giftClaimAddressTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse de livraison'**
+  String get giftClaimAddressTitle;
+
+  /// No description provided for @giftClaimNameHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom du destinataire'**
+  String get giftClaimNameHint;
+
+  /// No description provided for @giftClaimPhoneHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Téléphone du destinataire'**
+  String get giftClaimPhoneHint;
+
+  /// No description provided for @giftClaimCityHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Ville'**
+  String get giftClaimCityHint;
+
+  /// No description provided for @giftClaimAddressHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Quartier, rue, repère'**
+  String get giftClaimAddressHint;
+
+  /// No description provided for @giftClaimNotesHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Indications pour le livreur (facultatif)'**
+  String get giftClaimNotesHint;
+
+  /// No description provided for @giftClaimAddressConfirm.
+  ///
+  /// In fr, this message translates to:
+  /// **'Valider l\'adresse'**
+  String get giftClaimAddressConfirm;
+
+  /// No description provided for @giftClaimAddressInvalid.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nom, téléphone, ville et adresse sont obligatoires.'**
+  String get giftClaimAddressInvalid;
+
+  /// No description provided for @giftClaimAddressSaved.
+  ///
+  /// In fr, this message translates to:
+  /// **'Adresse enregistrée. L\'équipe te contacte pour la livraison.'**
+  String get giftClaimAddressSaved;
+
+  /// No description provided for @giftClaimCashConfirmTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prendre l\'argent ?'**
+  String get giftClaimCashConfirmTitle;
+
+  /// No description provided for @giftClaimCashConfirmBody.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu recevras {amount} {currency} par Mobile Money à la place du lot. Ce choix est définitif.'**
+  String giftClaimCashConfirmBody(String amount, String currency);
+
+  /// No description provided for @giftClaimCashDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'C\'est noté ! Réclame maintenant ton versement dans la liste.'**
+  String get giftClaimCashDone;
+
+  /// No description provided for @giftClaimFailPrefix.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échec : '**
+  String get giftClaimFailPrefix;
+
+  /// No description provided for @adminGiftClaimsTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lots physiques'**
+  String get adminGiftClaimsTitle;
+
+  /// No description provided for @adminGiftClaimsEmpty.
+  ///
+  /// In fr, this message translates to:
+  /// **'Aucun lot pour le moment.'**
+  String get adminGiftClaimsEmpty;
+
+  /// No description provided for @adminGiftClaimsFilterTodo.
+  ///
+  /// In fr, this message translates to:
+  /// **'À traiter'**
+  String get adminGiftClaimsFilterTodo;
+
+  /// No description provided for @adminGiftClaimsFilterAll.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tous'**
+  String get adminGiftClaimsFilterAll;
+
+  /// No description provided for @adminGiftClaimWinner.
+  ///
+  /// In fr, this message translates to:
+  /// **'Gagnant : {username}'**
+  String adminGiftClaimWinner(String username);
+
+  /// No description provided for @adminGiftClaimDeadline.
+  ///
+  /// In fr, this message translates to:
+  /// **'Échéance : {date}'**
+  String adminGiftClaimDeadline(String date);
+
+  /// No description provided for @adminGiftClaimShip.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer expédié'**
+  String get adminGiftClaimShip;
+
+  /// No description provided for @adminGiftClaimDeliver.
+  ///
+  /// In fr, this message translates to:
+  /// **'Marquer livré'**
+  String get adminGiftClaimDeliver;
+
+  /// No description provided for @adminGiftClaimExtend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prolonger'**
+  String get adminGiftClaimExtend;
+
+  /// No description provided for @adminGiftClaimCancel.
+  ///
+  /// In fr, this message translates to:
+  /// **'Annuler le lot'**
+  String get adminGiftClaimCancel;
+
+  /// No description provided for @adminGiftClaimNoteHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Note pour le gagnant (facultatif)'**
+  String get adminGiftClaimNoteHint;
+
+  /// No description provided for @adminGiftClaimCancelReasonHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Raison de l\'annulation (obligatoire)'**
+  String get adminGiftClaimCancelReasonHint;
+
+  /// No description provided for @adminGiftClaimExtendDaysHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Nombre de jours (1 à 60)'**
+  String get adminGiftClaimExtendDaysHint;
+
+  /// No description provided for @adminGiftClaimDone.
+  ///
+  /// In fr, this message translates to:
+  /// **'Lot mis à jour.'**
+  String get adminGiftClaimDone;
 }
 
 class _AppLocalizationsDelegate

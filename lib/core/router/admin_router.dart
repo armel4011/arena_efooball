@@ -17,6 +17,7 @@ import 'package:arena/features_admin/dashboard/admin_dashboard_page.dart';
 import 'package:arena/features_admin/disputes_admin/admin_disputes_list_page.dart';
 import 'package:arena/features_admin/disputes_admin/admin_disputes_page.dart';
 import 'package:arena/features_admin/matches_admin/admin_matches_list_page.dart';
+import 'package:arena/features_admin/payouts_admin/admin_gift_claims_page.dart';
 import 'package:arena/features_admin/profile_admin/admin_profile_page.dart';
 import 'package:arena/features_admin/recordings_admin/admin_recordings_page.dart';
 import 'package:arena/features_admin/streams_admin/admin_stream_moderation_page.dart';
@@ -75,6 +76,7 @@ abstract final class AdminRoutes {
   static const streams = '/streams';
   static const streamWatch = '/streams/watch/:matchId';
   static const payouts = '/payouts';
+  static const giftClaims = '/payouts/gifts';
   static const disputes = '/disputes/:matchId';
   static const disputesList = '/disputes-list';
   static const recordings = '/recordings';
@@ -363,6 +365,11 @@ final adminRouterProvider = Provider<GoRouter>((ref) {
         name: 'admin.superPaymentsValidation',
         builder: (context, state) =>
             const SuperAdminPaymentsValidationPage(),
+      ),
+      GoRoute(
+        path: AdminRoutes.giftClaims,
+        name: 'admin.giftClaims',
+        builder: (context, state) => const AdminGiftClaimsPage(),
       ),
       GoRoute(
         path: AdminRoutes.superPayouts,

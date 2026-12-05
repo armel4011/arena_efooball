@@ -88,8 +88,8 @@ insert into competition_registrations(competition_id,player_id,status,final_rank
   ('9f000000-0000-0000-0000-0000000000d2','9f000000-0000-0000-0000-0000000000b2','confirmed',2);
 
 set local request.jwt.claims = '{"sub":"9f000000-0000-0000-0000-0000000000a0"}';
-select is(public.generate_payouts('9f000000-0000-0000-0000-0000000000d2'), 1,
-  'un seul versement : le 2e');
+select is(public.generate_payouts('9f000000-0000-0000-0000-0000000000d2'), 2,
+  'un versement (le 2e) + une réclamation de lot (le 1er)');
 select is((select count(*)::int from payouts
             where competition_id='9f000000-0000-0000-0000-0000000000d2' and rank=1), 0,
   'aucun versement d''argent pour le rang cadeau');

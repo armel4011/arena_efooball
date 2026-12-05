@@ -174,6 +174,13 @@ class AdminDashboardPage extends ConsumerWidget {
                         color: ArenaColors.statusWarn,
                         onTap: () => context.push(AdminRoutes.disputesList),
                       ),
+                    if (adminCanSection(profile, 'payouts'))
+                      _ActionTile(
+                        label: 'LOTS PHYSIQUES',
+                        icon: Icons.card_giftcard,
+                        color: ArenaColors.tierGoldWarm,
+                        onTap: () => context.push(AdminRoutes.giftClaims),
+                      ),
                     if (adminCanSection(profile, 'recordings'))
                       _ActionTile(
                         label: 'ENREGISTREMENTS',

@@ -15,6 +15,7 @@ import 'package:arena/features_admin_desktop/competitions/desktop_competitions_l
 import 'package:arena/features_admin_desktop/competitions/desktop_create_competition_page.dart';
 import 'package:arena/features_admin_desktop/dashboard/desktop_dashboard_page.dart';
 import 'package:arena/features_admin_desktop/finance/desktop_disputes_page.dart';
+import 'package:arena/features_admin_desktop/finance/desktop_gift_claims_page.dart';
 import 'package:arena/features_admin_desktop/finance/desktop_payments_validation_page.dart';
 import 'package:arena/features_admin_desktop/finance/desktop_payouts_page.dart';
 import 'package:arena/features_admin_desktop/finance/desktop_super_payouts_page.dart';
@@ -66,6 +67,7 @@ abstract final class AdminDesktopRoutes {
   static const streams = '/streams';
   static const streamWatch = '/streams/watch/:matchId';
   static const payouts = '/payouts';
+  static const giftClaims = '/payouts/gifts';
   static const disputes = '/disputes/:matchId';
   static const auditLog = '/audit';
   static const recordings = '/recordings';
@@ -272,6 +274,11 @@ final adminDesktopRouterProvider = Provider<GoRouter>((ref) {
             path: AdminDesktopRoutes.payouts,
             name: 'desktop.payouts',
             builder: (context, state) => const DesktopPayoutsPage(),
+          ),
+          GoRoute(
+            path: AdminDesktopRoutes.giftClaims,
+            name: 'desktop.giftClaims',
+            builder: (context, state) => const DesktopGiftClaimsPage(),
           ),
           GoRoute(
             path: AdminDesktopRoutes.disputes,
