@@ -64,6 +64,12 @@ const List<_NavEntry> _mainEntries = [
     section: 'payouts',
   ),
   _NavEntry(
+    route: AdminDesktopRoutes.giftClaims,
+    icon: FluentIcons.giftbox,
+    label: 'Lots physiques',
+    section: 'payouts',
+  ),
+  _NavEntry(
     route: AdminDesktopRoutes.recordings,
     icon: FluentIcons.video,
     label: 'Enregistrements',
@@ -233,6 +239,9 @@ class AdminDesktopShell extends ConsumerWidget {
   int? _selectedIndex(List<_NavEntry> entries) {
     // Correspondance par préfixe : `/competitions/xyz` sélectionne
     // l'item `/competitions`. Le dashboard (`/`) ne matche que lui-même.
+    // Une correspondance exacte gagne (`/payouts/gifts` ≠ `/payouts`).
+    final exact = entries.indexWhere((e) => e.route == currentPath);
+    if (exact >= 0) return exact;
     for (var i = 0; i < entries.length; i++) {
       final route = entries[i].route;
       if (route == AdminDesktopRoutes.dashboard) {

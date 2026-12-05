@@ -3686,4 +3686,153 @@ class AppLocalizationsEn extends AppLocalizations {
   String giftPlusCash(String amount) {
     return '+ $amount in cash';
   }
+
+  @override
+  String get giftClaimSectionTitle => 'Prizes won';
+
+  @override
+  String giftClaimRank(String rank) {
+    return 'Place $rank';
+  }
+
+  @override
+  String giftClaimDeadline(String date) {
+    return 'Claim before $date';
+  }
+
+  @override
+  String get giftClaimStatusAwaiting => 'To claim';
+
+  @override
+  String get giftClaimStatusRequested => 'Delivery requested';
+
+  @override
+  String get giftClaimStatusShipped => 'Shipped';
+
+  @override
+  String get giftClaimStatusDelivered => 'Delivered';
+
+  @override
+  String get giftClaimStatusCash => 'Cash chosen';
+
+  @override
+  String get giftClaimStatusExpired => 'Expired';
+
+  @override
+  String get giftClaimStatusCancelled => 'Cancelled';
+
+  @override
+  String get giftClaimDeliveryInfo =>
+      'Free delivery, only within the competition\'s country.';
+
+  @override
+  String get giftClaimDeliveryButton => 'Deliver it to me';
+
+  @override
+  String giftClaimCashButton(String amount, String currency) {
+    return 'Take $amount $currency instead';
+  }
+
+  @override
+  String get giftClaimEditAddress => 'Edit address';
+
+  @override
+  String giftClaimDeliverTo(String place) {
+    return 'Delivery to: $place';
+  }
+
+  @override
+  String giftClaimAdminNote(String note) {
+    return 'Message from the team: $note';
+  }
+
+  @override
+  String get giftClaimAddressTitle => 'Delivery address';
+
+  @override
+  String get giftClaimNameHint => 'Recipient\'s name';
+
+  @override
+  String get giftClaimPhoneHint => 'Recipient\'s phone';
+
+  @override
+  String get giftClaimCityHint => 'City';
+
+  @override
+  String get giftClaimAddressHint => 'District, street, landmark';
+
+  @override
+  String get giftClaimNotesHint => 'Notes for the courier (optional)';
+
+  @override
+  String get giftClaimAddressConfirm => 'Confirm address';
+
+  @override
+  String get giftClaimAddressInvalid =>
+      'Name, phone, city and address are required.';
+
+  @override
+  String get giftClaimAddressSaved =>
+      'Address saved. The team will contact you about delivery.';
+
+  @override
+  String get giftClaimCashConfirmTitle => 'Take the cash?';
+
+  @override
+  String giftClaimCashConfirmBody(String amount, String currency) {
+    return 'You will receive $amount $currency via Mobile Money instead of the prize. This choice is final.';
+  }
+
+  @override
+  String get giftClaimCashDone => 'Done! Now claim your payout in the list.';
+
+  @override
+  String get giftClaimFailPrefix => 'Failed: ';
+
+  @override
+  String get adminGiftClaimsTitle => 'Physical prizes';
+
+  @override
+  String get adminGiftClaimsEmpty => 'No prizes yet.';
+
+  @override
+  String get adminGiftClaimsFilterTodo => 'To handle';
+
+  @override
+  String get adminGiftClaimsFilterAll => 'All';
+
+  @override
+  String adminGiftClaimWinner(String username) {
+    return 'Winner: $username';
+  }
+
+  @override
+  String adminGiftClaimDeadline(String date) {
+    return 'Deadline: $date';
+  }
+
+  @override
+  String get adminGiftClaimShip => 'Mark shipped';
+
+  @override
+  String get adminGiftClaimDeliver => 'Mark delivered';
+
+  @override
+  String get adminGiftClaimExtend => 'Extend';
+
+  @override
+  String get adminGiftClaimCancel => 'Cancel prize';
+
+  @override
+  String get adminGiftClaimNoteHint => 'Note for the winner (optional)';
+
+  @override
+  String get adminGiftClaimCancelReasonHint =>
+      'Reason for cancelling (required)';
+
+  @override
+  String get adminGiftClaimExtendDaysHint => 'Number of days (1 to 60)';
+
+  @override
+  String get adminGiftClaimDone => 'Prize updated.';
 }

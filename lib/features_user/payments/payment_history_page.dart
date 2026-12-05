@@ -2,12 +2,14 @@ import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
+import 'package:arena/data/repositories/gift_claim_repository.dart';
 import 'package:arena/data/repositories/payment_repository.dart';
 import 'package:arena/data/repositories/payout_repository.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/arena_badge.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_shared/widgets/arena_screen_background.dart';
+import 'package:arena/features_user/payments/gift_claim_card.dart';
 import 'package:arena/features_user/payments/payment_method.dart';
 import 'package:arena/features_user/payments/payment_ultra_widgets.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -87,7 +89,7 @@ class _HistoryTabs extends StatelessWidget {
   }
 }
 
-/// Onglet GAINS — liste les `payouts` du joueur. Pour un gain encore non
+/// Onglet GAINS — lots physiques gagnés (`gift_claims`) puis `payouts`. Pour un gain encore non
 /// réclamé, le joueur saisit son numéro Mobile Money de retrait ; le
 /// super-admin verse ensuite manuellement (F-1).
 class _GainsTab extends ConsumerWidget {
@@ -97,6 +99,8 @@ class _GainsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final payoutsAsync = ref.watch(myPayoutsProvider);
+    // Lots physiques : une erreur de chargement ne doit pas masquer l'argent.
+    final gifts = ref.watch(myGiftClaimsProvider).valueOrNull ?? const [];
     return payoutsAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => Center(
@@ -106,7 +110,7 @@ class _GainsTab extends ConsumerWidget {
         ),
       ),
       data: (list) {
-        if (list.isEmpty) {
+        if (list.isEmpty && gifts.isEmpty) {
           return Center(
             child: Padding(
               padding: const EdgeInsets.all(ArenaSpacing.xl),
@@ -118,17 +122,37 @@ class _GainsTab extends ConsumerWidget {
             ),
           );
         }
-        return ListView.builder(
-          padding: const EdgeInsets.symmetric(
-            horizontal: ArenaSpacing.lg,
-            vertical: ArenaSpacing.sm,
-          ),
-          itemCount: list.length,
-          itemBuilder: (context, i) => Padding(
-            padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
-            child: _PayoutCard(payout: list[i])
-                .animate(delay: (i * 60).ms)
-                .fadeIn(duration: ArenaDurations.medium),
+        final cards = <Widget>[
+          if (gifts.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
+              child: Text(
+                l10n.giftClaimSectionTitle.toUpperCase(),
+                style: ArenaText.cta.copyWith(color: kMoneyGold),
+              ),
+            ),
+          for (final g in gifts) GiftClaimCard(claim: g),
+          for (final p in list) _PayoutCard(payout: p),
+        ];
+        return RefreshIndicator(
+          onRefresh: () async {
+            ref
+              ..invalidate(myPayoutsProvider)
+              ..invalidate(myGiftClaimsProvider);
+            await ref.read(myPayoutsProvider.future);
+          },
+          child: ListView.builder(
+            padding: const EdgeInsets.symmetric(
+              horizontal: ArenaSpacing.lg,
+              vertical: ArenaSpacing.sm,
+            ),
+            itemCount: cards.length,
+            itemBuilder: (context, i) => Padding(
+              padding: const EdgeInsets.only(bottom: ArenaSpacing.sm),
+              child: cards[i]
+                  .animate(delay: (i * 60).ms)
+                  .fadeIn(duration: ArenaDurations.medium),
+            ),
           ),
         );
       },
