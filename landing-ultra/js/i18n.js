@@ -522,3 +522,473 @@ window.I18N_MAP = {
   ": identificador de dispositivo (para as notificações e para detetar contas múltiplas ou fraudulentas), registos de erros (Sentry) para corrigir bugs."
  ]
 };["en","es","pt"].forEach(function(l,i){for(var k in T)window.I18N_MAP[l][k]=T[k][i]})})();
+
+/* Nouveautés 2026-12 : iPhone (web), Échecs, lots, crédits gratuits, 17 pays, FAQ. */
+;(function(){var T={
+"Nouveautés": [
+"What's new",
+"Novedades",
+"Novidades"
+],
+"Seuls les meilleurs seront récompensés. Inscris-toi, affronte les meilleurs joueurs de 17 pays d'Afrique sur": [
+"Only the best get rewarded. Sign up, take on the best players from 17 African countries in",
+"Solo los mejores serán recompensados. Inscríbete, enfréntate a los mejores jugadores de 17 países de África en",
+"Só os melhores serão recompensados. Inscreve-te, enfrenta os melhores jogadores de 17 países de África em"
+],
+"Échecs": [
+"Chess",
+"Ajedrez",
+"Xadrez"
+],
+", et encaisse tes gains — en argent ou en lots. L'arène tient dans ta poche.": [
+", and collect your winnings — in cash or prizes. The arena fits in your pocket.",
+", y cobra tus premios — en dinero o en regalos. La arena cabe en tu bolsillo.",
+", e recebe os teus ganhos — em dinheiro ou em prémios. A arena cabe no teu bolso."
+],
+"Android · iPhone (web)": [
+"Android · iPhone (web)",
+"Android · iPhone (web)",
+"Android · iPhone (web)"
+],
+"3 jeux · 1v1 & tournois": [
+"3 games · 1v1 & tournaments",
+"3 juegos · 1v1 y torneos",
+"3 jogos · 1v1 e torneios"
+],
+"Mobile Money · 17 pays": [
+"Mobile Money · 17 countries",
+"Mobile Money · 17 países",
+"Mobile Money · 17 países"
+],
+"Version iPhone": [
+"iPhone version",
+"Versión iPhone",
+"Versão iPhone"
+],
+"Lots à gagner": [
+"Prizes to win",
+"Premios por ganar",
+"Prémios para ganhar"
+],
+"Trois jeux.": [
+"Three games.",
+"Tres juegos.",
+"Três jogos."
+],
+"Chaque victoire compte pour ton classement de carrière — conservé à vie, match après match. EA SPORTS FC et Dream League Soccer arrivent bientôt.": [
+"Every win counts toward your career ranking — kept for life, match after match. EA SPORTS FC and Dream League Soccer are coming soon.",
+"Cada victoria cuenta para tu clasificación de carrera — guardada de por vida, partido tras partido. EA SPORTS FC y Dream League Soccer llegan pronto.",
+"Cada vitória conta para a tua classificação de carreira — guardada para sempre, jogo após jogo. EA SPORTS FC e Dream League Soccer chegam em breve."
+],
+"Le damier 10×10 jouable dans l'app et sur iPhone. Stratégie pure, rafles décisives.": [
+"The 10×10 board, playable in the app and on iPhone. Pure strategy, decisive multi-captures.",
+"El tablero 10×10, jugable en la app y en iPhone. Estrategia pura, capturas decisivas.",
+"O tabuleiro 10×10, jogável na app e no iPhone. Estratégia pura, capturas decisivas."
+],
+"Les échecs en 1v1, dans l'app et sur iPhone. Chaque coup est vérifié par nos serveurs.": [
+"Chess in 1v1, in the app and on iPhone. Every move is checked by our servers.",
+"Ajedrez 1v1, en la app y en iPhone. Cada jugada la verifican nuestros servidores.",
+"Xadrez em 1v1, na app e no iPhone. Cada jogada é verificada pelos nossos servidores."
+],
+"Bientôt": [
+"Soon",
+"Pronto",
+"Em breve"
+],
+"Quoi de neuf": [
+"What's new",
+"Novedades",
+"Novidades"
+],
+"Les dernières fonctionnalités d'ARENA, et où les trouver dans l'app.": [
+"ARENA's latest features, and where to find them in the app.",
+"Las últimas funciones de ARENA y dónde encontrarlas en la app.",
+"As últimas funcionalidades da ARENA e onde encontrá-las na app."
+],
+"Nouveau": [
+"New",
+"Nuevo",
+"Novo"
+],
+"Dames et Échecs dans le navigateur": [
+"Draughts and chess in the browser",
+"Damas y ajedrez en el navegador",
+"Damas e xadrez no navegador"
+],
+"Pas d'Android ? Ouvre arena237.com/app dans Safari et ajoute ARENA à ton écran d'accueil : même compte, mêmes tournois, notifications comprises.": [
+"No Android? Open arena237.com/app in Safari and add ARENA to your home screen: same account, same tournaments, notifications included.",
+"¿No tienes Android? Abre arena237.com/app en Safari y añade ARENA a tu pantalla de inicio: misma cuenta, mismos torneos, notificaciones incluidas.",
+"Não tens Android? Abre arena237.com/app no Safari e adiciona a ARENA ao ecrã principal: a mesma conta, os mesmos torneios, notificações incluídas."
+],
+"arena237.com/app · iOS 16.4 ou plus": [
+"arena237.com/app · iOS 16.4 or later",
+"arena237.com/app · iOS 16.4 o superior",
+"arena237.com/app · iOS 16.4 ou superior"
+],
+"Voir comment faire": [
+"See how",
+"Ver cómo",
+"Ver como"
+],
+"Nouveau jeu": [
+"New game",
+"Nuevo juego",
+"Novo jogo"
+],
+"Les échecs rejoignent eFootball et les Dames : parties en 1v1 et tournois, dans l'app Android comme sur iPhone.": [
+"Chess joins eFootball and draughts: 1v1 games and tournaments, in the Android app and on iPhone.",
+"El ajedrez se une a eFootball y a las damas: partidas 1v1 y torneos, en la app Android y en iPhone.",
+"O xadrez junta-se ao eFootball e às damas: partidas 1v1 e torneios, na app Android e no iPhone."
+],
+"Android · iPhone · ordinateur": [
+"Android · iPhone · computer",
+"Android · iPhone · ordenador",
+"Android · iPhone · computador"
+],
+"Console, maillot, téléphone…": [
+"Console, jersey, phone…",
+"Consola, camiseta, teléfono…",
+"Consola, camisola, telemóvel…"
+],
+"Certaines compétitions offrent un lot, parfois par un sponsor. Gagnant : tu as 14 jours pour donner ton adresse — livraison offerte dans le pays de la compétition. Si l'organisateur le permet, tu peux prendre l'équivalent en argent.": [
+"Some competitions offer a prize, sometimes from a sponsor. If you win, you have 14 days to give your address — free delivery in the competition's country. If the organiser allows it, you can take the cash equivalent instead.",
+"Algunas competiciones ofrecen un premio, a veces de un patrocinador. Si ganas, tienes 14 días para dar tu dirección — envío gratuito en el país de la competición. Si el organizador lo permite, puedes elegir el equivalente en dinero.",
+"Algumas competições oferecem um prémio, por vezes de um patrocinador. Se ganhares, tens 14 dias para indicar a tua morada — entrega grátis no país da competição. Se o organizador permitir, podes escolher o equivalente em dinheiro."
+],
+"Profil → Réclamation de gains → Gains": [
+"Profile → Claim winnings → Winnings",
+"Perfil → Reclamar premios → Premios",
+"Perfil → Reclamar ganhos → Ganhos"
+],
+"Compétitions gratuites": [
+"Free competitions",
+"Competiciones gratuitas",
+"Competições gratuitas"
+],
+"Avec une récompense à la clé": [
+"With a reward at stake",
+"Con una recompensa en juego",
+"Com uma recompensa em jogo"
+],
+"Tu démarres avec 5 crédits ; chaque compétition gratuite avec récompense en utilise 1. Tu en regagnes en jouant des compétitions payantes (1 crédit par tranche de 500 F) et en parrainant un ami. Tu peux aussi en offrir à tes amis.": [
+"You start with 5 credits; each free competition with a reward uses 1. You earn more by playing paid competitions (1 credit per 500 F) and by referring a friend. You can also give some to your friends.",
+"Empiezas con 5 créditos; cada competición gratuita con recompensa usa 1. Ganas más jugando competiciones de pago (1 crédito por cada 500 F) y recomendando a un amigo. También puedes regalarlos a tus amigos.",
+"Começas com 5 créditos; cada competição gratuita com recompensa usa 1. Ganhas mais jogando competições pagas (1 crédito por cada 500 F) e convidando um amigo. Também podes oferecê-los aos teus amigos."
+],
+"Profil → Compétitions gratuites avec récompense": [
+"Profile → Free competitions with a reward",
+"Perfil → Competiciones gratuitas con recompensa",
+"Perfil → Competições gratuitas com recompensa"
+],
+"17 pays": [
+"17 countries",
+"17 países",
+"17 países"
+],
+"Paiement Mobile Money local": [
+"Local Mobile Money payments",
+"Pago local por Mobile Money",
+"Pagamento local por Mobile Money"
+],
+"Cameroun, Gabon, Tchad, Centrafrique, Congo, Guinée équatoriale, Sénégal, Côte d'Ivoire, Bénin, Burkina Faso, Mali, Niger, Togo, Guinée-Bissau, Guinée, RD Congo et Madagascar. Tu paies et tu reçois tes gains par Mobile Money, dans la monnaie de ton pays.": [
+"Cameroon, Gabon, Chad, Central African Republic, Congo, Equatorial Guinea, Senegal, Côte d'Ivoire, Benin, Burkina Faso, Mali, Niger, Togo, Guinea-Bissau, Guinea, DR Congo and Madagascar. You pay and receive your winnings by Mobile Money, in your country's currency.",
+"Camerún, Gabón, Chad, República Centroafricana, Congo, Guinea Ecuatorial, Senegal, Costa de Marfil, Benín, Burkina Faso, Malí, Níger, Togo, Guinea-Bisáu, Guinea, RD del Congo y Madagascar. Pagas y recibes tus premios por Mobile Money, en la moneda de tu país.",
+"Camarões, Gabão, Chade, República Centro-Africana, Congo, Guiné Equatorial, Senegal, Costa do Marfim, Benim, Burkina Faso, Mali, Níger, Togo, Guiné-Bissau, Guiné, RD do Congo e Madagáscar. Pagas e recebes os teus ganhos por Mobile Money, na moeda do teu país."
+],
+"Choisis ton pays à l'inscription": [
+"Pick your country when you sign up",
+"Elige tu país al registrarte",
+"Escolhe o teu país ao registares-te"
+],
+"5 langues": [
+"5 languages",
+"5 idiomas",
+"5 idiomas"
+],
+"L'app suit la langue de ton téléphone. Tu peux la changer à tout moment.": [
+"The app follows your phone's language. You can change it at any time.",
+"La app sigue el idioma de tu teléfono. Puedes cambiarlo en cualquier momento.",
+"A app segue o idioma do teu telemóvel. Podes mudá-lo a qualquer momento."
+],
+"Profil → Réglages → Langue": [
+"Profile → Settings → Language",
+"Perfil → Ajustes → Idioma",
+"Perfil → Definições → Idioma"
+],
+"Mises à jour dans l'app": [
+"In-app updates",
+"Actualizaciones en la app",
+"Atualizações na app"
+],
+"Plus besoin de revenir sur le site": [
+"No need to come back to the website",
+"Ya no hace falta volver a la web",
+"Já não precisas de voltar ao site"
+],
+"Quand une nouvelle version sort, ARENA te le signale à l'ouverture et t'aide à l'installer. Elle s'installe par-dessus, sans perdre ton compte ni tes stats.": [
+"When a new version is out, ARENA tells you when you open it and helps you install it. It installs over the old one, without losing your account or stats.",
+"Cuando sale una nueva versión, ARENA te avisa al abrirla y te ayuda a instalarla. Se instala encima, sin perder tu cuenta ni tus estadísticas.",
+"Quando sai uma nova versão, a ARENA avisa-te ao abrir e ajuda-te a instalá-la. Instala-se por cima, sem perderes a conta nem as estatísticas."
+],
+"Au démarrage de l'app": [
+"When the app starts",
+"Al abrir la app",
+"Ao abrir a app"
+],
+"Bouton flottant": [
+"Floating button",
+"Botón flotante",
+"Botão flutuante"
+],
+"Pendant tes matchs eFootball": [
+"During your eFootball matches",
+"Durante tus partidos de eFootball",
+"Durante os teus jogos de eFootball"
+],
+"Un bouton reste au-dessus du jeu : tu y retrouves le code de la salle et tu saisis le score sans quitter la partie.": [
+"A button stays on top of the game: it shows the room code and lets you enter the score without leaving the match.",
+"Un botón queda encima del juego: ahí ves el código de la sala e introduces el marcador sin salir de la partida.",
+"Um botão fica por cima do jogo: lá vês o código da sala e introduzes o resultado sem sair da partida."
+],
+"Proposé en salle de match": [
+"Offered in the match room",
+"Disponible en la sala del partido",
+"Disponível na sala do jogo"
+],
+"Rappels de match": [
+"Match reminders",
+"Recordatorios de partido",
+"Lembretes de jogo"
+],
+"Tu ne rates plus ton heure": [
+"Never miss your slot again",
+"No te pierdes tu hora",
+"Nunca mais perdes a hora"
+],
+"Une alarme sonne avant ton match et à l'ouverture de la salle. Si ton adversaire n'est pas là 30 minutes après l'heure prévue, il perd par forfait.": [
+"An alarm rings before your match and when the room opens. If your opponent isn't there 30 minutes after the scheduled time, they lose by forfeit.",
+"Una alarma suena antes de tu partido y cuando se abre la sala. Si tu rival no está 30 minutos después de la hora prevista, pierde por incomparecencia.",
+"Um alarme toca antes do teu jogo e quando a sala abre. Se o adversário não estiver lá 30 minutos depois da hora marcada, perde por falta de comparência."
+],
+"Autorise les notifications": [
+"Allow notifications",
+"Permite las notificaciones",
+"Permite as notificações"
+],
+"Les matchs sur jeux vidéo comme eFootball sont capturés automatiquement. En cas de litige, c'est l'enregistrement qui tranche — pas la parole de l'un contre l'autre.": [
+"Video-game matches like eFootball are recorded automatically. In a dispute, the recording decides — not one word against another.",
+"Los partidos de videojuegos como eFootball se graban automáticamente. En caso de disputa, decide la grabación — no la palabra de uno contra otro.",
+"Os jogos de videojogos como o eFootball são gravados automaticamente. Em caso de litígio, decide a gravação — não a palavra de um contra o outro."
+],
+"Aux Dames et aux Échecs, chaque coup passe par nos serveurs : la partie est rejouable et infalsifiable. Aucune place pour la manipulation.": [
+"In draughts and chess, every move goes through our servers: the game can be replayed and cannot be faked. No room for manipulation.",
+"En damas y ajedrez, cada jugada pasa por nuestros servidores: la partida se puede reproducir y no se puede falsificar. Sin lugar para la manipulación.",
+"Nas damas e no xadrez, cada jogada passa pelos nossos servidores: a partida pode ser revista e não pode ser falsificada. Sem lugar para manipulação."
+],
+"Un désaccord ? Un administrateur arbitre sur preuves. Adversaire absent 30 minutes après l'heure du match : il perd par forfait. Triche avérée : sanctions graduées jusqu'au bannissement à vie au bout de trois fautes.": [
+"A disagreement? An administrator rules based on evidence. Opponent missing 30 minutes after match time: they lose by forfeit. Proven cheating: escalating sanctions up to a lifetime ban after three offences.",
+"¿Un desacuerdo? Un administrador arbitra con pruebas. Rival ausente 30 minutos después de la hora del partido: pierde por incomparecencia. Trampa demostrada: sanciones progresivas hasta la expulsión de por vida tras tres faltas.",
+"Um desacordo? Um administrador arbitra com base em provas. Adversário ausente 30 minutos depois da hora do jogo: perde por falta de comparência. Batota comprovada: sanções progressivas até à expulsão para sempre ao fim de três faltas."
+],
+"L'app Android se télécharge ici, en direct (hors Play Store). Une seule règle : prends le build adapté à ton téléphone. Sur iPhone, utilise plutôt la version web (voir plus bas).": [
+"The Android app downloads right here (outside the Play Store). One rule: pick the build that fits your phone. On iPhone, use the web version instead (see below).",
+"La app Android se descarga aquí, directamente (fuera de Play Store). Una sola regla: elige la versión adecuada para tu teléfono. En iPhone, usa la versión web (ver más abajo).",
+"A app Android descarrega-se aqui, diretamente (fora da Play Store). Uma só regra: escolhe a versão certa para o teu telemóvel. No iPhone, usa a versão web (ver mais abaixo)."
+],
+"v1.0.15 · arm64-v8a · 94 Mo": [
+"v1.0.15 · arm64-v8a · 94 MB",
+"v1.0.15 · arm64-v8a · 94 MB",
+"v1.0.15 · arm64-v8a · 94 MB"
+],
+"v1.0.15 · armeabi-v7a · 74 Mo": [
+"v1.0.15 · armeabi-v7a · 74 MB",
+"v1.0.15 · armeabi-v7a · 74 MB",
+"v1.0.15 · armeabi-v7a · 74 MB"
+],
+"v1.0.15 · toutes architectures · 259 Mo": [
+"v1.0.15 · all architectures · 259 MB",
+"v1.0.15 · todas las arquitecturas · 259 MB",
+"v1.0.15 · todas as arquiteturas · 259 MB"
+],
+"74 Mo": [
+"74 MB",
+"74 MB",
+"74 MB"
+],
+"94 Mo": [
+"94 MB",
+"94 MB",
+"94 MB"
+],
+"Sur iPhone ?": [
+"On iPhone?",
+"¿En iPhone?",
+"No iPhone?"
+],
+"Joue dans Safari.": [
+"Play in Safari.",
+"Juega en Safari.",
+"Joga no Safari."
+],
+"ARENA n'est pas sur l'App Store, mais sa version web s'installe sur ton écran d'accueil en 30 secondes. Tu y retrouves ton compte, les Dames, les Échecs et les notifications.": [
+"ARENA isn't on the App Store, but its web version goes on your home screen in 30 seconds. You get your account, draughts, chess and notifications.",
+"ARENA no está en la App Store, pero su versión web se instala en tu pantalla de inicio en 30 segundos. Ahí tienes tu cuenta, las damas, el ajedrez y las notificaciones.",
+"A ARENA não está na App Store, mas a versão web instala-se no teu ecrã principal em 30 segundos. Lá tens a tua conta, as damas, o xadrez e as notificações."
+],
+"Ouvre Safari": [
+"Open Safari",
+"Abre Safari",
+"Abre o Safari"
+],
+"Va sur arena237.com/app depuis Safari (iOS 16.4 ou plus récent).": [
+"Go to arena237.com/app in Safari (iOS 16.4 or later).",
+"Entra en arena237.com/app desde Safari (iOS 16.4 o superior).",
+"Vai a arena237.com/app no Safari (iOS 16.4 ou superior)."
+],
+"Partager": [
+"Share",
+"Compartir",
+"Partilhar"
+],
+"Touche le bouton Partager (le carré avec une flèche), puis « Sur l'écran d'accueil ».": [
+"Tap the Share button (the square with an arrow), then “Add to Home Screen”.",
+"Toca el botón Compartir (el cuadrado con una flecha) y luego «Añadir a pantalla de inicio».",
+"Toca no botão Partilhar (o quadrado com uma seta) e depois «Adicionar ao ecrã principal»."
+],
+"Ouvre l'icône": [
+"Open the icon",
+"Abre el icono",
+"Abre o ícone"
+],
+"Lance ARENA depuis ton écran d'accueil, connecte-toi et autorise les notifications pour être prévenu de tes matchs.": [
+"Launch ARENA from your home screen, sign in and allow notifications so you're told about your matches.",
+"Abre ARENA desde tu pantalla de inicio, inicia sesión y permite las notificaciones para que te avisen de tus partidos.",
+"Abre a ARENA a partir do ecrã principal, inicia sessão e permite as notificações para seres avisado dos teus jogos."
+],
+"Joue": [
+"Play",
+"Juega",
+"Joga"
+],
+"Inscris-toi aux compétitions de Dames et d'Échecs. Les jeux vidéo comme eFootball demandent l'app Android, qui enregistre le match.": [
+"Join draughts and chess competitions. Video games like eFootball need the Android app, which records the match.",
+"Inscríbete en competiciones de damas y ajedrez. Los videojuegos como eFootball necesitan la app Android, que graba el partido.",
+"Inscreve-te em competições de damas e xadrez. Os videojogos como o eFootball precisam da app Android, que grava o jogo."
+],
+"Sur ordinateur, la version web marche aussi dans Chrome, Edge ou Firefox. Sur iPhone, l'icône garde sa propre connexion : connecte-toi une fois dedans, même si tu l'étais déjà dans Safari.": [
+"On a computer, the web version also works in Chrome, Edge or Firefox. On iPhone, the icon keeps its own sign-in: sign in once inside it, even if you already were in Safari.",
+"En ordenador, la versión web también funciona en Chrome, Edge o Firefox. En iPhone, el icono tiene su propia sesión: inicia sesión una vez dentro, aunque ya lo hubieras hecho en Safari.",
+"No computador, a versão web também funciona no Chrome, Edge ou Firefox. No iPhone, o ícone tem a sua própria sessão: inicia sessão uma vez lá dentro, mesmo que já o tenhas feito no Safari."
+],
+"Ouvrir la version web": [
+"Open the web version",
+"Abrir la versión web",
+"Abrir a versão web"
+],
+"Par Mobile Money, dans ton pays. Tu réclames ton gain dans l'app (Profil → Réclamation de gains) ; chaque versement est validé puis envoyé sur ton numéro.": [
+"By Mobile Money, in your country. You claim your winnings in the app (Profile → Claim winnings); each payout is approved, then sent to your number.",
+"Por Mobile Money, en tu país. Reclamas tu premio en la app (Perfil → Reclamar premios); cada pago se valida y luego se envía a tu número.",
+"Por Mobile Money, no teu país. Reclamas o teu ganho na app (Perfil → Reclamar ganhos); cada pagamento é validado e depois enviado para o teu número."
+],
+"Je suis sur iPhone, je peux jouer ?": [
+"I'm on iPhone — can I play?",
+"Tengo iPhone, ¿puedo jugar?",
+"Tenho iPhone, posso jogar?"
+],
+"Oui, avec la version web : ouvre arena237.com/app dans Safari, puis Partager → « Sur l'écran d'accueil ». Tu y joues aux Dames et aux Échecs ; les jeux vidéo comme eFootball restent sur Android.": [
+"Yes, with the web version: open arena237.com/app in Safari, then Share → “Add to Home Screen”. You play draughts and chess there; video games like eFootball stay on Android.",
+"Sí, con la versión web: abre arena237.com/app en Safari y luego Compartir → «Añadir a pantalla de inicio». Ahí juegas a las damas y al ajedrez; los videojuegos como eFootball siguen en Android.",
+"Sim, com a versão web: abre arena237.com/app no Safari e depois Partilhar → «Adicionar ao ecrã principal». Lá jogas damas e xadrez; os videojogos como o eFootball ficam no Android."
+],
+"J'ai gagné un lot : comment je le reçois ?": [
+"I won a prize — how do I get it?",
+"He ganado un premio: ¿cómo lo recibo?",
+"Ganhei um prémio: como o recebo?"
+],
+"Tu reçois une notification. Dans Profil → Réclamation de gains → Gains, donne ton adresse sous 14 jours, ou prends l'équivalent en argent si l'organisateur le propose. La livraison est offerte dans le pays de la compétition ; passé le délai, le lot est perdu.": [
+"You get a notification. In Profile → Claim winnings → Winnings, give your address within 14 days, or take the cash equivalent if the organiser offers it. Delivery is free in the competition's country; after the deadline, the prize is lost.",
+"Recibes una notificación. En Perfil → Reclamar premios → Premios, da tu dirección en 14 días, o elige el equivalente en dinero si el organizador lo ofrece. El envío es gratuito en el país de la competición; pasado el plazo, el premio se pierde.",
+"Recebes uma notificação. Em Perfil → Reclamar ganhos → Ganhos, indica a tua morada em 14 dias, ou escolhe o equivalente em dinheiro se o organizador o oferecer. A entrega é grátis no país da competição; passado o prazo, o prémio perde-se."
+],
+"C'est quoi les crédits de compétition gratuite ?": [
+"What are free-competition credits?",
+"¿Qué son los créditos de competición gratuita?",
+"O que são os créditos de competição gratuita?"
+],
+"Ils ouvrent l'accès aux compétitions gratuites qui offrent une récompense : 1 crédit par inscription, rendu si la compétition est annulée. Tu en as 5 au départ, puis tu en gagnes en jouant des compétitions payantes et en parrainant des amis.": [
+"They give access to free competitions that offer a reward: 1 credit per entry, refunded if the competition is cancelled. You start with 5, then earn more by playing paid competitions and referring friends.",
+"Dan acceso a las competiciones gratuitas que ofrecen una recompensa: 1 crédito por inscripción, devuelto si se cancela la competición. Empiezas con 5 y ganas más jugando competiciones de pago y recomendando a amigos.",
+"Dão acesso às competições gratuitas que oferecem uma recompensa: 1 crédito por inscrição, devolvido se a competição for cancelada. Começas com 5 e ganhas mais jogando competições pagas e convidando amigos."
+],
+"Mon adversaire ne vient pas, que se passe-t-il ?": [
+"My opponent doesn't show up — what happens?",
+"Mi rival no se presenta, ¿qué pasa?",
+"O meu adversário não aparece, o que acontece?"
+],
+"S'il n'est pas là 30 minutes après l'heure du match, il perd par forfait. Si aucun des deux joueurs ne vient, le match est annulé.": [
+"If they aren't there 30 minutes after match time, they lose by forfeit. If neither player shows up, the match is cancelled.",
+"Si no está 30 minutos después de la hora del partido, pierde por incomparecencia. Si no se presenta ninguno de los dos, el partido se anula.",
+"Se não estiver lá 30 minutos depois da hora do jogo, perde por falta de comparência. Se nenhum dos dois aparecer, o jogo é anulado."
+],
+"L'app se ferme quand je change d'application": [
+"The app closes when I switch apps",
+"La app se cierra cuando cambio de aplicación",
+"A app fecha quando mudo de aplicação"
+],
+"Certains téléphones (Xiaomi, Samsung…) coupent les apps en arrière-plan. Accepte la demande « Ignorer l'optimisation de la batterie » proposée par ARENA ; sur Samsung, retire aussi ARENA des applications en veille profonde.": [
+"Some phones (Xiaomi, Samsung…) kill apps in the background. Accept the “Ignore battery optimisation” request ARENA shows you; on Samsung, also remove ARENA from deep-sleeping apps.",
+"Algunos teléfonos (Xiaomi, Samsung…) cierran las apps en segundo plano. Acepta la solicitud «Ignorar la optimización de la batería» que muestra ARENA; en Samsung, quita también ARENA de las apps en suspensión profunda.",
+"Alguns telemóveis (Xiaomi, Samsung…) fecham as apps em segundo plano. Aceita o pedido «Ignorar a otimização da bateria» que a ARENA mostra; no Samsung, retira também a ARENA das apps em suspensão profunda."
+],
+"Dans quels pays ARENA est disponible ?": [
+"Which countries is ARENA available in?",
+"¿En qué países está disponible ARENA?",
+"Em que países está disponível a ARENA?"
+],
+"Dans 17 pays d'Afrique, dont le Cameroun, le Gabon, le Sénégal, la Côte d'Ivoire, la RD Congo et Madagascar. La liste complète est dans « Quoi de neuf », plus haut.": [
+"In 17 African countries, including Cameroon, Gabon, Senegal, Côte d'Ivoire, DR Congo and Madagascar. The full list is under “What's new”, above.",
+"En 17 países de África, entre ellos Camerún, Gabón, Senegal, Costa de Marfil, RD del Congo y Madagascar. La lista completa está en «Novedades», más arriba.",
+"Em 17 países de África, incluindo os Camarões, o Gabão, o Senegal, a Costa do Marfim, a RD do Congo e Madagáscar. A lista completa está em «Novidades», mais acima."
+],
+"Faut-il un âge minimum ?": [
+"Is there a minimum age?",
+"¿Hay una edad mínima?",
+"Há uma idade mínima?"
+],
+"Oui : 18 ans. Ta date de naissance est demandée à l'inscription, et ton adresse e-mail est confirmée par un code.": [
+"Yes: 18. Your date of birth is asked at sign-up, and your email address is confirmed with a code.",
+"Sí: 18 años. Se pide tu fecha de nacimiento al registrarte y tu correo se confirma con un código.",
+"Sim: 18 anos. A tua data de nascimento é pedida no registo e o teu e-mail é confirmado com um código."
+],
+"Tournois e-sport en Afrique. eFootball · Dames · Échecs.": [
+"Esports tournaments in Africa. eFootball · Draughts · Chess.",
+"Torneos de esports en África. eFootball · Damas · Ajedrez.",
+"Torneios de esports em África. eFootball · Damas · Xadrez."
+],
+"Android · v1.0.15 · iPhone via le web": [
+"Android · v1.0.15 · iPhone via the web",
+"Android · v1.0.15 · iPhone por la web",
+"Android · v1.0.15 · iPhone pela web"
+],
+"Règlement des compétitions": [
+"Competition Rules",
+"Reglamento de competiciones",
+"Regulamento das competições"
+],
+"Politique de remboursement": [
+"Refund Policy",
+"Política de reembolso",
+"Política de reembolso"
+],
+"Mentions légales": [
+"Legal Notice",
+"Aviso legal",
+"Aviso legal"
+]
+};["en","es","pt"].forEach(function(l,i){for(var k in T)window.I18N_MAP[l][k]=T[k][i]})})();
+;(function(){var T={
+"L'app Android se télécharge ici, en direct (hors Play Store). Une seule règle : prends le build adapté à ton téléphone. Sur iPhone, prends la version web : rien à télécharger.":["The Android app downloads right here (outside the Play Store). One rule: pick the build that fits your phone. On iPhone, use the web version: nothing to download.","La app Android se descarga aquí, directamente (fuera de Play Store). Una sola regla: elige la versión adecuada para tu teléfono. En iPhone, usa la versión web: no hay nada que descargar.","A app Android descarrega-se aqui, diretamente (fora da Play Store). Uma só regra: escolhe a versão certa para o teu telemóvel. No iPhone, usa a versão web: não há nada para descarregar."],
+"Version web, sans téléchargement":["Web version, no download","Versión web, sin descarga","Versão web, sem descarga"],
+"Ouvre arena237.com/app dans Safari et ajoute ARENA à ton écran d'accueil. Dames et Échecs, même compte, notifications comprises.":["Open arena237.com/app in Safari and add ARENA to your home screen. Draughts and chess, same account, notifications included.","Abre arena237.com/app en Safari y añade ARENA a tu pantalla de inicio. Damas y ajedrez, misma cuenta, notificaciones incluidas.","Abre arena237.com/app no Safari e adiciona a ARENA ao ecrã principal. Damas e xadrez, a mesma conta, notificações incluídas."],
+"web · iOS 16.4 ou plus":["web · iOS 16.4 or later","web · iOS 16.4 o superior","web · iOS 16.4 ou superior"]
+};["en","es","pt"].forEach(function(l,i){for(var k in T)window.I18N_MAP[l][k]=T[k][i]})})();

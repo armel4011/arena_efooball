@@ -116,8 +116,8 @@
     var T = function (fr) { return (l !== 'fr' && MAP[l] && MAP[l][fr]) || fr; };
     var d = {
       pc: ['Ouvre cette page depuis ton téléphone Android : le bon build se télécharge en un clic.'],
-      old: ['Détecté : appareil 32 bits. Voici le build adapté — le plus léger.', 'ancien', '73 Mo'],
-      modern: ['Détecté : téléphone 64 bits. Build recommandé — le plus léger et rapide à installer.', 'moderne', '93 Mo']
+      old: ['Détecté : appareil 32 bits. Voici le build adapté — le plus léger.', 'ancien', '74 Mo'],
+      modern: ['Détecté : téléphone 64 bits. Build recommandé — le plus léger et rapide à installer.', 'moderne', '94 Mo']
     }[detected];
     reco.className = 'reco' + (d[1] ? ' ok' : '');
     var t = document.createElement('span');
