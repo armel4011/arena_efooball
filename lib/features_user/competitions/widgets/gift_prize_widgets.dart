@@ -439,17 +439,17 @@ class GiftPrizesPanel extends StatelessWidget {
                   child: IgnorePointer(
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(18),
-                      child: const DecoratedBox(
+                      child: DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
-                              Color(0x00000000),
-                              Color(0x00000000),
-                              Color(0xD90A0A0F),
+                              ArenaColors.void_.withValues(alpha: 0),
+                              ArenaColors.void_.withValues(alpha: 0),
+                              ArenaColors.void_.withValues(alpha: 0.85),
                             ],
-                            stops: [0, 0.45, 1],
+                            stops: const [0, 0.45, 1],
                           ),
                         ),
                       ),
