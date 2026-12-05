@@ -15,6 +15,8 @@
 // Output             : { backupCodes: string[] }
 // =============================================================================
 
+import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
+import { markTotpSession } from "../_shared/security.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import {
   generateBackupCodes,
@@ -35,7 +37,7 @@ import { reserveAttempt } from "../_shared/totp_verify.ts";
 import { safeDetail } from "../_shared/errors.ts";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -48,7 +50,7 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
+serveWithCors(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -150,5 +152,6 @@ Deno.serve(async (req: Request): Promise<Response> => {
     );
   }
 
+  await markTotpSession(service, user.id, authHeader);
   return jsonResponse({ backupCodes });
 });

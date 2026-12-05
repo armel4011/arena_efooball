@@ -44,6 +44,11 @@ if grep -qiE 'localhost|127\.0\.0\.1' .env; then
   echo ".env pointe vers une base locale : refus." >&2
   exit 1
 fi
+# Le .env est embarqué dans l'APK (donc extractible) : aucun secret serveur.
+if grep -vE '^[[:space:]]*#' .env | grep -qiE 'SERVICE_ROLE|sbp_|SECRET|PRIVATE|PASSWORD|_API_KEY|ACCESS_TOKEN'; then
+  echo ".env contient une clé secrète : refus (elle serait extractible de l'APK)." >&2
+  exit 1
+fi
 git restore windows/flutter 2>/dev/null || true
 if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
   echo "Arbre git modifié : committe ou range tes changements avant une release." >&2

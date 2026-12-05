@@ -25,6 +25,7 @@
 //     gate the channel name itself behind the public flag.
 // =============================================================================
 
+import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import { RtcTokenBuilder, RtcRole } from "npm:agora-token@2.0.5";
 
@@ -36,7 +37,7 @@ const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
 const TOKEN_EXPIRE_SECONDS = 60 * 60; // 1h — refreshed by client when low.
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
 };
@@ -48,7 +49,7 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
   });
 }
 
-Deno.serve(async (req) => {
+serveWithCors(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }

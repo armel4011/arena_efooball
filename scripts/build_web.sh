@@ -27,7 +27,7 @@ if grep -qiE 'localhost|127\.0\.0\.1' .env; then
   exit 1
 fi
 # Le .env est PUBLIC sur le web : aucun secret serveur ne doit y figurer.
-if grep -vE '^[[:space:]]*#' .env | grep -qiE 'SERVICE_ROLE|sbp_|SECRET'; then
+if grep -vE '^[[:space:]]*#' .env | grep -qiE 'SERVICE_ROLE|sbp_|SECRET|PRIVATE|PASSWORD|_API_KEY|ACCESS_TOKEN'; then
   echo ".env contient une clé secrète : refus (il serait public sur le web)." >&2
   exit 1
 fi
@@ -56,8 +56,21 @@ for fam in dropped:
 print("Polices retirées :", ", ".join(f["family"] for f in dropped) or "aucune")
 # LWS refuse toute URL contenant « .env » (406) : le .env est servi sous un
 # autre nom, lu en priorité par bootstrap.dart (_webEnvAsset).
+# Seules les valeurs publiques utiles au joueur sont servies (liste blanche) ;
+# APP_ENV est forcé à « production ».
+PUBLIC_KEYS = {"SUPABASE_URL", "SUPABASE_ANON_KEY", "GOOGLE_WEB_CLIENT_ID",
+               "AGORA_APP_ID", "LIVEKIT_URL", "SENTRY_DSN_USER", "SENTRY_DSN"}
 env = os.path.join(out, "assets", ".env")
-os.replace(env, os.path.join(out, "assets", "arena_env.txt"))
+lines = ["APP_ENV=production"]
+for line in open(env, encoding="utf-8").read().splitlines():
+    key = line.split("=", 1)[0].strip()
+    if "=" in line and not line.lstrip().startswith("#") and key in PUBLIC_KEYS:
+        lines.append(line)
+open(os.path.join(out, "assets", "arena_env.txt"), "w", encoding="utf-8").write("
+".join(lines) + "
+")
+os.remove(env)
+print("Variables servies :", ", ".join(l.split("=", 1)[0] for l in lines))
 PY
 
 echo

@@ -44,6 +44,8 @@
 //     capture anti-triche est OBLIGATOIRE et ne dépend pas du flag public.
 // =============================================================================
 
+import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
+import { logSecurityEvent, rateLimitHit } from "../_shared/security.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import { AccessToken } from "npm:livekit-server-sdk@2.9.0";
 import { safeDetail } from "../_shared/errors.ts";
@@ -60,7 +62,7 @@ const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 const TOKEN_TTL_SECONDS = 60 * 60; // 1h — le client rafraîchit si nécessaire.
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
 };
@@ -72,7 +74,7 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
   });
 }
 
-Deno.serve(async (req) => {
+serveWithCors(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -137,6 +139,16 @@ Deno.serve(async (req) => {
   const sb = createClient(SUPABASE_URL, SERVICE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  // Plafond de requêtes (audit 2026-12-05).
+  if (!(await rateLimitHit(sb, `livekit:${user.id}`, 60, 600))) {
+    await logSecurityEvent(sb, "rate_limited", {
+      req,
+      userId: user.id,
+      source: "livekit-token",
+    });
+    return jsonResponse({ error: "too_many_requests" }, 429);
+  }
   const { data: planResult, error: planErr } = await sb.rpc(
     "assign_anticheat_plan",
     { p_match_id: matchId },

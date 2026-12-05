@@ -18,6 +18,7 @@
 //     hash) ; Agora RTM v2 supporte les userId string directement.
 // =============================================================================
 
+import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import { RtmTokenBuilder } from "npm:agora-token@2.0.5";
 
@@ -31,7 +32,7 @@ const TOKEN_EXPIRE_SECONDS = 60 * 60 * 24; // 24h — le RTM se renouvelle
 // coûteuse à reset que la RTC.
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -44,7 +45,7 @@ function jsonResponse(body: Record<string, unknown>, status = 200) {
   });
 }
 
-Deno.serve(async (req) => {
+serveWithCors(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }

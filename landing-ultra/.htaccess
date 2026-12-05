@@ -52,7 +52,17 @@ AddType application/vnd.android.package-archive .apk
   # CSP : tout vient du site lui-même, sauf les vidéos YouTube (lecteur
   # sans cookies). Styles en ligne autorisés (attributs style= du HTML).
   Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  # Le site vitrine n'utilise ni caméra, ni micro, ni position, ni paiement.
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  # (HSTS est posé par Cloudflare : max-age=15552000; includeSubDomains.)
 </IfModule>
+
+# ─── Fichiers de travail jamais servis ──────────────────────────────
+# Sources, scripts, archives et sauvegardes qui pourraient être envoyés
+# par erreur avec le site (README, build-zip.ps1, arena-site.zip…).
+<FilesMatch "(?i)(\.(md|ps1|sh|zip|bak|old|orig|log|sql|env|ini|config|lock)|~)$">
+  Require all denied
+</FilesMatch>
 
 # ─── Page 404 ───────────────────────────────────────────────────────
 ErrorDocument 404 /404.html

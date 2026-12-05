@@ -19,6 +19,8 @@
 //          forcer un download "arena-data-{userId}-{date}.json".
 // =============================================================================
 
+import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
+import { logSecurityEvent, rateLimitHit } from "../_shared/security.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import {
   buildExportBundle,
@@ -30,7 +32,7 @@ import {
 } from "./logic.ts";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -43,7 +45,7 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
+serveWithCors(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -81,6 +83,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
   const service = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  // Plafond de requêtes (audit 2026-12-05).
+  if (!(await rateLimitHit(service, `export:${userId}`, 3, 3600))) {
+    await logSecurityEvent(service, "rate_limited", {
+      req,
+      userId: userId,
+      source: "export-user-data",
+    });
+    return jsonResponse({ error: "too_many_requests" }, 429);
+  }
 
   // Profile — on lit sans le secret TOTP, mais on garde les autres champs
   // (les colonnes de conformité RGPD doivent être visibles à l'export).

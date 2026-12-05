@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/utils/safe_url.dart';
 import 'package:arena/data/models/tutorial_video.dart';
 import 'package:arena/data/repositories/tutorial_video_repository.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -150,8 +151,8 @@ class _TutorialBannerCard extends ConsumerWidget {
   Future<void> _launchExternal(BuildContext context, String url) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final uri = Uri.tryParse(url);
-    if (uri == null || !uri.hasScheme) {
+    final uri = safeExternalUri(url);
+    if (uri == null) {
       messenger.showSnackBar(
         SnackBar(content: Text(l10n.promoBannerLinkOpenError)),
       );
