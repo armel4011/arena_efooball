@@ -3,7 +3,7 @@
 /// Changer [kCguVersion] quand les conditions ou la politique de
 /// confidentialité changent : chaque joueur devra les accepter à nouveau
 /// (redirection vers la page d'acceptation) avant de continuer.
-const String kCguVersion = '2026-12-03';
+const String kCguVersion = '2026-12-05';
 
 abstract final class LegalUrls {
   static const terms = 'https://arena237.com/conditions/';
