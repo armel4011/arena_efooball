@@ -1,13 +1,11 @@
--- Diagnostic (branche jetable) : appel interdit d'edge_rate_hit par un joueur, isolé.
+-- Diagnostic (branche jetable) : appel interdit d'une fonction ANCIENNE
+-- (assign_anticheat_plan, révoquée pour authenticated depuis longtemps).
 begin;
-select plan(2);
+select plan(1);
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"5ec00000-0000-0000-0000-0000000000a1","role":"authenticated"}';
 select throws_ok(
-  $$select public.edge_rate_hit('x', 1, 60)$$,
-  '42501', null, 'diag A1 : throws_ok errcode + message null');
-select throws_ok(
-  $$select public.log_security_event('forge')$$,
-  '42501', null, 'diag A2 : log_security_event');
+  $$select public.assign_anticheat_plan('00000000-0000-0000-0000-000000000000'::uuid)$$,
+  '42501', null, 'diag : fonction ancienne interdite');
 select * from finish();
 rollback;
