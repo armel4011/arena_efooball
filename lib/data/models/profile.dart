@@ -93,9 +93,11 @@ sealed class Profile with _$Profile {
   bool get hasAcceptedCgu => cguAcceptedAt != null;
 
   /// CGU jamais acceptées, ou acceptées dans une version antérieure à
-  /// [kCguVersion] : le joueur doit (ré)accepter avant de continuer.
+  /// [kCguVersion] : le joueur doit (ré)accepter avant de continuer. Une
+  /// version PLUS RÉCENTE (acceptée depuis une app plus à jour) suffit.
   bool get needsCguAcceptance =>
-      cguAcceptedAt == null || cguVersionAccepted != kCguVersion;
+      cguAcceptedAt == null ||
+      !cguVersionCovers(cguVersionAccepted, kCguVersion);
   bool get isDeleted => deletedAt != null;
 
   /// Compte ouvert via Google (ou autre SSO) : pas de mot de passe Arena.
