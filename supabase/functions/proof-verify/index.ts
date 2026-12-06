@@ -27,6 +27,8 @@
 //     ligne `streams` (player_id). objectPath doit appartenir à son dossier.
 // =============================================================================
 
+import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
+import { logSecurityEvent, rateLimitHit } from "../_shared/security.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import { safeDetail } from "../_shared/errors.ts";
 import {
@@ -56,7 +58,7 @@ const MAX_VERIFY_BYTES = 256 * 1024 * 1024;
 const DISPUTE_RETENTION_DAYS = 30;
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
 };
@@ -68,7 +70,7 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   });
 }
 
-Deno.serve(async (req) => {
+serveWithCors(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -107,6 +109,16 @@ Deno.serve(async (req) => {
   const sb = createClient(SUPABASE_URL, SERVICE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  // Plafond de requêtes (audit 2026-12-05).
+  if (!(await rateLimitHit(sb, `proof:${userId}`, 30, 600))) {
+    await logSecurityEvent(sb, "rate_limited", {
+      req,
+      userId: userId,
+      source: "proof-verify",
+    });
+    return jsonResponse({ error: "too_many_requests" }, 429);
+  }
 
   const { data: stream, error: selErr } = await sb
     .from("streams")

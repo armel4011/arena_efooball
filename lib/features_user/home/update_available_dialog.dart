@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
+import 'package:arena/core/utils/safe_url.dart';
 import 'package:arena/data/repositories/app_update_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
@@ -112,10 +113,9 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
   Future<void> _openInBrowser(String apkUrl) async {
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
-    final ok = await launchUrl(
-      Uri.parse(apkUrl),
-      mode: LaunchMode.externalApplication,
-    );
+    final uri = safeExternalUri(apkUrl);
+    final ok = uri != null &&
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!mounted) return;
     if (!ok) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.updateFailed)));

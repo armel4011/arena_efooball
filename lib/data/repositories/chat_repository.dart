@@ -9,6 +9,35 @@ import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Taille maximale d'un média de chat (= limite du bucket `chat-media`).
+const int kChatMediaMaxBytes = 50 * 1024 * 1024;
+
+const Map<String, String> _chatMediaTypes = {
+  'jpg': 'image/jpeg',
+  'jpeg': 'image/jpeg',
+  'png': 'image/png',
+  'webp': 'image/webp',
+  'gif': 'image/gif',
+  'mp4': 'video/mp4',
+  'mov': 'video/quicktime',
+  'mp3': 'audio/mpeg',
+  'aac': 'audio/aac',
+  'ogg': 'audio/ogg',
+  'm4a': 'audio/mp4',
+};
+
+/// Type MIME d'un média de chat d'après l'extension de [path], ou `null` si
+/// le format n'est pas autorisé ou ne correspond pas à [mediaType]
+/// (`image` / `video` / `audio`).
+String? chatMediaContentType(String path, String mediaType) {
+  final name = path.split(RegExp(r'[/\\]')).last;
+  final dot = name.lastIndexOf('.');
+  if (dot <= 0 || dot == name.length - 1) return null;
+  final mime = _chatMediaTypes[name.substring(dot + 1).toLowerCase()];
+  if (mime == null || !mime.startsWith('$mediaType/')) return null;
+  return mime;
+}
+
 /// Résumé d'un fil de support (canal `type='admin_user'`) côté admin :
 /// le user propriétaire + le dernier message. Alimente la boîte de
 /// support des apps admin (mobile + desktop).
@@ -67,8 +96,7 @@ class ChatRepository {
           'requester_id.eq.$me,addressee_id.eq.$me',
           referencedTable: 'friendships',
         );
-    final result =
-        <({String channelId, String friendshipId, String peerId})>[];
+    final result = <({String channelId, String friendshipId, String peerId})>[];
     for (final row in rows as List<dynamic>) {
       final map = row as Map<String, dynamic>;
       // Skip si masque pour moi (hidden=true dans ma user_state row).
@@ -105,8 +133,7 @@ class ChatRepository {
         .inFilter('match_id', matchIds);
     return {
       for (final r in rows as List<dynamic>)
-        (r as Map<String, dynamic>)['match_id'] as String:
-            r['id'] as String,
+        (r as Map<String, dynamic>)['match_id'] as String: r['id'] as String,
     };
   }
 
@@ -203,8 +230,7 @@ class ChatRepository {
   }) async {
     final trimmed = content.trim();
     if (trimmed.isEmpty) return;
-    final capped =
-        trimmed.length > 2000 ? trimmed.substring(0, 2000) : trimmed;
+    final capped = trimmed.length > 2000 ? trimmed.substring(0, 2000) : trimmed;
     await _client.from(_messagesTable).insert({
       'channel_id': channelId,
       'sender_id': senderId,
@@ -234,11 +260,25 @@ class ChatRepository {
       'mediaType invalide',
     );
 
-    final fileName = file.path.split(RegExp(r'[/\\]')).last;
+    // Sécurité (audit 2026-12-05) : type déclaré d'après l'extension, limité
+    // aux formats du bucket et cohérent avec [mediaType] ; taille plafonnée ;
+    // nom de fichier neutre (le nom local peut contenir des données perso).
+    final contentType = chatMediaContentType(file.path, mediaType);
+    if (contentType == null) {
+      throw const FormatException('Format de fichier non autorisé');
+    }
+    if (await file.length() > kChatMediaMaxBytes) {
+      throw const FormatException('Fichier trop lourd (50 Mo maximum)');
+    }
+    final ext = file.path.split('.').last.toLowerCase();
     final stamp = DateTime.now().millisecondsSinceEpoch;
-    final path = '$channelId/${stamp}_$fileName';
+    final path = '$channelId/${stamp}_$senderId.$ext';
 
-    await _client.storage.from(_mediaBucket).upload(path, file);
+    await _client.storage.from(_mediaBucket).upload(
+          path,
+          file,
+          fileOptions: FileOptions(contentType: contentType, upsert: false),
+        );
     final publicPath = path; // on stocke le path interne — signed URL au read
 
     final cappedContent = content.trim().length > 2000
@@ -270,14 +310,11 @@ class ChatRepository {
   /// et redact le `content` à vide ; la RLS chat_messages_soft_delete_self
   /// autorise l'UPDATE uniquement par le sender.
   Future<void> softDeleteMessage(String messageId) async {
-    await _client
-        .from(_messagesTable)
-        .update({
-          'deleted_at': DateTime.now().toUtc().toIso8601String(),
-          'content': '',
-          'media_url': null,
-        })
-        .eq('id', messageId);
+    await _client.from(_messagesTable).update({
+      'deleted_at': DateTime.now().toUtc().toIso8601String(),
+      'content': '',
+      'media_url': null,
+    }).eq('id', messageId);
   }
 
   static const _userStateTable = 'chat_channel_user_state';
@@ -439,8 +476,7 @@ class ChatRepository {
     if (list.isEmpty) return const [];
 
     final byChannel = <String, Map<String, dynamic>>{
-      for (final c in list)
-        (c as Map<String, dynamic>)['id'] as String: c,
+      for (final c in list) (c as Map<String, dynamic>)['id'] as String: c,
     };
     final ids = byChannel.keys.toList();
 
@@ -502,8 +538,8 @@ final chatRepositoryProvider = Provider<ChatRepository>((ref) {
 
 /// Auto-fetches (or creates) the chat channel attached to a match.
 /// Au passage : un-hide + mark as read + invalide les providers inbox.
-final matchChannelProvider =
-    FutureProvider.family.autoDispose<ChatChannel, String>((ref, matchId) async {
+final matchChannelProvider = FutureProvider.family
+    .autoDispose<ChatChannel, String>((ref, matchId) async {
   final repo = ref.watch(chatRepositoryProvider);
   final cache = await ref.watch(persistentCacheProvider.future);
   // Offline-safe : on fige sur le dernier canal connu (le user a deja
@@ -579,9 +615,8 @@ final myChatClearedAtProvider =
 /// Offline-safe : la liste reste figee sur les derniers messages connus
 /// (cache) au lieu d'afficher une erreur reseau quand la conv est
 /// ouverte hors-ligne.
-final channelMessagesProvider =
-    StreamProvider.family.autoDispose<List<ChatMessage>, String>(
-        (ref, channelId) async* {
+final channelMessagesProvider = StreamProvider.family
+    .autoDispose<List<ChatMessage>, String>((ref, channelId) async* {
   final source = ref.watch(chatRepositoryProvider).watchMessages(channelId);
   final cache = await ref.watch(persistentCacheProvider.future);
   yield* cache.hydrate<ChatMessage>(
@@ -619,7 +654,8 @@ final myOpenedMatchChannelIdsProvider =
 /// Item 3 wave C (2026-05-19) — friend chats du user courant, à
 /// afficher dans la section AMIS de l'inbox DIRECT.
 final myFriendChannelsProvider = FutureProvider.autoDispose<
-    List<({String channelId, String friendshipId, String peerId})>>((ref) async {
+        List<({String channelId, String friendshipId, String peerId})>>(
+    (ref) async {
   final me = ref.watch(currentSessionProvider)?.user.id;
   if (me == null) return const [];
   return ref.watch(chatRepositoryProvider).listMyFriendChannels(me);

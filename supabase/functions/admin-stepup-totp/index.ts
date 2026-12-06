@@ -22,6 +22,8 @@
 // Output             : { ok: true }
 // =============================================================================
 
+import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
+import { logSecurityEvent, markTotpSession } from "../_shared/security.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import { verifySecondFactor } from "../_shared/totp_verify.ts";
 import {
@@ -33,7 +35,7 @@ import {
 } from "../_shared/auth_guards.ts";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -46,7 +48,7 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
+serveWithCors(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -111,7 +113,16 @@ Deno.serve(async (req: Request): Promise<Response> => {
   }
 
   const factor = await verifySecondFactor(service, profile, code, hmacKey);
-  if (!factor.ok) return jsonResponse(factor.body, factor.status);
+  if (!factor.ok) {
+    await logSecurityEvent(service, "totp_failed", {
+      req,
+      userId: user.id,
+      source: "admin-stepup-totp",
+      details: { status: factor.status },
+    });
+    return jsonResponse(factor.body, factor.status);
+  }
+  await markTotpSession(service, user.id, authHeader);
 
   return jsonResponse(
     factor.method === "totp" ? { ok: true, method: "totp" } : {

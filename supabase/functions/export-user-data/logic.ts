@@ -34,7 +34,13 @@ export function stripSensitiveProfileFields<T extends Record<string, unknown>>(
 ): T {
   delete (profile as Record<string, unknown>).totp_secret;
   for (
-    const k of ["backup_codes", "last_totp_step", "fcm_token", "voip_token"]
+    const k of [
+      "backup_codes",
+      "last_totp_step",
+      "totp_session_id",
+      "fcm_token",
+      "voip_token",
+    ]
   ) delete (profile as Record<string, unknown>)[k];
   return profile;
 }

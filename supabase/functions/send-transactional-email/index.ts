@@ -28,12 +28,13 @@
 // (cf. dispatch_notification pattern). Ici on retourne juste un statut.
 // =============================================================================
 
+import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import { timingSafeEqual } from "../_shared/timing.ts";
 import { safeDetail } from "../_shared/errors.ts";
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
   "Access-Control-Allow-Headers":
     "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -197,7 +198,7 @@ async function sendViaResend(opts: {
   return { ok: true, id: body.id ?? "" };
 }
 
-Deno.serve(async (req: Request): Promise<Response> => {
+serveWithCors(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
@@ -252,7 +253,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
 
   if (kind === "test_plain") {
     // Diagnostic uniquement (contenu fixe et bénin) — reste piloté par le
-    // payload pour pouvoir cibler une adresse de test ad hoc.
+    // payload pour pouvoir cibler une adresse de test ad hoc. Fermé par
+    // défaut (audit 2026-12-05) : il faut poser le secret
+    // ARENA_EMAIL_TEST_ENABLED=1 le temps du test, sinon une fuite du
+    // WEBHOOK_SECRET permettrait d'écrire à n'importe qui au nom d'ARENA.
+    if (Deno.env.get("ARENA_EMAIL_TEST_ENABLED") !== "1") {
+      return jsonResponse({ error: "test_disabled" }, 403);
+    }
     recipient = typeof body.recipient === "string" ? body.recipient.trim() : "";
     data = (body.data && typeof body.data === "object")
       ? body.data as Record<string, unknown>

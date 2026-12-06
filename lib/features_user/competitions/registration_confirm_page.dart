@@ -3,6 +3,7 @@ import 'package:arena/core/services/sync_queue_service.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/arena_ultra_kit.dart';
+import 'package:arena/core/utils/safe_url.dart';
 import 'package:arena/data/models/competition_enums.dart';
 import 'package:arena/data/models/competition_gift.dart';
 import 'package:arena/data/models/competition_payment_option.dart';

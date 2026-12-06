@@ -25,6 +25,7 @@ import 'package:arena/features_user/chat/messages_inbox_page.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -169,11 +170,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _sending = true);
     try {
-      final queued = await ref.read(offlineAwareActionsProvider).sendChatMessage(
-            channelId: channelId,
-            senderId: selfId,
-            content: text,
-          );
+      final queued =
+          await ref.read(offlineAwareActionsProvider).sendChatMessage(
+                channelId: channelId,
+                senderId: selfId,
+                content: text,
+              );
       _inputCtrl.clear();
       if (queued && mounted) {
         messenger.showSnackBar(
@@ -219,10 +221,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
     setState(() => _uploading = true);
     final file = File(picked.path);
-    debugPrint('[chat] upload media start :'
-        ' path=${picked.path}'
-        ' size=${await file.length()} bytes'
-        ' channel=$channelId');
+    if (kDebugMode) {
+      debugPrint('[chat] upload media start :'
+          ' path=${picked.path}'
+          ' size=${await file.length()} bytes'
+          ' channel=$channelId');
+    }
     try {
       await ref.read(chatRepositoryProvider).sendMediaMessage(
             channelId: channelId,
@@ -230,12 +234,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             file: file,
             mediaType: 'image',
           );
-      debugPrint('[chat] upload media OK');
+      if (kDebugMode) debugPrint('[chat] upload media OK');
     } catch (e, st) {
-      debugPrint('[chat] upload media FAILED: $e\n$st');
+      if (kDebugMode) debugPrint('[chat] upload media FAILED: $e\n$st');
       if (!mounted) return;
       messenger.showSnackBar(
-        SnackBar(content: Text('${l10n.chatUploadFailed}${arenaErrorMessage(e)}')),
+        SnackBar(
+            content: Text('${l10n.chatUploadFailed}${arenaErrorMessage(e)}')),
       );
     } finally {
       if (mounted) setState(() => _uploading = false);
@@ -298,7 +303,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${l10n.chatGenericFailure}${arenaErrorMessage(e)}')),
+        SnackBar(
+            content: Text('${l10n.chatGenericFailure}${arenaErrorMessage(e)}')),
       );
     }
   }

@@ -102,7 +102,8 @@ Future<void> _initSentry() async {
   await SentryFlutter.init((options) {
     options
       ..dsn = sentryDsn
-      ..environment = dotenv.env['APP_ENV'] ?? 'development'
+      ..environment =
+          kReleaseMode ? 'production' : (dotenv.env['APP_ENV'] ?? 'development')
       ..tracesSampleRate = kReleaseMode ? 0.2 : 1.0
       ..attachScreenshot = false;
   });
