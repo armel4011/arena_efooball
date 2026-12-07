@@ -125,7 +125,7 @@
     reco.replaceChildren(t);
     if (d[1]) {
       var a = document.createElement('a');
-      a.className = 'btn'; a.href = '/downloads/arena-android-' + d[1] + '.apk?v=4077';
+      a.className = 'btn'; a.href = '/downloads/arena-android-' + d[1] + '.apk?v=4078';
       a.setAttribute('download', '');
       a.textContent = T('Télécharger') + ' (' + d[2] + ')';
       reco.appendChild(a);
