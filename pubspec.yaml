@@ -82,6 +82,11 @@ dependencies:
   # ─── Environment variables — PHASE 0 ───────────────────────
   flutter_dotenv: ^5.2.1
 
+  # ─── Icons ─────────────────────────────────────────────────
+  # Requis même sans usage direct dans lib/ : des paquets dessinent avec la
+  # police CupertinoIcons (sans elle, le build web l'annonce manquante).
+  cupertino_icons: ^1.0.8
+
   # ─── PHASE 2bis — TOTP admin (Google Authenticator) ────────
   qr_flutter: ^4.1.0
 

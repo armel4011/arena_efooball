@@ -66,9 +66,7 @@ for line in open(env, encoding="utf-8").read().splitlines():
     key = line.split("=", 1)[0].strip()
     if "=" in line and not line.lstrip().startswith("#") and key in PUBLIC_KEYS:
         lines.append(line)
-open(os.path.join(out, "assets", "arena_env.txt"), "w", encoding="utf-8").write("
-".join(lines) + "
-")
+open(os.path.join(out, "assets", "arena_env.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 os.remove(env)
 print("Variables servies :", ", ".join(l.split("=", 1)[0] for l in lines))
 PY
