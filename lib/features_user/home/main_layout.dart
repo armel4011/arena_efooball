@@ -1,3 +1,4 @@
+import 'package:arena/core/router/user_router.dart';
 import 'package:arena/core/services/network_status_service.dart';
 import 'package:arena/core/services/realtime_resume_service.dart';
 import 'package:arena/core/services/sync_queue_service.dart';
@@ -8,6 +9,7 @@ import 'package:arena/core/theme/arena_ultra_stage.dart';
 import 'package:arena/core/utils/platform_info.dart';
 import 'package:arena/data/models/profile.dart';
 import 'package:arena/data/repositories/app_update_repository.dart';
+import 'package:arena/data/repositories/onboarding_flags_repository.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 import 'package:arena/features_shared/widgets/arena_app_bar.dart';
 import 'package:arena/features_shared/widgets/game_interests_dialog.dart';
@@ -19,10 +21,13 @@ import 'package:arena/features_user/home/home_page.dart';
 import 'package:arena/features_user/home/update_available_dialog.dart';
 import 'package:arena/features_user/home/whatsapp_group_dialog.dart';
 import 'package:arena/features_user/profile/player_profile_page.dart';
+import 'package:arena/features_user/tutorial/app_tour_controller.dart';
+import 'package:arena/features_user/tutorial/app_tour_overlay.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// Demande de bascule d'onglet depuis ailleurs dans l'app (ex. le CTA
 /// « Parcourir les tournois » de l'empty state de la home). `null` = pas de
@@ -48,6 +53,12 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
   DateTime? _lastBackPressedAt;
   bool _updateChecked = false;
   bool _surveyPrompted = false;
+  bool _tourChecked = false;
+  bool _tourRunning = false;
+
+  /// Une clé par onglet de la barre de navigation : la visite guidée mesure
+  /// leur position pour les mettre en surbrillance.
+  final _navKeys = List.generate(4, (_) => GlobalKey());
 
   static const _pages = <Widget>[
     HomePage(),
@@ -65,6 +76,11 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
       // par l'écoute de `currentProfileProvider` dans build().
       _maybePromptSurvey();
       _maybePromptUpdate();
+      // Visite demandée avant que l'écran principal ne soit construit.
+      if (ref.read(appTourRequestProvider)) {
+        ref.read(appTourRequestProvider.notifier).state = false;
+        _runTour();
+      }
     });
   }
 
@@ -88,6 +104,57 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
       await maybePromptGameInterests(context, ref);
     }
     if (mounted) await maybePromptWhatsAppGroup(context, ref);
+    if (mounted) await _maybeStartTour();
+  }
+
+  /// Visite guidée proposée UNE fois par compte récent (drapeau serveur
+  /// `app_tour_v1`), une fois les dialogues d'arrivée fermés : appelée en fin
+  /// de chaîne sondage/WhatsApp et en fin de chaîne mise à jour ; la première
+  /// qui trouve l'écran principal au premier plan la lance.
+  Future<void> _maybeStartTour() async {
+    if (_tourChecked || _tourRunning || !mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+    final profile = ref.read(currentProfileProvider).valueOrNull;
+    if (profile == null) return;
+    _tourChecked = true;
+    if (!isAppTourEligible(profile)) return;
+    bool firstTime;
+    try {
+      firstTime = await ref
+          .read(onboardingFlagsRepositoryProvider)
+          .markSeenOnce(kAppTourSeenFlag);
+    } catch (_) {
+      return; // non bloquant : pas de visite en cas d'erreur réseau
+    }
+    if (firstTime && mounted) await _runTour();
+  }
+
+  Future<void> _runTour() async {
+    if (_tourRunning || !mounted) return;
+    _tourRunning = true;
+    try {
+      final result = await showAppTour(
+        context,
+        onShowTab: (tab) {
+          if (mounted) setState(() => _currentIndex = tab);
+        },
+        targetRect: _navRect,
+      );
+      if (!mounted) return;
+      setState(() => _currentIndex = 0);
+      if (result == AppTourResult.openGuide) {
+        await context.push(UserRoutes.guide);
+      }
+    } finally {
+      _tourRunning = false;
+    }
+  }
+
+  /// Zone à l'écran de l'onglet [tab], ou `null` s'il n'est pas encore rendu.
+  Rect? _navRect(int tab) {
+    final box = _navKeys[tab].currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return null;
+    return box.localToGlobal(Offset.zero) & box.size;
   }
 
   /// Best-effort : propose une mise à jour si une version plus récente est
@@ -108,6 +175,7 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
     if (mounted) {
       await maybePromptBackgroundReliability(context, ref);
     }
+    if (mounted) await _maybeStartTour();
   }
 
   @override
@@ -122,6 +190,12 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
       ..watch(networkStatusServiceProvider)
       ..watch(syncQueueServiceProvider)
       // Bascule d'onglet demandée ailleurs (ex. CTA empty state home).
+      // Visite guidée relancée depuis les réglages ou « Comment ça marche ».
+      ..listen<bool>(appTourRequestProvider, (_, next) {
+        if (!next) return;
+        ref.read(appTourRequestProvider.notifier).state = false;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _runTour());
+      })
       ..listen<int?>(mainTabRequestProvider, (_, next) {
         if (next == null) return;
         setState(() => _currentIndex = next);
@@ -173,6 +247,7 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
           ],
         ),
         bottomNavigationBar: _GlowingNavBar(
+          itemKeys: _navKeys,
           currentIndex: _currentIndex,
           onChanged: (i) => setState(() => _currentIndex = i),
         ),
@@ -228,10 +303,12 @@ class _MainLayoutState extends ConsumerState<MainLayout> {
 
 class _GlowingNavBar extends StatelessWidget {
   const _GlowingNavBar({
+    required this.itemKeys,
     required this.currentIndex,
     required this.onChanged,
   });
 
+  final List<GlobalKey> itemKeys;
   final int currentIndex;
   final ValueChanged<int> onChanged;
 
@@ -302,6 +379,7 @@ class _GlowingNavBar extends StatelessWidget {
                     for (var i = 0; i < items.length; i++)
                       Expanded(
                         child: _NavPill(
+                          key: itemKeys[i],
                           icon: i == currentIndex ? items[i].$2 : items[i].$1,
                           label: items[i].$3,
                           selected: i == currentIndex,
@@ -328,6 +406,7 @@ class _NavPill extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    super.key,
   });
 
   final IconData icon;

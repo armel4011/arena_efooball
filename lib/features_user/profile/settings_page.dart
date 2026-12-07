@@ -11,6 +11,7 @@ import 'package:arena/features_shared/widgets/game_interests_dialog.dart';
 import 'package:arena/features_shared/widgets/language_switcher.dart';
 import 'package:arena/features_user/auth/auth_providers.dart';
 import 'package:arena/features_user/profile/support_options_sheet.dart';
+import 'package:arena/features_user/tutorial/app_tour_controller.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -448,6 +449,22 @@ class _HelpSection extends ConsumerWidget {
     return ArenaRowGroup(
       indent: 48,
       children: [
+        ArenaListRow(
+          icon: Icons.menu_book_outlined,
+          color: ArenaColors.signalBlue,
+          title: l10n.settingsHowItWorksTitle,
+          subtitle: l10n.settingsHowItWorksSubtitle,
+          onTap: () => context.push(UserRoutes.guide),
+        ),
+        ArenaListRow(
+          icon: Icons.tour_outlined,
+          color: ArenaColors.signalBlue,
+          title: l10n.settingsReplayTourTitle,
+          onTap: () {
+            ref.read(appTourRequestProvider.notifier).state = true;
+            context.go(UserRoutes.home);
+          },
+        ),
         ArenaListRow(
           icon: Icons.replay,
           color: ArenaColors.silver,

@@ -3775,48 +3775,137 @@ class AppLocalizationsAr extends AppLocalizations {
   String get giftClaimFailPrefix => 'فشل: ';
 
   @override
-  String get adminGiftClaimsTitle => 'الجوائز المادية';
+  String get tourStepHomeTitle => 'صفحتك الرئيسية';
 
   @override
-  String get adminGiftClaimsEmpty => 'لا توجد جوائز حالياً.';
+  String get tourStepHomeBody =>
+      'مبارياتك القادمة والمسابقات الجارية والبث المباشر وفيديوهات المساعدة: كل ما يهمك اليوم موجود هنا.';
 
   @override
-  String get adminGiftClaimsFilterTodo => 'قيد المعالجة';
+  String get tourStepCompetitionsTitle => 'المسابقات';
 
   @override
-  String get adminGiftClaimsFilterAll => 'الكل';
+  String get tourStepCompetitionsBody =>
+      'اختر بطولة، واطّلع على التاريخ ورسوم المشاركة والجوائز، ثم سجّل. يتم تأكيد مكانك بعد اعتماد الدفع.';
 
   @override
-  String adminGiftClaimWinner(String username) {
-    return 'الفائز: $username';
+  String get tourStepMessagesTitle => 'الرسائل';
+
+  @override
+  String get tourStepMessagesBody =>
+      'تحدّث مع منافسيك وتواصل مع دعم ARENA إذا كان لديك أي سؤال.';
+
+  @override
+  String get tourStepProfileTitle => 'ملفك الشخصي';
+
+  @override
+  String get tourStepProfileBody =>
+      'إحصائياتك وسجلك وأرباحك وإعداداتك. يمكنك إعادة مشاهدة هذه الجولة من الإعدادات.';
+
+  @override
+  String get tourFinishTitle => 'جاهز للعب!';
+
+  @override
+  String get tourFinishBody =>
+      'اكتشف في دقيقتين كيف تجري المسابقة، من التسجيل حتى الجوائز.';
+
+  @override
+  String get tourNext => 'التالي';
+
+  @override
+  String get tourSkip => 'تخطي';
+
+  @override
+  String get tourDone => 'لنبدأ';
+
+  @override
+  String get tourSeeGuide => 'شاهد كيف تجري المباراة';
+
+  @override
+  String tourProgress(int current, int total) {
+    return '$current/$total';
   }
 
   @override
-  String adminGiftClaimDeadline(String date) {
-    return 'الموعد النهائي: $date';
-  }
+  String get guideAppBarTitle => 'كيف يعمل التطبيق';
 
   @override
-  String get adminGiftClaimShip => 'وضع علامة: تم الشحن';
+  String get guideIntro =>
+      'إليك مراحل المسابقة على ARENA، من التسجيل حتى الجوائز.';
 
   @override
-  String get adminGiftClaimDeliver => 'وضع علامة: تم التسليم';
+  String get guideStep1Title => 'اختر مسابقتك';
 
   @override
-  String get adminGiftClaimExtend => 'تمديد';
+  String get guideStep1Body =>
+      'في تبويب المسابقات، اختر لعبة واطّلع على التاريخ والنظام ورسوم التسجيل والجوائز.';
 
   @override
-  String get adminGiftClaimCancel => 'إلغاء الجائزة';
+  String get guideStep2Title => 'سجّل';
 
   @override
-  String get adminGiftClaimNoteHint => 'ملاحظة للفائز (اختياري)';
+  String get guideStep2Body =>
+      'في المسابقة المدفوعة، ادفع الرسوم عبر Mobile Money باتباع التعليمات وأرسل إثبات الدفع. يتم تأكيد مكانك فور اعتماد فريق ARENA للدفع.';
 
   @override
-  String get adminGiftClaimCancelReasonHint => 'سبب الإلغاء (مطلوب)';
+  String get guideStep3Title => 'استعد';
 
   @override
-  String get adminGiftClaimExtendDaysHint => 'عدد الأيام (1 إلى 60)';
+  String get guideStep3Body =>
+      'تصلك إشعارات قبل كل مباراة. تُفتح غرفة المباراة قبل الموعد ببضع دقائق: أكّد حضورك وأدخل اسم فريقك.';
 
   @override
-  String get adminGiftClaimDone => 'تم تحديث الجائزة.';
+  String get guideStep4Title => 'العب مباراتك';
+
+  @override
+  String get guideStep4Body =>
+      'في eFootball والألعاب الخارجية الأخرى، ينشئ اللاعب المضيف الغرفة داخل اللعبة ويرسل الرمز إلى منافسه. تسجيل الشاشة هو دليلك: أبقِ ARENA مفعّلاً. تُلعب الداما والشطرنج مباشرة داخل التطبيق.';
+
+  @override
+  String get guideStep5Title => 'أعلن النتيجة';
+
+  @override
+  String get guideStep5Body =>
+      'في نهاية المباراة، يُدخل كل لاعب النتيجة. إذا تطابقت النتيجتان، تُعتمد تلقائياً. وإلا يُفتح نزاع ويفصل فيه حكم بناءً على الأدلة.';
+
+  @override
+  String get guideStep6Title => 'انتقل إلى الدور التالي';
+
+  @override
+  String get guideStep6Body =>
+      'في خروج المغلوب، تُبرمج مباراتك التالية تلقائياً بمجرد معرفة منافسك. في المجموعات، يُحدَّث الترتيب بعد كل مباراة.';
+
+  @override
+  String get guideStep7Title => 'استلم أرباحك';
+
+  @override
+  String get guideStep7Body =>
+      'في نهاية المسابقة، يُنشر الترتيب النهائي ويحصل الفائزون على جوائزهم وفق التوزيع المعلن.';
+
+  @override
+  String get guideRulesTitle => 'القواعد الذهبية';
+
+  @override
+  String get guideRule1 =>
+      'كن في الموعد: اللاعب الغائب عن مباراته يخسر بالانسحاب.';
+
+  @override
+  String get guideRule2 =>
+      'العب بروح رياضية: الغش والإهانات والنتائج المزيفة يُعاقب عليها، وقد يصل ذلك إلى الحظر النهائي.';
+
+  @override
+  String get guideRule3 =>
+      'هل لديك مشكلة؟ تواصل مع الدعم من الإعدادات، قسم المساعدة.';
+
+  @override
+  String get guideReplayTour => 'إعادة الجولة الإرشادية';
+
+  @override
+  String get settingsHowItWorksTitle => 'كيف يعمل التطبيق';
+
+  @override
+  String get settingsHowItWorksSubtitle => 'مراحل المسابقة خطوة بخطوة';
+
+  @override
+  String get settingsReplayTourTitle => 'إعادة الجولة الإرشادية';
 }
