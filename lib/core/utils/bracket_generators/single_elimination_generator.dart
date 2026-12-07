@@ -11,7 +11,7 @@ import 'package:arena/core/utils/bracket_generators/bracket_generator.dart';
 /// as winners advance.
 ///
 /// Yields N-1 matches (N = nextPowerOfTwo). Throws if fewer than 2
-/// players or more than 256 (matches the master prompt cap).
+/// players or more than 1024 (same cap as the SQL generator).
 ///
 /// Si [thirdPlace] est vrai ET qu'il y a au moins des demi-finales
 /// (totalRounds >= 2, soit >= 4 slots), un match de classement
@@ -29,9 +29,9 @@ BracketPlan generateSingleElimination({
       'Need at least 2 players, got ${playerIds.length}.',
     );
   }
-  if (playerIds.length > 256) {
+  if (playerIds.length > 1024) {
     throw BracketGenerationException(
-      'Single elimination capped at 256 players.',
+      'Single elimination capped at 1024 players.',
     );
   }
 

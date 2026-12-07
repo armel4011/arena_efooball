@@ -42,7 +42,7 @@ class FeatureFlags {
       streamingEnabled: false,
       chatModerationEnabled: true,
       antiCheatRequired: true,
-      maxPlayersPerCompetition: 256,
+      maxPlayersPerCompetition: 1024,
     );
   }
 
