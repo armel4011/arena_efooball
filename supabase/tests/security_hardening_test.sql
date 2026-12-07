@@ -12,7 +12,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 begin;
-select plan(16);
+select plan(17);
 
 insert into auth.users(id) values
   ('5ec00000-0000-0000-0000-0000000000a1'),  -- joueur
@@ -46,9 +46,13 @@ select throws_ok(
 select lives_ok(
   $$update profiles set birth_date = date '1990-01-01' where id = '5ec00000-0000-0000-0000-0000000000a1'$$,
   'joueur : date de naissance majeure acceptée si vide');
-select throws_ok(
-  $$update profiles set birth_date = date '1980-01-01' where id = '5ec00000-0000-0000-0000-0000000000a1'$$,
-  '42501', null, 'joueur : date de naissance non modifiable une fois posée');
+select lives_ok(
+  $$update profiles set birth_date = date '1980-01-01', username = 'sec_p1a' where id = '5ec00000-0000-0000-0000-0000000000a1'$$,
+  'joueur : autre date de naissance ne bloque pas la mise à jour');
+select is(
+  (select birth_date from profiles where id = '5ec00000-0000-0000-0000-0000000000a1'),
+  date '1990-01-01',
+  'joueur : date de naissance déjà posée conservée');
 select lives_ok(
   $$update profiles set username = 'sec_p1b' where id = '5ec00000-0000-0000-0000-0000000000a1'$$,
   'joueur : champs ordinaires toujours modifiables');
