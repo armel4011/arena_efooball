@@ -899,6 +899,7 @@
   "updateMessage": "Version {version} is available.",
   "updateChangelogLabel": "What's new",
   "updateDownloading": "Downloading…",
+  "updateResuming": "Connection lost, resuming download…",
   "updateLater": "Later",
   "updateNow": "Update",
   "updateFailed": "Update failed. Please try again later.",

@@ -2784,6 +2784,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateDownloading => 'جارٍ التنزيل…';
 
   @override
+  String get updateResuming => 'انقطع الاتصال، جارٍ استئناف التنزيل…';
+
+  @override
   String get updateLater => 'لاحقًا';
 
   @override

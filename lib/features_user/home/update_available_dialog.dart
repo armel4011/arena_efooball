@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:arena/core/services/resumable_download.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/utils/safe_url.dart';
@@ -7,7 +8,6 @@ import 'package:arena/data/repositories/app_update_repository.dart';
 import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:crypto/crypto.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
@@ -17,8 +17,9 @@ import 'package:url_launcher/url_launcher.dart';
 /// Dialog « Mise à jour disponible » (distribution APK hors Play Store).
 ///
 /// Action « Mettre à jour » : tente un téléchargement + installation
-/// in-app (permission REQUEST_INSTALL_PACKAGES → dio → open_filex qui
-/// lance l'installateur système). En cas de refus de permission ou
+/// in-app (permission REQUEST_INSTALL_PACKAGES → [ResumableDownloader],
+/// qui reprend après une coupure → open_filex qui lance l'installateur
+/// système). En cas de refus de permission ou
 /// d'échec, repli automatique sur l'ouverture de l'URL de l'APK dans le
 /// navigateur. Non bloquant par défaut (bouton « Plus tard ») ; bloquant
 /// si `status.mandatory`.
@@ -41,6 +42,7 @@ class UpdateAvailableDialog extends StatefulWidget {
 
 class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
   bool _busy = false;
+  bool _retrying = false;
   double? _progress;
 
   Future<void> _update() async {
@@ -72,20 +74,26 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
       // 2. Téléchargement de l'APK dans le dossier temporaire.
       final dir = await getTemporaryDirectory();
       final path = '${dir.path}/arena-update.apk';
-      await Dio().download(
+      await ResumableDownloader().download(
         apkUrl,
         path,
-        onReceiveProgress: (received, total) {
+        onProgress: (received, total) {
           if (total > 0 && mounted) {
-            setState(() => _progress = received / total);
+            setState(() {
+              _progress = received / total;
+              _retrying = false;
+            });
           }
+        },
+        onRetry: (_) {
+          if (mounted) setState(() => _retrying = true);
         },
       );
       // 3. Le fichier doit avoir exactement l'empreinte publiée.
       final file = File(path);
       final digest = await sha256.bind(file.openRead()).first;
       if (digest.toString() != expectedSha) {
-        await file.delete();
+        await ResumableDownloader.discard(path);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -105,12 +113,18 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
     } catch (_) {
       await _openInBrowser(apkUrl);
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) {
+        setState(() {
+          _busy = false;
+          _retrying = false;
+        });
+      }
     }
   }
 
   /// Repli : ouvre l'URL de l'APK dans le navigateur (download manager).
   Future<void> _openInBrowser(String apkUrl) async {
+    if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context);
     final uri = safeExternalUri(apkUrl);
@@ -133,8 +147,9 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
     final changelog = cfg.changelog?.trim();
 
     // Obligatoire : ni Retour ni toucher hors du dialogue ne le ferment.
+    // Pendant le téléchargement non plus : la progression resterait cachée.
     return PopScope(
-      canPop: !widget.status.mandatory,
+      canPop: !widget.status.mandatory && !_busy,
       child: _buildDialog(context, l10n, cfg, changelog),
     );
   }
@@ -180,9 +195,11 @@ class _UpdateAvailableDialogState extends State<UpdateAvailableDialog> {
             ),
             const SizedBox(height: 6),
             Text(
-              _progress == null
-                  ? l10n.updateDownloading
-                  : '${l10n.updateDownloading} ${(_progress! * 100).round()}%',
+              _retrying
+                  ? l10n.updateResuming
+                  : _progress == null
+                      ? l10n.updateDownloading
+                      : '${l10n.updateDownloading} ${(_progress! * 100).round()}%',
               style: ArenaText.monoSmall,
             ),
           ],

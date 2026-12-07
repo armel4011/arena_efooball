@@ -2818,6 +2818,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get updateDownloading => 'A descarregar…';
 
   @override
+  String get updateResuming =>
+      'Ligação interrompida, a retomar a transferência…';
+
+  @override
   String get updateLater => 'Mais tarde';
 
   @override

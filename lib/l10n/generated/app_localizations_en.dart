@@ -2798,6 +2798,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updateDownloading => 'Downloading…';
 
   @override
+  String get updateResuming => 'Connection lost, resuming download…';
+
+  @override
   String get updateLater => 'Later';
 
   @override

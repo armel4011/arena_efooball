@@ -879,6 +879,7 @@
   "updateMessage": "La versión {version} está disponible.",
   "updateChangelogLabel": "Novedades",
   "updateDownloading": "Descargando…",
+  "updateResuming": "Conexión interrumpida, reanudando la descarga…",
   "updateLater": "Más tarde",
   "updateNow": "Actualizar ahora",
   "updateFailed": "Error al actualizar. Inténtalo de nuevo más tarde.",
