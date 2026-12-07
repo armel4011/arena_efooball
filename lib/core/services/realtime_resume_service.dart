@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math';
+
 import 'package:arena/data/repositories/admin_chat_repository.dart';
 import 'package:arena/data/repositories/friends_repository.dart';
 import 'package:arena/data/repositories/notification_repository.dart';
@@ -5,34 +8,57 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Service léger qui invalide les `StreamProvider` Supabase temps réel
-/// quand l'app revient au foreground.
+/// Filet de sécurité du temps réel au retour au premier plan.
 ///
-/// **Pourquoi ce service ?** Le Supabase Realtime WebSocket peut tomber
-/// silencieusement quand l'OS backgrounde l'app (Doze mode Android,
-/// suspension iOS, switch entre apps, mode économie). Le client SDK ne
-/// reconnecte pas toujours immédiatement, et même quand il reconnecte
-/// les souscriptions actives n'ont pas reçu les events INSERT/UPDATE
-/// qui se sont produits pendant le black-out → l'utilisateur voit des
-/// données obsolètes en rouvrant l'app.
+/// **Ce que fait déjà le SDK** (supabase_flutter 2.12) : au passage en
+/// arrière-plan (`paused`) il ferme le WebSocket Realtime — la connexion ne
+/// compte donc plus dans le quota de connexions simultanées — puis, au
+/// retour (`resumed`), il rouvre le socket et rejoint chaque canal
+/// (`forceRejoin`). Les flux `.stream()` rechargent alors leurs données
+/// d'eux-mêmes (`_getPostgrestData` à chaque nouvel abonnement), ce qui
+/// rattrape les événements manqués pendant l'absence.
 ///
-/// Stratégie : au lifecycle `resumed`, on invalide les providers temps
-/// réel les plus critiques. Riverpod ferme leur subscription, le stream
-/// repart de zéro avec un fetch initial frais + une nouvelle souscription
-/// realtime → l'utilisateur voit l'état à jour en <2s.
+/// **Ce que fait ce service** : rien dans le cas normal. Il attend quelques
+/// secondes après le retour (avec un délai aléatoire, pour que des centaines
+/// de téléphones revenus en même temps — début d'un tour de tournoi — ne
+/// vérifient pas tous à la même seconde), puis contrôle que le socket est
+/// rouvert et que tous les canaux sont rejoints. Seulement si ce n'est pas
+/// le cas, il recrée les flux critiques (notifications, messages admin,
+/// amis) pour ne pas laisser l'écran figé.
 ///
-/// On ne reconnecte PAS au lifecycle `paused` — ferme la connexion
-/// inutilement et ne gagne rien (le système Android peut tuer le socket
-/// par lui-même). On laisse Supabase gérer ça.
+/// Avant, ces 6 flux étaient recréés à CHAQUE retour : comme le SDK ferme
+/// le socket en arrière-plan, la garde « socket encore ouvert » ne jouait
+/// jamais, et chaque retour coûtait 6 départs + 6 jointures + 6 lectures en
+/// plus de la reprise faite par le SDK — autant de charge inutile au
+/// démarrage d'un tour, quand tous les joueurs rouvrent l'app ensemble.
 ///
-/// **Comment l'activer** : appeler `ref.watch(realtimeResumeServiceProvider)`
-/// dans un widget racine de l'app (ex. MainLayout). Le provider est
-/// keep-alive, donc une seule instance pour toute la session.
+/// **Comment l'activer** : `ref.watch(realtimeResumeServiceProvider)` dans
+/// un widget racine (MainLayout). Le provider est keep-alive.
 class RealtimeResumeService extends WidgetsBindingObserver {
-  RealtimeResumeService(this._ref);
+  RealtimeResumeService(
+    this._ref, {
+    bool Function()? isRealtimeHealthy,
+    void Function()? repair,
+    Random? random,
+    this.baseDelay = const Duration(seconds: 4),
+    this.maxJitter = const Duration(seconds: 3),
+  })  : _isRealtimeHealthy = isRealtimeHealthy ?? _sdkRealtimeHealthy,
+        _repairOverride = repair,
+        _random = random ?? Random();
 
   final Ref _ref;
+  final bool Function() _isRealtimeHealthy;
+  final void Function()? _repairOverride;
+  final Random _random;
+
+  /// Délai minimal laissé au SDK pour rouvrir le socket et rejoindre.
+  final Duration baseDelay;
+
+  /// Étalement aléatoire ajouté à [baseDelay] (0 → [maxJitter]).
+  final Duration maxJitter;
+
   bool _attached = false;
+  Timer? _check;
 
   void attach() {
     if (_attached) return;
@@ -41,6 +67,8 @@ class RealtimeResumeService extends WidgetsBindingObserver {
   }
 
   void detach() {
+    _check?.cancel();
+    _check = null;
     if (!_attached) return;
     WidgetsBinding.instance.removeObserver(this);
     _attached = false;
@@ -48,18 +76,36 @@ class RealtimeResumeService extends WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state != AppLifecycleState.resumed) return;
+    switch (state) {
+      case AppLifecycleState.resumed:
+        _check?.cancel();
+        _check = Timer(_delay(), _verify);
+      case AppLifecycleState.paused:
+      case AppLifecycleState.detached:
+        // Reparti en arrière-plan avant le contrôle : il sera refait au
+        // prochain retour.
+        _check?.cancel();
+        _check = null;
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+        break;
+    }
+  }
 
-    // Garde anti-rafale : si le socket Realtime est TOUJOURS ouvert au retour
-    // au premier plan (court switch d'app, background bref), il n'a manqué
-    // aucun event INSERT/UPDATE → inutile d'invalider. Invalider quand même
-    // détruirait + rejoindrait 6 canaux d'un coup, ce qui empile des
-    // jointures sur la limite de taux Supabase (`ChannelRateLimitReached`).
-    // On ne force la re-souscription QUE lorsque le socket a réellement chuté
-    // (Doze/suspension longue) — là, le SDK reconnecte de toute façon et on
-    // veut en plus un fetch frais pour rattraper les events manqués.
-    if (Supabase.instance.client.realtime.isConnected) return;
+  Duration _delay() {
+    final jitterMs = maxJitter.inMilliseconds;
+    final extra = jitterMs > 0 ? _random.nextInt(jitterMs + 1) : 0;
+    return baseDelay + Duration(milliseconds: extra);
+  }
 
+  void _verify() {
+    _check = null;
+    if (_isRealtimeHealthy()) return;
+    final override = _repairOverride;
+    if (override != null) {
+      override();
+      return;
+    }
     _ref
       ..invalidate(userNotificationsProvider)
       ..invalidate(userAdminMessagesProvider)
@@ -67,6 +113,21 @@ class RealtimeResumeService extends WidgetsBindingObserver {
       ..invalidate(outgoingFriendRequestsProvider)
       ..invalidate(acceptedFriendsProvider)
       ..invalidate(incomingFriendRequestsCountProvider);
+  }
+
+  /// Socket ouvert et chaque canal rejoint (ou en cours de jointure).
+  static bool _sdkRealtimeHealthy() {
+    final realtime = Supabase.instance.client.realtime;
+    if (!realtime.isConnected) return false;
+    for (final channel in realtime.channels) {
+      // Même accès que supabase_flutter pour sa propre reprise.
+      // ignore: invalid_use_of_internal_member
+      final joined = channel.isJoined;
+      // ignore: invalid_use_of_internal_member
+      final joining = channel.isJoining;
+      if (!joined && !joining) return false;
+    }
+    return true;
   }
 }
 
