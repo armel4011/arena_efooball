@@ -3815,49 +3815,138 @@ class AppLocalizationsEs extends AppLocalizations {
   String get giftClaimFailPrefix => 'Error: ';
 
   @override
-  String get adminGiftClaimsTitle => 'Premios físicos';
+  String get tourStepHomeTitle => 'Tu inicio';
 
   @override
-  String get adminGiftClaimsEmpty => 'Aún no hay premios.';
+  String get tourStepHomeBody =>
+      'Tus próximos partidos, las competiciones en curso, los directos y los vídeos de ayuda: todo lo importante de hoy está aquí.';
 
   @override
-  String get adminGiftClaimsFilterTodo => 'Por gestionar';
+  String get tourStepCompetitionsTitle => 'Las competiciones';
 
   @override
-  String get adminGiftClaimsFilterAll => 'Todos';
+  String get tourStepCompetitionsBody =>
+      'Elige un torneo, mira la fecha, la cuota y los premios, y luego inscríbete. Tu plaza se confirma cuando se valida el pago.';
 
   @override
-  String adminGiftClaimWinner(String username) {
-    return 'Ganador: $username';
+  String get tourStepMessagesTitle => 'Los mensajes';
+
+  @override
+  String get tourStepMessagesBody =>
+      'Habla con tus rivales y contacta con el soporte de ARENA si tienes cualquier duda.';
+
+  @override
+  String get tourStepProfileTitle => 'Tu perfil';
+
+  @override
+  String get tourStepProfileBody =>
+      'Tus estadísticas, tu historial, tus ganancias y tus ajustes. Puedes volver a ver esta guía desde los ajustes.';
+
+  @override
+  String get tourFinishTitle => '¡Listo para jugar!';
+
+  @override
+  String get tourFinishBody =>
+      'Descubre en 2 minutos cómo funciona una competición, desde la inscripción hasta los premios.';
+
+  @override
+  String get tourNext => 'Siguiente';
+
+  @override
+  String get tourSkip => 'Omitir';
+
+  @override
+  String get tourDone => '¡Vamos!';
+
+  @override
+  String get tourSeeGuide => 'Ver cómo se juega un partido';
+
+  @override
+  String tourProgress(int current, int total) {
+    return '$current/$total';
   }
 
   @override
-  String adminGiftClaimDeadline(String date) {
-    return 'Plazo: $date';
-  }
+  String get guideAppBarTitle => 'Cómo funciona';
 
   @override
-  String get adminGiftClaimShip => 'Marcar enviado';
+  String get guideIntro =>
+      'Estos son los pasos de una competición en ARENA, desde la inscripción hasta los premios.';
 
   @override
-  String get adminGiftClaimDeliver => 'Marcar entregado';
+  String get guideStep1Title => 'Elige tu competición';
 
   @override
-  String get adminGiftClaimExtend => 'Prolongar';
+  String get guideStep1Body =>
+      'En la pestaña Competiciones, elige un juego y mira la fecha, el formato, la cuota de inscripción y los premios.';
 
   @override
-  String get adminGiftClaimCancel => 'Anular el premio';
+  String get guideStep2Title => 'Inscríbete';
 
   @override
-  String get adminGiftClaimNoteHint => 'Nota para el ganador (opcional)';
+  String get guideStep2Body =>
+      'En una competición de pago, paga la cuota por Mobile Money siguiendo las instrucciones y envía el comprobante. Tu plaza se confirma en cuanto el equipo de ARENA valida el pago.';
 
   @override
-  String get adminGiftClaimCancelReasonHint =>
-      'Motivo de la anulación (obligatorio)';
+  String get guideStep3Title => 'Prepárate';
 
   @override
-  String get adminGiftClaimExtendDaysHint => 'Número de días (1 a 60)';
+  String get guideStep3Body =>
+      'Recibes una notificación antes de cada partido. La sala del partido abre unos minutos antes de la hora prevista: confirma tu presencia e indica el nombre de tu equipo.';
 
   @override
-  String get adminGiftClaimDone => 'Premio actualizado.';
+  String get guideStep4Title => 'Juega tu partido';
+
+  @override
+  String get guideStep4Body =>
+      'En eFootball y otros juegos externos, el jugador local crea la sala en el juego y envía el código a su rival. La grabación de pantalla sirve de prueba: deja ARENA activo. Las Damas y el Ajedrez se juegan directamente en la aplicación.';
+
+  @override
+  String get guideStep5Title => 'Declara el resultado';
+
+  @override
+  String get guideStep5Body =>
+      'Al terminar, cada jugador introduce el marcador. Si ambos coinciden, el resultado se valida automáticamente. Si no, se abre una disputa y un árbitro decide con las pruebas.';
+
+  @override
+  String get guideStep6Title => 'Pasa a la siguiente ronda';
+
+  @override
+  String get guideStep6Body =>
+      'En eliminación directa, tu siguiente partido se programa automáticamente en cuanto se conoce a tu rival. En grupos, la clasificación se actualiza tras cada partido.';
+
+  @override
+  String get guideStep7Title => 'Cobra tus premios';
+
+  @override
+  String get guideStep7Body =>
+      'Al final de la competición se publica la clasificación final y los ganadores reciben sus premios según el reparto anunciado.';
+
+  @override
+  String get guideRulesTitle => 'Las reglas de oro';
+
+  @override
+  String get guideRule1 =>
+      'Sé puntual: un jugador ausente en su partido pierde por incomparecencia.';
+
+  @override
+  String get guideRule2 =>
+      'Juega limpio: las trampas, los insultos y los resultados falsos se sancionan, hasta la expulsión definitiva.';
+
+  @override
+  String get guideRule3 =>
+      '¿Algún problema? Contacta con el soporte desde los ajustes, sección Ayuda.';
+
+  @override
+  String get guideReplayTour => 'Volver a ver la visita guiada';
+
+  @override
+  String get settingsHowItWorksTitle => 'Cómo funciona';
+
+  @override
+  String get settingsHowItWorksSubtitle =>
+      'El desarrollo de una competición, paso a paso';
+
+  @override
+  String get settingsReplayTourTitle => 'Volver a ver la visita guiada';
 }

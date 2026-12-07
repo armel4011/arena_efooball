@@ -6890,89 +6890,239 @@ abstract class AppLocalizations {
   /// **'Échec : '**
   String get giftClaimFailPrefix;
 
-  /// No description provided for @adminGiftClaimsTitle.
+  /// No description provided for @tourStepHomeTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Lots physiques'**
-  String get adminGiftClaimsTitle;
+  /// **'Ton accueil'**
+  String get tourStepHomeTitle;
 
-  /// No description provided for @adminGiftClaimsEmpty.
+  /// No description provided for @tourStepHomeBody.
   ///
   /// In fr, this message translates to:
-  /// **'Aucun lot pour le moment.'**
-  String get adminGiftClaimsEmpty;
+  /// **'Tes prochains matchs, les compétitions en cours, les directs et les vidéos d\'aide : tout ce qui compte aujourd\'hui est ici.'**
+  String get tourStepHomeBody;
 
-  /// No description provided for @adminGiftClaimsFilterTodo.
+  /// No description provided for @tourStepCompetitionsTitle.
   ///
   /// In fr, this message translates to:
-  /// **'À traiter'**
-  String get adminGiftClaimsFilterTodo;
+  /// **'Les compétitions'**
+  String get tourStepCompetitionsTitle;
 
-  /// No description provided for @adminGiftClaimsFilterAll.
+  /// No description provided for @tourStepCompetitionsBody.
   ///
   /// In fr, this message translates to:
-  /// **'Tous'**
-  String get adminGiftClaimsFilterAll;
+  /// **'Choisis un tournoi, regarde la date, les frais et les gains, puis inscris-toi. Ta place est confirmée une fois le paiement validé.'**
+  String get tourStepCompetitionsBody;
 
-  /// No description provided for @adminGiftClaimWinner.
+  /// No description provided for @tourStepMessagesTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Gagnant : {username}'**
-  String adminGiftClaimWinner(String username);
+  /// **'Les messages'**
+  String get tourStepMessagesTitle;
 
-  /// No description provided for @adminGiftClaimDeadline.
+  /// No description provided for @tourStepMessagesBody.
   ///
   /// In fr, this message translates to:
-  /// **'Échéance : {date}'**
-  String adminGiftClaimDeadline(String date);
+  /// **'Discute avec tes adversaires et contacte le support ARENA si tu as la moindre question.'**
+  String get tourStepMessagesBody;
 
-  /// No description provided for @adminGiftClaimShip.
+  /// No description provided for @tourStepProfileTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Marquer expédié'**
-  String get adminGiftClaimShip;
+  /// **'Ton profil'**
+  String get tourStepProfileTitle;
 
-  /// No description provided for @adminGiftClaimDeliver.
+  /// No description provided for @tourStepProfileBody.
   ///
   /// In fr, this message translates to:
-  /// **'Marquer livré'**
-  String get adminGiftClaimDeliver;
+  /// **'Tes statistiques, ton historique, tes gains et tes réglages. Tu pourras revoir ce guide depuis les réglages.'**
+  String get tourStepProfileBody;
 
-  /// No description provided for @adminGiftClaimExtend.
+  /// No description provided for @tourFinishTitle.
   ///
   /// In fr, this message translates to:
-  /// **'Prolonger'**
-  String get adminGiftClaimExtend;
+  /// **'Prêt à jouer !'**
+  String get tourFinishTitle;
 
-  /// No description provided for @adminGiftClaimCancel.
+  /// No description provided for @tourFinishBody.
   ///
   /// In fr, this message translates to:
-  /// **'Annuler le lot'**
-  String get adminGiftClaimCancel;
+  /// **'Découvre en 2 minutes comment se déroule une compétition, de l\'inscription jusqu\'aux gains.'**
+  String get tourFinishBody;
 
-  /// No description provided for @adminGiftClaimNoteHint.
+  /// No description provided for @tourNext.
   ///
   /// In fr, this message translates to:
-  /// **'Note pour le gagnant (facultatif)'**
-  String get adminGiftClaimNoteHint;
+  /// **'Suivant'**
+  String get tourNext;
 
-  /// No description provided for @adminGiftClaimCancelReasonHint.
+  /// No description provided for @tourSkip.
   ///
   /// In fr, this message translates to:
-  /// **'Raison de l\'annulation (obligatoire)'**
-  String get adminGiftClaimCancelReasonHint;
+  /// **'Passer'**
+  String get tourSkip;
 
-  /// No description provided for @adminGiftClaimExtendDaysHint.
+  /// No description provided for @tourDone.
   ///
   /// In fr, this message translates to:
-  /// **'Nombre de jours (1 à 60)'**
-  String get adminGiftClaimExtendDaysHint;
+  /// **'C\'est parti'**
+  String get tourDone;
 
-  /// No description provided for @adminGiftClaimDone.
+  /// No description provided for @tourSeeGuide.
   ///
   /// In fr, this message translates to:
-  /// **'Lot mis à jour.'**
-  String get adminGiftClaimDone;
+  /// **'Voir le déroulé d\'un match'**
+  String get tourSeeGuide;
+
+  /// No description provided for @tourProgress.
+  ///
+  /// In fr, this message translates to:
+  /// **'{current}/{total}'**
+  String tourProgress(int current, int total);
+
+  /// No description provided for @guideAppBarTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche'**
+  String get guideAppBarTitle;
+
+  /// No description provided for @guideIntro.
+  ///
+  /// In fr, this message translates to:
+  /// **'Voici les étapes d\'une compétition sur ARENA, de l\'inscription jusqu\'aux gains.'**
+  String get guideIntro;
+
+  /// No description provided for @guideStep1Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Choisis ta compétition'**
+  String get guideStep1Title;
+
+  /// No description provided for @guideStep1Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Dans l\'onglet Compétitions, choisis un jeu puis regarde la date, le format, les frais d\'inscription et les gains à remporter.'**
+  String get guideStep1Body;
+
+  /// No description provided for @guideStep2Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Inscris-toi'**
+  String get guideStep2Title;
+
+  /// No description provided for @guideStep2Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour une compétition payante, paie les frais par Mobile Money en suivant les instructions et envoie la preuve de paiement. Ta place est confirmée dès que l\'équipe ARENA a validé le paiement.'**
+  String get guideStep2Body;
+
+  /// No description provided for @guideStep3Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Prépare-toi'**
+  String get guideStep3Title;
+
+  /// No description provided for @guideStep3Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Tu reçois une notification avant chacun de tes matchs. La salle de match ouvre quelques minutes avant l\'heure prévue : confirme ta présence et indique le nom de ton équipe.'**
+  String get guideStep3Body;
+
+  /// No description provided for @guideStep4Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joue ton match'**
+  String get guideStep4Title;
+
+  /// No description provided for @guideStep4Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'Pour eFootball et les autres jeux externes, le joueur à domicile crée la salle dans le jeu et envoie le code à son adversaire. L\'enregistrement de l\'écran sert de preuve : laisse ARENA actif. Les Dames et les Échecs se jouent directement dans l\'application.'**
+  String get guideStep4Body;
+
+  /// No description provided for @guideStep5Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Déclare le résultat'**
+  String get guideStep5Title;
+
+  /// No description provided for @guideStep5Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'À la fin du match, chaque joueur saisit le score. Si les deux scores concordent, le résultat est validé automatiquement. Sinon, un litige est ouvert et un arbitre tranche à partir des preuves.'**
+  String get guideStep5Body;
+
+  /// No description provided for @guideStep6Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Passe au tour suivant'**
+  String get guideStep6Title;
+
+  /// No description provided for @guideStep6Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'En élimination directe, ton prochain match est programmé automatiquement dès que ton adversaire est connu. En poules, le classement se met à jour après chaque match.'**
+  String get guideStep6Body;
+
+  /// No description provided for @guideStep7Title.
+  ///
+  /// In fr, this message translates to:
+  /// **'Récupère tes gains'**
+  String get guideStep7Title;
+
+  /// No description provided for @guideStep7Body.
+  ///
+  /// In fr, this message translates to:
+  /// **'À la fin de la compétition, le classement final est publié et les gagnants reçoivent leurs gains selon la répartition annoncée.'**
+  String get guideStep7Body;
+
+  /// No description provided for @guideRulesTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Les règles d\'or'**
+  String get guideRulesTitle;
+
+  /// No description provided for @guideRule1.
+  ///
+  /// In fr, this message translates to:
+  /// **'Sois à l\'heure : un joueur absent à son match perd par forfait.'**
+  String get guideRule1;
+
+  /// No description provided for @guideRule2.
+  ///
+  /// In fr, this message translates to:
+  /// **'Joue fair-play : la triche, les insultes et les faux résultats sont sanctionnés, jusqu\'au bannissement définitif.'**
+  String get guideRule2;
+
+  /// No description provided for @guideRule3.
+  ///
+  /// In fr, this message translates to:
+  /// **'Un problème ? Contacte le support depuis les réglages, rubrique Aide.'**
+  String get guideRule3;
+
+  /// No description provided for @guideReplayTour.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revoir la visite guidée'**
+  String get guideReplayTour;
+
+  /// No description provided for @settingsHowItWorksTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Comment ça marche'**
+  String get settingsHowItWorksTitle;
+
+  /// No description provided for @settingsHowItWorksSubtitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Le déroulé d\'une compétition, étape par étape'**
+  String get settingsHowItWorksSubtitle;
+
+  /// No description provided for @settingsReplayTourTitle.
+  ///
+  /// In fr, this message translates to:
+  /// **'Revoir la visite guidée'**
+  String get settingsReplayTourTitle;
 }
 
 class _AppLocalizationsDelegate

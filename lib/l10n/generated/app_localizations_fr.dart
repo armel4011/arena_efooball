@@ -3817,49 +3817,138 @@ class AppLocalizationsFr extends AppLocalizations {
   String get giftClaimFailPrefix => 'Échec : ';
 
   @override
-  String get adminGiftClaimsTitle => 'Lots physiques';
+  String get tourStepHomeTitle => 'Ton accueil';
 
   @override
-  String get adminGiftClaimsEmpty => 'Aucun lot pour le moment.';
+  String get tourStepHomeBody =>
+      'Tes prochains matchs, les compétitions en cours, les directs et les vidéos d\'aide : tout ce qui compte aujourd\'hui est ici.';
 
   @override
-  String get adminGiftClaimsFilterTodo => 'À traiter';
+  String get tourStepCompetitionsTitle => 'Les compétitions';
 
   @override
-  String get adminGiftClaimsFilterAll => 'Tous';
+  String get tourStepCompetitionsBody =>
+      'Choisis un tournoi, regarde la date, les frais et les gains, puis inscris-toi. Ta place est confirmée une fois le paiement validé.';
 
   @override
-  String adminGiftClaimWinner(String username) {
-    return 'Gagnant : $username';
+  String get tourStepMessagesTitle => 'Les messages';
+
+  @override
+  String get tourStepMessagesBody =>
+      'Discute avec tes adversaires et contacte le support ARENA si tu as la moindre question.';
+
+  @override
+  String get tourStepProfileTitle => 'Ton profil';
+
+  @override
+  String get tourStepProfileBody =>
+      'Tes statistiques, ton historique, tes gains et tes réglages. Tu pourras revoir ce guide depuis les réglages.';
+
+  @override
+  String get tourFinishTitle => 'Prêt à jouer !';
+
+  @override
+  String get tourFinishBody =>
+      'Découvre en 2 minutes comment se déroule une compétition, de l\'inscription jusqu\'aux gains.';
+
+  @override
+  String get tourNext => 'Suivant';
+
+  @override
+  String get tourSkip => 'Passer';
+
+  @override
+  String get tourDone => 'C\'est parti';
+
+  @override
+  String get tourSeeGuide => 'Voir le déroulé d\'un match';
+
+  @override
+  String tourProgress(int current, int total) {
+    return '$current/$total';
   }
 
   @override
-  String adminGiftClaimDeadline(String date) {
-    return 'Échéance : $date';
-  }
+  String get guideAppBarTitle => 'Comment ça marche';
 
   @override
-  String get adminGiftClaimShip => 'Marquer expédié';
+  String get guideIntro =>
+      'Voici les étapes d\'une compétition sur ARENA, de l\'inscription jusqu\'aux gains.';
 
   @override
-  String get adminGiftClaimDeliver => 'Marquer livré';
+  String get guideStep1Title => 'Choisis ta compétition';
 
   @override
-  String get adminGiftClaimExtend => 'Prolonger';
+  String get guideStep1Body =>
+      'Dans l\'onglet Compétitions, choisis un jeu puis regarde la date, le format, les frais d\'inscription et les gains à remporter.';
 
   @override
-  String get adminGiftClaimCancel => 'Annuler le lot';
+  String get guideStep2Title => 'Inscris-toi';
 
   @override
-  String get adminGiftClaimNoteHint => 'Note pour le gagnant (facultatif)';
+  String get guideStep2Body =>
+      'Pour une compétition payante, paie les frais par Mobile Money en suivant les instructions et envoie la preuve de paiement. Ta place est confirmée dès que l\'équipe ARENA a validé le paiement.';
 
   @override
-  String get adminGiftClaimCancelReasonHint =>
-      'Raison de l\'annulation (obligatoire)';
+  String get guideStep3Title => 'Prépare-toi';
 
   @override
-  String get adminGiftClaimExtendDaysHint => 'Nombre de jours (1 à 60)';
+  String get guideStep3Body =>
+      'Tu reçois une notification avant chacun de tes matchs. La salle de match ouvre quelques minutes avant l\'heure prévue : confirme ta présence et indique le nom de ton équipe.';
 
   @override
-  String get adminGiftClaimDone => 'Lot mis à jour.';
+  String get guideStep4Title => 'Joue ton match';
+
+  @override
+  String get guideStep4Body =>
+      'Pour eFootball et les autres jeux externes, le joueur à domicile crée la salle dans le jeu et envoie le code à son adversaire. L\'enregistrement de l\'écran sert de preuve : laisse ARENA actif. Les Dames et les Échecs se jouent directement dans l\'application.';
+
+  @override
+  String get guideStep5Title => 'Déclare le résultat';
+
+  @override
+  String get guideStep5Body =>
+      'À la fin du match, chaque joueur saisit le score. Si les deux scores concordent, le résultat est validé automatiquement. Sinon, un litige est ouvert et un arbitre tranche à partir des preuves.';
+
+  @override
+  String get guideStep6Title => 'Passe au tour suivant';
+
+  @override
+  String get guideStep6Body =>
+      'En élimination directe, ton prochain match est programmé automatiquement dès que ton adversaire est connu. En poules, le classement se met à jour après chaque match.';
+
+  @override
+  String get guideStep7Title => 'Récupère tes gains';
+
+  @override
+  String get guideStep7Body =>
+      'À la fin de la compétition, le classement final est publié et les gagnants reçoivent leurs gains selon la répartition annoncée.';
+
+  @override
+  String get guideRulesTitle => 'Les règles d\'or';
+
+  @override
+  String get guideRule1 =>
+      'Sois à l\'heure : un joueur absent à son match perd par forfait.';
+
+  @override
+  String get guideRule2 =>
+      'Joue fair-play : la triche, les insultes et les faux résultats sont sanctionnés, jusqu\'au bannissement définitif.';
+
+  @override
+  String get guideRule3 =>
+      'Un problème ? Contacte le support depuis les réglages, rubrique Aide.';
+
+  @override
+  String get guideReplayTour => 'Revoir la visite guidée';
+
+  @override
+  String get settingsHowItWorksTitle => 'Comment ça marche';
+
+  @override
+  String get settingsHowItWorksSubtitle =>
+      'Le déroulé d\'une compétition, étape par étape';
+
+  @override
+  String get settingsReplayTourTitle => 'Revoir la visite guidée';
 }

@@ -3790,49 +3790,138 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giftClaimFailPrefix => 'Failed: ';
 
   @override
-  String get adminGiftClaimsTitle => 'Physical prizes';
+  String get tourStepHomeTitle => 'Your home';
 
   @override
-  String get adminGiftClaimsEmpty => 'No prizes yet.';
+  String get tourStepHomeBody =>
+      'Your upcoming matches, ongoing competitions, live streams and help videos: everything that matters today is here.';
 
   @override
-  String get adminGiftClaimsFilterTodo => 'To handle';
+  String get tourStepCompetitionsTitle => 'Competitions';
 
   @override
-  String get adminGiftClaimsFilterAll => 'All';
+  String get tourStepCompetitionsBody =>
+      'Pick a tournament, check the date, entry fee and prizes, then sign up. Your spot is confirmed once your payment is approved.';
 
   @override
-  String adminGiftClaimWinner(String username) {
-    return 'Winner: $username';
+  String get tourStepMessagesTitle => 'Messages';
+
+  @override
+  String get tourStepMessagesBody =>
+      'Chat with your opponents and contact ARENA support if you have any question.';
+
+  @override
+  String get tourStepProfileTitle => 'Your profile';
+
+  @override
+  String get tourStepProfileBody =>
+      'Your stats, history, winnings and settings. You can replay this tour from the settings.';
+
+  @override
+  String get tourFinishTitle => 'Ready to play!';
+
+  @override
+  String get tourFinishBody =>
+      'Find out in 2 minutes how a competition works, from sign-up to prizes.';
+
+  @override
+  String get tourNext => 'Next';
+
+  @override
+  String get tourSkip => 'Skip';
+
+  @override
+  String get tourDone => 'Let\'s go';
+
+  @override
+  String get tourSeeGuide => 'See how a match works';
+
+  @override
+  String tourProgress(int current, int total) {
+    return '$current/$total';
   }
 
   @override
-  String adminGiftClaimDeadline(String date) {
-    return 'Deadline: $date';
-  }
+  String get guideAppBarTitle => 'How it works';
 
   @override
-  String get adminGiftClaimShip => 'Mark shipped';
+  String get guideIntro =>
+      'Here are the steps of a competition on ARENA, from sign-up to prizes.';
 
   @override
-  String get adminGiftClaimDeliver => 'Mark delivered';
+  String get guideStep1Title => 'Pick your competition';
 
   @override
-  String get adminGiftClaimExtend => 'Extend';
+  String get guideStep1Body =>
+      'In the Competitions tab, choose a game and check the date, format, entry fee and prizes.';
 
   @override
-  String get adminGiftClaimCancel => 'Cancel prize';
+  String get guideStep2Title => 'Sign up';
 
   @override
-  String get adminGiftClaimNoteHint => 'Note for the winner (optional)';
+  String get guideStep2Body =>
+      'For a paid competition, pay the fee by Mobile Money following the instructions and send the proof of payment. Your spot is confirmed as soon as the ARENA team approves the payment.';
 
   @override
-  String get adminGiftClaimCancelReasonHint =>
-      'Reason for cancelling (required)';
+  String get guideStep3Title => 'Get ready';
 
   @override
-  String get adminGiftClaimExtendDaysHint => 'Number of days (1 to 60)';
+  String get guideStep3Body =>
+      'You get a notification before each of your matches. The match room opens a few minutes before the scheduled time: confirm you are present and enter your team name.';
 
   @override
-  String get adminGiftClaimDone => 'Prize updated.';
+  String get guideStep4Title => 'Play your match';
+
+  @override
+  String get guideStep4Body =>
+      'For eFootball and other external games, the home player creates the room in the game and sends the code to the opponent. The screen recording is your proof: keep ARENA running. Draughts and Chess are played directly in the app.';
+
+  @override
+  String get guideStep5Title => 'Report the result';
+
+  @override
+  String get guideStep5Body =>
+      'After the match, each player enters the score. If both scores match, the result is approved automatically. Otherwise a dispute is opened and a referee decides based on the evidence.';
+
+  @override
+  String get guideStep6Title => 'Move to the next round';
+
+  @override
+  String get guideStep6Body =>
+      'In knockout, your next match is scheduled automatically as soon as your opponent is known. In groups, the standings update after every match.';
+
+  @override
+  String get guideStep7Title => 'Collect your winnings';
+
+  @override
+  String get guideStep7Body =>
+      'At the end of the competition, the final ranking is published and winners receive their prizes according to the announced distribution.';
+
+  @override
+  String get guideRulesTitle => 'Golden rules';
+
+  @override
+  String get guideRule1 =>
+      'Be on time: a player who misses their match loses by forfeit.';
+
+  @override
+  String get guideRule2 =>
+      'Play fair: cheating, insults and fake results are penalised, up to a permanent ban.';
+
+  @override
+  String get guideRule3 =>
+      'A problem? Contact support from the settings, Help section.';
+
+  @override
+  String get guideReplayTour => 'Replay the guided tour';
+
+  @override
+  String get settingsHowItWorksTitle => 'How it works';
+
+  @override
+  String get settingsHowItWorksSubtitle =>
+      'How a competition works, step by step';
+
+  @override
+  String get settingsReplayTourTitle => 'Replay the guided tour';
 }

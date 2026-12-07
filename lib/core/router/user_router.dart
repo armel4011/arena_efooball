@@ -52,6 +52,7 @@ import 'package:arena/features_user/recording/match_in_progress_overlay.dart';
 import 'package:arena/features_user/recording/recording_error_page.dart';
 import 'package:arena/features_user/streaming/live_streams_page.dart';
 import 'package:arena/features_user/streaming/watch_stream_page.dart';
+import 'package:arena/features_user/tutorial/how_it_works_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -93,6 +94,7 @@ abstract final class UserRoutes {
   static const adminMessages = '/admin-messages';
   static const supportChat = '/support-chat';
   static const about = '/about';
+  static const guide = '/guide';
   static const recordingError = '/recording/error';
   static const matchInProgressPreview = '/recording/preview';
   static const paymentMethodPicker = '/payments/method';
@@ -476,6 +478,11 @@ final userRouterProvider = Provider<GoRouter>((ref) {
         path: UserRoutes.about,
         name: 'user.about',
         builder: (context, state) => const AboutPage(),
+      ),
+      GoRoute(
+        path: UserRoutes.guide,
+        name: 'user.guide',
+        builder: (context, state) => const HowItWorksPage(),
       ),
       GoRoute(
         path: UserRoutes.recordingError,
