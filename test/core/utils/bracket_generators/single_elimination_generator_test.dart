@@ -20,15 +20,15 @@ void main() {
       );
     });
 
-    test('throws above 256 players', () {
+    test('throws above 1024 players', () {
       expect(
-        () => generateSingleElimination(playerIds: players(257)),
+        () => generateSingleElimination(playerIds: players(1025)),
         throwsA(isA<BracketGenerationException>()),
       );
     });
 
     test('power-of-two field yields N-1 matches and no byes', () {
-      for (final n in [2, 4, 8, 16, 32]) {
+      for (final n in [2, 4, 8, 16, 32, 1024]) {
         final plan =
             generateSingleElimination(playerIds: players(n), shuffle: false);
         expect(plan.matches.length, n - 1, reason: 'N=$n match count');
