@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:arena/core/services/bring_to_front.dart';
+import 'package:arena/core/services/native_lifecycle_events.dart';
 import 'package:arena/core/services/recording_overlay_controller.dart';
 import 'package:arena/core/services/recording_service.dart';
 import 'package:arena/data/repositories/match_repository.dart';
+import 'package:arena/features_user/recording/overlay/recording_overlay_messages.dart'
+    show OverlayScore;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -76,17 +79,31 @@ class MatchRecordingCoordinator {
     required MatchRepository matchRepository,
     required BringToFront bringToFront,
     Duration pauseGrace = const Duration(minutes: 2),
+    Stream<OverlayScore>? nativeScores,
+    Stream<String>? nativeRoomCodes,
   })  : _recording = recording,
         _overlay = overlay,
         _matches = matchRepository,
         _bringToFront = bringToFront,
-        _pauseGrace = pauseGrace;
+        _pauseGrace = pauseGrace,
+        _nativeScores = nativeScores,
+        _nativeRoomCodes = nativeRoomCodes;
 
   final RecordingService _recording;
   final RecordingOverlayController _overlay;
   final MatchRepository _matches;
   final BringToFront _bringToFront;
   final Duration _pauseGrace;
+  // Score / code saisis dans la notification de contrôle (repli quand le
+  // bouton flottant est bloqué). Écoutés ICI, au niveau de l'app, et non par
+  // la page du match : la page peut être fermée pendant que eFootball est
+  // devant (activité tuée par Android) — le score n'était alors jamais envoyé.
+  final Stream<OverlayScore>? _nativeScores;
+  final Stream<String>? _nativeRoomCodes;
+
+  // Échec d'envoi d'un score (réseau) : la page l'affiche si elle est ouverte.
+  final _scoreErrorController = StreamController<Object>.broadcast();
+  Stream<Object> get scoreSubmitErrors => _scoreErrorController.stream;
 
   final _stateController = StreamController<CoordinatorState>.broadcast();
   CoordinatorState _state = const CoordinatorIdle();
@@ -117,6 +134,10 @@ class MatchRecordingCoordinator {
   // Codes room saisis dans le bouton flottant (nouveau flux : le HOME envoie
   // son code depuis le bouton rouge, pendant l'enregistrement).
   StreamSubscription<String>? _roomCodeSub;
+  StreamSubscription<String>? _nativeRoomCodeSub;
+  StreamSubscription<OverlayScore>? _scoreSub;
+  StreamSubscription<OverlayScore>? _nativeScoreSub;
+  bool _scoreInFlight = false;
   Timer? _graceTimer;
 
   // Captured for the duration of a session — needed to call markForfeit.
@@ -190,8 +211,68 @@ class MatchRecordingCoordinator {
     // en base (room_code uniquement, sans toucher au statut in_progress).
     await _roomCodeSub?.cancel();
     _roomCodeSub = _overlay.roomCodeSubmissions.listen(_onRoomCodeSubmitted);
+    await _nativeRoomCodeSub?.cancel();
+    _nativeRoomCodeSub = _nativeRoomCodes?.listen(_onRoomCodeSubmitted);
+
+    // Score saisi depuis le bouton flottant ou la notification de contrôle.
+    await _scoreSub?.cancel();
+    _scoreSub = _overlay.scoreSubmissions.listen(_onScoreSubmitted);
+    await _nativeScoreSub?.cancel();
+    _nativeScoreSub = _nativeScores?.listen(_onScoreSubmitted);
 
     _emit(CoordinatorRecording(matchId: matchId, playerId: playerId));
+  }
+
+  /// Score saisi pendant la capture. Mappe mon/adverse → joueur 1/2 selon la
+  /// place du joueur, SOUMET le score puis scelle la preuve (`stopCleanly`).
+  ///
+  /// Ordre volontaire : on soumet AVANT d'arrêter la capture. Si l'envoi
+  /// échoue (réseau), la capture CONTINUE pour permettre un nouvel essai — on
+  /// ne scelle jamais une vidéo sur un score non enregistré.
+  Future<void> _onScoreSubmitted(OverlayScore score) async {
+    final matchId = _matchId;
+    final selfId = _playerId;
+    if (matchId == null || selfId == null || _scoreInFlight) return;
+    _scoreInFlight = true;
+    try {
+      final match = await _matches.fetchById(matchId);
+      if (match == null) return;
+      final isPlayer1 = selfId == match.player1Id;
+      // Tirs au but valides uniquement en élimination directe (pas de poule).
+      final viaPen = score.viaPenalties && match.groupId == null;
+      await _matches.submitScore(
+        matchId: matchId,
+        byProfileId: selfId,
+        scoreP1: isPlayer1 ? score.my : score.opp,
+        scoreP2: isPlayer1 ? score.opp : score.my,
+        decidedByPenalties: viaPen,
+        penaltyP1: viaPen ? (isPlayer1 ? score.myPen : score.oppPen) : null,
+        penaltyP2: viaPen ? (isPlayer1 ? score.oppPen : score.myPen) : null,
+      );
+    } catch (e, st) {
+      if (!_scoreErrorController.isClosed) {
+        _scoreErrorController.add(e);
+      }
+      if (kDebugMode) {
+        debugPrint('[coordinator] submitScore failed: $e $st');
+      }
+      return;
+    } finally {
+      _scoreInFlight = false;
+    }
+
+    // Score enregistré → sceller la preuve. ARENA n'est PAS ramenée au
+    // premier plan (la recréer à froid derrière eFootball la faisait
+    // redémarrer) : le joueur la rouvre quand il veut.
+    if (_state is CoordinatorRecording || _state is CoordinatorPaused) {
+      try {
+        await stopCleanly();
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('[coordinator] score stopCleanly failed: $e');
+        }
+      }
+    }
   }
 
   Future<void> _onRoomCodeSubmitted(String code) async {
@@ -244,6 +325,12 @@ class MatchRecordingCoordinator {
     _maxDurationSub = null;
     await _roomCodeSub?.cancel();
     _roomCodeSub = null;
+    await _nativeRoomCodeSub?.cancel();
+    _nativeRoomCodeSub = null;
+    await _scoreSub?.cancel();
+    _scoreSub = null;
+    await _nativeScoreSub?.cancel();
+    _nativeScoreSub = null;
     final matchId = _matchId ?? '';
     _emit(
       CoordinatorStopped(
@@ -268,6 +355,10 @@ class MatchRecordingCoordinator {
     await _actionsSub?.cancel();
     await _maxDurationSub?.cancel();
     await _roomCodeSub?.cancel();
+    await _nativeRoomCodeSub?.cancel();
+    await _scoreSub?.cancel();
+    await _nativeScoreSub?.cancel();
+    await _scoreErrorController.close();
     await _stateController.close();
     await _focusController.close();
     await _saveStopController.close();
@@ -455,6 +546,8 @@ final matchRecordingCoordinatorProvider =
     overlay: ref.watch(recordingOverlayControllerProvider),
     matchRepository: ref.watch(matchRepositoryProvider),
     bringToFront: ref.watch(bringToFrontProvider),
+    nativeScores: ref.read(nativeLifecycleEventsProvider).scoreSubmitted,
+    nativeRoomCodes: ref.read(nativeLifecycleEventsProvider).roomCodeSubmitted,
   );
   ref.onDispose(coord.dispose);
   return coord;

@@ -3050,10 +3050,28 @@ abstract class AppLocalizations {
   /// **'Enregistrement en cours'**
   String get stepBodyHomeAwaitCreateRoomTitle;
 
+  /// No description provided for @homeRoomCodeHint.
+  ///
+  /// In fr, this message translates to:
+  /// **'Code de la room'**
+  String get homeRoomCodeHint;
+
+  /// No description provided for @homeRoomCodeSend.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoyer le code'**
+  String get homeRoomCodeSend;
+
+  /// No description provided for @homeRoomCodeSendError.
+  ///
+  /// In fr, this message translates to:
+  /// **'Envoi du code impossible, réessaie.'**
+  String get homeRoomCodeSendError;
+
   /// No description provided for @stepBodyHomeAwaitCreateRoomDesc.
   ///
   /// In fr, this message translates to:
-  /// **'Crée ta room dans eFootball, puis envoie le code à ton adversaire depuis le bouton flottant rouge (mini « clé »).'**
+  /// **'Crée ta room dans eFootball, puis envoie le code à ton adversaire : depuis le bouton flottant rouge (mini « clé ») ou ci-dessous.'**
   String get stepBodyHomeAwaitCreateRoomDesc;
 
   /// No description provided for @stepBodyAwayAwaitCodeTitle.
