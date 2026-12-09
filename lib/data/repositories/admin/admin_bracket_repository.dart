@@ -61,6 +61,29 @@ class AdminBracketRepository {
     );
   }
 
+  /// Génère le tableau avec les générateurs serveur (`admin_generate_bracket`) :
+  /// classement de groupe, 1er tour programmé et compétition « en cours ».
+  /// [groupCount] et [qualifiersPerGroup] ne servent qu'au format poules.
+  Future<void> generateOnServer({
+    required String competitionId,
+    int? groupCount,
+    int? qualifiersPerGroup,
+  }) async {
+    await _client.rpc<void>('admin_generate_bracket', params: {
+      'p_competition_id': competitionId,
+      'p_group_count': groupCount,
+      'p_qualifiers': qualifiersPerGroup,
+    },);
+  }
+
+  /// Programme le 1er tour d'un tableau généré dans l'app et passe la
+  /// compétition « en cours » (`activate_competition_bracket`).
+  Future<void> activateBracket(String competitionId) async {
+    await _client.rpc<void>('activate_competition_bracket', params: {
+      'p_competition_id': competitionId,
+    },);
+  }
+
   /// Generates + persists a round-robin (no bracket_nodes).
   Future<void> generateRoundRobinTournament({
     required String competitionId,

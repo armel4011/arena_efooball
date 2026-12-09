@@ -30,23 +30,21 @@ Future<void> generateBracketFor({
 }) async {
   switch (competition.format) {
     case TournamentFormat.singleElimination:
+      // Générateur de l'app (gère la petite finale), puis programmation du
+      // 1er tour et passage « en cours » côté serveur.
       await repo.generateSingleElim(
         competitionId: competition.id,
         playerIds: playerIds,
         thirdPlace: competition.thirdPlaceMatch,
       );
+      await repo.activateBracket(competition.id);
     case TournamentFormat.roundRobin:
-      await repo.generateRoundRobinTournament(
-        competitionId: competition.id,
-        playerIds: playerIds,
-      );
+      await repo.generateOnServer(competitionId: competition.id);
     case TournamentFormat.groupsThenKnockout:
-      await repo.generateGroupsKnockoutTournament(
+      await repo.generateOnServer(
         competitionId: competition.id,
-        playerIds: playerIds,
         groupCount: groups.groupCount,
         qualifiersPerGroup: groups.qualifiers,
-        thirdPlace: competition.thirdPlaceMatch,
       );
   }
 }
