@@ -66,14 +66,24 @@ class DraughtsRepository {
     String matchId, {
     Map<String, dynamic>? move,
   }) async {
-    final res = await _client.functions.invoke(
-      'draughts-game',
-      body: {
-        'action': action,
-        'matchId': matchId,
-        if (move != null) 'move': move,
-      },
-    );
+    // functions_client lève FunctionException pour toute réponse non-2xx :
+    // sans ce catch, le code d'erreur du serveur (`match_not_started_yet`,
+    // `not_your_turn`…) n'arrivait jamais à l'écran.
+    final FunctionResponse res;
+    try {
+      res = await _client.functions.invoke(
+        'draughts-game',
+        body: {
+          'action': action,
+          'matchId': matchId,
+          if (move != null) 'move': move,
+        },
+      );
+    } on FunctionException catch (e) {
+      final details = e.details;
+      final code = details is Map ? details['error'] as String? : null;
+      throw DraughtsActionException(code ?? 'http_${e.status}');
+    }
     final data = (res.data as Map?)?.cast<String, dynamic>() ?? const {};
     if (res.status != 200) {
       throw DraughtsActionException(
