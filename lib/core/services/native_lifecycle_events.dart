@@ -47,7 +47,7 @@ class NativeLifecycleEvents {
   // Code room tapé par le HOME dans la réponse directe de la notif de contrôle.
   final _codeController = StreamController<String>.broadcast();
   // Score saisi dans la notif (ScoreInputActivity, Étape B) — même type que le
-  // score de l'overlay pour réutiliser le handler `_onOverlayScore`.
+  // score de l'overlay, traité par le même handler du coordinator.
   final _scoreController = StreamController<OverlayScore>.broadcast();
 
   // Canal method pour POUSSER vers le natif (mise à jour de la notif de code).
@@ -60,7 +60,7 @@ class NativeLifecycleEvents {
   Stream<String> get roomCodeSubmitted => _codeController.stream;
 
   /// Score saisi depuis le bouton « Score » de la notif de contrôle (Étape B).
-  /// Le listener (MatchRecordingLifecycle) le route vers `_onOverlayScore` :
+  /// Le coordinator (niveau app) le traite comme le score du bouton flottant :
   /// mappe selon le rôle, soumet le score et scelle la vidéo.
   Stream<OverlayScore> get scoreSubmitted => _scoreController.stream;
 
@@ -180,7 +180,7 @@ final nativeRoomCodeSubmittedProvider = StreamProvider<String>((ref) {
 });
 
 /// Score saisi depuis le bouton « Score » de la notif de contrôle (Étape B) →
-/// routé par `MatchRecordingLifecycle` vers `_onOverlayScore` (submit + scelle).
+/// traité par `MatchRecordingCoordinator` (submit + scelle).
 final nativeScoreSubmittedProvider = StreamProvider<OverlayScore>((ref) {
   return ref.watch(nativeLifecycleEventsProvider).scoreSubmitted;
 });

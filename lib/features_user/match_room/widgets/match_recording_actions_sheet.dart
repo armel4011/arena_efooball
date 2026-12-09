@@ -218,6 +218,13 @@ final coordinatorSaveStopRequestsProvider = StreamProvider<String?>((ref) {
 /// Emits le matchId quand l'overlay envoie `ask_go_live` (5ᵉ mini) :
 /// le recording a déjà été stoppé par le coordinator, le listener
 /// dans `MatchRecordingLifecycle` doit appeler `joinAsBroadcaster`.
+/// Échecs d'envoi du score saisi pendant la capture (bouton flottant ou
+/// notification) : la salle de match les affiche si elle est ouverte.
+final coordinatorScoreErrorsProvider = StreamProvider<Object>((ref) {
+  final coord = ref.watch(matchRecordingCoordinatorProvider);
+  return coord.scoreSubmitErrors;
+});
+
 final coordinatorGoLiveRequestsProvider = StreamProvider<String>((ref) {
   final coord = ref.watch(matchRecordingCoordinatorProvider);
   return coord.goLiveRequests;

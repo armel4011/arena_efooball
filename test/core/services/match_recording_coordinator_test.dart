@@ -4,8 +4,11 @@ import 'package:arena/core/services/bring_to_front.dart';
 import 'package:arena/core/services/match_recording_coordinator.dart';
 import 'package:arena/core/services/recording_overlay_controller.dart';
 import 'package:arena/core/services/recording_service.dart';
+import 'package:arena/data/models/arena_match.dart';
+import 'package:arena/data/models/match_status.dart';
 import 'package:arena/data/models/match_stream.dart';
 import 'package:arena/data/repositories/match_repository.dart';
+import 'package:arena/features_user/recording/overlay/recording_overlay_messages.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -31,6 +34,8 @@ void main() {
   late _MockBringer bringer;
   late StreamController<OverlayAction> actions;
   late StreamController<String> roomCodes;
+  late StreamController<OverlayScore> scores;
+  late StreamController<OverlayScore> nativeScores;
   late StreamController<void> maxReached;
   late MatchRecordingCoordinator coordinator;
 
@@ -41,12 +46,15 @@ void main() {
     bringer = _MockBringer();
     actions = StreamController<OverlayAction>.broadcast();
     roomCodes = StreamController<String>.broadcast();
+    scores = StreamController<OverlayScore>.broadcast();
+    nativeScores = StreamController<OverlayScore>.broadcast();
     maxReached = StreamController<void>.broadcast();
     when(() => recording.maxDurationReached)
         .thenAnswer((_) => maxReached.stream);
 
     when(() => overlay.actions).thenAnswer((_) => actions.stream);
     when(() => overlay.roomCodeSubmissions).thenAnswer((_) => roomCodes.stream);
+    when(() => overlay.scoreSubmissions).thenAnswer((_) => scores.stream);
     when(
       () => recording.start(
         matchId: any(named: 'matchId'),
@@ -99,12 +107,15 @@ void main() {
       matchRepository: matches,
       bringToFront: bringer,
       pauseGrace: const Duration(milliseconds: 100),
+      nativeScores: nativeScores.stream,
     );
   });
 
   tearDown(() async {
     await actions.close();
     await roomCodes.close();
+    await scores.close();
+    await nativeScores.close();
     await maxReached.close();
     await coordinator.dispose();
   });
@@ -175,6 +186,116 @@ void main() {
 
     verify(() => matches.sendRoomCode(matchId: 'match-1', code: 'ABC123'))
         .called(1);
+  });
+
+  group('score saisi pendant la capture', () {
+    void stubMatch() {
+      when(() => matches.fetchById('match-1')).thenAnswer(
+        (_) async => const ArenaMatch(
+          id: 'match-1',
+          competitionId: 'c1',
+          player1Id: 'player-2',
+          player2Id: 'player-1',
+          status: MatchStatus.inProgress,
+        ),
+      );
+    }
+
+    void stubSubmit() {
+      when(
+        () => matches.submitScore(
+          matchId: any(named: 'matchId'),
+          byProfileId: any(named: 'byProfileId'),
+          scoreP1: any(named: 'scoreP1'),
+          scoreP2: any(named: 'scoreP2'),
+          decidedByPenalties: any(named: 'decidedByPenalties'),
+          penaltyP1: any(named: 'penaltyP1'),
+          penaltyP2: any(named: 'penaltyP2'),
+        ),
+      ).thenAnswer((_) async {});
+    }
+
+    test('bouton flottant : score mappé selon la place, puis preuve scellée',
+        () async {
+      stubMatch();
+      stubSubmit();
+      await coordinator.startForMatch(
+        matchId: 'match-1',
+        playerId: 'player-1',
+        opponentId: 'player-2',
+      );
+
+      scores.add(const OverlayScore(my: 3, opp: 1));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      // player-1 est joueur 2 du match : mon score → scoreP2.
+      verify(
+        () => matches.submitScore(
+          matchId: 'match-1',
+          byProfileId: 'player-1',
+          scoreP1: 1,
+          scoreP2: 3,
+          decidedByPenalties: false,
+        ),
+      ).called(1);
+      verify(() => recording.stop()).called(1);
+      expect(coordinator.state, isA<CoordinatorStopped>());
+    });
+
+    test('notification : même traitement, sans la page du match', () async {
+      stubMatch();
+      stubSubmit();
+      await coordinator.startForMatch(
+        matchId: 'match-1',
+        playerId: 'player-1',
+        opponentId: 'player-2',
+      );
+
+      nativeScores.add(const OverlayScore(my: 2, opp: 2));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      verify(
+        () => matches.submitScore(
+          matchId: 'match-1',
+          byProfileId: 'player-1',
+          scoreP1: 2,
+          scoreP2: 2,
+          decidedByPenalties: false,
+        ),
+      ).called(1);
+      expect(coordinator.state, isA<CoordinatorStopped>());
+    });
+
+    test("échec d'envoi : la capture continue et l'erreur est publiée",
+        () async {
+      stubMatch();
+      when(
+        () => matches.submitScore(
+          matchId: any(named: 'matchId'),
+          byProfileId: any(named: 'byProfileId'),
+          scoreP1: any(named: 'scoreP1'),
+          scoreP2: any(named: 'scoreP2'),
+          decidedByPenalties: any(named: 'decidedByPenalties'),
+          penaltyP1: any(named: 'penaltyP1'),
+          penaltyP2: any(named: 'penaltyP2'),
+        ),
+      ).thenThrow(Exception('offline'));
+      await coordinator.startForMatch(
+        matchId: 'match-1',
+        playerId: 'player-1',
+        opponentId: 'player-2',
+      );
+      final errors = <Object>[];
+      final sub = coordinator.scoreSubmitErrors.listen(errors.add);
+
+      scores.add(const OverlayScore(my: 1, opp: 0));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+
+      expect(errors, hasLength(1));
+      verifyNever(() => recording.stop());
+      expect(coordinator.state, isA<CoordinatorRecording>());
+      await sub.cancel();
+    });
   });
 
   test('focusMain action invokes BringToFront', () async {

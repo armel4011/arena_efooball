@@ -1578,8 +1578,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String get stepBodyHomeAwaitCreateRoomTitle => 'Enregistrement en cours';
 
   @override
+  String get homeRoomCodeHint => 'Code de la room';
+
+  @override
+  String get homeRoomCodeSend => 'Envoyer le code';
+
+  @override
+  String get homeRoomCodeSendError => 'Envoi du code impossible, réessaie.';
+
+  @override
   String get stepBodyHomeAwaitCreateRoomDesc =>
-      'Crée ta room dans eFootball, puis envoie le code à ton adversaire depuis le bouton flottant rouge (mini « clé »).';
+      'Crée ta room dans eFootball, puis envoie le code à ton adversaire : depuis le bouton flottant rouge (mini « clé ») ou ci-dessous.';
 
   @override
   String get stepBodyAwayAwaitCodeTitle => 'En attente du code';

@@ -20,7 +20,6 @@ import 'package:arena/features_user/match_room/score_submit_error.dart';
 import 'package:arena/features_user/match_room/widgets/match_recording_actions_sheet.dart';
 import 'package:arena/features_user/match_room/widgets/recording_countdown_card.dart';
 import 'package:arena/features_user/recording/overlay/overlay_restricted_guide.dart';
-import 'package:arena/features_user/recording/overlay/recording_overlay_messages.dart';
 import 'package:arena/l10n/generated/app_localizations.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kDebugMode, kIsWeb;
@@ -420,70 +419,6 @@ class _MatchRecordingLifecycleState
     await _stopLiveKitIfRunning();
   }
 
-  /// Score saisi depuis le mini-formulaire du bouton flottant. Mappe
-  /// mon/adverse → score1/score2 (+ pénaltys) selon le rôle du joueur courant,
-  /// SOUMET le score (`score_submitted`), puis scelle la preuve : l'arrêt propre
-  /// déclenche l'export MP4 + le commit anti-triche via le listener racine
-  /// (`_onRecordingStopped` dans `main_user.dart`), et ARENA repasse au premier
-  /// plan pour montrer le résultat.
-  ///
-  /// ⚠️ Ordre volontaire : on soumet AVANT d'arrêter la capture. Si la
-  /// soumission échoue (réseau), la capture CONTINUE pour permettre un nouvel
-  /// essai — on ne scelle jamais une vidéo sur un score non enregistré.
-  Future<void> _onOverlayScore(OverlayScore score) async {
-    final selfId = widget.selfId;
-    if (selfId == null) return;
-
-    final isPlayer1 = selfId == widget.match.player1Id;
-    // Pénaltys valides UNIQUEMENT en élimination directe (pas de groupId) : en
-    // poule un score nul reste nul. Garde-fou pour les deux sources (overlay +
-    // notif), au cas où le formulaire aurait proposé les tirs au but.
-    final viaPen = score.viaPenalties && widget.match.groupId == null;
-    final s1 = isPlayer1 ? score.my : score.opp;
-    final s2 = isPlayer1 ? score.opp : score.my;
-    final pen1 = viaPen ? (isPlayer1 ? score.myPen : score.oppPen) : null;
-    final pen2 = viaPen ? (isPlayer1 ? score.oppPen : score.myPen) : null;
-
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    try {
-      await ref.read(matchRepositoryProvider).submitScore(
-            matchId: widget.match.id,
-            byProfileId: selfId,
-            scoreP1: s1,
-            scoreP2: s2,
-            decidedByPenalties: viaPen,
-            penaltyP1: pen1,
-            penaltyP2: pen2,
-          );
-    } catch (e) {
-      // Échec réseau : garder la capture pour un nouvel essai.
-      messenger?.showSnackBar(
-        SnackBar(content: Text(scoreSubmitErrorText(l10n, e))),
-      );
-      return;
-    }
-
-    // Score enregistré → sceller la preuve. `stopCleanly()` fait basculer le
-    // coordinator en CoordinatorStopped, ce que le listener racine capte pour
-    // exporter le MP4 + engager le hash anti-triche.
-    //
-    // On NE ramène PLUS ARENA au premier plan ici : eFootball est devant et
-    // Android a tué l'activité d'ARENA en arrière-plan → `bringArenaToFront`
-    // la RECRÉAIT à froid (« redémarrage » / parfois arrêt brutal). Le score et
-    // la vidéo sont déjà sauvegardés (awaités ci-dessus) ; l'utilisateur rouvre
-    // ARENA quand il veut et y voit le résultat, sans redémarrage forcé.
-    final coord = ref.read(matchRecordingCoordinatorProvider);
-    if (coord.state is CoordinatorRecording ||
-        coord.state is CoordinatorPaused) {
-      try {
-        await coord.stopCleanly();
-      } catch (e) {
-        debugPrint('[recording] score stopCleanly failed: $e');
-      }
-    }
-  }
-
   /// Démarre Agora en broadcaster après que l'overlay a demandé "Live".
   /// Le recording a déjà été stoppé par le coordinator (voir
   /// `_onOverlayAction.goLive`), donc plus aucune MediaProjection
@@ -613,35 +548,19 @@ class _MatchRecordingLifecycleState
       // CoordinatorStopped (`_maybeAutoExportRecording` ci-dessus), donc
       // valable pour TOUS les chemins de stop : saveAndStop overlay, stop
       // via notif système Android, auto-stop 25 min, match terminé.
-      // Le HOME a envoyé le code room via la réponse directe de la notif de
-      // contrôle → on l'écrit dans matches.room_code (le trigger DB le relaie
-      // à l'AWAY, qui le voit dans sa notif + « Copier »).
-      ..listen<AsyncValue<String>>(nativeRoomCodeSubmittedProvider, (_, next) {
-        final code = next.valueOrNull;
-        if (code == null || code.trim().isEmpty) return;
-        unawaited(
-          ref.read(matchRepositoryProvider).sendRoomCode(
-                matchId: widget.match.id,
-                code: code,
-              ),
+      // Score saisi pendant la capture : envoyé par le coordinator (niveau
+      // app, survit à la fermeture de la page) ; ici on affiche seulement un
+      // éventuel échec d'envoi (la capture continue pour un nouvel essai).
+      ..listen<AsyncValue<Object>>(coordinatorScoreErrorsProvider, (_, next) {
+        final error = next.valueOrNull;
+        if (error == null || !mounted) return;
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(
+              scoreSubmitErrorText(AppLocalizations.of(context), error),
+            ),
+          ),
         );
-      })
-      // Score saisi depuis le mini-formulaire du bouton flottant (« Score »
-      // remplace « Enregistrer & arrêter ») → soumission + scellement vidéo.
-      ..listen<AsyncValue<OverlayScore>>(overlayScoreSubmissionsProvider,
-          (_, next) {
-        final score = next.valueOrNull;
-        if (score == null) return;
-        unawaited(_onOverlayScore(score));
-      })
-      // Étape B — MÊME score, saisi depuis le bouton « Score » de la NOTIF de
-      // contrôle (ScoreInputActivity) : repli universel là où l'overlay est
-      // bloqué (Pixel 9 / Android 15). Même handler.
-      ..listen<AsyncValue<OverlayScore>>(nativeScoreSubmittedProvider,
-          (_, next) {
-        final score = next.valueOrNull;
-        if (score == null) return;
-        unawaited(_onOverlayScore(score));
       })
       ..listen(coordinatorFocusRequestsProvider, (_, __) {
         if (!mounted) return;

@@ -7,6 +7,7 @@ import 'package:arena/features_user/chess/ui/chess_match_view.dart';
 import 'package:arena/features_user/draughts/ui/draughts_match_view.dart';
 import 'package:arena/features_user/match_room/match_room_page.dart'
     show MatchRole;
+import 'package:arena/features_user/match_room/widgets/home_room_code_form.dart';
 import 'package:arena/features_user/match_room/widgets/match_outcome_views.dart';
 import 'package:arena/features_user/match_room/widgets/match_ultra_parts.dart';
 import 'package:arena/features_user/match_room/widgets/room_ready_view.dart';
@@ -155,11 +156,19 @@ class StepBody extends StatelessWidget {
     // HOME sans code encore : il enregistre, doit créer sa room dans eFootball
     // puis envoyer le code depuis le bouton flottant rouge. (Testé AVANT
     // `selfJoined` : le HOME a posé son team name au démarrage.)
+    // Le champ ci-dessous sert de secours quand le bouton flottant est
+    // absent (overlay refusé ou capture arrêtée).
     if (isHome && !hasCode) {
-      return ObserverWaitingPlaceholder(
-        icon: Icons.fiber_manual_record,
-        title: l10n.stepBodyHomeAwaitCreateRoomTitle,
-        description: l10n.stepBodyHomeAwaitCreateRoomDesc,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ObserverWaitingPlaceholder(
+            icon: Icons.fiber_manual_record,
+            title: l10n.stepBodyHomeAwaitCreateRoomTitle,
+            description: l10n.stepBodyHomeAwaitCreateRoomDesc,
+          ),
+          HomeRoomCodeForm(match: match),
+        ],
       );
     }
 

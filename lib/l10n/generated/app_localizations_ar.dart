@@ -1562,8 +1562,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stepBodyHomeAwaitCreateRoomTitle => 'جارٍ التسجيل';
 
   @override
+  String get homeRoomCodeHint => 'رمز الغرفة';
+
+  @override
+  String get homeRoomCodeSend => 'إرسال الرمز';
+
+  @override
+  String get homeRoomCodeSendError => 'تعذّر إرسال الرمز، حاول مرة أخرى.';
+
+  @override
   String get stepBodyHomeAwaitCreateRoomDesc =>
-      'أنشئ غرفتك في eFootball ثم أرسل الرمز إلى خصمك من الزر العائم الأحمر (أيقونة المفتاح).';
+      'أنشئ غرفتك في eFootball ثم أرسل الرمز إلى خصمك: من الزر العائم الأحمر (أيقونة المفتاح) أو من الأسفل.';
 
   @override
   String get stepBodyAwayAwaitCodeTitle => 'بانتظار الرمز';
