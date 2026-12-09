@@ -38,9 +38,16 @@ security definer
 set search_path to 'public', 'pg_temp'
 as $$
 declare
-  v_max integer;
+  v_max    integer;
+  v_format text;
 begin
-  if not public._is_knockout_match(p_match_id, p_group_id, p_phase_id) then
+  -- Le nul compte en poule et en championnat (un championnat généré sans
+  -- poule n'a pas de group_id : c'est lui qui rejouait les nulles à l'infini).
+  select c.format::text into v_format
+    from public.matches m
+    join public.competitions c on c.id = m.competition_id
+   where m.id = p_match_id;
+  if p_group_id is not null or v_format = 'round_robin' then
     return 'draw';
   end if;
   select (value #>> '{}')::integer into v_max
