@@ -19,6 +19,7 @@
 // =============================================================================
 
 import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
+import { startWindowOpen } from "../_shared/match_window.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import {
   assignColors,
@@ -141,8 +142,8 @@ serveWithCors(async (req: Request): Promise<Response> => {
     : match.competitions;
   const refusal = matchRefusal(comp?.game ?? null, match.status);
   if (refusal !== null) return jsonResponse({ error: refusal }, 409);
-  const notStartedYet = match.scheduled_at &&
-    new Date(match.scheduled_at).getTime() > Date.now();
+  // Même fenêtre que la garde SQL qui laisse passer le match `in_progress`.
+  const notStartedYet = !startWindowOpen(match.scheduled_at);
 
   const activeGame = () =>
     service

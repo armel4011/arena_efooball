@@ -23,6 +23,7 @@ import 'package:arena/features_shared/widgets/arena_button.dart';
 import 'package:arena/features_user/draughts/engine/draughts_engine.dart';
 import 'package:arena/features_user/draughts/ui/draughts_board_view.dart';
 import 'package:arena/features_user/draughts/ui/draughts_clock.dart';
+import 'package:arena/features_user/match_room/inapp_game_start.dart';
 import 'package:arena/features_user/match_room/match_player_presence.dart';
 import 'package:arena/features_user/match_room/match_room_providers.dart';
 import 'package:flutter/material.dart';
@@ -157,7 +158,7 @@ class DraughtsMatchView extends ConsumerStatefulWidget {
 
 class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
   Timer? _ticker;
-  bool _startRequested = false;
+  final _start = InAppStartController();
   String? _timeoutClaimedForGame;
   bool _resigning = false;
 
@@ -177,20 +178,21 @@ class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
 
   void _ensureStarted(DraughtsGameRow? game, {required bool bothHere}) {
     // On ne crée la partie (et donc on ne lance les horloges) QUE lorsque les
-    // deux joueurs sont présents dans la salle.
-    if (widget.spectator || game != null || _startRequested || !bothHere) {
+    // deux joueurs sont présents dans la salle. Après un refus, nouvel essai
+    // espacé (l'écran se reconstruit toutes les 500 ms) et motif affiché.
+    if (widget.spectator || game != null || !bothHere || !_start.canAttempt) {
       return;
     }
-    _startRequested = true;
     Future<void>.microtask(() async {
-      try {
-        await ref.read(draughtsRepositoryProvider).start(widget.match.id);
-      } catch (_) {
-        _startRequested = false; // autorise un nouvel essai
-        _snack('Impossible de démarrer la partie');
-      }
+      await _start.attempt(
+        () => ref.read(draughtsRepositoryProvider).start(widget.match.id),
+        codeOf: (e) => e is DraughtsActionException ? e.code : null,
+        scheduledAt: widget.match.scheduledAt,
+      );
+      if (mounted) setState(() {});
     });
   }
+
 
   Future<void> _onMove(DraughtsMove m) async {
     try {
@@ -332,7 +334,7 @@ class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
           if (!widget.spectator && !bothHere) {
             return _waiting("En attente de l'adversaire…");
           }
-          return _waiting('Démarrage de la partie…');
+          return _waiting(_start.lastError ?? 'Démarrage de la partie…');
         }
         _maybeClaimTimeout(game);
 

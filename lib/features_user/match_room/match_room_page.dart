@@ -274,9 +274,11 @@ class _MatchRoomBody extends ConsumerWidget {
                   if (_needsSyncGate(gameType))
                     MatchSyncView(match: match, role: role)
                   else ...[
-                    // EXTÉRIEUR (foot) : trace `room_joined` dès l'entrée en
-                    // salle — signal d'engagement pour l'arbitrage du no-show.
-                    if (!isInApp && isPlayer && !role.isHomeOf(match))
+                    // Trace `room_joined` dès l'entrée en salle — signal de
+                    // présence pour l'arbitrage du no-show : l'EXTÉRIEUR au
+                    // foot, les DEUX joueurs aux dames et aux échecs (forfait
+                    // automatique si la partie ne démarre jamais).
+                    if (isPlayer && (isInApp || !role.isHomeOf(match)))
                       MatchRoomJoinMarker(matchId: match.id),
                     // Anti-cheat recording banner (Android-only, no-op ailleurs).
                     // Inutile pour les dames : la partie est jouée in-app, le

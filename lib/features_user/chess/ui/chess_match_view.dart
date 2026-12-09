@@ -22,6 +22,7 @@ import 'package:arena/features_user/chess/chess_position.dart';
 import 'package:arena/features_user/chess/ui/chess_board_view.dart';
 import 'package:arena/features_user/draughts/ui/draughts_clock.dart'
     show formatClock;
+import 'package:arena/features_user/match_room/inapp_game_start.dart';
 import 'package:arena/features_user/match_room/match_player_presence.dart';
 import 'package:arena/features_user/match_room/match_room_providers.dart';
 import 'package:flutter/material.dart';
@@ -170,7 +171,7 @@ class ChessMatchView extends ConsumerStatefulWidget {
 
 class _ChessMatchViewState extends ConsumerState<ChessMatchView> {
   Timer? _ticker;
-  bool _startRequested = false;
+  final _start = InAppStartController();
   bool _sending = false;
   String? _timeoutClaimedForGame;
 
@@ -189,19 +190,22 @@ class _ChessMatchViewState extends ConsumerState<ChessMatchView> {
   }
 
   void _ensureStarted(ChessGameRow? game, {required bool bothHere}) {
-    if (widget.spectator || game != null || _startRequested || !bothHere) {
+    // On ne crée la partie (et donc on ne lance les horloges) QUE lorsque les
+    // deux joueurs sont présents dans la salle. Après un refus, nouvel essai
+    // espacé (l'écran se reconstruit toutes les 500 ms) et motif affiché.
+    if (widget.spectator || game != null || !bothHere || !_start.canAttempt) {
       return;
     }
-    _startRequested = true;
     Future<void>.microtask(() async {
-      try {
-        await ref.read(chessRepositoryProvider).start(widget.match.id);
-      } catch (_) {
-        _startRequested = false;
-        _snack('Impossible de démarrer la partie');
-      }
+      await _start.attempt(
+        () => ref.read(chessRepositoryProvider).start(widget.match.id),
+        codeOf: (e) => e is ChessActionException ? e.code : null,
+        scheduledAt: widget.match.scheduledAt,
+      );
+      if (mounted) setState(() {});
     });
   }
+
 
   Future<void> _onMove(ChessMoveIntent m) async {
     if (_sending) return;
@@ -327,7 +331,7 @@ class _ChessMatchViewState extends ConsumerState<ChessMatchView> {
           if (!widget.spectator && !bothHere) {
             return _waiting("En attente de l'adversaire…");
           }
-          return _waiting('Démarrage de la partie…');
+          return _waiting(_start.lastError ?? 'Démarrage de la partie…');
         }
         _maybeClaimTimeout(game);
 

@@ -24,6 +24,7 @@
 // =============================================================================
 
 import { ALLOWED_ORIGIN, serveWithCors } from "../_shared/cors.ts";
+import { startWindowOpen } from "../_shared/match_window.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2";
 import {
   applyMove,
@@ -170,12 +171,9 @@ serveWithCors(async (req: Request): Promise<Response> => {
     if (existing) {
       return jsonResponse({ game: existing, created: false });
     }
-    // Fenêtre planifiée ouverte (jeu et statut sont vérifiés plus haut, pour
-    // toutes les actions).
-    if (
-      match.scheduled_at &&
-      new Date(match.scheduled_at).getTime() > Date.now()
-    ) {
+    // Fenêtre planifiée ouverte, la même que la garde SQL qui laisse passer le
+    // match `in_progress` (jeu et statut sont vérifiés plus haut).
+    if (!startWindowOpen(match.scheduled_at)) {
       return jsonResponse({ error: "match_not_started_yet" }, 409);
     }
     const colors = assignColors(
@@ -257,10 +255,7 @@ serveWithCors(async (req: Request): Promise<Response> => {
     // Défense en profondeur : ne jamais octroyer une victoire au temps avant
     // l'ouverture de la fenêtre planifiée du match (le gate `start` empêche
     // déjà la création prématurée de la partie).
-    if (
-      match.scheduled_at &&
-      new Date(match.scheduled_at).getTime() > Date.now()
-    ) {
+    if (!startWindowOpen(match.scheduled_at)) {
       return jsonResponse({ error: "match_not_started_yet" }, 409);
     }
     const clockOfTurn = turnSide === Side.White
