@@ -9,6 +9,7 @@
 
 import 'dart:async';
 
+import 'package:arena/core/services/server_clock.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/core/theme/chess_board_theme.dart';
@@ -274,7 +275,8 @@ class _ChessMatchViewState extends ConsumerState<ChessMatchView> {
     final base = side == ChessSide.white ? g.whiteClockMs : g.blackClockMs;
     if (base == null) return null;
     if (g.isActive && g.turn == side) {
-      final elapsed = DateTime.now().difference(g.lastMoveAt).inMilliseconds;
+      final now = serverNow(ref.read(serverClockOffsetProvider).valueOrNull);
+      final elapsed = now.difference(g.lastMoveAt).inMilliseconds;
       return (base - elapsed).clamp(0, base);
     }
     return base;
@@ -302,6 +304,8 @@ class _ChessMatchViewState extends ConsumerState<ChessMatchView> {
   @override
   Widget build(BuildContext context) {
     final gameAsync = ref.watch(chessActiveGameProvider(widget.match.id));
+    // Mesure (une fois) du décalage d'horloge appareil/serveur.
+    ref.watch(serverClockOffsetProvider);
     final players = ref.watch(matchPlayersProvider(widget.match.id));
 
     final Set<String> present;

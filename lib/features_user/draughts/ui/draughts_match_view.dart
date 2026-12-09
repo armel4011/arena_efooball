@@ -12,6 +12,7 @@
 
 import 'dart:async';
 
+import 'package:arena/core/services/server_clock.dart';
 import 'package:arena/core/theme/arena_theme.dart';
 import 'package:arena/core/theme/arena_ultra.dart';
 import 'package:arena/data/models/arena_match.dart';
@@ -265,7 +266,8 @@ class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
     final base = side == Side.white ? g.whiteClockMs : g.blackClockMs;
     if (base == null) return null;
     if (g.isActive && g.turn == side) {
-      final elapsed = DateTime.now().difference(g.lastMoveAt).inMilliseconds;
+      final now = serverNow(ref.read(serverClockOffsetProvider).valueOrNull);
+      final elapsed = now.difference(g.lastMoveAt).inMilliseconds;
       return (base - elapsed).clamp(0, base);
     }
     return base;
@@ -301,6 +303,8 @@ class _DraughtsMatchViewState extends ConsumerState<DraughtsMatchView> {
   @override
   Widget build(BuildContext context) {
     final gameAsync = ref.watch(draughtsActiveGameProvider(widget.match.id));
+    // Mesure (une fois) du décalage d'horloge appareil/serveur.
+    ref.watch(serverClockOffsetProvider);
     final players = ref.watch(matchPlayersProvider(widget.match.id));
 
     // Présence : la partie ne démarre (plateau + horloges) que lorsque les
