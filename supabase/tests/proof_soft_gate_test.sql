@@ -17,6 +17,8 @@
 
 begin;
 select plan(11);
+-- Délai de grâce preuve (20261210120000) désactivé : on teste la porte elle-même.
+update public.app_config set value = '0'::jsonb where key = 'proof_commit_grace_minutes';
 
 -- Triggers de cascade/stats/planif/notif neutralisés : on teste le gate, pas
 -- l'avancement du tournoi.

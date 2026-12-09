@@ -12,6 +12,8 @@
 
 begin;
 select plan(6);
+-- Délai de grâce preuve (20261210120000) désactivé : on teste la porte elle-même.
+update public.app_config set value = '0'::jsonb where key = 'proof_commit_grace_minutes';
 
 alter table public.matches disable trigger trg_matches_cascade_winner;
 alter table public.matches disable trigger trg_matches_finalize_competition;
