@@ -232,17 +232,20 @@ class _MatchVerdictDialog {
       } else {
         final s1 = action.score1!;
         final s2 = action.score2!;
-        final winnerId = s1 > s2
+        final proposed = s1 > s2
             ? match.player1Id
             : s2 > s1
                 ? match.player2Id
                 : null;
-        await ref.read(adminMatchesRepositoryProvider).setVerdict(
-              matchId: match.id,
-              scoreP1: s1,
-              scoreP2: s2,
-              winnerId: winnerId,
-            );
+        // Égalité en élimination directe : l'admin choisit le qualifié.
+        final winnerId = await setVerdictWithKnockoutTieChoice(
+          repo: ref.read(adminMatchesRepositoryProvider),
+          matchId: match.id,
+          scoreP1: s1,
+          scoreP2: s2,
+          winnerId: proposed,
+          pickWinner: () => _pickTieWinner(context, match, name),
+        );
         await ref.read(adminAuditLogRepositoryProvider).record(
           adminId: adminId,
           action: 'match_verdict',
@@ -251,6 +254,8 @@ class _MatchVerdictDialog {
           afterState: {'score1': s1, 'score2': s2, 'winner_id': winnerId},
         );
       }
+    } on VerdictCancelled {
+      return;
     } catch (e) {
       if (!context.mounted) return;
       await displayInfoBar(
@@ -443,4 +448,37 @@ class _VerdictAction {
   final bool isCancel;
   final int? score1;
   final int? score2;
+}
+
+/// Égalité en élimination directe : l'admin désigne le joueur qualifié.
+Future<String?> _pickTieWinner(
+  BuildContext context,
+  ArenaMatch match,
+  String Function(String?) name,
+) {
+  if (!context.mounted) return Future.value();
+  return showDialog<String>(
+    context: context,
+    builder: (ctx) => ContentDialog(
+      title: const Text('Égalité : qui se qualifie ?'),
+      content: const Text(
+        'En élimination directe, le match doit avoir un vainqueur. '
+        'Choisis le joueur qui passe au tour suivant.',
+      ),
+      actions: [
+        Button(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: const Text('Retour'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(match.player1Id),
+          child: Text(name(match.player1Id)),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(ctx).pop(match.player2Id),
+          child: Text(name(match.player2Id)),
+        ),
+      ],
+    ),
+  );
 }

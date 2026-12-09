@@ -6,6 +6,7 @@
 // `chess-game` (start / move / timeout / resign), qui valide et fait foi.
 // =============================================================================
 
+import 'package:arena/core/utils/poll_stream.dart';
 import 'package:arena/data/models/chess_game_row.dart';
 import 'package:arena/data/repositories/profile_repository.dart'
     show supabaseClientProvider;
@@ -47,6 +48,13 @@ class ChessRepository {
         .stream(primaryKey: ['id'])
         .eq('match_id', matchId)
         .map(pickDisplayedChessGame);
+  }
+
+  /// Relecture directe (hors Realtime) de la partie à afficher.
+  Future<ChessGameRow?> fetchActiveGame(String matchId) async {
+    final rows =
+        await _client.from('chess_games').select().eq('match_id', matchId);
+    return pickDisplayedChessGame((rows as List).cast<Map<String, dynamic>>());
   }
 
   Future<void> start(String matchId) => _invoke('start', matchId);
@@ -103,5 +111,10 @@ final chessRepositoryProvider = Provider<ChessRepository>((ref) {
 /// Partie active d'un match (Realtime). Se joue en ligne : pas de cache.
 final chessActiveGameProvider =
     StreamProvider.family.autoDispose<ChessGameRow?, String>((ref, matchId) {
-  return ref.watch(chessRepositoryProvider).watchActiveGame(matchId);
+  final repo = ref.watch(chessRepositoryProvider);
+  // Relecture périodique si le canal Realtime se fige.
+  return withPeriodicRefresh(
+    repo.watchActiveGame(matchId),
+    () => repo.fetchActiveGame(matchId),
+  );
 });

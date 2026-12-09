@@ -18,6 +18,7 @@ import 'package:arena/data/repositories/profile_repository.dart';
 import 'package:arena/features_admin_desktop/competitions/desktop_competition_visuals.dart';
 import 'package:arena/features_admin_desktop/shared/desktop_ultra.dart';
 import 'package:arena/features_shared/admin/bracket_orchestration.dart';
+import 'package:arena/features_shared/admin/match_verdict.dart';
 import 'package:arena/features_shared/admin_result_gate.dart';
 import 'package:arena/features_shared/auth_common/shared_auth_providers.dart';
 // ArenaBracketTree est un widget Flutter pur (importe flutter/material)

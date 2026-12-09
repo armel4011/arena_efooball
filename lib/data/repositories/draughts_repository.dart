@@ -6,6 +6,7 @@
 // `draughts-game` (start / move / timeout / resign), qui valide et fait foi.
 // =============================================================================
 
+import 'package:arena/core/utils/poll_stream.dart';
 import 'package:arena/data/models/draughts_game_row.dart';
 import 'package:arena/data/repositories/profile_repository.dart'
     show supabaseClientProvider;
@@ -21,6 +22,20 @@ class DraughtsActionException implements Exception {
   String toString() => 'DraughtsActionException($code)';
 }
 
+/// Partie à afficher : l'active (la plus récente en mort subite), sinon la
+/// dernière jouée. `null` tant qu'aucune partie n'existe.
+DraughtsGameRow? pickDisplayedDraughtsGame(List<Map<String, dynamic>> rows) {
+  if (rows.isEmpty) return null;
+  final sorted = [...rows]..sort(
+      (a, b) => (b['game_number'] as num).compareTo(a['game_number'] as num),
+    );
+  final active = sorted.firstWhere(
+    (r) => r['status'] == 'active',
+    orElse: () => sorted.first,
+  );
+  return DraughtsGameRow.fromMap(active);
+}
+
 class DraughtsRepository {
   const DraughtsRepository(this._client);
 
@@ -33,18 +48,18 @@ class DraughtsRepository {
         .from('draughts_games')
         .stream(primaryKey: ['id'])
         .eq('match_id', matchId)
-        .map((rows) {
-      if (rows.isEmpty) return null;
-      final sorted = [...rows]..sort(
-          (a, b) =>
-              (b['game_number'] as num).compareTo(a['game_number'] as num),
-        );
-      final active = sorted.firstWhere(
-        (r) => r['status'] == 'active',
-        orElse: () => sorted.first,
-      );
-      return DraughtsGameRow.fromMap(active);
-    });
+        .map(pickDisplayedDraughtsGame);
+  }
+
+  /// Relecture directe (hors Realtime) de la partie à afficher.
+  Future<DraughtsGameRow?> fetchActiveGame(String matchId) async {
+    final rows = await _client
+        .from('draughts_games')
+        .select()
+        .eq('match_id', matchId);
+    return pickDisplayedDraughtsGame(
+      (rows as List).cast<Map<String, dynamic>>(),
+    );
   }
 
   Future<void> start(String matchId) => _invoke('start', matchId);
@@ -98,9 +113,14 @@ final draughtsRepositoryProvider = Provider<DraughtsRepository>((ref) {
   return DraughtsRepository(ref.watch(supabaseClientProvider));
 });
 
-/// Partie active d'un match (Realtime). Sans cache offline : une partie de
-/// dames se joue en ligne (l'autorité est serveur).
+/// Partie active d'un match (Realtime + relecture périodique si le canal se
+/// fige). Sans cache offline : une partie de dames se joue en ligne
+/// (l'autorité est serveur).
 final draughtsActiveGameProvider =
     StreamProvider.family.autoDispose<DraughtsGameRow?, String>((ref, matchId) {
-  return ref.watch(draughtsRepositoryProvider).watchActiveGame(matchId);
+  final repo = ref.watch(draughtsRepositoryProvider);
+  return withPeriodicRefresh(
+    repo.watchActiveGame(matchId),
+    () => repo.fetchActiveGame(matchId),
+  );
 });

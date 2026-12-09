@@ -399,18 +399,21 @@ class _AdminMatchActions extends ConsumerWidget {
     final (s1, s2) = result;
     final adminId = ref.read(currentSessionProvider)?.user.id;
     if (adminId == null) return;
-    final winnerId = s1 > s2
+    final proposed = s1 > s2
         ? match.player1Id
         : s2 > s1
             ? match.player2Id
             : null;
     try {
-      await ref.read(adminMatchesRepositoryProvider).setVerdict(
-            matchId: match.id,
-            scoreP1: s1,
-            scoreP2: s2,
-            winnerId: winnerId,
-          );
+      // Égalité en élimination directe : l'admin choisit le qualifié.
+      final winnerId = await setVerdictWithKnockoutTieChoice(
+        repo: ref.read(adminMatchesRepositoryProvider),
+        matchId: match.id,
+        scoreP1: s1,
+        scoreP2: s2,
+        winnerId: proposed,
+        pickWinner: () => pickKnockoutTieWinner(context, match),
+      );
       await ref.read(adminAuditLogRepositoryProvider).record(
         adminId: adminId,
         action: 'match_verdict',
@@ -423,6 +426,8 @@ class _AdminMatchActions extends ConsumerWidget {
         },
       );
       if (context.mounted) Navigator.of(context).pop();
+    } on VerdictCancelled {
+      return;
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -610,18 +615,21 @@ class _MatchRow extends ConsumerWidget {
     final (s1, s2) = result;
     final adminId = ref.read(currentSessionProvider)?.user.id;
     if (adminId == null) return;
-    final winnerId = s1 > s2
+    final proposed = s1 > s2
         ? match.player1Id
         : s2 > s1
             ? match.player2Id
             : null;
     try {
-      await ref.read(adminMatchesRepositoryProvider).setVerdict(
-            matchId: match.id,
-            scoreP1: s1,
-            scoreP2: s2,
-            winnerId: winnerId,
-          );
+      // Égalité en élimination directe : l'admin choisit le qualifié.
+      final winnerId = await setVerdictWithKnockoutTieChoice(
+        repo: ref.read(adminMatchesRepositoryProvider),
+        matchId: match.id,
+        scoreP1: s1,
+        scoreP2: s2,
+        winnerId: proposed,
+        pickWinner: () => pickKnockoutTieWinner(context, match),
+      );
       await ref.read(adminAuditLogRepositoryProvider).record(
         adminId: adminId,
         action: 'match_verdict',
@@ -633,6 +641,8 @@ class _MatchRow extends ConsumerWidget {
           'winner_id': winnerId,
         },
       );
+    } on VerdictCancelled {
+      return;
     } catch (e) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -728,4 +738,33 @@ Future<bool> _confirmCancelMatch(BuildContext context) async {
     ),
   );
   return ok ?? false;
+}
+
+/// Égalité en élimination directe : l'admin désigne le joueur qualifié.
+Future<String?> pickKnockoutTieWinner(BuildContext context, ArenaMatch match) {
+  if (!context.mounted) return Future.value();
+  return showDialog<String>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: const Text('Égalité : qui se qualifie ?'),
+      content: const Text(
+        'En élimination directe, le match doit avoir un vainqueur. '
+        'Choisis le joueur qui passe au tour suivant.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(c).pop(),
+          child: const Text('ANNULER'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(c).pop(match.player1Id),
+          child: const Text('JOUEUR 1'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(c).pop(match.player2Id),
+          child: const Text('JOUEUR 2'),
+        ),
+      ],
+    ),
+  );
 }
