@@ -2818,6 +2818,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get updateDownloading => 'Téléchargement…';
 
   @override
+  String get updateResuming =>
+      'Connexion interrompue, reprise du téléchargement…';
+
+  @override
   String get updateLater => 'Plus tard';
 
   @override

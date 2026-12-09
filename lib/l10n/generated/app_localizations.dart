@@ -5378,6 +5378,12 @@ abstract class AppLocalizations {
   /// **'Téléchargement…'**
   String get updateDownloading;
 
+  /// No description provided for @updateResuming.
+  ///
+  /// In fr, this message translates to:
+  /// **'Connexion interrompue, reprise du téléchargement…'**
+  String get updateResuming;
+
   /// No description provided for @updateLater.
   ///
   /// In fr, this message translates to:

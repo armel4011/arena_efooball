@@ -899,6 +899,7 @@
   "updateMessage": "الإصدار {version} متوفّر.",
   "updateChangelogLabel": "ما الجديد",
   "updateDownloading": "جارٍ التنزيل…",
+  "updateResuming": "انقطع الاتصال، جارٍ استئناف التنزيل…",
   "updateLater": "لاحقًا",
   "updateNow": "تحديث",
   "updateFailed": "فشل التحديث. حاول لاحقًا.",
